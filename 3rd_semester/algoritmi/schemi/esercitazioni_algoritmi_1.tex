@@ -1,0 +1,2138 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{margin=2.2cm}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{microtype}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable, skins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit}
+\usepackage{hyperref}
+
+% ==============================================================================
+% PALETTE COLORI E STILI
+% ==============================================================================
+\definecolor{unitnBlue}{HTML}{0B4F6C}
+\definecolor{toolCol}{HTML}{006D77}
+\definecolor{toolBg}{HTML}{EDF6F9}
+\definecolor{exCol}{HTML}{6A4C93}
+\definecolor{exBg}{HTML}{F5F0FA}
+\definecolor{probCol}{HTML}{1D4ED8}
+\definecolor{probBg}{HTML}{EFF6FF}
+\definecolor{workCol}{HTML}{64748B}
+\definecolor{workBg}{HTML}{F8FAFC}
+\definecolor{reasonCol}{HTML}{C2410C}
+\definecolor{reasonBg}{HTML}{FFF7ED}
+\definecolor{solCol}{HTML}{15803D}
+\definecolor{solBg}{HTML}{F0FDF4}
+\definecolor{theoCol}{HTML}{4338CA}
+\definecolor{theoBg}{HTML}{EEF2FF}
+\definecolor{warnCol}{HTML}{B45309}
+\definecolor{warnBg}{HTML}{FFFBEB}
+\definecolor{codeBg}{HTML}{F4F6F8}
+\definecolor{codeFrame}{HTML}{0B4F6C}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=unitnBlue,
+    urlcolor=toolCol,
+    pdftitle={Esercitazioni Guidate di Algoritmi e Strutture Dati},
+    pdfauthor={Guida allo Studio - UniTN DISI}
+}
+
+% ==============================================================================
+% STILE CODICE (a capo automatico, mai fuori dai margini)
+% ==============================================================================
+\lstdefinestyle{pseudo}{
+    backgroundcolor=\color{codeBg},
+    basicstyle=\ttfamily\small\color{black},
+    keywordstyle=\color{probCol}\bfseries,
+    keywordstyle=[2]\color{exCol}\bfseries,
+    commentstyle=\color{solCol!80!black}\itshape,
+    stringstyle=\color{BrickRed},
+    morekeywords={if, then, else, for, to, downto, do, while, foreach, in, return, and, or, not, new, delete, true, false, nil},
+    morekeywords=[2]{int, boolean, real, ITEM, Tree, Graph, Node, Queue, Stack, Set, iif, floor, ceil, max, min, abs, swap},
+    morecomment=[l]{\%},
+    morecomment=[l]{//},
+    frame=leftline,
+    framerule=3pt,
+    rulecolor=\color{codeFrame},
+    framesep=6pt,
+    xleftmargin=8pt,
+    xrightmargin=4pt,
+    breaklines=true,
+    breakatwhitespace=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=4,
+    aboveskip=6pt,
+    belowskip=6pt
+}
+\lstset{style=pseudo}
+
+% ==============================================================================
+% AMBIENTI TCOLORBOX COLORATI E BREAKABLE
+% ==============================================================================
+\newtcolorbox{toolbox}[1]{
+    enhanced, breakable,
+    colback=toolBg, colframe=toolCol,
+    coltitle=white, fonttitle=\bfseries,
+    title={Strumenti --- #1},
+    boxrule=0.8pt, leftrule=3.5pt, arc=3pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt
+}
+
+\newtcolorbox{genexample}[1]{
+    enhanced, breakable,
+    colback=exBg, colframe=exCol,
+    coltitle=white, fonttitle=\bfseries,
+    title={Esempio pratico generale --- #1},
+    boxrule=0.8pt, leftrule=3.5pt, arc=3pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt
+}
+
+\newtcolorbox{problembox}[1]{
+    enhanced, breakable,
+    colback=probBg, colframe=probCol,
+    coltitle=white, fonttitle=\bfseries,
+    title={Testo del problema --- #1},
+    boxrule=0.9pt, leftrule=4pt, arc=3pt,
+    top=7pt, bottom=7pt, left=8pt, right=8pt
+}
+
+\newtcolorbox{reasoningbox}{
+    enhanced, breakable,
+    colback=reasonBg, colframe=reasonCol,
+    coltitle=white, fonttitle=\bfseries,
+    title={Ragionamento (come arrivarci passo dopo passo)},
+    boxrule=0.8pt, leftrule=3.5pt, arc=3pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt
+}
+
+\newtcolorbox{solutionbox}{
+    enhanced, breakable,
+    colback=solBg, colframe=solCol,
+    coltitle=white, fonttitle=\bfseries,
+    title={Soluzione completa e analisi},
+    boxrule=0.8pt, leftrule=3.5pt, arc=3pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt
+}
+
+\newtcolorbox{theorybox}{
+    enhanced, breakable,
+    colback=theoBg, colframe=theoCol,
+    coltitle=white, fonttitle=\bfseries,
+    title={Fondamento teorico},
+    boxrule=0.8pt, leftrule=3.5pt, arc=3pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt
+}
+
+\newtcolorbox{warnbox}[1]{
+    enhanced, breakable,
+    colback=warnBg, colframe=warnCol,
+    coltitle=white, fonttitle=\bfseries,
+    title={Attenzione --- #1},
+    boxrule=0.8pt, leftrule=3.5pt, arc=3pt,
+    top=5pt, bottom=5pt, left=8pt, right=8pt
+}
+
+% Ambiente per lo spazio di svolgimento autonomo prima della soluzione
+\newcommand{\spazioragionamento}{%
+    \begin{tcolorbox}[
+        enhanced,
+        colback=workBg, colframe=workCol,
+        coltitle=white, fonttitle=\bfseries,
+        title={Spazio per il tuo ragionamento e svolgimento autonomo},
+        boxrule=0pt, frame hidden, borderline={0.8pt}{0pt}{workCol, dashed}, arc=3pt,
+        top=7pt, bottom=7pt, left=10pt, right=10pt
+    ]
+    {\small\color{workCol}\textit{Prova a risolvere il problema autonomamente prima di girare pagina: annota qui intuizioni, casi base, invarianti, stima della complessit\`a e bozza di pseudocodice.}}
+    \par\vspace{0.55cm}
+    {\color{gray!35}\rule{\linewidth}{0.45pt}}\par\vspace{0.75cm}
+    {\color{gray!35}\rule{\linewidth}{0.45pt}}\par\vspace{0.75cm}
+    {\color{gray!35}\rule{\linewidth}{0.45pt}}\par\vspace{0.75cm}
+    {\color{gray!35}\rule{\linewidth}{0.45pt}}\par\vspace{0.75cm}
+    {\color{gray!35}\rule{\linewidth}{0.45pt}}\par\vspace{0.75cm}
+    {\color{gray!35}\rule{\linewidth}{0.45pt}}\par\vspace{0.75cm}
+    {\color{gray!35}\rule{\linewidth}{0.45pt}}\par\vspace{0.75cm}
+    {\color{gray!35}\rule{\linewidth}{0.45pt}}\par\vspace{0.2cm}
+    \begin{flushright}
+        {\footnotesize\color{workCol}\textit{Confronta il tuo svolgimento alla pagina successiva $\longrightarrow$}}
+    \end{flushright}
+    \end{tcolorbox}
+    \clearpage
+}
+
+% Miglioramento spacing liste
+\setlist[itemize]{itemsep=3pt, topsep=4pt}
+\setlist[enumerate]{itemsep=3pt, topsep=4pt}
+
+% ==============================================================================
+% DOCUMENTO
+% ==============================================================================
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.22\textwidth]{logo_unitn_chiaro.png} \\[0.8cm]
+    {\scshape\Large Universit\`a degli Studi di Trento} \\[0.3cm]
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione}
+
+    \vspace{1.8cm}
+    {\color{unitnBlue}\rule{\textwidth}{1.5pt}} \\[0.5cm]
+    {\Huge\bfseries\color{unitnBlue} Esercitazioni Guidate} \\[0.35cm]
+    {\Large\itshape Algoritmi e Strutture Dati --- Palestra per l'Esame} \\[0.4cm]
+    {\color{unitnBlue}\rule{\textwidth}{1.5pt}}
+
+    \vspace{1.6cm}
+    \begin{tcolorbox}[
+        enhanced, width=0.92\textwidth,
+        colback=toolBg, colframe=toolCol,
+        boxrule=0.8pt, leftrule=3.5pt, arc=4pt
+    ]
+    \textbf{Come usare questo quaderno di esercitazioni:}
+    \begin{enumerate}
+        \item \textbf{Studia gli Strumenti:} prima di ogni blocco trovi il prontuario operativo (metodi, schemi mentali, errori comuni) ed \textbf{esempi pratici generali} svolti su problemi diversi da quelli dell'esercitazione.
+        \item \textbf{Ragiona da solo:} leggi il testo del problema e usa lo \textbf{spazio bianco/rigato} per buttare gi\`u la tua soluzione senza sbirciare.
+        \item \textbf{Confronta nella pagina seguente:} verifica il \emph{Ragionamento}, la \emph{Soluzione} formale e il \emph{Fondamento teorico} che giustifica perch\'e la strategia funziona.
+    \end{enumerate}
+    \end{tcolorbox}
+
+    \vfill
+    {\small Estratto ragionato dalle esercitazioni ufficiali (E01, E02, E03, E04).}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ==============================================================================
+% BLOCCO 1: ESERCITAZIONE E01
+% ==============================================================================
+\section{Blocco 1 --- Esercitazione E01: Analisi Asintotica, Alberi di Ricorsione e Sostituzione}
+\label{sec:e01}
+
+\subsection{Strumenti operativi prima dell'esercitazione}
+
+Questa prima esercitazione verifica le fondamenta dell'analisi degli algoritmi: (1) confrontare e ordinare funzioni tramite la notazione asintotica ($O, \Omega, \Theta$); (2) modellare il costo di algoritmi iterativi e ricorsivi con un'equazione di ricorrenza; (3) risolvere ricorrenze bilanciate tramite \textbf{albero di ricorsione} e ricorrenze asimmetriche o con casi base delicati tramite \textbf{metodo della sostituzione}.
+
+\begin{toolbox}{1. Gerarchia asintotica e trucchi di semplificazione}
+Per ordinare $f(n)$ e $g(n)$ (definite per $n > 1$), ricorda la scala canonica crescente:
+$$1 \;\prec\; \log\log n \;\prec\; \log n \;\prec\; \log^c n \;\prec\; n^\varepsilon \;\prec\; n \;\prec\; n\log n \;\prec\; n^k \;\prec\; a^n \;\prec\; n!$$
+(con $c > 1$, $0 < \varepsilon < 1$, $k > 1$, $a > 1$). Prima di confrontare, \textbf{semplifica sempre} ciascuna funzione nella sua forma $\Theta(\cdot)$:
+\begin{itemize}
+    \item \textbf{Cambio di base nei logaritmi:} $\log_b a = \frac{\ln a}{\ln b}$; in particolare $\log_n(n^k) = k$! E pi\`u in generale, $\log_a n = \Theta(\log_b n)$ per ogni coppia di basi costanti $a, b > 1$.
+    \item \textbf{Logaritmi di potenze vs potenze di logaritmi:} $\log(n^k) = k\log n = \Theta(\log n)$, \emph{diverso} da $(\log n)^k = \log^k n$!
+    \item \textbf{Esponenziali con base diversa:} $a^{cn} = (a^c)^n$. Quindi $2^{n+k} = 2^k \cdot 2^n = \Theta(2^n)$, mentre $4^n = 2^{2n}$ cresce strettamente pi\`u di $2^n$ ($\lim_{n\to\infty} 2^n / 4^n = 0$).
+    \item \textbf{Somme e frazioni polinomiali:} per $n \to \infty$ domina il termine di grado massimo al numeratore e al denominatore ($\frac{a n^p + \dots}{b n^q + \dots} = \Theta(n^{p-q})$).
+    \item \textbf{Criterio del limite:} se $\lim_{n\to\infty} \frac{f(n)}{g(n)} = 0 \implies f(n) < g(n)$ ($O(f) \subsetneq O(g)$); se il limite \`e $L \in (0, +\infty) \implies f(n) = g(n)$ ($f = \Theta(g)$).
+\end{itemize}
+\end{toolbox}
+
+\begin{toolbox}{2. Tradurre cicli e ricorsione in una ricorrenza}
+\begin{itemize}
+    \item \textbf{Cicli annidati triangolari:} un ciclo esterno \texttt{for i = 1 to n} con interno \texttt{for j = i to n} esegue $n + (n-1) + \dots + 1 = \frac{n(n+1)}{2} = \Theta(n^2)$ iterazioni.
+    \item \textbf{Sostituzione del costo locale:} nelle ricorrenze asintotiche puoi sostituire il termine locale $\Theta(n^k)$ con $n^k$ (o $c' n^k$) per svolgere agevolmente l'induzione, ricordando che i fattori costanti vengono assorbiti in $O$/$\Omega$/$\Theta$.
+    \item \textbf{Divisione in $k$ parti (k-way Divide \& Impera):} se un array lungo $n = k^h$ viene diviso in $k$ blocchi di taglia $n/k$, si avranno $k$ chiamate ricorsive $k T(n/k)$ pi\`u il costo di divisione e fusione (\emph{merge} di $k$ liste ordinate).
+\end{itemize}
+\end{toolbox}
+
+\begin{toolbox}{3. Metodo dell'Albero di Ricorsione (tabella a 5 colonne)}
+Per risolvere $T(n) = a T(n/b) + f(n)$ (assumendo $n = b^h$ con $h \ge 0$):
+\begin{enumerate}
+    \item Costruisci una tabella con i livelli $i = 0, 1, \dots, \ell - 1$ fino alle foglie al livello $\ell = \log_b n$:
+    \begin{itemize}
+        \item \textbf{Dimensione sottoproblema:} $n / b^i$;
+        \item \textbf{Costo singola chiamata:} $f(n / b^i)$;
+        \item \textbf{Numero di chiamate al livello $i$:} $a^i$;
+        \item \textbf{Costo totale del livello $i$:} $a^i \cdot f(n / b^i)$.
+    \end{itemize}
+    \item Alle \textbf{foglie} ($i = \ell = \log_b n$), la dimensione \`e $1$, il costo singolo \`e $T(1)$ e vi sono $a^{\log_b n} = n^{\log_b a}$ foglie.
+    \item \textbf{Somma totale:} $T(n) = \sum_{i=0}^{\ell - 1} a^i f(n/b^i) + T(1) \cdot a^{\log_b n}$.
+\end{enumerate}
+\end{toolbox}
+
+\begin{toolbox}{4. Sostituzione quando $n=0$ fa fallire l'ipotesi}
+Nelle ricorrenze con parte intera inferiore come $T(\lfloor n/b \rfloor)$, per valori piccoli ($n = 2, 3, \dots, b-1$) si invoca $T(0) = 1$, mentre l'ipotesi $T(0) \le c \cdot 0 = 0$ (o $c \cdot 0^2 = 0$) \`e \textbf{falsa}!
+\begin{itemize}
+    \item \textbf{Strategia standard:} dimostra $T(n) \le c\,g(n)$ per tutti gli \textbf{$n \ge 1$} (escludendo $n=0$ dall'ipotesi induttiva!), eseguendo il \textbf{passo induttivo} solo per \textbf{$n \ge b_{\max}$} (cos\`i tutti gli argomenti ricorsivi sono $\ge 1$ e rientrano nell'ipotesi!) e verificando a mano i \textbf{casi base $n = 1, 2, \dots, b_{\max}-1$}!
+\end{itemize}
+\end{toolbox}
+
+\begin{genexample}{1. Semplificazione asintotica e confronto tra funzioni insidiose}
+Confrontiamo e ordiniamo quattro funzioni esemplificative per $n > 1$:
+$$g_1(n) = 2^{2\log_2 n}, \qquad g_2(n) = \log_2(n^{10}), \qquad g_3(n) = \frac{n^2 + 5n\log n}{n + 7}, \qquad g_4(n) = 3^{n} \text{ vs } 2^{3n}.$$
+\begin{itemize}
+    \item $g_1(n) = (2^{\log_2 n})^2 = n^2 = \Theta(n^2)$ (attenzione: sembra esponenziale o logaritmica, ma \`e \textbf{quadratica}!).
+    \item $g_2(n) = 10\log_2 n = \Theta(\log n)$ (le costanti moltiplicative spariscono in $\Theta$).
+    \item $g_3(n) = \frac{n^2(1 + 5\frac{\log n}{n})}{n(1 + \frac{7}{n})} = \Theta(n)$.
+    \item $2^{3n} = (2^3)^n = 8^n$, che cresce strettamente pi\`u di $3^n$ perch\'e $\lim_{n\to\infty} (3/8)^n = 0$.
+    \item Ordine risultante: $g_2 < g_3 < g_1 < 3^n < 2^{3n}$.
+\end{itemize}
+\end{genexample}
+
+\begin{genexample}{2. Albero di ricorsione per $T(n) = 4T(n/2) + n$ ($n = 2^h$, $T(1)=1$)}
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.85, every node/.style={transform shape},
+    nd/.style={draw=exCol, fill=white, rounded corners=2pt, font=\footnotesize, inner sep=3pt}
+]
+\node[nd] (r) at (0, 2.2) {$n$};
+\node[nd] (c1) at (-3.3, 1.1) {$n/2$};
+\node[nd] (c2) at (-1.1, 1.1) {$n/2$};
+\node[nd] (c3) at (1.1, 1.1) {$n/2$};
+\node[nd] (c4) at (3.3, 1.1) {$n/2$};
+\draw (r) -- (c1) (r) -- (c2) (r) -- (c3) (r) -- (c4);
+\node[font=\footnotesize, right=0.5cm of c4] {\textcolor{exCol}{\textbf{Liv. 1:}} $4 \cdot (n/2) = 2n$};
+\node[font=\footnotesize] at (5.35, 2.2) {\textcolor{exCol}{\textbf{Liv. 0:}} $1 \cdot n = n$};
+\node[font=\footnotesize] at (0, 0.25) {$\vdots \qquad\qquad \vdots \qquad\qquad \vdots \qquad\qquad \vdots$};
+\node[font=\footnotesize] at (0, -0.35) {Livello $\ell = \log_2 n$: $4^{\log_2 n} = n^2$ foglie di costo $1$ ciascuna};
+\end{tikzpicture}
+\end{center}
+Sommando i livelli $i = 0 \dots \log_2 n - 1$ e le foglie:
+$$T(n) = \sum_{i=0}^{\log_2 n - 1} 4^i \cdot \frac{n}{2^i} + 4^{\log_2 n} = n \sum_{i=0}^{\log_2 n - 1} 2^i + n^2 = n\left(2^{\log_2 n} - 1\right) + n^2 = n(n - 1) + n^2 = 2n^2 - n = \Theta(n^2).$$
+\end{genexample}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E01 - ESERCIZIO 1
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 1 --- Ordinamento funzioni}
+
+\begin{problembox}{E01 --- Esercizio 1: Analisi -- Ordinamento funzioni}
+Ordinare le seguenti funzioni, definite per $n > 1$, in accordo alla loro complessit\`a asintotica. Si scriva $f(n) < g(n)$ se $O(f(n)) \subsetneq O(g(n))$. Si scriva $f(n) = g(n)$ se $O(f(n)) = O(g(n))$, ovvero se $f(n) = \Theta(g(n))$.
+\begin{align*}
+f_1(n) &= 2^{n+2} &
+f_2(n) &= \log^2 n &
+f_3(n) &= \log_n\!\bigl(n \cdot (\sqrt{n})^2\bigr) + \frac{1}{n^2} \\
+f_4(n) &= 3n^{0.5} &
+f_5(n) &= 16^{n/4} &
+f_6(n) &= 2\sqrt{n} + 4n^{1/4} + 8n^{1/8} + 16n^{1/16} \\
+f_7(n) &= \sqrt{(\log n)(\log n)} &
+f_8(n) &= \frac{n^3}{(n+1)(n+3)} &
+f_9(n) &= 2^n
+\end{align*}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+Non farti ingannare dall'aspetto esteriore delle formule! Riduciamo ogni funzione passo dopo passo alla sua forma asintotica canonica $\Theta(\cdot)$:
+\begin{itemize}
+    \item \textbf{Esponenziali travestiti ($f_1, f_5, f_9$):} $2^{n+2} = 4 \cdot 2^n$ (solo un fattore costante $4$!), e $16^{n/4} = (2^4)^{n/4} = 2^n$ (esattamente identico a $f_9$!). Quindi $f_1, f_5, f_9$ stanno tutte nella stessa classe $\Theta(2^n)$.
+    \item \textbf{Logaritmo in base $n$ ($f_3$):} dentro il logaritmo abbiamo $n \cdot (\sqrt{n})^2 = n \cdot n = n^2$ (per $n > 1$). Ma $\log_n(n^2) = 2$! Aggiungendo $\frac{1}{n^2} \to 0$, $f_3(n) = 2 + \frac{1}{n^2} \in [2, 3]$, cio\`e \`e una funzione \textbf{costante $\Theta(1)$}!
+    \item \textbf{Radice di quadrato ($f_7$):} per $n > 1$ vale $\log n > 0$, quindi $\sqrt{(\log n)^2} = \log n = \Theta(\log n)$. Confrontandola con $f_2(n) = \log^2 n$, il fattore $\log n$ extra rende $f_7 < f_2$.
+    \item \textbf{Potenze frazionarie ($f_4, f_6$):} $3n^{0.5} = 3\sqrt{n} = \Theta(n^{1/2})$, mentre in $f_6$ tra gli esponenti $1/2, 1/4, 1/8, 1/16$ domina l'esponente maggiore ($1/2$): quindi anche $f_6 = \Theta(n^{1/2})$!
+    \item \textbf{Funzione razionale ($f_8$):} il numeratore ha grado $3$ e il denominatore $(n+1)(n+3) = n^2 + 4n + 3$ ha grado $2$, quindi il rapporto cresce linearmente come $n^{3-2} = n = \Theta(n)$.
+\end{itemize}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{1. Riduzione alla classe $\Theta(\cdot)$ di ciascuna funzione (per $n > 1$):}
+\begin{align*}
+f_1(n) &= 2^{n+2} = 4 \cdot 2^n = \mathbf{\Theta(2^n)} \\
+f_2(n) &= \log^2 n = \mathbf{\Theta(\log^2 n)} \\
+f_3(n) &= \log_n\!\bigl(n \cdot (\sqrt{n})^2\bigr) + \frac{1}{n^2} = \log_n(n^2) + \frac{1}{n^2} = 2 + \frac{1}{n^2} = \mathbf{\Theta(1)} \\
+f_4(n) &= 3n^{0.5} = \mathbf{\Theta(n^{1/2})} \\
+f_5(n) &= 16^{n/4} = (2^4)^{n/4} = 2^{4n/4} = 2^n = \mathbf{\Theta(2^n)} \\
+f_6(n) &= 2\sqrt{n} + 4n^{1/4} + 8n^{1/8} + 16n^{1/16} = \mathbf{\Theta(n^{1/2})} \\
+f_7(n) &= \sqrt{(\log n)(\log n)} = \log n = \mathbf{\Theta(\log n)} \\
+f_8(n) &= \frac{n^3}{(n+1)(n+3)} = \frac{n^3}{n^2 + 4n + 3} = \mathbf{\Theta(n)} \\
+f_9(n) &= 2^n = \mathbf{\Theta(2^n)}
+\end{align*}
+
+\textbf{2. Ordinamento finale:}
+$$
+\mathbf{f_3 < f_7 < f_2 < f_4 = f_6 < f_8 < f_1 = f_5 = f_9}
+$$
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.92, every node/.style={transform shape},
+    cls/.style={draw=solCol, fill=solBg, rounded corners=3pt, minimum height=0.85cm, inner sep=4pt, align=center, font=\footnotesize},
+    >=Latex
+]
+    \node[cls] (c1) at (0,0) {$\Theta(1)$\\[-1pt]\textbf{$f_3$}};
+    \node[cls] (c2) at (1.9,0) {$\Theta(\log n)$\\[-1pt]\textbf{$f_7$}};
+    \node[cls] (c3) at (3.9,0) {$\Theta(\log^2 n)$\\[-1pt]\textbf{$f_2$}};
+    \node[cls] (c4) at (6.0,0) {$\Theta(n^{1/2})$\\[-1pt]\textbf{$f_4 = f_6$}};
+    \node[cls] (c5) at (8.1,0) {$\Theta(n)$\\[-1pt]\textbf{$f_8$}};
+    \node[cls] (c6) at (10.5,0) {$\Theta(2^n)$\\[-1pt]\textbf{$f_1 = f_5 = f_9$}};
+    \draw[->, thick, unitnBlue] (c1) -- node[above, font=\scriptsize] {$<$} (c2);
+    \draw[->, thick, unitnBlue] (c2) -- node[above, font=\scriptsize] {$<$} (c3);
+    \draw[->, thick, unitnBlue] (c3) -- node[above, font=\scriptsize] {$<$} (c4);
+    \draw[->, thick, unitnBlue] (c4) -- node[above, font=\scriptsize] {$<$} (c5);
+    \draw[->, thick, unitnBlue] (c5) -- node[above, font=\scriptsize] {$<$} (c6);
+\end{tikzpicture}
+\end{center}
+\end{solutionbox}
+
+\begin{theorybox}
+Ricorda le relazioni formali fra inclusioni insiemistiche e ordini di grandezza: $O(f(n)) \subsetneq O(g(n))$ equivale a $f(n) = o(g(n))$ (cio\`e $\lim_{n\to\infty} f(n)/g(n) = 0$), mentre $O(f(n)) = O(g(n))$ equivale a $f(n) = \Theta(g(n))$. Inoltre, per qualunque $c > 0$ ed $\varepsilon > 0$, ogni polilogaritmo $\log^c n$ \`e asintoticamente strettamente inferiore a qualsiasi potenza positiva $n^\varepsilon$, e ogni polinomio $n^k$ \`e strettamente inferiore a qualsiasi esponenziale $a^n$ ($a > 1$).
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E01 - ESERCIZIO 2
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 2 --- \texorpdfstring{\texttt{MergeSortK}}{MergeSortK}}
+
+\begin{problembox}{E01 --- Esercizio 2: Analisi -- \texttt{MergeSortK}}
+Si consideri una variante di \texttt{mergeSort} chiamata \texttt{mergeSortK} che, invece di suddividere l'array da ordinare in $2$ parti, lo suddivide in $k$ parti, ri-ordina ognuna di esse applicando ricorsivamente \texttt{mergeSortK}, e le riunifica usando un'opportuna variante \texttt{mergeK} di \texttt{merge}, che fonde $k$ sottoarray invece di $2$.
+Assumiamo $k \ge 2$ intero costante e $n = k^h$, con $h \ge 0$ intero.
+\begin{enumerate}
+    \item Abbozzate il codice di \texttt{mergeSortK} e di \texttt{mergeK} (fatevi solo un'idea, ci sono molti dettagli nella gestione degli indici).
+    \item Scrivete la relazione di ricorrenza di \texttt{mergeSortK}.
+\end{enumerate}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{enumerate}
+    \item \textbf{Come dividere in $k$ blocchi (\texttt{mergeSortK}):} poich\'e assumiamo $n = k^h$, per $n > 1$ la dimensione di ciascuno dei $k$ sottovettori \`e esattamente $n/k = k^{h-1}$! Possiamo memorizzare gli indici di inizio in un array \texttt{start[0..k]} (dove \texttt{start[i] = first + i * step} e \texttt{start[k] = last + 1}, fungendo da delimitatore finale per ogni blocco $[ \texttt{start[i]}, \texttt{start[i+1]} - 1 ]$). Chiamiamo ricorsivamente \texttt{mergeSortK} su ognuno dei $k$ intervalli e poi invochiamo \texttt{mergeK(A, start, k)}.
+    \item \textbf{Come fondere $k$ sottovettori (\texttt{mergeK}):} manteniamo un array di $k$ cursori \texttt{index[0..k-1]} (inizializzati a \texttt{start[0..k-1]}). Per riempire ciascuna delle $n = \texttt{start[k]} - \texttt{start[0]}$ posizioni del vettore d'appoggio \texttt{B}, cerchiamo quale dei $k$ sottovettori non ancora esauriti ($\texttt{index[i] < start[i+1]}$) ha l'elemento minimo in testa, lo copiamo in \texttt{B} e avanziamo il suo cursore!
+    \item \textbf{Relazione di ricorrenza:} ogni chiamata di \texttt{mergeSortK} con $n > 1$ genera \textbf{$k$ chiamate ricorsive} di taglia $n/k$, mentre \texttt{mergeK} produce $n$ elementi cercando ogni volta il minimo fra al pi\`u $k$ candidati (costo $\Theta(nk)$ per $n \ge 1$).
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{1. Pseudocodice di \texttt{mergeSortK} e \texttt{mergeK}:}
+\begin{lstlisting}[style=pseudo]
+mergeSortK(ITEM[] A, int first, int last, int k)
+    int length = last - first + 1
+    if length > 1 then
+        int step = length / k                 % Esatto perche' length = k^h
+        int[] start = new int[0 ... k]
+        for i = 0 to k do
+            start[i] = first + i * step       % start[k] = last + 1 (sentinella fine)
+        for i = 0 to k - 1 do
+            mergeSortK(A, start[i], start[i + 1] - 1, k)
+        mergeK(A, start, k)
+
+mergeK(ITEM[] A, int[] start, int k)
+    % precondition: k > 0 e i k sottovettori [start[i] .. start[i+1]-1] sono ordinati
+    int[] index = new int[0 ... k - 1]
+    for i = 0 to k - 1 do
+        index[i] = start[i]
+    int length = start[k] - start[0]
+    ITEM[] B = new ITEM[0 ... length - 1]
+    int out = 0
+    while out < length do
+        int minimumVector = -1
+        for i = 0 to k - 1 do
+            if index[i] < start[i + 1] and
+               (minimumVector == -1 or A[index[i]] < A[index[minimumVector]]) then
+                minimumVector = i
+        B[out] = A[index[minimumVector]]
+        index[minimumVector] = index[minimumVector] + 1
+        out = out + 1
+    for i = 0 to length - 1 do
+        A[start[0] + i] = B[i]
+\end{lstlisting}
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.86, every node/.style={transform shape},
+    blk/.style={draw=probCol, fill=probBg, minimum width=2.3cm, minimum height=0.65cm, font=\scriptsize\ttfamily, anchor=west},
+    >=Latex
+]
+    \node[blk] (b0) at (0, 0) {[start[0]..]};
+    \node[blk, fill=toolBg, draw=toolCol] (b1) at (2.4, 0) {[start[1]..]};
+    \node[font=\small] (dots) at (5.3, 0) {$\cdots$};
+    \node[blk, fill=reasonBg, draw=reasonCol] (bk) at (5.9, 0) {[start[k-1]..]};
+    \draw[->, thick, BrickRed] (0.7, 0.75) -- (0.7, 0.36) node[pos=0, above, font=\scriptsize] {\texttt{index[0]}};
+    \draw[->, thick, BrickRed] (3.3, 0.75) -- (3.3, 0.36) node[pos=0, above, font=\scriptsize] {\texttt{index[1]}};
+    \draw[->, thick, BrickRed] (6.8, 0.75) -- (6.8, 0.36) node[pos=0, above, font=\scriptsize] {\texttt{index[k-1]}};
+\end{tikzpicture}
+\end{center}
+
+\textbf{2. Relazione di ricorrenza:}
+Posto $n = \texttt{start[k]} - \texttt{start[0]}$, la fusione in \texttt{mergeK} produce $n$ elementi effettuando fino a $k$ confronti per ciascuno (costo $\Theta(nk)$ per $n \ge 1$, e $\Theta(k)$ per $n = 0$), mentre \texttt{mergeSortK} effettua $k$ chiamate ricorsive su dimensione $n/k$. Per $k \ge 2$ intero costante e $n = k^h$ ($h \ge 0$):
+$$
+T(n) = \begin{cases}
+k\,T(n/k) + \Theta(nk) & n > 1, \\
+\Theta(1) & n = 1.
+\end{cases}
+$$
+\end{solutionbox}
+
+\begin{theorybox}
+Questa variante \`e la generalizzazione a $k$ vie (\emph{k-way merge sort}) del classico \texttt{MergeSort} binario, largamente impiegata nell'\textbf{ordinamento esterno} (su disco) per ridurre il numero di passate di lettura/scrittura. Usando una scansione lineare su $k$ puntatori il costo di \texttt{mergeK} \`e $\Theta(nk)$; impiegando invece una \textbf{coda con priorit\`a (min-heap)} di taglia $k$, la ricerca del minimo ad ogni passo scende da $O(k)$ a $O(\log k)$, riducendo il lavoro di fusione a $\Theta(n \log k)$.
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E01 - ESERCIZIO 3
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 3 --- Albero di ricorsione su \texorpdfstring{\texttt{MergeSortK}}{MergeSortK}}
+
+\begin{problembox}{E01 --- Esercizio 3: Albero di ricorsione su \texttt{MergeSortK}}
+Calcolate la complessit\`a computazionale delle seguenti funzioni, utilizzando il metodo dell'\textbf{albero di ricorsione}. Assumiamo $n = 2^h$, $n = 3^h$ e $n = k^h$, rispettivamente, con $h \ge 0$ intero e $k \ge 2$ intero costante.
+\begin{align*}
+T(n) &= \begin{cases} 2T(n/2) + 2n & n > 1, \\ 1 & n = 1, \end{cases} \qquad
+T(n) = \begin{cases} 3T(n/3) + 3n & n > 1, \\ 1 & n = 1, \end{cases} \\[6pt]
+T(n) &= \begin{cases} kT(n/k) + kn & n > 1, \\ 1 & n = 1. \end{cases}
+\end{align*}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+In tutte e tre le ricorrenze l'idea \`e identica: al livello $i$ ($0 \le i < \ell$), l'albero possiede \textbf{$k^i$ nodi} (chiamate), ciascuno su un sottoproblema di dimensione \textbf{$n / k^i$}.
+\begin{itemize}
+    \item Quanto costa una singola chiamata di dimensione $m$? Vale $k \cdot m$, quindi al livello $i$ una chiamata costa $k \cdot (n/k^i)$.
+    \item Quanto costa l'\textbf{intero livello $i$}? Moltiplichiamo numero di chiamate per costo singolo:
+    $$k^i \cdot \left(k \cdot \frac{n}{k^i}\right) = k n!$$
+    Sorpresa: il costo di \emph{ogni livello interno} \`e costante rispetto a $i$ e vale esattamente $k n$!
+    \item Quanti livelli interni ci sono prima delle foglie? La dimensione raggiunge $1$ quando $n / k^\ell = 1 \iff \ell = \log_k n$ (ci sono $\ell$ livelli interni da $0$ a $\ell - 1$, oltre al livello finale $\ell$ con $k^{\log_k n} = n$ foglie di costo $T(1) = 1$).
+\end{itemize}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{1. Caso $k = 2$: $T(n) = 2T(n/2) + 2n$ ($n = 2^h$, $\ell = \log_2 n$):}
+\begin{center}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Livello} & \textbf{Dimensione} & \textbf{Costo chiamata} & \textbf{N.\ chiamate} & \textbf{Costo livello} \\ \midrule
+$0$ & $n$ & $2 \cdot n$ & $1$ & $2n$ \\
+$1$ & $n/2$ & $2 \cdot (n/2)$ & $2$ & $2 \cdot 2 \cdot (n/2) = 2n$ \\
+$i$ & $n/2^i$ & $2 \cdot (n/2^i)$ & $2^i$ & $2 \cdot 2^i \cdot (n/2^i) = 2n$ \\
+$\ell - 1$ & $n/2^{\ell-1}$ & $2 \cdot (n/2^{\ell-1})$ & $2^{\ell-1}$ & $2 \cdot 2^{\ell-1} \cdot (n/2^{\ell-1}) = 2n$ \\
+$\ell = \log_2 n$ & $1$ & $T(1) = 1$ & $2^{\log_2 n} = n$ & $2^{\log_2 n} = n$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+$$T(n) = \left(\sum_{i=0}^{\log_2 n - 1} 2 \cdot 2^i \cdot \frac{n}{2^i}\right) + 2^{\log_2 n} = 2n\left(\sum_{i=0}^{\log_2 n - 1} 1\right) + n = 2n\log_2 n + n = \mathbf{\Theta(n \log n)}.$$
+
+\medskip
+\textbf{2. Caso $k = 3$: $T(n) = 3T(n/3) + 3n$ ($n = 3^h$, $\ell = \log_3 n$):}
+\begin{center}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Livello} & \textbf{Dimensione} & \textbf{Costo chiamata} & \textbf{N.\ chiamate} & \textbf{Costo livello} \\ \midrule
+$0$ & $n$ & $3 \cdot n$ & $1$ & $3n$ \\
+$i$ & $n/3^i$ & $3 \cdot (n/3^i)$ & $3^i$ & $3 \cdot 3^i \cdot (n/3^i) = 3n$ \\
+$\ell - 1$ & $n/3^{\ell-1}$ & $3 \cdot (n/3^{\ell-1})$ & $3^{\ell-1}$ & $3 \cdot 3^{\ell-1} \cdot (n/3^{\ell-1}) = 3n$ \\
+$\ell = \log_3 n$ & $1$ & $T(1) = 1$ & $3^{\log_3 n} = n$ & $3^{\log_3 n} = n$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+$$T(n) = \left(\sum_{i=0}^{\log_3 n - 1} 3 \cdot 3^i \cdot \frac{n}{3^i}\right) + 3^{\log_3 n} = 3n\left(\sum_{i=0}^{\log_3 n - 1} 1\right) + n = 3n\log_3 n + n = \mathbf{\Theta(n \log n)}.$$
+
+\medskip
+\textbf{3. Caso generale $k \ge 2$ costante: $T(n) = kT(n/k) + kn$ ($n = k^h$, $\ell = \log_k n$):}
+\begin{center}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Livello} & \textbf{Dimensione} & \textbf{Costo chiamata} & \textbf{N.\ chiamate} & \textbf{Costo livello} \\ \midrule
+$0$ & $n$ & $k \cdot n$ & $1$ & $kn$ \\
+$1$ & $n/k$ & $k \cdot (n/k)$ & $k$ & $k \cdot k \cdot (n/k) = kn$ \\
+$i$ & $n/k^i$ & $k \cdot (n/k^i)$ & $k^i$ & $k \cdot k^i \cdot (n/k^i) = kn$ \\
+$\ell - 1$ & $n/k^{\ell-1}$ & $k \cdot (n/k^{\ell-1})$ & $k^{\ell-1}$ & $kn$ \\
+$\ell = \log_k n$ & $1$ & $T(1) = 1$ & $k^{\log_k n} = n$ & $n$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+$$T(n) = \left(\sum_{i=0}^{\log_k n - 1} k \cdot k^i \cdot \frac{n}{k^i}\right) + k^{\log_k n} = kn\left(\sum_{i=0}^{\log_k n - 1} 1\right) + n = kn\log_k n + n = \mathbf{\Theta(n \log n)}$$
+(poich\'e $k$ \`e costante, $\log_k n = \frac{\log_2 n}{\log_2 k} = \Theta(\log n)$).
+\end{solutionbox}
+
+\begin{theorybox}
+Pur mantenendo tutte lo stesso ordine asintotico $\Theta(n\log n)$ quando $k$ \`e costante, il confronto tra le costanti moltiplicative esatte \`e istruttivo:
+$$kn\log_k n = \frac{k}{\log_2 k}\,n\log_2 n.$$
+Per $k=2$ il fattore vale $2$; per $k=3$ vale $3/\log_2 3 \approx 1.89$ (leggermente migliore in teoria con ricerca lineare, perch\'e $3/\ln 3$ \`e vicino al minimo di $x/\ln x$ in $x=e \approx 2.718$!), mentre per $k$ grandi cresce linearmente come $k/\log_2 k$ a meno che non si sostituisca il ciclo di \texttt{mergeK} con un min-heap.
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E01 - ESERCIZIO 4
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 4 --- \texorpdfstring{\texttt{Crazy}}{Crazy}}
+
+\begin{problembox}{E01 --- Esercizio 4: \texttt{Crazy}}
+Trovare un limite superiore e inferiore al costo computazionale del seguente algoritmo, dando una dimostrazione formale.
+\begin{lstlisting}[style=pseudo]
+int crazy(int n)
+    if n <= 1 then
+        return n * n
+    else
+        int b = 1
+        for i = 1 to n do
+            for j = i to n do
+                b = (b + i * j) mod 1007
+        return b + crazy(floor(n / 4)) + crazy(floor(n / 2)) + crazy(floor(n / 4))
+\end{lstlisting}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{enumerate}
+    \item \textbf{Costo locale dei due cicli annidati:} per $i=1$, il ciclo su $j$ fa $n$ passi; per $i=2$, fa $n-1$ passi; \dots; per $i=n$, fa $1$ passo. Il numero totale di iterazioni \`e $\sum_{i=1}^n (n - i + 1) = \frac{n(n+1)}{2} = \Theta(n^2)$ (che semplifichiamo in $n^2$ nell'equazione di ricorrenza).
+    \item \textbf{Chiamate ricorsive:} ci sono \textbf{due} chiamate su $\lfloor n/4 \rfloor$ e \textbf{una} su $\lfloor n/2 \rfloor$. La ricorrenza \`e:
+    $$T(n) = 2T(\lfloor n/4 \rfloor) + T(\lfloor n/2 \rfloor) + n^2 \quad (n > 1), \qquad T(n) = 1 \quad (n \le 1).$$
+    \item \textbf{Intuizione sul risultato:} controlliamo il fattore di carico rispetto a $\beta = 2$:
+    $$S(2) = \frac{2}{4^2} + \frac{1}{2^2} = \frac{2}{16} + \frac{1}{4} = \frac{1}{8} + \frac{1}{4} = \frac{3}{8} < 1!$$
+    Domina nettamente la radice: $T(n) = \Theta(n^2)$!
+    \item \textbf{Sostituzione e trappola dello zero:} il limite inferiore $\Omega(n^2)$ \`e immediato dal solo costo locale del ciclo. Per $T(n) \le c n^2$, poich\'e in $n=0$ si ha $T(0)=1 > c\cdot 0^2$, dimostriamo la disuguaglianza per \textbf{$n \ge 1$}: eseguiamo il passo induttivo per \textbf{$n \ge 4$} (dove $\lfloor n/4 \rfloor \ge 1$ e $\lfloor n/2 \rfloor \ge 2$) e controlliamo a mano i casi base \textbf{$n = 1, 2, 3$}!
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{1. Equazione di ricorrenza:}
+I due cicli annidati eseguono $\sum_{i=1}^n (n-i+1) = \frac{n(n+1)}{2} = \Theta(n^2)$ operazioni elementari in tempo costante ciascuna. Usando il costo locale semplificato $n^2$ (dello stesso ordine asintotico), la ricorrenza \`e:
+$$
+T(n) = \begin{cases}
+2T(\lfloor n/4 \rfloor) + T(\lfloor n/2 \rfloor) + n^2 & n > 1, \\
+1 & n \le 1.
+\end{cases}
+$$
+
+\textbf{2. Limite inferiore: $T(n) = \Omega(n^2)$} \\
+Per ogni $n > 1$, le chiamate ricorsive hanno costo positivo ($\ge 1$), dunque il solo lavoro non ricorsivo garantisce:
+$$T(n) \ge n^2 \implies \mathbf{T(n) = \Omega(n^2)}$$
+(scegliendo $d = 1$ e soglia $m = 1$, poich\'e anche $T(1) = 1 \ge 1^2$).
+
+\medskip
+\textbf{3. Limite superiore: $T(n) = O(n^2)$} \\
+Dimostriamo per induzione che esiste una costante $c > 0$ tale che $T(n) \le c n^2$ per ogni $n \ge 1$.
+\begin{itemize}
+    \item \textbf{Casi base ($n = 1, 2, 3$):} per $n = 0$ l'ipotesi sarebbe falsa ($T(0) = 1 > c \cdot 0^2$); verifichiamo quindi esplicitamente i valori $n = 1, 2, 3$ (poich\'e per $n \ge 4$ gli argomenti ricorsivi saranno tutti $\ge 1$):
+    \begin{align*}
+    T(1) &= 1 \le c \cdot 1^2 && \iff c \ge 1, \\
+    T(2) &= 2T(0) + T(1) + 2^2 = 2(1) + 1 + 4 = 7 \le 4c && \iff c \ge \frac{7}{4}, \\
+    T(3) &= 2T(0) + T(1) + 3^2 = 2(1) + 1 + 9 = 12 \le 9c && \iff c \ge \frac{12}{9} = \frac{4}{3}.
+    \end{align*}
+    La scelta $c \ge 7/4$ soddisfa tutti e tre i casi base.
+    \item \textbf{Passo induttivo ($n \ge 4$):} fissato $n \ge 4$, entrambi gli argomenti ricorsivi soddisfano $1 \le \lfloor n/4 \rfloor < n$ e $1 \le \lfloor n/2 \rfloor < n$, quindi possiamo applicare l'ipotesi induttiva $T(k) \le c k^2$ per $1 \le k < n$:
+    \begin{align*}
+    T(n) &= 2T(\lfloor n/4 \rfloor) + T(\lfloor n/2 \rfloor) + n^2 \\
+         &\le 2c\lfloor n/4 \rfloor^2 + c\lfloor n/2 \rfloor^2 + n^2 \\
+         &\le 2c\left(\frac{n}{4}\right)^2 + c\left(\frac{n}{2}\right)^2 + n^2 \\
+         &= \frac{2}{16}c n^2 + \frac{1}{4}c n^2 + n^2 = \left(\frac{3}{8}c + 1\right)n^2.
+    \end{align*}
+    Imponiamo $\left(\frac{3}{8}c + 1\right)n^2 \le c n^2$:
+    $$\frac{5}{8}c \ge 1 \iff \mathbf{c \ge \frac{8}{5}}.$$
+    \item \textbf{Conclusione:} poich\'e $\frac{7}{4} = 1.75 > \frac{8}{5} = 1.6$, scegliendo $c = \frac{7}{4}$ (o $c = 2$) e $m = 1$, la disuguaglianza $T(n) \le c n^2$ vale per tutti gli $n \ge 1$, provando \textbf{$T(n) = O(n^2)$}.
+\end{itemize}
+
+\textbf{Risultato finale:} $T(n) = O(n^2)$ e $T(n) = \Omega(n^2) \implies \mathbf{T(n) = \Theta(n^2)}$.
+\end{solutionbox}
+
+\begin{theorybox}
+L'esercizio mostra due passaggi essenziali dell'analisi di un programma: (1) ricondurre il costo dei cicli interni alla forma polinomiale pura ($\frac{n(n+1)}{2} \mapsto \Theta(n^2)$), e (2) separare con precisione i casi piccoli in cui la funzione $\lfloor n/b \rfloor$ tocca $0$ dalla regione $n \ge b_{\max}$ in cui tutte le chiamate restano nel dominio $k \ge 1$ dell'ipotesi induttiva.
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E01 - ESERCIZIO 5
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 5 --- Algoritmo di selezione deterministico}
+
+\begin{problembox}{E01 --- Esercizio 5: Analisi -- Algoritmo di selezione deterministico}
+Si consideri la seguente equazione di ricorrenza:
+$$
+T(n) = \begin{cases}
+T(\lfloor n/5 \rfloor) + T(\lfloor 7n/10 \rfloor) + \frac{11}{5}n & n > 1, \\
+1 & n \le 1.
+\end{cases}
+$$
+Individuare limiti inferiori e superiori tramite il \textbf{metodo di sostituzione}.
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{enumerate}
+    \item \textbf{Intuizione (fattore di carico):} sommiamo le frazioni delle due chiamate ricorsive per $\beta = 1$:
+    $$S(1) = \frac{1}{5} + \frac{7}{10} = \frac{2 + 7}{10} = \frac{9}{10} < 1!$$
+    Poich\'e $\frac{9}{10} < 1$, la somma delle dimensioni dei sottoproblemi si riduce di almeno il $10\%$ ad ogni livello: domina la radice, quindi l'ipotesi \`e \textbf{$T(n) = \Theta(n)$}!
+    \item \textbf{Limite inferiore ($\Omega(n)$):} \`e quasi gratuito: per $n > 1$ le chiamate ricorsive valgono almeno $1 > 0$, quindi $T(n) > \frac{11}{5}n$ (e per $n=1$ vale $T(1) = 1 \ge 1 \cdot n$).
+    \item \textbf{Limite superiore ($O(n)$) e soglia $n \ge 5$:} proviamo $T(n) \le c n$ per ogni $n \ge 1$. Anche qui $T(0) = 1 > c \cdot 0$, quindi dobbiamo evitare che $\lfloor n/5 \rfloor$ valga $0$ nel passo induttivo! A partire da quale $n$ si ha $\lfloor n/5 \rfloor \ge 1$? Da \textbf{$n \ge 5$}! Dobbiamo quindi calcolare esplicitamente i casi base \textbf{$n = 1, 2, 3, 4$} per assicurarci che la costante $c$ ricavata dal passo induttivo ($c \ge 22$) soddisfi anche tutti i casi base!
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+Dimostriamo $T(n) = \Theta(n)$ mediante metodo di sostituzione.
+
+\medskip
+\textbf{1. Limite inferiore: $T(n) = \Omega(n)$} \\
+Poich\'e $T(k) \ge 1 > 0$ per ogni $k \ge 0$, per $n > 1$ vale immediatamente:
+$$T(n) = T(\lfloor n/5 \rfloor) + T(\lfloor 7n/10 \rfloor) + \frac{11}{5}n > \frac{11}{5}n \ge n,$$
+e per $n = 1$ vale $T(1) = 1 \ge 1 \cdot 1$. Con $d = 1$ e $m = 1$ otteniamo $T(n) \ge n$ per ogni $n \ge 1$, dunque \textbf{$T(n) = \Omega(n)$}.
+
+\medskip
+\textbf{2. Limite superiore: $T(n) = O(n)$} \\
+Dimostriamo per induzione che esiste $c > 0$ tale che $T(n) \le c n$ per ogni $n \ge 1$.
+
+\begin{itemize}
+    \item \textbf{Casi base ($n = 1, 2, 3, 4$):} poich\'e in $n = 0$ la disuguaglianza $1 \le c \cdot 0$ \`e falsa, verifichiamo separatamente tutti gli $n$ per cui almeno una chiamata ricorsiva scende a $0$ (ovvero $1 \le n \le 4$):
+    \begin{align*}
+    T(1) &= 1 \le c \cdot 1 && \iff c \ge 1, \\
+    T(2) &= \frac{22}{5} + T(0) + T(1) = \frac{22}{5} + 1 + 1 = \frac{32}{5} \le 2c && \iff c \ge \frac{32}{10} = 3.2, \\
+    T(3) &= \frac{33}{5} + T(0) + T(2) = \frac{33}{5} + 1 + \frac{32}{5} = \frac{70}{5} = 14 \le 3c && \iff c \ge \frac{14}{3} \approx 4.67, \\
+    T(4) &= \frac{44}{5} + T(0) + T(2) = \frac{44}{5} + 1 + \frac{32}{5} = \frac{81}{5} \le 4c && \iff c \ge \frac{81}{20} = 4.05.
+    \end{align*}
+    Tutti i casi base risultano soddisfatti per qualsiasi $c \ge \frac{14}{3}$.
+    \item \textbf{Passo induttivo ($n \ge 5$):} fissato $n \ge 5$, entrambi gli argomenti ricorsivi soddisfano $\lfloor n/5 \rfloor \ge 1$ e $\lfloor 7n/10 \rfloor \ge 3 \ge 1$ (e sono strettamente minori di $n$), quindi possiamo applicare l'ipotesi induttiva $T(j) \le c j$ per ogni $1 \le j < n$:
+    \begin{align*}
+    T(n) &= T(\lfloor n/5 \rfloor) + T(\lfloor 7n/10 \rfloor) + \frac{11}{5}n \\
+         &\le c\lfloor n/5 \rfloor + c\lfloor 7n/10 \rfloor + \frac{11}{5}n \\
+         &\le \frac{1}{5}cn + \frac{7}{10}cn + \frac{11}{5}n \\
+         &= \frac{9}{10}cn + \frac{22}{10}n.
+    \end{align*}
+    Imponiamo $\frac{9}{10}cn + \frac{22}{10}n \le cn$:
+    $$\frac{1}{10}cn \ge \frac{22}{10}n \iff \mathbf{c \ge 22}.$$
+    \item \textbf{Conclusione:} scegliendo $c = 22$ (che soddisfa ampiamente anche tutti i vincoli dei casi base, essendo $22 \ge \frac{14}{3}$) e $m = 1$, si ha $T(n) \le 22n$ per ogni $n \ge 1$, ovvero \textbf{$T(n) = O(n)$}.
+\end{itemize}
+
+\textbf{Risultato finale:} $T(n) = O(n)$ e $T(n) = \Omega(n) \implies \mathbf{T(n) = \Theta(n)}$.
+\end{solutionbox}
+
+\begin{theorybox}
+Questa ricorrenza \`e la celebre equazione dell'\textbf{algoritmo di selezione deterministica nel caso pessimo} (\emph{Median of Medians} di Blum, Floyd, Pratt, Rivest e Tarjan, 1973), che individua il $k$-esimo elemento pi\`u piccolo di un array non ordinato (e in particolare la mediana) in tempo \textbf{lineare garantito $\Theta(n)$} anche nel caso peggiore: partizionando in gruppi di $5$, il perno elimina almeno $\frac{3}{10}n$ elementi, lasciando al pi\`u $\frac{7}{10}n$ elementi nella chiamata principale e $\frac{1}{5}n$ nel calcolo ricorsivo della mediana delle mediane ($\frac{1}{5} + \frac{7}{10} = \frac{9}{10} < 1$).
+\end{theorybox}
+
+\clearpage
+
+% ==============================================================================
+% BLOCCO 2: ESERCITAZIONE E02
+% ==============================================================================
+\section{Blocco 2 --- Esercitazione E02: SortinoSort e Ricorrenze}
+\label{sec:e02}
+
+\subsection{Strumenti operativi prima dell'esercitazione}
+
+Per affrontare questo blocco devi padroneggiare tre passaggi: (1) tradurre uno pseudocodice ricorsivo in un'equazione di ricorrenza; (2) intuire l'ordine asintotico corretto (con albero di ricorsione o regola del fattore di carico); (3) dimostrarlo rigorosamente con il \textbf{metodo della sostituzione} (induzione) o con il \textbf{Master Theorem}.
+
+\begin{toolbox}{1. Da pseudocodice a equazione di ricorrenza}
+Quando leggi una procedura ricorsiva su un intervallo di lunghezza $n = j - i + 1$:
+\begin{enumerate}
+    \item \textbf{Caso base:} individua quando si ferma la ricorsione (es.\ $n \le k_0$) e quanto costa (spesso $\Theta(1)$, anche se esegue un piccolo ciclo su taglia costante).
+    \item \textbf{Chiamate ricorsive:} conta quante chiamate vengono effettuate ($a$) e che frazione dell'input ciascuna riceve (es.\ $n/2$, $2n/3$, oppure $n-1$).
+    \item \textbf{Lavoro locale:} somma il costo delle istruzioni eseguite \emph{fuori} dalle chiamate ricorsive (cicli, confronti, partizionamenti, somme).
+\end{enumerate}
+\end{toolbox}
+
+\begin{toolbox}{2. Intuire il risultato: Master Theorem e Ricorrenze Multi-termine}
+\textbf{A. Master Theorem (forma base):} per $T(n) = a T(n/b) + c n^\beta$, sia $\alpha = \log_b a = \frac{\ln a}{\ln b}$:
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Condizione} & \textbf{Chi domina nell'albero} & \textbf{Soluzione asintotica} \\
+\midrule
+$\alpha > \beta$ & Dominano le \textbf{foglie} & $T(n) = \Theta(n^\alpha) = \Theta(n^{\log_b a})$ \\
+$\alpha = \beta$ & Costo \textbf{uniforme} su tutti i livelli & $T(n) = \Theta(n^\alpha \log n) = \Theta(n^\beta \log n)$ \\
+$\alpha < \beta$ & Domina la \textbf{radice} & $T(n) = \Theta(n^\beta)$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{B. Regola pratica per ricorrenze asimmetriche / multi-termine:}
+Data una ricorrenza del tipo
+$$T(n) = \sum_{j=1}^{k} a_j T(\lfloor n / b_j \rfloor) + \Theta(n^\beta),$$
+calcola il \textbf{fattore di carico al livello 1} rispetto all'esponente $\beta$ del termine non ricorsivo:
+$$S(\beta) = \sum_{j=1}^{k} \frac{a_j}{b_j^\beta}.$$
+\begin{itemize}
+    \item Se \textbf{$S(\beta) < 1$}: ad ogni livello il lavoro diminuisce geometricamente $\implies$ \textbf{domina la radice} $\implies T(n) = \Theta(n^\beta)$.
+    \item Se \textbf{$S(\beta) = 1$}: ogni livello contribuisce in modo bilanciato $\implies T(n) = \Theta(n^\beta \log n)$ (se le profondit\`a dei rami sono paragonabili, cio\`e $\Theta(\log n)$).
+    \item Se \textbf{$S(\beta) > 1$}: il costo esplode verso le foglie $\implies$ cerchi l'esponente critico $p > \beta$ tale che $\sum \frac{a_j}{b_j^p} = 1$, ottenendo $T(n) = \Theta(n^p)$.
+\end{itemize}
+\end{toolbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{img/02f_tree_4t.png}
+    \caption{Visualizzazione a livelli di una ricorrenza: al livello $i$ si sommano i contributi di tutti i sottoproblemi generati.}
+\end{figure}
+
+\begin{toolbox}{3. Ricetta per il Metodo della Sostituzione (Induzione)}
+\begin{enumerate}
+    \item \textbf{Dichiara l'ipotesi:} per $O(g(n))$ vuoi $T(n) \le c\,g(n)$ $\forall n \ge m$; per $\Omega(g(n))$ vuoi $T(n) \ge d\,g(n)$ $\forall n \ge m$.
+    \item \textbf{Esegui il passo induttivo:} sostituisci l'ipotesi nei termini ricorsivi (usando $\lfloor n/b \rfloor \le n/b$ per $O$, e $\lfloor n/b \rfloor \ge \frac{n}{b} - 1$ oppure $\ge \frac{n-b+1}{b}$ per $\Omega$) e isola i vincoli su $c$ (o $d$). \textbf{Regola d'oro:} $c$ e $d$ devono essere \emph{costanti indipendenti da $n$}!
+    \item \textbf{Attenzione ai termini $0$ con il \texttt{floor}:} se per $n=2$ compare $T(\lfloor 2/4 \rfloor) = T(0) = 1$, l'ipotesi $T(0) \le c \cdot 0 = 0$ \`e falsa! \textbf{Soluzione:} applica il passo induttivo solo da una soglia $n \ge n_0$ abbastanza grande da far cadere tutte le chiamate in $k \ge 1$ (es.\ $n \ge 8$ se c'\`e $\lfloor n/8 \rfloor$), e verifica a mano i casi $1 \le n < n_0$.
+    \item \textbf{Attenzione a $g(1) = 0$ (come $n\log n$):} se la funzione di stima vale $0$ in $n=1$, sposta la soglia base dell'induzione a $m = 2$ (verificando $T(2), T(3), \dots$ necessari).
+    \item \textbf{Rafforzamento dell'ipotesi:} se ti avanza un termine additivo fastidioso (es.\ $cn + 1 \not\le cn$), sottrai una costante o un termine di ordine inferiore nell'ipotesi: prova $T(k) \le c k - b$!
+\end{enumerate}
+\end{toolbox}
+
+\begin{genexample}{1. Analisi asimmetrica $T(n) = T(\lfloor n/3 \rfloor) + T(\lfloor 2n/3 \rfloor) + n$}
+\textbf{Obiettivo:} intuire l'ordine asintotico e provare $T(n) = O(n \log n)$ per sostituzione ($T(n)=1$ per $n \le 1$).
+
+\begin{center}
+\begin{tikzpicture}[
+    level distance=1.0cm,
+    level 1/.style={sibling distance=5.2cm},
+    level 2/.style={sibling distance=2.5cm},
+    every node/.style={draw=exCol!80, fill=white, rounded corners=2pt, font=\footnotesize, inner sep=3pt}
+]
+\node {$n$}
+    child { node {$n/3$}
+        child { node {$n/9$} }
+        child { node {$2n/9$} }
+    }
+    child { node {$2n/3$}
+        child { node {$2n/9$} }
+        child { node {$4n/9$} }
+    };
+\node[draw=none, fill=none, right=3.8cm] at (0,0) {\textcolor{exCol}{\textbf{Livello 0:}} $n$};
+\node[draw=none, fill=none, right=3.8cm] at (0,-1.0) {\textcolor{exCol}{\textbf{Livello 1:}} $\frac{1}{3}n + \frac{2}{3}n = n$};
+\node[draw=none, fill=none, right=3.8cm] at (0,-2.0) {\textcolor{exCol}{\textbf{Livello 2:}} $\frac{1+2+2+4}{9}n = n$};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Intuizione:} $S(1) = \frac{1}{3} + \frac{2}{3} = 1$, quindi ogni livello costa al pi\`u $n$. Il ramo pi\`u lungo scende moltiplicando per $2/3$ e tocca $1$ dopo $\log_{3/2} n = \Theta(\log n)$ livelli $\implies$ ipotesi $T(n) \le c n \log_2 n$.
+    \item \textbf{Passo induttivo ($n \ge 3$, cosi' $\lfloor n/3 \rfloor \ge 1$):} ricordando che $\log_2(1/3) \approx -1.585$ e $\log_2(2/3) \approx -0.585$:
+    \begin{align*}
+    T(n) &\le c \frac{n}{3} \log_2\!\left(\frac{n}{3}\right) + c \frac{2n}{3} \log_2\!\left(\frac{2n}{3}\right) + n \\
+         &= c n \log_2 n - c n \left(\frac{1}{3}\log_2 3 + \frac{2}{3}\log_2\frac{3}{2}\right) + n \\
+         &\approx c n \log_2 n - 0.918\,c n + n \le c n \log_2 n \iff c \ge \frac{1}{0.918} \approx 1.09.
+    \end{align*}
+    \item \textbf{Base:} per $n=2$, $T(2) = 2T(0) + 2 = 4$ (attenzione: $T(0)=1$, qui serve $2 \le 2c\log_2 2 \implies c \ge 2$ per includere $n=2$ e usare $m=2$). Con $c = 2$ e $m = 2$, la disuguaglianza regge!
+\end{itemize}
+\end{genexample}
+
+\begin{genexample}{2. Rafforzamento dell'ipotesi e sommatoria di logaritmi}
+\begin{itemize}
+    \item \textbf{Caso A (Rafforzamento):} $T(n) = 2T(\lfloor n/2 \rfloor) + 5$ ($n > 1$), $T(1) = 1$. Provo $T(k) \le c k - b$ con $b > 0$:
+    $$T(n) \le 2(c\lfloor n/2 \rfloor - b) + 5 \le cn - 2b + 5 \stackrel{?}{\le} cn - b \iff b \ge 5.$$
+    Dal caso base $T(1) = 1 \le c - b \implies c \ge b + 1 = 6$. Con $b = 5, c = 6$ si prova subito $T(n) = O(n)$!
+    \item \textbf{Caso B (Somme logaritmiche):} per stimare $\sum_{k=2}^n \log_2 k$ dall'alto basta maggiorare ogni termine con $\log_2 n$: si ottiene $(n-1)\log_2 n = O(n\log n)$. Per stimarla dal basso, si buttano i primi $\lfloor n/2 \rfloor$ termini e si minorano i restanti $\lceil n/2 \rceil$ con $\log_2(n/2)$:
+    $$\sum_{k=2}^n \log_2 k \ge \sum_{k=\lceil n/2 \rceil}^{n} \log_2 k \ge \frac{n}{2} \log_2\!\left(\frac{n}{2}\right) = \frac{n}{2}(\log_2 n - 1) = \Omega(n \log n).$$
+\end{itemize}
+\end{genexample}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E02 - ESERCIZIO 1
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 1 --- SortinoSort}
+
+\begin{problembox}{E02 --- Esercizio 1: SortinoSort}
+Il professor Sortino ha inventato un algoritmo di ordinamento che divide il vettore in tre parti di dimensione circa $n/3$, ordinando ricorsivamente i primi due terzi, poi i secondi due terzi, e infine nuovamente i primi due terzi:
+\begin{lstlisting}[style=pseudo]
+SortinoSort(int[] A, int i, int j)
+    if j - i + 1 <= 6 then
+        InsertionSort(A, i, j)
+    else
+        int s = ceil((j - i + 1) / 3)
+        SortinoSort(A, i, i + 2*s - 1)
+        SortinoSort(A, i + s, j)
+        SortinoSort(A, i, i + 2*s - 1)
+\end{lstlisting}
+\begin{enumerate}
+    \item Qual \`e la complessit\`a di questo algoritmo? Il Prof.\ Sortino finir\`a nella prossima edizione del libro di testo?
+    \item \emph{(Difficile, Opzionale)} Dimostrare per induzione che questo algoritmo \`e corretto (assumendo per comodit\`a tutti i valori distinti).
+\end{enumerate}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{enumerate}
+    \item \textbf{Sulla complessit\`a:} guardiamo il caso base $n = j - i + 1 \le 6$: esegue \texttt{InsertionSort} su al massimo $6$ elementi, dunque richiede un numero costante $\Theta(1)$ di operazioni. Nel ramo \texttt{else}, con $n \ge 7$, viene calcolato $s = \lceil n/3 \rceil$ (ad esempio per $n=7$, $s=3$, quindi $2s = 6 < 7$: le chiamate ricorsive hanno dimensione strettamente inferiore a $n$, garantendo la terminazione). Quante chiamate ricorsive fa? \textbf{Tre!} E su che dimensione? Circa $\frac{2}{3}n$ ciascuna (la prima e la terza hanno esattamente lunghezza $2s \approx \frac{2}{3}n$; la seconda ha lunghezza $n - s \approx \frac{2}{3}n$). Il lavoro locale fuori dalla ricorsione \`e un semplice calcolo aritmetico $\Theta(1)$. Dunque la ricorrenza \`e $T(n) = 3T(2n/3) + \Theta(1)$: applicando il Master Theorem vedremo subito se batte $\Theta(n^2)$ o $\Theta(n\log n)$!
+    \item \textbf{Sulla correttezza:} immaginiamo di dividere l'array in tre terzi: $B_1$ (primo terzo), $B_2$ (terzo centrale), $B_3$ (ultimo terzo), di dimensioni circa $s, s, n-2s$ (notando che $n - 2s \le s$ perch\'e $s = \lceil n/3 \rceil \implies 3s \ge n$). Perch\'e tre passate?
+    \begin{itemize}
+        \item La 1\textsuperscript{a} passata ($B_1 \cup B_2$) spinge gli elementi pi\`u grandi tra i primi due terzi dentro $B_2$.
+        \item La 2\textsuperscript{a} passata ($B_2 \cup B_3$) prende gli elementi di $B_2$ e $B_3$ e spinge i pi\`u grandi in assoluto dentro $B_3$! Perch\'e siamo sicuri che nessun elemento appartenente ai $|B_3|$ pi\`u grandi dell'intero array sia rimasto intrappolato in $B_1$? Perch\'e dopo la 1\textsuperscript{a} passata $B_1 \cup B_2$ era ordinato, e poich\'e $|B_2| = s \ge |B_3|$, gli elementi in $B_1$ sono tutti minori di almeno $s \ge |B_3|$ elementi che stanno in $B_2$: nessuno in $B_1$ pu\`o quindi rientrare tra i $|B_3|$ massimi globali!
+        \item A quel punto $B_3$ contiene gi\`a i $|B_3|$ elementi pi\`u grandi ordinati. Resta solo da sistemare $B_1 \cup B_2$, cosa che fa la 3\textsuperscript{a} passata!
+    \end{itemize}
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{1. Analisi della complessit\`a:}
+Sia $n = j - i + 1$ la dimensione del sottovettore.
+\begin{itemize}
+    \item Per $n \le 6$, \texttt{InsertionSort} esegue al pi\`u $\frac{6 \cdot 5}{2} = 15$ confronti, quindi $T(n) = \Theta(1)$.
+    \item Per $n \ge 7$, si ha $s = \lceil n/3 \rceil$, per cui $2s \le 2\left(\frac{n+2}{3}\right) < n$ e $n - s \le \frac{2}{3}n$: le tre chiamate ricorsive operano su sottoproblemi di dimensione $\approx \frac{2}{3}n$, con costo non ricorsivo $\Theta(1)$:
+    $$T(n) = 3 T\!\left(\frac{2}{3}n\right) + \Theta(1).$$
+\end{itemize}
+Applichiamo il \textbf{Master Theorem} con $a = 3$, $b = \frac{3}{2}$ e $\beta = 0$:
+$$\alpha = \log_{3/2} 3 = \frac{\ln 3}{\ln(3/2)} \approx \frac{1.0986}{0.4055} \approx 2.7095 > 0 = \beta.$$
+Ricadiamo nel \textbf{Caso 1} (dominano le foglie):
+$$T(n) = \Theta\!\left(n^{\log_{3/2} 3}\right) \approx \Theta(n^{2.71}).$$
+\textbf{Risposta alla domanda ironica:} No, il Prof.\ Sortino non finir\`a nei libri di testo come algoritmo efficiente (se non come esempio umoristico, noto in letteratura come \textbf{Stooge Sort}): $\Theta(n^{2.71})$ \`e asintoticamente peggiore persino di \texttt{InsertionSort} e \texttt{SelectionSort} ($\Theta(n^2)$) e enormemente pi\`u lento di \texttt{MergeSort} ($\Theta(n\log n)$).
+
+\medskip
+\textbf{2. Dimostrazione di correttezza (per induzione forte su $n = j - i + 1$):}
+\begin{itemize}
+    \item \textbf{Caso base ($n \le 6$):} viene invocato \texttt{InsertionSort(A, i, j)}, la cui correttezza \`e gi\`a dimostrata.
+    \item \textbf{Ipotesi induttiva:} supponiamo che \texttt{SortinoSort} ordini correttamente qualsiasi sottovettore di lunghezza $n' < n$ (con $n \ge 7$).
+    \item \textbf{Passo induttivo ($n \ge 7$):} partizioniamo $A[i \dots j]$ in tre blocchi contigui:
+    $$B_1 = A[i \dots i+s-1], \qquad B_2 = A[i+s \dots i+2s-1], \qquad B_3 = A[i+2s \dots j].$$
+    Le loro cardinalit\`a sono $|B_1| = s$, $|B_2| = s$ e $|B_3| = n - 2s$. Poich\'e $s = \lceil n/3 \rceil \ge n/3$, vale $3s \ge n$, quindi $|B_3| = n - 2s \le s = |B_2|$.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, every node/.style={transform shape}]
+    \draw[thick, fill=probBg] (0,0) rectangle (3.5,0.8) node[midway] {\small $B_1$ ($s$)};
+    \draw[thick, fill=toolBg] (3.5,0) rectangle (7.0,0.8) node[midway] {\small $B_2$ ($s$)};
+    \draw[thick, fill=reasonBg] (7.0,0) rectangle (10.2,0.8) node[midway] {\small $B_3$ ($n-2s \le s$)};
+    \draw[thick, probCol, <->] (0,1.15) -- (7.0,1.15) node[midway, above] {\footnotesize 1\textsuperscript{a} e 3\textsuperscript{a} chiamata ($2s$)};
+    \draw[thick, reasonCol, <->] (3.5,-0.35) -- (10.2,-0.35) node[midway, below] {\footnotesize 2\textsuperscript{a} chiamata ($n-s$)};
+\end{tikzpicture}
+\end{center}
+
+Sia $M$ l'insieme dei $|B_3| = n - 2s$ elementi pi\`u grandi dell'intero intervallo $A[i \dots j]$.
+\begin{enumerate}
+    \item \emph{Dopo la 1\textsuperscript{a} chiamata (\texttt{SortinoSort(A, i, i+2s-1)}):} per ipotesi induttiva ($2s < n$), $B_1 \cup B_2$ \`e ordinato. Poich\'e $|B_2| = s \ge |M|$, ogni elemento rimasto in $B_1$ ha almeno $s \ge |M|$ elementi in $B_2$ maggiori di lui: quindi \textbf{nessun elemento di $M$ si trova in $B_1$} (tutti gli elementi di $M$ giacciono ora in $B_2 \cup B_3$).
+    \item \emph{Dopo la 2\textsuperscript{a} chiamata (\texttt{SortinoSort(A, i+s, j)}):} per ipotesi induttiva ($n - s < n$), $B_2 \cup B_3$ viene ordinato. Poich\'e tutti gli elementi di $M$ erano in $B_2 \cup B_3$ e sono i $|B_3|$ massimi globali, essi si posizionano esattamente in $B_3$, in ordine crescente!
+    \item \emph{Dopo la 3\textsuperscript{a} chiamata (\texttt{SortinoSort(A, i, i+2s-1)}):} per ipotesi induttiva, $B_1 \cup B_2$ viene ordinato, mentre $B_3$ non viene toccato. Poich\'e tutti gli elementi in $B_1 \cup B_2$ sono minori di quelli in $B_3$ (che sono gi\`a ordinati), l'intero vettore $A[i \dots j]$ risulta ordinato.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{theorybox}
+Questo esercizio illustra due concetti cardine del \textbf{Divide-et-Impera}:
+\begin{itemize}
+    \item \textbf{Sovrapposizione delle chiamate:} a differenza di \texttt{MergeSort} (che divide in sottoproblemi \emph{disgiunti} di taglia $n/2$ con fattore di ramificazione $2$, dando $2T(n/2)+n = \Theta(n\log n)$), sovrapporre i sottoproblemi porta a $3$ chiamate di taglia $\frac{2}{3}n$. Aumentare $a/b^\beta$ oltre $1$ fa crescere l'esponente polinomiale alle foglie ($\log_{3/2} 3 \approx 2.71$).
+    \item \textbf{Principio dell'invariante posizionale:} la correttezza di un algoritmo ricorsivo con soglia $n \le 6$ (necessaria affinch\'e $2\lceil n/3\rceil < n$: per $n=4$, $\lceil 4/3\rceil = 2$ e $2s=4=n$ andrebbe in loop infinito!) si dimostra per induzione forte tracciando la migrazione dei blocchi estremi.
+\end{itemize}
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E02 - ESERCIZIO 2
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 2 --- Ricorrenza bilanciata asimmetrica}
+
+\begin{problembox}{E02 --- Esercizio 2: Ricorrenza bilanciata asimmetrica (metodo di sostituzione)}
+Trovare un limite asintotico superiore e un limite asintotico inferiore alla seguente ricorrenza, per $n$ intero non negativo, facendo uso del metodo di sostituzione:
+$$
+T(n) = \begin{cases}
+1 & n \le 1, \\
+2T(\lfloor n/8 \rfloor) + 2T(\lfloor n/4 \rfloor) + n & n > 1.
+\end{cases}
+$$
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{enumerate}
+    \item \textbf{Intuizione preliminare (fattore di carico al livello 1):} il termine non ricorsivo \`e $n^1$ ($\beta = 1$). Calcoliamo il rapporto tra la somma delle dimensioni dei figli al livello 1 e la dimensione della radice:
+    $$S(1) = \frac{2}{8} + \frac{2}{4} = \frac{1}{4} + \frac{1}{2} = \frac{3}{4} < 1.$$
+    Poich\'e $3/4 < 1$, la somma dei costi decresce geometricamente lungo i livelli ($n + \frac{3}{4}n + \left(\frac{3}{4}\right)^2 n + \dots \le 4n$), quindi domina la radice e la complessit\`a attesa \`e \textbf{$T(n) = \Theta(n)$}!
+    \item \textbf{Attenzione alla trappola dello zero:} per $n = 2$, $\lfloor 2/8 \rfloor = 0$ e $\lfloor 2/4 \rfloor = 0$, e la ricorrenza dice $T(0) = 1$. Se scrivessimo direttamente $T(k) \le c k$ per ogni $k < n$, al passo $n=2$ avremmo $T(0) \le c \cdot 0 = 0$, che \`e falso! Come aggiriamo il problema pulitamente? Eseguiamo il passo induttivo solo per $n \ge 8$ (cos\`i $\lfloor n/8 \rfloor \ge 1$ e $\lfloor n/4 \rfloor \ge 2$, mai $0$!) e controlliamo a mano i piccoli valori $1 \le n \le 7$!
+    \item \textbf{Per il limite inferiore ($\Omega(n)$):} basta notare che ogni termine ricorsivo \`e strettamente positivo ($T(k) \ge 1 > 0$), oppure applicare comunque lo schema induttivo con $T(n) \ge d n$ verificando $d \le 1$.
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+Mostriamo che $T(n) = \Theta(n)$ provando separatamente $O(n)$ e $\Omega(n)$ mediante sostituzione.
+
+\medskip
+\textbf{1. Limite superiore: $T(n) = O(n)$} \\
+Vogliamo trovare $c > 0$ e $m \ge 1$ tali che $T(n) \le c n$ per ogni $n \ge m$.
+\begin{itemize}
+    \item \textbf{Passo induttivo (valido per $n \ge 8$):} per $n \ge 8$ si ha $\lfloor n/8 \rfloor \ge 1$ e $\lfloor n/4 \rfloor \ge 2$, dunque entrambe le chiamate cadono nell'intervallo $[1, n-1]$ dove vale l'ipotesi induttiva $T(k) \le c k$:
+    \begin{align*}
+    T(n) &= 2T(\lfloor n/8 \rfloor) + 2T(\lfloor n/4 \rfloor) + n \\
+         &\le 2c \lfloor n/8 \rfloor + 2c \lfloor n/4 \rfloor + n \\
+         &\le 2c \frac{n}{8} + 2c \frac{n}{4} + n = \left(\frac{3}{4}c + 1\right)n.
+    \end{align*}
+    Affinch\'e $\left(\frac{3}{4}c + 1\right)n \le c n$, occorre $\frac{1}{4}c \ge 1$, ovvero \textbf{$c \ge 4$}.
+    \item \textbf{Verifica dei casi base ($1 \le n \le 7$) con $c = 4$:} poich\'e i valori $2 \le n \le 7$ possono invocare $T(0) = 1$, li calcoliamo esplicitamente:
+    \begin{center}
+    \small
+    \begin{tabular}{@{}cccccccc@{}}
+    \toprule
+    $n$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ \\ \midrule
+    $T(n)$ & $1$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ \\
+    $4n$ & $4$ & $8$ & $12$ & $16$ & $20$ & $24$ & $28$ \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    In tutti i casi $1 \le n \le 7$ vale $T(n) \le 4n$.
+    \item \textbf{Conclusione per $O$:} con $c = 4$ e $m = 1$ vale $T(n) \le 4n$ per ogni $n \ge 1$, dunque \textbf{$T(n) = O(n)$}.
+\end{itemize}
+
+\medskip
+\textbf{2. Limite inferiore: $T(n) = \Omega(n)$} \\
+Vogliamo trovare $d > 0$ e $m \ge 1$ tali che $T(n) \ge d n$ per ogni $n \ge m$.
+\begin{itemize}
+    \item \textbf{Caso base ($n = 1$):} $T(1) = 1 \ge d \cdot 1 \iff d \le 1$. (Inoltre $T(0) = 1 \ge 0$ vale banalmente per ogni $d$.)
+    \item \textbf{Passo induttivo ($n > 1$):} assumendo $T(k) \ge d k$ per $0 \le k < n$, ricordando che $\lfloor x \rfloor > x - 1$:
+    $$T(n) = 2T(\lfloor n/8 \rfloor) + 2T(\lfloor n/4 \rfloor) + n \ge 2d\left(\frac{n}{8} - 1\right) + 2d\left(\frac{n}{4} - 1\right) + n = \frac{3}{4}d n - 4d + n.$$
+    (In modo ancora pi\`u diretto: poich\'e $T(k) \ge 1 > 0$ per ogni $k \ge 0$, si ha immediatamente $T(n) > n \ge d n$ per qualunque $d \le 1$, ad esempio $d = 1$ e $m = 1$.)
+    \item \textbf{Conclusione per $\Omega$:} con $d = 1$ e $m = 1$ vale $T(n) \ge n$ per ogni $n \ge 1$, dunque \textbf{$T(n) = \Omega(n)$}.
+\end{itemize}
+
+\textbf{Risultato finale:} $T(n) = O(n)$ e $T(n) = \Omega(n) \implies \mathbf{T(n) = \Theta(n)}$.
+\end{solutionbox}
+
+\begin{theorybox}
+L'esercizio mostra perch\'e \textbf{non si pu\`o applicare direttamente il Master Theorem} (che richiede un solo tipo di partizione $a T(n/b)$) ma si risolve con la \textbf{sostituzione}. In teoria generale (Teorema di Akra--Bazzi, generalizzazione del Master Theorem a termini con denominatori diversi $b_1, \dots, b_k$), l'esponente critico $p$ soddisfa $\sum_{j=1}^k a_j b_j^{-p} = 1$. Qui per $p = 1$ si ha $2\cdot 8^{-1} + 2\cdot 4^{-1} = 3/4 < 1$, dunque $p < 1$: il termine non ricorsivo $n^1$ batte strettamente il contributo delle foglie, garantendo $T(n) = \Theta(n)$.
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E02 - ESERCIZIO 3
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 3 --- Ricorrenza lineare di decremento}
+
+\begin{problembox}{E02 --- Esercizio 3: Ricorrenza lineare di decremento (metodo di sostituzione)}
+Trovare un limite asintotico superiore e un limite asintotico inferiore alla seguente ricorrenza, facendo uso del metodo di sostituzione:
+$$
+T(n) = \begin{cases}
+1 & n \le 1, \\
+T(n - 1) + \log n & n > 1.
+\end{cases}
+$$
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{enumerate}
+    \item \textbf{Srotoliamo mentalmente:} $T(n) = T(n-1) + \log n = 1 + \sum_{k=2}^n \log k = 1 + \log(n!)$. Sappiamo che per $n$ grande, $\log(n!) = \Theta(n \log n)$ (approssimazione di Stirling). Quindi l'ipotesi naturale da dimostrare per sostituzione \`e \textbf{$T(n) = \Theta(n \log n)$}!
+    \item \textbf{Insidia sul caso base $n = 1$:} in $n=1$ si ha $n \log n = 1 \cdot 0 = 0$, mentre $T(1) = 1 \not\le c \cdot 0$. Quindi per il limite superiore dobbiamo spostare la base dell'induzione a $m = 2$!
+    \item \textbf{Insidia sul limite inferiore ($\Omega$):} se usiamo la sostituzione $T(n) \ge d\,n \log n$, al passo induttivo otteniamo $d(n-1)\log(n-1) + \log n$. Attenzione: $(n-1)\log(n-1)$ \`e \emph{pi\`u piccolo} di $n \log n$! Dobbiamo stimare di quanto differiscono:
+    $$n\log n - (n-1)\log(n-1) = (n-1)\log\!\left(\frac{n}{n-1}\right) + \log n = \log\!\left[\left(1 + \frac{1}{n-1}\right)^{n-1}\right] + \log n.$$
+    Poich\'e $(1 + 1/k)^k < e < 4$, il primo logaritmo (in base $2$) vale al pi\`u $\log_2 e < 2$, che per $n \ge 4$ \`e $\le \log_2 n$. Quindi la differenza vale al pi\`u $2 \log n$: scegliendo $d = 1/2$, il termine $+\log n$ aggiunto dalla ricorrenza riesce a compensare la perdita $-d \cdot 2\log n$!
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+Dimostriamo $T(n) = \Theta(n \log n)$ (assumendo $\log = \log_2$; per basi diverse cambia solo una costante moltiplicativa).
+
+\medskip
+\textbf{1. Limite superiore: $T(n) = O(n \log n)$} \\
+Dimostriamo per induzione che esiste $c > 0$ tale che $T(n) \le c\,n \log n$ per ogni $n \ge m = 2$.
+\begin{itemize}
+    \item \textbf{Caso base ($n = 2$):} $T(2) = T(1) + \log 2 = 1 + 1 = 2 \le c \cdot 2 \log 2 = 2c \iff \mathbf{c \ge 1}$.
+    \item \textbf{Passo induttivo ($n \ge 3$):} assumiamo $T(n-1) \le c(n-1)\log(n-1)$. Poich\'e $\log(n-1) < \log n$ e $c > 0$:
+    \begin{align*}
+    T(n) &= T(n-1) + \log n \\
+         &\le c(n-1)\log(n-1) + \log n \\
+         &\le c(n-1)\log n + \log n = c\,n\log n - (c - 1)\log n.
+    \end{align*}
+    Poich\'e $\log n > 0$ per $n \ge 3$, il termine $-(c-1)\log n \le 0$ per ogni \textbf{$c \ge 1$}, da cui $T(n) \le c\,n\log n$.
+    \item \textbf{Conclusione per $O$:} scegliendo $c = 1$ e $m = 2$, si ha $T(n) = O(n \log n)$.
+\end{itemize}
+
+\medskip
+\textbf{2. Limite inferiore: $T(n) = \Omega(n \log n)$} \\
+Dimostriamo per induzione con il metodo di sostituzione che esiste $d > 0$ tale che $T(n) \ge d\,n\log n$ per ogni $n \ge m = 2$.
+\begin{itemize}
+    \item \textbf{Casi base ($n = 2, 3$):} per $n = 2$, $T(2) = 2 \ge 2d \iff d \le 1$. Per $n = 3$, $T(3) = 2 + \log 3 \ge 3d\log 3 \iff d \le \frac{2+\log 3}{3\log 3} \approx 0.75$. Entrambe valgono con \textbf{$d = 1/2$}.
+    \item \textbf{Passo induttivo ($n \ge 4$):} assumiamo $T(n-1) \ge d(n-1)\log(n-1)$. Osserviamo preliminarmente che:
+    $$n\log n - (n-1)\log(n-1) = (n-1)\log\!\left(\frac{n}{n-1}\right) + \log n = \log\!\left[\left(1 + \frac{1}{n-1}\right)^{n-1}\right] + \log n.$$
+    Poich\'e $(1 + \frac{1}{k})^k < e < 4$ per ogni $k \ge 1$, vale $\log_2\!\left[\left(1 + \frac{1}{n-1}\right)^{n-1}\right] < \log_2 4 = 2 \le \log_2 n$ (per $n \ge 4$). Pertanto:
+    $$n\log n - (n-1)\log(n-1) \le 2\log n \implies (n-1)\log(n-1) \ge n\log n - 2\log n.$$
+    Sostituendo nella ricorrenza:
+    \begin{align*}
+    T(n) &= T(n-1) + \log n \\
+         &\ge d(n-1)\log(n-1) + \log n \\
+         &\ge d\bigl(n\log n - 2\log n\bigr) + \log n = d\,n\log n + (1 - 2d)\log n.
+    \end{align*}
+    Scegliendo \textbf{$d = 1/2$}, si ha $1 - 2d = 0$, quindi $T(n) \ge \frac{1}{2}\,n\log n$.
+    \item \textbf{Conclusione per $\Omega$:} con $d = 1/2$ e $m = 2$ vale $T(n) = \Omega(n \log n)$.
+\end{itemize}
+
+\textbf{Risultato finale:} $\mathbf{T(n) = \Theta(n \log n)}$.
+\end{solutionbox}
+
+\begin{theorybox}
+Questa ricorrenza lineare a passo unitario $T(n) = T(n-1) + f(n)$ corrisponde esattamente alla somma discreta $\sum_{k=2}^n f(k)$: quando $f(n) = \log n$, si ottiene $\log(n!) = \Theta(n \log n)$ (formula di \textbf{Stirling}: $\log_2(n!) = n\log_2 n - (\log_2 e) n + \Theta(\log n)$). \`E lo stesso limite inferiore informativo dell'\textbf{ordinamento basato su confronti}: un albero di decisione con $n!$ foglie ha altezza almeno $\lceil \log_2(n!) \rceil = \Omega(n \log n)$.
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E02 - ESERCIZIO 4
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 4 --- Ricorrenza multi-termine}
+
+\begin{problembox}{E02 --- Esercizio 4: Ricorrenza multi-termine}
+Trovare i limiti superiore e inferiore pi\`u stretti possibili per la seguente equazione di ricorrenza:
+$$
+T(n) = \begin{cases}
+2T(\lfloor n/2 \rfloor) + 4T(\lfloor n/4 \rfloor) + 15T(\lfloor n/8 \rfloor) + n^2 & n > 8, \\
+1 & n \le 8.
+\end{cases}
+$$
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{enumerate}
+    \item \textbf{Controlliamo il fattore di carico al livello 1:} qui il termine non ricorsivo \`e $n^2$ ($\beta = 2$). Sostituendo i coefficienti e i denominatori elevati al quadrato:
+    $$S(2) = \frac{2}{2^2} + \frac{4}{4^2} + \frac{15}{8^2} = \frac{2}{4} + \frac{4}{16} + \frac{15}{64} = \frac{32 + 16 + 15}{64} = \frac{63}{64} < 1!$$
+    \item \textbf{Occhio al dettaglio numerico:} $63/64$ \`e vicinissimo a $1$, ma \`e \textbf{strettamente minore di $1$}! Se al posto di $15$ ci fosse stato $16$, la somma sarebbe stata $64/64 = 1$ (che avrebbe portato a $\Theta(n^2 \log n)$). Qui invece, essendo $63/64 < 1$, ogni livello dell'albero costa al pi\`u una frazione $63/64$ del precedente: la serie geometrica $\sum_{i=0}^\infty (63/64)^i = 64$ converge e \textbf{domina la radice}!
+    \item \textbf{Scegliamo la dimostrazione pi\`u pulita:} poich\'e il caso base vale per $n \le 8$, per ogni $n > 8$ abbiamo $\lfloor n/2 \rfloor \ge 4$, $\lfloor n/4 \rfloor \ge 2$ e $\lfloor n/8 \rfloor \ge 1$: nessuna chiamata ricorsiva scende mai a $0$! Quindi possiamo provare $T(n) \le c n^2$ direttamente per tutti gli $n \ge 1$!
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+Dimostriamo che $T(n) = \Theta(n^2)$.
+
+\medskip
+\textbf{1. Limite inferiore: $T(n) = \Omega(n^2)$} \\
+Per $n > 8$, poich\'e $T(k) \ge 1 > 0$ per ogni $k \ge 0$, si ha direttamente:
+$$T(n) = 2T(\lfloor n/2 \rfloor) + 4T(\lfloor n/4 \rfloor) + 15T(\lfloor n/8 \rfloor) + n^2 > n^2.$$
+Anche per $1 \le n \le 8$ vale $T(n) = 1 \ge \frac{1}{64} n^2$. Scegliendo dunque $d = \frac{1}{64}$ (oppure $d = 1$ con soglia $m = 9$) si ha $T(n) \ge d\,n^2$ per ogni $n \ge 1$, dunque \textbf{$T(n) = \Omega(n^2)$}.
+
+\medskip
+\textbf{2. Limite superiore: $T(n) = O(n^2)$} \\
+Dimostriamo per induzione che $T(n) \le c\,n^2$ per ogni $n \ge 1$, per una opportuna costante $c > 0$.
+\begin{itemize}
+    \item \textbf{Casi base ($1 \le n \le 8$):} si ha $T(n) = 1 \le c\,n^2$, vera per ogni $n \in \{1, \dots, 8\}$ purch\'e \textbf{$c \ge 1$}.
+    \item \textbf{Passo induttivo ($n > 8$):} poich\'e $n \ge 9$, valgono $\lfloor n/2 \rfloor \ge 4 \ge 1$, $\lfloor n/4 \rfloor \ge 2 \ge 1$ e $\lfloor n/8 \rfloor \ge 1$, quindi l'ipotesi induttiva $T(k) \le c\,k^2$ \`e applicabile a tutte e tre le chiamate:
+    \begin{align*}
+    T(n) &\le 2c\lfloor n/2 \rfloor^2 + 4c\lfloor n/4 \rfloor^2 + 15c\lfloor n/8 \rfloor^2 + n^2 \\
+         &\le 2c\left(\frac{n}{2}\right)^2 + 4c\left(\frac{n}{4}\right)^2 + 15c\left(\frac{n}{8}\right)^2 + n^2 \\
+         &= \left(\frac{2}{4} + \frac{4}{16} + \frac{15}{64}\right)c\,n^2 + n^2 \\
+         &= \left(\frac{63}{64}c + 1\right)n^2.
+    \end{align*}
+    Imponiamo $\left(\frac{63}{64}c + 1\right)n^2 \le c\,n^2$:
+    $$\frac{1}{64}c \ge 1 \iff \mathbf{c \ge 64}.$$
+    \item \textbf{Conclusione per $O$:} scegliendo $c = 64$ e $m = 1$, entrambi i casi base e il passo induttivo risultano soddisfatti, provando \textbf{$T(n) = O(n^2)$}.
+\end{itemize}
+
+\textbf{Risultato finale:} $\mathbf{T(n) = \Theta(n^2)}$ (limiti superiore e inferiore stretti).
+\end{solutionbox}
+
+\begin{theorybox}
+Questo \`e il classico esempio di analisi per \textbf{serie geometrica convergente} (Analisi per livelli / Akra--Bazzi): anche con tre rami di ricorsione diversi ($b_1=2, b_2=4, b_3=8$), ci\`o che decide l'asintotica \`e il confronto tra il tasso di espansione dei sottoproblemi $\sum a_j / b_j^\beta$ e $1$. Nota la sensibilit\`a ai parametri: con $15$ si ottiene $\Theta(n^2)$; cambiando $15$ in $16$ diventerebbe $\Theta(n^2 \log n)$; con $17$ diventerebbe $\Theta(n^p)$ con $p > 2$!
+\end{theorybox}
+
+\clearpage
+
+% ==============================================================================
+% BLOCCO 3: ESERCITAZIONE E03
+% ==============================================================================
+\section{Blocco 3 --- Esercitazione E03: Esercizi sugli Alberi}
+\label{sec:e03}
+
+\subsection{Strumenti operativi prima dell'esercitazione}
+
+In questa esercitazione lavori con alberi binari e alberi ordinati generici usando lo pseudocodice e gli ADT del corso.
+
+\begin{toolbox}{1. Specifica ADT \texttt{Tree} del corso}
+\begin{itemize}
+    \item \textbf{Albero binario:} \texttt{T.read()} (valore del nodo), \texttt{T.left()}, \texttt{T.right()}, \texttt{T.parent()} (valgono \texttt{nil} se assenti). Una foglia \`e un nodo con \texttt{T.left() == nil and T.right() == nil}.
+    \item \textbf{Albero ordinato generico (primo figlio / prossimo fratello):} \texttt{T.read()}, \texttt{T.leftmostChild()}, \texttt{T.rightSibling()}. Per iterare su tutti i figli di \texttt{u}:
+\begin{lstlisting}[style=pseudo]
+Tree c = u.leftmostChild()
+while c != nil do
+    % elabora il figlio c
+    c = c.rightSibling()
+\end{lstlisting}
+    \item \textbf{Ritorno multiplo (tuple):} \`e consentito restituire pi\`u valori, es.\ \texttt{return (a, b)} e spacchettarli con \texttt{int, int x, y = fun(T)} (oppure \texttt{(int, int)}).
+\end{itemize}
+\end{toolbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{img/05_terminologia.png}
+    \caption{Terminologia di riferimento: radice (livello $0$), sottoalberi, nodi interni e foglie.}
+\end{figure}
+
+\begin{toolbox}{2. I tre pattern per risolvere qualsiasi algoritmo su alberi in $\Theta(n)$}
+Prima di scrivere codice, chiediti \emph{da dove arrivano le informazioni necessarie per rispondere su un nodo $u$}:
+\begin{enumerate}
+    \item \textbf{Pattern A --- Top-Down (Pre-order con parametri):} l'informazione dipende dal \emph{cammino dalla radice a $u$} (es.\ livello, profondit\`a, numero di antenati, somma lungo il cammino). Si passa un parametro aggiuntivo nella chiamata ricorsiva (es.\ \texttt{fun(T, depth + 1)}).
+    \item \textbf{Pattern B --- Bottom-Up (Post-order con ritorno a tupla):} l'informazione dipende dai \emph{sottoalberi di $u$} (es.\ numero di nodi, numero di foglie, altezza, sbilanciamento) e vuoi evitare di richiamare una funzione ausiliaria su ogni nodo (che costerebbe $\Theta(n^2)$ su alberi degeneri!). La funzione restituisce una \textbf{tupla} \texttt{(info\_sottoalbero, risultato\_globale\_nel\_sottoalbero)}, cos\`i ogni nodo \`e visitato \textbf{una sola volta} in $\Theta(n)$.
+    \item \textbf{Pattern C --- BFS (Visita per livelli con Coda):} il problema parla di \emph{livelli} o \emph{larghezze} (distanza dalla radice, nodi allo stesso livello). Si usa una \texttt{Queue} processando esattamente \texttt{curLevel} nodi alla volta prima di passare al livello successivo.
+\end{enumerate}
+\end{toolbox}
+
+\begin{toolbox}{3. Ricostruire un albero binario dalle sequenze di visita}
+\begin{itemize}
+    \item \textbf{Pre-order:} \texttt{[Radice]} \; \texttt{[Sottoalbero SX]} \; \texttt{[Sottoalbero DX]} $\implies$ il \textbf{primo} elemento \`e sempre la radice.
+    \item \textbf{Post-order:} \texttt{[Sottoalbero SX]} \; \texttt{[Sottoalbero DX]} \; \texttt{[Radice]} $\implies$ l'\textbf{ultimo} elemento \`e sempre la radice.
+    \item \textbf{In-order:} \texttt{[Sottoalbero SX]} \; \texttt{[Radice]} \; \texttt{[Sottoalbero DX]} $\implies$ trovata la radice nell'in-order, \emph{tutto ci\`o che la precede} appartiene al sottoalbero sinistro e \emph{tutto ci\`o che la segue} appartiene al sottoalbero destro!
+\end{itemize}
+\begin{warnbox}{Attenzione alle ricostruzioni}
+Pre-order + Post-order da sole \textbf{non} bastano a identificare univocamente un albero binario (un nodo con un solo figlio non distingue tra figlio sinistro e destro)! Serve sempre l'\textbf{In-order} (insieme a Pre-order oppure a Post-order) se i nodi hanno valori distinti.
+\end{warnbox}
+\end{toolbox}
+
+\begin{genexample}{1. Ricostruzione da visite e Pattern B (Albero bilanciato in altezza in $\Theta(n)$)}
+\textbf{Parte A (Ricostruzione):} Pre-order $= [1, 2, 4, 5, 3]$, In-order $= [4, 2, 5, 1, 3]$.
+\begin{itemize}
+    \item La prima chiave del Pre-order \`e $1$ (radice). Nell'In-order, a sinistra di $1$ ci sono $[4, 2, 5]$ (3 nodi $\to$ SX), a destra $[3]$ (1 nodo $\to$ DX).
+    \item Nel SX, Pre-order $= [2, 4, 5]$ e In-order $= [4, 2, 5]$: radice $2$, con figlio SX $4$ e figlio DX $5$.
+\end{itemize}
+
+\textbf{Parte B (Pattern B --- Controllo AVL in $\Theta(n)$ anzich\'e $\Theta(n^2)$):} verificare se in ogni nodo di $T$ vale $|\mathrm{height}(T.\text{left}) - \mathrm{height}(T.\text{right})| \le 1$. Se chiamassimo \texttt{height(T.left())} ad ogni nodo impiegheremmo $O(n^2)$; restituendo la coppia \texttt{(isBalanced, height)} in una singola post-visita si scende a $\Theta(n)$:
+\begin{lstlisting}[style=pseudo]
+(boolean, int) checkAVL(Tree T)
+    if T == nil then
+        return (true, -1)                  % Altezza convenzionale albero vuoto: -1
+    boolean, int lBal, lH = checkAVL(T.left())
+    boolean, int rBal, rH = checkAVL(T.right())
+    boolean curBal = lBal and rBal and (abs(lH - rH) <= 1)
+    int curH = 1 + max(lH, rH)
+    return (curBal, curH)
+\end{lstlisting}
+\end{genexample}
+
+\begin{genexample}{2. Pattern A + C --- Somma foglie pesata (Top-Down) e Massimo per livello (BFS)}
+\begin{lstlisting}[style=pseudo]
+% Pattern A: somma di (valore_foglia * profondita') in un albero binario -> Theta(n)
+int sumWeightedLeaves(Tree T, int depth)
+    if T == nil then return 0
+    if T.left() == nil and T.right() == nil then
+        return T.read() * depth
+    return sumWeightedLeaves(T.left(), depth + 1) + sumWeightedLeaves(T.right(), depth + 1)
+
+% Pattern C: massimo valore per ciascun livello di un albero generico -> Theta(n)
+maxPerLevel(Tree T)
+    if T == nil then return
+    Queue Q = Queue()
+    Q.enqueue(T)
+    int curCount = 1
+    while not Q.isEmpty() do
+        int levelMax = -inf
+        int nextCount = 0
+        for i = 1 to curCount do
+            Tree u = Q.dequeue()
+            levelMax = max(levelMax, u.read())
+            Tree c = u.leftmostChild()
+            while c != nil do
+                Q.enqueue(c)
+                nextCount = nextCount + 1
+                c = c.rightSibling()
+        print levelMax
+        curCount = nextCount
+\end{lstlisting}
+\end{genexample}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E03 - ESERCIZIO 1
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 1 --- Indovina l'albero}
+
+\begin{problembox}{E03 --- Esercizio 1: Indovina l'albero}
+Gli ordini di visita di un albero binario di 9 nodi sono i seguenti:
+\begin{itemize}
+    \item \textbf{Anticipato (pre-order):} $A, E, B, F, G, C, D, I, H$
+    \item \textbf{Posticipato (post-order):} $B, G, C, F, E, H, I, D, A$
+    \item \textbf{Simmetrico (in-order):} $B, E, G, F, C, A, D, H, I$
+\end{itemize}
+Si ricostruisca l'albero binario e si descriva la strategia utilizzata. \emph{(Opzionale: scrivere un algoritmo che implementa tale strategia.)}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+Partiamo sempre dall'accoppiata \textbf{Pre-order + In-order} (oppure Post-order + In-order per conferma):
+\begin{enumerate}
+    \item Il primo elemento del Pre-order (e l'ultimo del Post-order) \`e \textbf{$A$}: questa \`e la \textbf{radice globale}.
+    \item Cerchiamo $A$ nell'In-order: \texttt{[B, E, G, F, C] \textbf{A} [D, H, I]}. Quindi:
+    \begin{itemize}
+        \item il sottoalbero sinistro di $A$ ha $5$ nodi: $\{B, E, G, F, C\}$;
+        \item il sottoalbero destro di $A$ ha $3$ nodi: $\{D, H, I\}$.
+    \end{itemize}
+    \item Nel Pre-order, subito dopo $A$, i primi $5$ elementi sono \texttt{E, B, F, G, C}: quindi la radice del sottoalbero sinistro \`e \textbf{$E$}!
+    \item Cerchiamo $E$ nel suo In-order \texttt{[B] \textbf{E} [G, F, C]}: a sinistra di $E$ resta solo la foglia \textbf{$B$}, a destra ci sono $3$ nodi $\{G, F, C\}$ il cui Pre-order \`e \texttt{F, G, C}: radice \textbf{$F$}, e in In-order \texttt{[G] \textbf{F} [C]} quindi $G$ \`e figlio sinistro di $F$ e $C$ \`e figlio destro di $F$.
+    \item Passiamo ora al sottoalbero destro di $A$: Pre-order \texttt{D, I, H} $\implies$ radice \textbf{$D$}. Nell'In-order \texttt{[] \textbf{D} [H, I]} a sinistra di $D$ non c'\`e nulla (\texttt{nil}), a destra c'\`e $\{H, I\}$ con Pre-order \texttt{I, H}: dunque \textbf{$I$} \`e figlio destro di $D$, e nell'In-order \texttt{[H] \textbf{I} []} il nodo \textbf{$H$} \`e figlio sinistro di $I$!
+    \item Verifica finale sul Post-order: visitando SX poi DX poi radice otteniamo $B, G, C, F, E, H, I, D, A$ — coincide esattamente!
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{1. Strategia di ricostruzione:}
+La strategia sfrutta ricorsivamente le propriet\`a delle visite anticipata e simmetrica:
+\begin{enumerate}
+    \item Il primo elemento del sottovettore \texttt{pre-order} identifica la radice $r$ del sottoalbero corrente.
+    \item Individuata la posizione $p$ di $r$ nel sottovettore \texttt{in-order}, gli elementi a sinistra di $p$ costituiscono il sottoalbero sinistro (di dimensione $k = p - \mathit{inStart}$) e quelli a destra il sottoalbero destro.
+    \item Si suddivide analogamente il \texttt{pre-order} prendendo i successivi $k$ elementi per il sottoalbero sinistro e i rimanenti per il destro, applicando ricorsivamente la procedura (caso base: intervallo vuoto $\to$ \texttt{nil}).
+\end{enumerate}
+
+\textbf{2. Albero binario ricostruito:}
+\begin{center}
+\begin{tikzpicture}[
+    level distance=1.1cm,
+    level 1/.style={sibling distance=4.2cm},
+    level 2/.style={sibling distance=2.2cm},
+    level 3/.style={sibling distance=1.4cm},
+    every node/.style={circle, draw=solCol!80!black, fill=solBg, text=black, minimum size=7mm, font=\small\bfseries},
+    edge from parent/.style={draw, thick}
+]
+\node {A}
+    child { node {E}
+        child { node {B} }
+        child { node {F}
+            child { node {G} }
+            child { node {C} }
+        }
+    }
+    child { node {D}
+        child[missing]
+        child { node {I}
+            child { node {H} }
+            child[missing]
+        }
+    };
+\end{tikzpicture}
+\end{center}
+\emph{Controllo rapido delle tre visite:}
+\begin{itemize}
+    \item \textbf{Pre-order:} $A \to (E \to B \to (F \to G \to C)) \to (D \to (I \to H)) = A, E, B, F, G, C, D, I, H$.
+    \item \textbf{In-order:} $(B \to E \to (G \to F \to C)) \to A \to (D \to (H \to I)) = B, E, G, F, C, A, D, H, I$.
+    \item \textbf{Post-order:} $(B \to (G \to C \to F) \to E) \to ((H \to I) \to D) \to A = B, G, C, F, E, H, I, D, A$.
+\end{itemize}
+
+\textbf{3. Algoritmo ricorsivo (opzionale):}
+\begin{lstlisting}[style=pseudo]
+Tree buildTree(ITEM[] pre, ITEM[] inord, int preS, int preE, int inS, int inE)
+    if preS > preE or inS > inE then
+        return nil
+    ITEM rootVal = pre[preS]
+    Tree root = Tree(rootVal)
+    % Cerca rootVal in inord[inS..inE] (in O(1) se pre-indicizzato con mappa hash)
+    int pos = inS
+    while inord[pos] != rootVal do
+        pos = pos + 1
+    int leftSize = pos - inS
+    root.insertLeft(buildTree(pre, inord, preS + 1, preS + leftSize, inS, pos - 1))
+    root.insertRight(buildTree(pre, inord, preS + leftSize + 1, preE, pos + 1, inE))
+    return root
+\end{lstlisting}
+\textbf{Complessit\`a:} la ricerca lineare di \texttt{pos} porta a $O(n^2)$ nel caso pessimo (albero sbilanciato); pre-memorizzando in una tabella hash le posizioni di ogni valore in \texttt{inord} (assumendo chiavi distinte), ogni chiamata costa $O(1)$ e la ricostruzione diventa \textbf{$\Theta(n)$}.
+\end{solutionbox}
+
+\begin{theorybox}
+Questo risultato si fonda sul \textbf{Teorema di univocit\`a della ricostruzione}: dati due elenchi di visita di un albero binario a etichette distinte, la coppia (\emph{in-order} + \emph{pre-order}) oppure (\emph{in-order} + \emph{post-order}) determina l'albero in modo \textbf{unico}, perch\'e pre/post identificano la radice mentre in-order separa esattamente i due sottoalberi (mantenendo la distinzione tra figlio sinistro e destro anche quando un nodo ha un solo figlio, come per $D$ e $I$).
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E03 - ESERCIZIO 2
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 2 --- Albero livello--valore}
+
+\begin{problembox}{E03 --- Esercizio 2: Albero livello--valore}
+Scrivere un algoritmo che, preso in input un albero binario $T$ i cui nodi sono associati a un valore intero \texttt{T.value}, restituisca il numero di nodi dell'albero il cui valore \`e uguale al livello del nodo (la radice ha livello $0$, i figli livello $1$, ecc.).
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+Il livello di un nodo dipende esclusivamente dalla sua profondit\`a rispetto alla radice. Non serve costruire strutture ausiliarie n\'e fare una BFS complicata: \`e un caso manuale di \textbf{Pattern A (Top-Down)}!
+\begin{itemize}
+    \item La funzione principale lancia un helper ricorsivo passando la radice e il livello iniziale \texttt{0}.
+    \item Quando si scende su \texttt{T.left()} o \texttt{T.right()}, si passa \texttt{level + 1}.
+    \item Ad ogni nodo non nullo si controlla se \texttt{T.read() == level} (o \texttt{T.value == level}), contribuendo con $1$ oppure $0$, e si sommano i risultati ottenuti dai sottoalberi sinistro e destro.
+\end{itemize}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{Pseudocodice:}
+\begin{lstlisting}[style=pseudo]
+int countLevelValue(Tree T)
+    return countLevelRec(T, 0)
+
+int countLevelRec(Tree T, int level)
+    if T == nil then
+        return 0
+    int match = iif(T.read() == level, 1, 0)
+    return match + countLevelRec(T.left(), level + 1) + countLevelRec(T.right(), level + 1)
+\end{lstlisting}
+
+\textbf{Correttezza:} si dimostra per induzione strutturale sul sottoalbero radicato in $T$, con precondizione che il parametro \texttt{level} rappresenti esattamente la profondit\`a di $T$ nell'albero originario (vera alla chiamata iniziale con \texttt{level = 0} per la radice).
+\begin{itemize}
+    \item \emph{Caso base ($T = \text{nil}$):} un albero vuoto contiene $0$ nodi che soddisfano la condizione; viene restituito $0$.
+    \item \emph{Passo induttivo ($T \neq \text{nil}$):} i figli \texttt{T.left()} e \texttt{T.right()} giacciono esattamente a profondit\`a $\texttt{level} + 1$. Per ipotesi induttiva, le due chiamate ricorsive restituiscono il conteggio esatto dei nodi validi nei rispettivi sottoalberi; sommando $1$ se e solo se \texttt{T.read() == level}, si ottiene il conteggio totale nel sottoalbero di $T$.
+\end{itemize}
+
+\textbf{Complessit\`a:}
+\begin{itemize}
+    \item \textbf{Tempo:} \textbf{$\Theta(n)$}, poich\'e ogni nodo dell'albero (e al pi\`u $n+1$ puntatori \texttt{nil}) viene visitato esattamente una volta eseguendo operazioni in $O(1)$.
+    \item \textbf{Spazio:} \textbf{$O(h)$} sullo stack di ricorsione, dove $h$ \`e l'altezza dell'albero ($O(\log n)$ se bilanciato, $O(n)$ nel caso pessimo degenere).
+\end{itemize}
+\end{solutionbox}
+
+\begin{theorybox}
+L'algoritmo \`e un'applicazione diretta della \textbf{visita in profondit\`a (DFS) pre-order} con accumulazione verso il basso (\emph{top-down state passing}). La profondit\`a di un nodo \`e per definizione la lunghezza del cammino unico dalla radice al nodo: incrementando il contatore ad ogni arco disceso, l'invariante \texttt{level == depth(T)} resta sempre garantito senza dover risalire via \texttt{parent}.
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E03 - ESERCIZIO 3
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 3 --- Larghezza albero}
+
+\begin{problembox}{E03 --- Esercizio 3: Larghezza albero}
+La \textbf{larghezza} di un albero $T$ \`e il numero massimo di nodi di $T$ che giacciono tutti al medesimo livello. Scrivere un algoritmo che restituisca la larghezza di un albero ordinato non vuoto $T$ contenente $n$ nodi.
+\begin{center}
+    \includegraphics[width=0.45\textwidth]{img/es2_larghezza.png}
+\end{center}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+Attenzione a due dettagli nel testo:
+\begin{enumerate}
+    \item Parla di \textbf{albero ordinato} (non necessariamente binario!), quindi nello pseudocodice usiamo le primitive generali \texttt{leftmostChild()} e \texttt{rightSibling()}! (Nell'esempio illustrato tutti i nodi hanno al pi\`u 2 figli e i conteggi per livello sono $1, 2, 4, 3 \implies$ larghezza $= 4$, ma l'algoritmo deve valere per un numero qualsiasi di figli.)
+    \item Chiede il massimo numero di nodi \emph{al medesimo livello}: questo chiama a gran voce il \textbf{Pattern C (BFS per livelli)}!
+    \begin{itemize}
+        \item Inseriamo la radice nella coda \texttt{Q}; il livello $0$ ha \texttt{curCount = 1} nodo.
+        \item All'inizio di ciascun livello, aggiorniamo \texttt{maxWidth = max(maxWidth, curCount)}. Poi estraiamo esattamente \texttt{curCount} nodi dalla coda: mentre li estraiamo, accodiamo tutti i loro figli contando quanti sono in \texttt{nextCount}.
+        \item Al termine del ciclo interno, in coda ci sono esattamente tutti i nodi del livello successivo, e \texttt{curCount = nextCount}!
+    \end{itemize}
+    \emph{Nota:} si potrebbe fare anche in DFS mantenendo un array \texttt{count[0..n-1]} incrementato ad ogni livello, ma la BFS con due contatori evita di allocare un vettore di taglia $n$ e usa solo spazio $O(\text{larghezza})$!
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{Pseudocodice (BFS su albero ordinato generico):}
+\begin{lstlisting}[style=pseudo]
+int treeWidth(Tree T)
+    if T == nil then
+        return 0
+    Queue Q = Queue()
+    Q.enqueue(T)
+    int maxWidth = 0
+    int curLevelCount = 1
+    while not Q.isEmpty() do
+        maxWidth = max(maxWidth, curLevelCount)
+        int nextLevelCount = 0
+        for i = 1 to curLevelCount do
+            Tree u = Q.dequeue()
+            Tree child = u.leftmostChild()
+            while child != nil do
+                Q.enqueue(child)
+                nextLevelCount = nextLevelCount + 1
+                child = child.rightSibling()
+        curLevelCount = nextLevelCount
+    return maxWidth
+\end{lstlisting}
+
+\textbf{Traccia sull'immagine dell'esercizio:}
+\begin{center}
+\small
+\begin{tabular}{@{}clcc@{}}
+\toprule
+\textbf{Livello} & \textbf{Nodi presenti in \texttt{Q} all'inizio} & \textbf{\texttt{curLevelCount}} & \textbf{\texttt{maxWidth} dopo il passo} \\
+\midrule
+$0$ & $1$ nodo (radice) & $1$ & $1$ \\
+$1$ & $2$ figli della radice & $2$ & $2$ \\
+$2$ & $4$ nodi & $4$ & \textbf{4} \\
+$3$ & $3$ foglie & $3$ & $4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Risultato restituito: \textbf{$4$}.
+
+\textbf{Correttezza (invariante di ciclo):} all'inizio di ogni iterazione del ciclo \texttt{while} esterno (corrispondente al livello $k \ge 0$), la coda \texttt{Q} contiene esattamente tutti e soli i nodi dell'albero al livello $k$, e \texttt{curLevelCount} \`e uguale al loro numero (vero per $k=0$ poich\'e \texttt{Q = [T]} e \texttt{curLevelCount = 1}). Estraendo esattamente \texttt{curLevelCount} nodi e accodando ciascuno dei loro figli (\texttt{leftmostChild} + \texttt{rightSibling}), al termine del \texttt{for} tutti i nodi del livello $k$ sono stati estratti e in \texttt{Q} restano esattamente tutti e soli i nodi del livello $k+1$, in numero pari a \texttt{nextLevelCount}. Poich\'e ogni livello non vuoto viene esaminato, al termine \texttt{maxWidth} contiene il massimo tra le cardinalit\`a di tutti i livelli.
+
+\textbf{Complessit\`a:}
+\begin{itemize}
+    \item \textbf{Tempo:} \textbf{$\Theta(n)$} — ciascuno degli $n$ nodi viene inserito in coda, estratto e ispezionato lungo la catena \texttt{rightSibling} esattamente una volta in tempo $O(1)$.
+    \item \textbf{Spazio:} \textbf{$O(w) \subseteq O(n)$}, dove $w$ \`e la larghezza massima dell'albero (in coda possono coesistere al pi\`u i nodi di due livelli adiacenti, dunque al pi\`u $2w$ nodi).
+\end{itemize}
+\end{solutionbox}
+
+\begin{theorybox}
+L'esercizio applica la \textbf{Breadth-First Search (BFS)} sugli alberi generici rappresentati mediante schema \emph{Left-Child / Right-Sibling}. La propriet\`a fondamentale della BFS \`e l'\textbf{esplorazione per livelli di profondit\`a crescente}: una coda FIFO garantisce che nessun nodo a livello $k+1$ venga estratto prima che tutti i nodi a livello $k$ siano stati processati.
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E03 - ESERCIZIO 4
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 4 --- Grado di sbilanciamento}
+
+\begin{problembox}{E03 --- Esercizio 4: Grado di sbilanciamento}
+Si consideri un albero binario $T$:
+\begin{itemize}
+    \item il \textbf{grado di sbilanciamento di un nodo $v$} \`e la differenza in valore assoluto tra il numero di foglie nel sottoalbero sinistro di $v$ e quelle nel sottoalbero destro di $v$;
+    \item il \textbf{grado di sbilanciamento di $T$} \`e il massimo grado di sbilanciamento tra tutti i suoi nodi.
+\end{itemize}
+Scrivere un algoritmo che restituisca il grado di sbilanciamento di $T$, discutendone correttezza e complessit\`a. (\emph{Nota sintattica:} \`e consentito restituire coppie come \texttt{return (a, b)} e spacchettarle con \texttt{int, int x, y = fun1(T)}.)
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+Siamo davanti al perfetto caso d'uso del \textbf{Pattern B (Bottom-Up con ritorno a tupla)}!
+\begin{itemize}
+    \item \textbf{Perch\'e evitare l'approccio na\"if?} Se ad ogni nodo chiamassimo \texttt{countLeaves(v.left())} e \texttt{countLeaves(v.right())}, visiteremmo gli stessi sottoalberi pi\`u volte: su un albero lineare/sbilanciato di $n$ nodi il costo sarebbe $\Theta(n^2)$!
+    \item \textbf{La tupla giusta:} ogni chiamata ricorsiva su un nodo $v$ deve restituire due numeri:
+    \begin{enumerate}
+        \item \texttt{leaves}: il numero totale di foglie contenute nel sottoalbero radicato in $v$ (serve al padre di $v$!);
+        \item \texttt{maxUnbal}: il massimo grado di sbilanciamento trovato tra tutti i nodi nel sottoalbero radicato in $v$.
+    \end{enumerate}
+    \item \textbf{Attenzione al caso base della foglia!}
+    \begin{itemize}
+        \item Se $v = \text{nil}$: $0$ foglie, sbilanciamento $0$ $\implies$ \texttt{return (0, 0)}.
+        \item Se $v$ \`e una \textbf{foglia} (\texttt{v.left() == nil and v.right() == nil}): i suoi due sottoalberi sono vuoti ($0$ e $0$), quindi il suo sbilanciamento \`e $|0 - 0| = 0$, ma il sottoalbero radicato in $v$ contiene \textbf{$1$ foglia} (se stessa)! Se dimenticassimo questo caso, la somma $0 + 0$ restituirebbe sempre $0$ foglie!
+    \end{itemize}
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{Pseudocodice:}
+\begin{lstlisting}[style=pseudo]
+int treeUnbalance(Tree T)
+    int leaves, maxU = unbalanceRec(T)
+    return maxU
+
+(int, int) unbalanceRec(Tree T)
+    if T == nil then
+        return (0, 0)
+    if T.left() == nil and T.right() == nil then
+        return (1, 0)                      % Foglia: 1 foglia nel sottoalbero, sbilanciamento 0
+    int lLeaves, lMaxU = unbalanceRec(T.left())
+    int rLeaves, rMaxU = unbalanceRec(T.right())
+    int curUnbal = abs(lLeaves - rLeaves)
+    int totalLeaves = lLeaves + rLeaves
+    int bestMaxU = max(curUnbal, max(lMaxU, rMaxU))
+    return (totalLeaves, bestMaxU)
+\end{lstlisting}
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.88, every node/.style={transform shape},
+    level distance=1.1cm,
+    level 1/.style={sibling distance=3.4cm},
+    level 2/.style={sibling distance=1.6cm},
+    v/.style={circle, draw=solCol!80!black, fill=solBg, text=black, minimum size=6.2mm, font=\small\bfseries},
+    lbl/.style={font=\scriptsize\ttfamily, text=probCol}
+]
+\node[v] (r) {A}
+    child { node[v] (b) {B}
+        child { node[v] (d) {D} }
+        child { node[v] (e) {E} }
+    }
+    child { node[v] (c) {C}
+        child { node[v] (f) {F} }
+        child[missing]
+    };
+\node[lbl, left=0.15cm of d] {(1,0)};
+\node[lbl, right=0.15cm of e] {(1,0)};
+\node[lbl, left=0.15cm of f] {(1,0)};
+\node[lbl, left=0.18cm of b] {(2,0)};
+\node[lbl, right=0.18cm of c] {(1,1)};
+\node[lbl, above=0.12cm of r] {(3,1)};
+\end{tikzpicture}
+\end{center}
+\emph{Esempio:} in $C$, il sottoalbero SX ha $1$ foglia ($F$) e il DX ha $0$ foglie $\implies$ sbilanciamento $|1-0|=1$; in $A$, $|2-1|=1$; il massimo globale \`e $1$.
+
+\textbf{Correttezza (induzione strutturale su $T$):}
+Dimostriamo che \texttt{unbalanceRec(T)} restituisce la coppia $(F(T), S(T))$ dove $F(T)$ \`e il numero di foglie in $T$ e $S(T)$ \`e il massimo grado di sbilanciamento dei nodi di $T$ ($0$ se $T = \text{nil}$).
+\begin{itemize}
+    \item \emph{Casi base:} se $T = \text{nil}$, $F(T)=0$ e $S(T)=0$; se $T$ \`e foglia, contiene $1$ foglia (se stessa) e ha sottoalberi vuoti, quindi il suo sbilanciamento \`e $|0-0|=0$.
+    \item \emph{Passo induttivo ($T$ nodo interno):} per ipotesi induttiva, le due chiamate restituiscono rispettivamente $(F(T_{\text{sx}}), S(T_{\text{sx}}))$ e $(F(T_{\text{dx}}), S(T_{\text{dx}}))$. Poich\'e $T$ non \`e una foglia, le foglie in $T$ sono esattamente l'unione disgiunta delle foglie nei due sottoalberi: $F(T) = F(T_{\text{sx}}) + F(T_{\text{dx}})$. Il grado di sbilanciamento di $T$ \`e $|F(T_{\text{sx}}) - F(T_{\text{dx}})|$, e il massimo sull'intero sottoalbero \`e $\max(|F(T_{\text{sx}}) - F(T_{\text{dx}})|, S(T_{\text{sx}}), S(T_{\text{dx}}))$.
+\end{itemize}
+
+\textbf{Complessit\`a:}
+\begin{itemize}
+    \item \textbf{Tempo:} \textbf{$\Theta(n)$} — una singola visita post-order tocca ogni nodo una volta eseguendo operazioni $O(1)$ per nodo.
+    \item \textbf{Spazio:} \textbf{$O(h)$} per lo stack delle chiamate ricorsive.
+\end{itemize}
+\end{solutionbox}
+
+\begin{theorybox}
+L'ottimizzazione da $\Theta(n^2)$ a $\Theta(n)$ si basa sulla \textbf{visita post-order con propagazione di statistiche aggregate} (equivalente alla programmazione dinamica su alberi). Evitando ricalcoli ridondanti nei sottoalberi, ogni arco e nodo viene attraversato esattamente una volta, rispettando l'equazione di ricorrenza $T(n) = T(k) + T(n - 1 - k) + \Theta(1) = \Theta(n)$.
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E03 - ESERCIZIO 5
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 5 --- Sopra e sotto}
+
+\begin{problembox}{E03 --- Esercizio 5: Sopra e sotto}
+Scrivere un algoritmo che, preso in input un albero binario $T$, restituisca il numero di nodi il cui numero di \textbf{ascendenti} (padre, nonno, bisnonno, \dots) \`e uguale al numero di \textbf{discendenti} (figli, nipoti, bisnipoti, \dots). Discutere correttezza e complessit\`a dell'algoritmo proposto.
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+Uniamo in modo elegante \textbf{Pattern A (Top-Down)} e \textbf{Pattern B (Bottom-Up)} nella stessa visita!
+\begin{itemize}
+    \item \textbf{Cosa sta ``sopra'' (ascendenti)?} In un albero radicato esiste un \emph{unico} cammino semplice dalla radice a un nodo $u$. Tutti e soli i nodi su quel cammino (escluso $u$) sono gli ascendenti di $u$! Quanti sono? Esattamente la \textbf{profondit\`a} $d$ di $u$ (radice ha $0$ ascendenti, i figli ne hanno $1$, ecc.)! Quindi possiamo passare \texttt{ancestors} dall'alto verso il basso (\texttt{ancestors + 1} ai figli).
+    \item \textbf{Cosa sta ``sotto'' (discendenti)?} I discendenti di $u$ sono tutti i nodi nel sottoalbero radicato in $u$ \emph{escluso} $u$ stesso! Se la chiamata sul figlio sinistro restituisce la taglia \texttt{lSize} del sottoalbero sinistro e la chiamata sul figlio destro restituisce \texttt{rSize}, allora il numero di discendenti di $u$ \`e esattamente \texttt{lSize + rSize} (e la taglia del sottoalbero di $u$ da restituire al padre \`e \texttt{lSize + rSize + 1})!
+    \item \textbf{Confronto finale sul nodo $u$:} controlliamo semplicemente \texttt{ancestors == lSize + rSize} e sommiamo i conteggi dei due sottoalberi. Tutto in una sola passata $\Theta(n)$!
+\end{itemize}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{Pseudocodice:}
+\begin{lstlisting}[style=pseudo]
+int aboveAndBelow(Tree T)
+    int size, count = aboveBelowRec(T, 0)
+    return count
+
+(int, int) aboveBelowRec(Tree T, int ancestors)
+    if T == nil then
+        return (0, 0)
+    int lSize, lCount = aboveBelowRec(T.left(), ancestors + 1)
+    int rSize, rCount = aboveBelowRec(T.right(), ancestors + 1)
+    int descendants = lSize + rSize
+    int match = iif(ancestors == descendants, 1, 0)
+    return (descendants + 1, lCount + rCount + match)
+\end{lstlisting}
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.88, every node/.style={transform shape},
+    level distance=1.05cm,
+    level 1/.style={sibling distance=3.2cm},
+    level 2/.style={sibling distance=1.8cm},
+    v/.style={circle, draw=black, fill=white, text=black, minimum size=6.2mm, font=\small\bfseries},
+    ok/.style={circle, draw=solCol, fill=solBg, very thick, text=solCol!90!black, minimum size=6.2mm, font=\small\bfseries},
+    lbl/.style={font=\scriptsize, text=gray!60!black}
+]
+\node[v, label=right:{\scriptsize asc=0, disc=4}] {A}
+    child { node[ok, label=left:{\scriptsize \textcolor{solCol}{\textbf{asc=1, disc=1}}}] {B}
+        child { node[v, label=left:{\scriptsize asc=2, disc=0}] {D} }
+        child[missing]
+    }
+    child { node[ok, label=right:{\scriptsize \textcolor{solCol}{\textbf{asc=1, disc=1}}}] {C}
+        child[missing]
+        child { node[v, label=right:{\scriptsize asc=2, disc=0}] {E} }
+    };
+\end{tikzpicture}
+\end{center}
+\emph{Esempio:} $B$ e $C$ hanno $1$ ascendente ($A$) e $1$ discendente ($D$ ed $E$ rispettivamente) $\implies$ l'algoritmo restituisce $2$.
+
+\textbf{Correttezza (induzione strutturale):}
+Dimostriamo che, invocata con il parametro \texttt{ancestors} uguale al numero di antenati propri di \texttt{T} nell'albero originario, \texttt{aboveBelowRec(T, ancestors)} restituisce $(\mathit{Size}(T), \mathit{Valid}(T))$, dove $\mathit{Size}(T)$ \`e il numero di nodi nel sottoalbero $T$ e $\mathit{Valid}(T)$ \`e il numero di nodi in $T$ aventi $\#\text{ascendenti} = \#\text{discendenti}$.
+\begin{itemize}
+    \item \emph{Precondizione iniziale:} sulla radice di $T$ il numero di antenati \`e $0$, quindi la chiamata iniziale \texttt{aboveBelowRec(T, 0)} soddisfa l'ipotesi.
+    \item \emph{Caso base ($T = \text{nil}$):} un sottoalbero vuoto ha $0$ nodi e $0$ nodi validi; restituisce $(0, 0)$.
+    \item \emph{Passo induttivo ($T \neq \text{nil}$):} ogni figlio di $T$ ha esattamente gli stessi antenati di $T$ pi\`u $T$ stesso, ossia $\texttt{ancestors} + 1$. Per ipotesi induttiva, le chiamate ricorsive restituiscono esattamente le taglie \texttt{lSize}, \texttt{rSize} e i conteggi \texttt{lCount}, \texttt{rCount} dei due sottoalberi. Poich\'e i discendenti propri di $T$ sono tutti e soli i nodi nei sottoalberi di sinistra e destra, il loro numero \`e $\texttt{descendants} = \texttt{lSize} + \texttt{rSize}$, e la taglia totale del sottoalbero radicato in $T$ \`e $\texttt{descendants} + 1$. Aggiungendo $1$ a $\texttt{lCount} + \texttt{rCount}$ esattamente quando $\texttt{ancestors} == \texttt{descendants}$, si ottiene $\mathit{Valid}(T)$.
+\end{itemize}
+
+\textbf{Complessit\`a:}
+\begin{itemize}
+    \item \textbf{Tempo:} \textbf{$\Theta(n)$}, poich\'e ogni nodo viene visitato una sola volta eseguendo un numero costante di somme e confronti.
+    \item \textbf{Spazio:} \textbf{$O(h)$} sullo stack delle chiamate ricorsive (con $h \le n-1$).
+\end{itemize}
+\end{solutionbox}
+
+\begin{theorybox}
+Questo problema combina \textbf{attributi ereditati} (\emph{inherited attributes}, calcolati top-down in pre-order come la profondit\`a/numero di ascendenti) e \textbf{attributi sintetizzati} (\emph{synthesized attributes}, calcolati bottom-up in post-order come la taglia del sottoalbero). Questa scomposizione \`e il fondamento delle visite ad albero negli analizzatori sintattici e nei compilatori.
+\end{theorybox}
+
+\clearpage
+
+% ==============================================================================
+% BLOCCO 4: ESERCITAZIONE E04
+% ==============================================================================
+\section{Blocco 4 --- Esercitazione E04: Grafi e Divide-et-Impera}
+\label{sec:e04}
+
+\subsection{Strumenti operativi prima dell'esercitazione}
+
+Questo blocco copre due aree fondamentali dell'esame scritto: \textbf{algoritmi sui grafi} (BFS, DFS, grafi bipartiti, grafo trasposto) e \textbf{Divide-et-Impera logaritmico} (ricerca binaria generalizzata su propriet\`a monotone).
+
+\begin{toolbox}{1. Scegliere l'arma giusta sui grafi (in $O(m + n)$)}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}p{0.25\textwidth}X@{}}
+\toprule
+\textbf{Cosa chiede il problema?} & \textbf{Tecnica da usare} & \textbf{Perch\'e funziona} \\
+\midrule
+Distanza minima / numero di archi da una sorgente (grafo non pesato) & \textbf{BFS} da $s$ & Esplora a livelli concentrici: la prima volta che scopri $v$ ottieni $d(s,v)$. \\
+\addlinespace
+2-colorazione, cicli dispari, connessioni & \textbf{DFS} o \textbf{BFS} su ogni componente & Alterna i colori $0 \leftrightarrow 1$ e segnala conflitto se un arco collega colori uguali. \\
+\addlinespace
+\emph{Chi pu\`o raggiungere $v$?} in un grafo orientato & \textbf{Grafo Trasposto $G^T$} + BFS/DFS da $v$ & $u \leadsto v$ in $G \iff v \leadsto u$ in $G^T$! Evita di fare $n$ visite da ogni $u$. \\
+\addlinespace
+Esiste un nodo raggiungibile da tutti (o che raggiunge tutti) in $O(m+n)$? & \textbf{DFS completa + verifica} (o grafo delle SCC) & In ogni DAG c'\`e almeno un pozzo/sorgente; l'ultimo nodo visitato in DFS su $G^T$ \`e l'unico candidato! \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{toolbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.28\textwidth]{img/09_dfs_classificazione.png}
+    \caption{Tempi di scoperta e fine in DFS su grafo orientato: la struttura ad albero e gli archi all'indietro/attraversamento governano l'ordine delle componenti.}
+\end{figure}
+
+\begin{toolbox}{2. Ricerca binaria generalizzata (Divide-et-Impera in $O(\log n)$)}
+La ricerca binaria non serve solo a cercare un numero esatto! Si applica a qualsiasi vettore ordinato $A[0 \dots n-1]$ ogni volta che riusciamo a definire una propriet\`a \textbf{monotona} sull'indice centrale $m = \lfloor (\mathit{start}+\mathit{end})/2 \rfloor$ che ci permette di \textbf{scartare con certezza met\`a vettore} in tempo $O(1)$:
+\begin{itemize}
+    \item \textbf{Trucco dell'indice $D[i] = A[i] - i$:} se $A$ \`e un vettore ordinato di \textbf{interi distinti}, allora $A[i+1] \ge A[i] + 1$, e quindi:
+    $$D[i+1] = A[i+1] - (i+1) \ge (A[i] + 1) - (i+1) = A[i] - i = D[i].$$
+    Dunque la funzione differenza \textbf{$D[i] = A[i] - i$ \`e sempre monotona non decrescente}!
+    \item \textbf{Schema iterativo standard per trovare la ``prima posizione'' con propriet\`a $P(m)$:}
+\begin{lstlisting}[style=pseudo]
+int binarySearchFirst(int[] A, int n)
+    int start = 0, end = n - 1
+    while start <= end do
+        int m = start + floor((end - start) / 2)
+        if P(m) then
+            end = m - 1       % P vale in m: risposta <= m, cerco piu' a sinistra
+        else
+            start = m + 1     % P non vale in m: risposta > m, scarto la meta' sx
+    return start              % Primo indice in [0..n] dove P vale (n se mai)
+\end{lstlisting}
+\end{itemize}
+\end{toolbox}
+
+\begin{genexample}{1. ``Mother Vertex'' su grafo orientato (problema duale di Roma)}
+\textbf{Problema:} dato un grafo orientato $G=(V,E)$, trovare (se esiste) un vertice \emph{madre} $r \in V$ da cui ogni altro vertice di $G$ \`e raggiungibile, in tempo $O(m+n)$.
+\begin{itemize}
+    \item \textbf{Idea:} se eseguiamo una DFS su tutto $G$ (\texttt{foreach u in V do if not visited[u] then dfs(G, u); last = u}), l'\textbf{ultimo} nodo \texttt{last} che avvia una chiamata top-level non pu\`o essere raggiunto dopo l'avvio dell'eventuale vero mother vertex $w$: se $w$ fosse stato visitato prima di \texttt{last}, $w$ avrebbe gi\`a visitato tutto il grafo (compreso \texttt{last}!) e \texttt{last} non sarebbe rimasto non visitato. Quindi \texttt{last} \`e stato scoperto prima o raggiunge $w$, e per transitivit\`a raggiunge tutto $V$!
+    \item \textbf{Verifica:} basta una seconda DFS da \texttt{last} per controllare che visiti tutti gli $n$ nodi. Tempo totale: $O(m+n)$.
+\end{itemize}
+\end{genexample}
+
+\begin{genexample}{2. Ricerca binaria su propriet\`a monotona: primo \texttt{1} in array binario}
+Dato $B = [0, 0, 0, 0, 1, 1, 1]$ ($n = 7$), trovare il primo indice con $B[i] == 1$ in $O(\log n)$.
+\begin{itemize}
+    \item Qui $P(m) \equiv (B[m] == 1)$ \`e monotona ($0, \dots, 0, 1, \dots, 1$).
+    \item Traccia dello schema sopra: $(0,6) \to m=3$ ($B[3]=0 \Rightarrow \text{start}=4$); $(4,6) \to m=5$ ($B[5]=1 \Rightarrow \text{end}=4$); $(4,4) \to m=4$ ($B[4]=1 \Rightarrow \text{end}=3$). Il ciclo termina con $\text{start} = 4$: \`e esattamente il primo indice con $1$!
+\end{itemize}
+\end{genexample}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E04 - ESERCIZIO 1
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 1 --- Grafi: Stessa distanza}
+
+\begin{problembox}{E04 --- Esercizio 1: Grafi: Stessa distanza}
+In un grafo orientato $G$, dati due nodi $s$ e $v$, si dice che:
+\begin{itemize}
+    \item $v$ \`e \textbf{raggiungibile} da $s$ se esiste un cammino da $s$ a $v$;
+    \item la \textbf{distanza} di $v$ da $s$ \`e pari alla lunghezza del pi\`u breve cammino da $s$ a $v$ (misurato in numero di archi), oppure $+\infty$ se $v$ non \`e raggiungibile da $s$.
+\end{itemize}
+Scrivere un algoritmo che prenda in input un grafo orientato $G = (V, E)$ e due nodi $s_1, s_2 \in V$, che restituisca il \textbf{numero di nodi} in $V$ tali che:
+\begin{itemize}
+    \item siano raggiungibili sia da $s_1$ che da $s_2$, e
+    \item si trovino alla stessa distanza da $s_1$ e da $s_2$.
+\end{itemize}
+Discutere la complessit\`a dell'algoritmo proposto.
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{itemize}
+    \item Un errore frequente \`e pensare di calcolare la distanza tra tutte le coppie di nodi (che richiederebbe $O(n(m+n))$ con $n$ BFS, oppure $O(n^3)$ con Floyd--Warshall).
+    \item Ma qui le sorgenti sono soltanto \textbf{due nodi fissati} $s_1$ ed $s_2$!
+    \item Poich\'e il grafo orientato \`e \textbf{non pesato}, una singola \textbf{BFS} a partire da una sorgente $s$ calcola le distanze minime orientate $d(s, v)$ verso \emph{tutti} i nodi $v \in V$ in tempo $O(m + n)$ (lasciando $+\infty$ per i nodi non raggiungibili da $s$).
+    \item Lanciamo quindi \textbf{due BFS indipendenti}: una da $s_1$ ottenendo \texttt{d1[]} e una da $s_2$ ottenendo \texttt{d2[]}.
+    \item \textbf{Attenzione alla trappola di $+\infty$!} Se un nodo $v$ non \`e raggiungibile n\'e da $s_1$ n\'e da $s_2$, avremmo $\texttt{d1[v]} = +\infty = \texttt{d2[v]}$! Dobbiamo quindi verificare esplicitamente \texttt{d1[v] != +inf and d1[v] == d2[v]} prima di incrementare il contatore.
+\end{itemize}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{Pseudocodice:}
+\begin{lstlisting}[style=pseudo]
+int countSameDistance(Graph G, Node s1, Node s2)
+    int[] d1 = bfsDistances(G, s1)
+    int[] d2 = bfsDistances(G, s2)
+    int count = 0
+    foreach v in G.V() do
+        if d1[v] != +inf and d1[v] == d2[v] then
+            count = count + 1
+    return count
+
+int[] bfsDistances(Graph G, Node s)
+    int[] dist = new int[G.size()]
+    foreach u in G.V() do
+        dist[u] = +inf
+    dist[s] = 0
+    Queue Q = Queue()
+    Q.enqueue(s)
+    while not Q.isEmpty() do
+        Node u = Q.dequeue()
+        foreach v in G.adj(u) do             % Archi uscenti (u, v) in G orientato
+            if dist[v] == +inf then
+                dist[v] = dist[u] + 1
+                Q.enqueue(v)
+    return dist
+\end{lstlisting}
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.88, every node/.style={transform shape},
+    v/.style={circle, draw=black, fill=white, minimum size=6.2mm, font=\small\bfseries},
+    src/.style={circle, draw=probCol, fill=probBg, very thick, minimum size=6.2mm, font=\small\bfseries},
+    hit/.style={circle, draw=solCol, fill=solBg, very thick, minimum size=6.2mm, font=\small\bfseries},
+    >=Latex
+]
+    \node[src, label=left:{\scriptsize sorgente $s_1$}] (s1) at (0, 2.0) {$s_1$};
+    \node[src, label=left:{\scriptsize sorgente $s_2$}] (s2) at (0, 0.0) {$s_2$};
+    \node[hit, label=above:{\scriptsize \textcolor{solCol}{$d=(1,1)$}}] (a) at (2.2, 1.5) {$a$};
+    \node[v, label=below:{\scriptsize $d=(2,1)$}] (b) at (2.2, 0.0) {$b$};
+    \node[hit, label=right:{\scriptsize \textcolor{solCol}{$d=(2,2)$}}] (c) at (4.4, 1.5) {$c$};
+    \node[v, fill=gray!12, label=right:{\scriptsize $d=(+\infty,+\infty)$}] (z) at (4.4, 0.0) {$z$};
+    \draw[->, thick] (s1) -- (a);
+    \draw[->, thick] (s2) -- (a);
+    \draw[->, thick] (s2) -- (b);
+    \draw[->, thick] (a) -- (b);
+    \draw[->, thick] (a) -- (c);
+    \draw[->, thick] (z) -- (b);
+\end{tikzpicture}
+\end{center}
+\emph{Nell'esempio orientato, $a$ ($d=(1,1)$) e $c$ ($d=(2,2)$) soddisfano il criterio; $b$ ha $d=(2,1)$ ed \`e scartato; $z$ ha $d=(+\infty,+\infty)$ (non raggiungibile) ed \`e escluso grazie a \texttt{d1[v] != +inf}. Risultato: $2$.}
+
+\textbf{Correttezza:} per il teorema di correttezza della BFS su grafi orientati non pesati, \texttt{d1[v]} e \texttt{d2[v]} memorizzano rispettivamente la lunghezza del cammino orientato minimo da $s_1$ a $v$ e da $s_2$ a $v$ (oppure $+\infty$ se $v$ non \`e raggiungibile dalla sorgente). La guardia \texttt{d1[v] != +inf} assicura che $v$ sia raggiungibile da $s_1$ (e, per l'uguaglianza \texttt{d1[v] == d2[v]}, anche da $s_2$); dunque il contatore conta esattamente i nodi richiesti.
+
+\textbf{Complessit\`a:}
+\begin{itemize}
+    \item \textbf{Tempo:} $2$ esecuzioni di BFS costano $2 \cdot O(m + n) = O(m + n)$; il ciclo finale sui nodi costa $\Theta(n)$. Tempo totale: \textbf{$O(m + n)$} (ovvero $\Theta(n + m)$ considerando inizializzazione e visite).
+    \item \textbf{Spazio:} \textbf{$\Theta(n)$} per i due vettori delle distanze e la coda della BFS (oltre alla rappresentazione del grafo).
+\end{itemize}
+\end{solutionbox}
+
+\begin{theorybox}
+L'esercizio sfrutta la propriet\`a di \textbf{ottimalit\`a per cammini minimi non pesati della BFS} (valida sia su grafi non orientati sia su grafi orientati): la visita per livelli esplora prima tutti i nodi a distanza $k$ lungo archi uscenti, poi quelli a distanza $k+1$, garantendo distanze esatte in $O(m+n)$ senza ricorrere a Dijkstra ($O((m+n)\log n)$).
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E04 - ESERCIZIO 2-3
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 2--3 --- Grafi bipartiti}
+
+\begin{problembox}{E04 --- Esercizio 2--3: Grafi bipartiti}
+Un grafo non orientato $G = (V, E)$ \`e \textbf{bipartito} se \`e possibile partizionare l'insieme dei nodi $V$ in due sottoinsiemi disgiunti $A$ e $B$ ($V = A \cup B$, $A \cap B = \emptyset$) tali che ogni arco $(u, v) \in E$ colleghi un nodo di $A$ a un nodo di $B$.
+\begin{enumerate}
+    \item Dimostrare che un grafo non orientato \`e bipartito $\iff$ \`e \textbf{2-colorabile} $\iff$ non contiene \textbf{cicli di lunghezza dispari}.
+    \item Scrivere un algoritmo che verifichi se $G$ \`e bipartito restituendo una 2-colorazione valida (array $c[0 \dots n-1]$), oppure \texttt{nil} se il grafo non \`e bipartito.
+\end{enumerate}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{enumerate}
+    \item \textbf{Per l'equivalenza a tre vie ($1 \iff 2 \iff 3$):}
+    \begin{itemize}
+        \item Bipartito $\iff$ 2-colorabile \`e immediato: basta chiamare ``colore $0$'' l'appartenenza ad $A$ e ``colore $1$'' l'appartenenza a $B$!
+        \item 2-colorabile $\implies$ nessun ciclo dispari: se cammini lungo un ciclo partendo da un nodo di colore $0$, i colori devono alternarsi ($0, 1, 0, 1, \dots$). Quando torni al nodo di partenza devi avere ancora colore $0$, quindi il numero di passi (lunghezza del ciclo) deve essere per forza \textbf{pari}!
+        \item Nessun ciclo dispari $\implies$ 2-colorabile (il punto pi\`u delicato!): come coloriamo costruttivamente il grafo? In ogni componente connessa fissiamo una radice $r$ e coloriamo ogni nodo $v$ secondo la parit\`a della sua distanza da $r$ (o alternando lungo una visita BFS/DFS). Se per assurdo un arco $\{u, v\}$ collegasse due nodi con lo stesso colore, risalendo i padri fino al loro minimo antenato comune $a$ otterremmo un ciclo chiuso $a \leadsto u - v \leadsto a$ la cui lunghezza risulterebbe \textbf{dispari}, contraddicendo l'ipotesi!
+    \end{itemize}
+    \item \textbf{Per l'algoritmo:} usiamo un array \texttt{c[0..n-1]} inizializzato a \texttt{-1} (non visitato). Attenzione: il grafo \emph{potrebbe non essere connesso}, quindi serve un ciclo esterno \texttt{foreach u in G.V()} che avvii la visita (DFS o BFS) su ogni componente connessa ancora a \texttt{-1}. Quando visitiamo un vicino $v$ di $u$: se \texttt{c[v] == -1}, gli assegniamo \texttt{1 - c[u]} e proseguiamo; se invece \texttt{c[v] == c[u]}, abbiamo trovato un conflitto e restituiamo subito \texttt{nil}!
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\textbf{1. Dimostrazione dell'equivalenza:}
+\begin{itemize}
+    \item \textbf{Bipartito $\iff$ 2-colorabile:} se $V = A \cup B$ \`e una bipartizione, ponendo $c[u]=0$ per $u \in A$ e $c[u]=1$ per $u \in B$, ogni arco $\{u,v\} \in E$ ha estremi in insiemi diversi e quindi $c[u] \neq c[v]$. Viceversa, data una 2-colorazione valida $c: V \to \{0,1\}$, gli insiemi $A = \{u \mid c[u]=0\}$ e $B = \{u \mid c[u]=1\}$ partizionano $V$ e nessun arco \`e interno ad $A$ o a $B$.
+    \item \textbf{2-colorabile $\implies$ nessun ciclo di lunghezza dispari:} sia $v_0, v_1, \dots, v_k = v_0$ un ciclo in $G$. In una 2-colorazione valida, $c[v_i] \neq c[v_{i-1}]$ per ogni $1 \le i \le k$, per cui $c[v_i] = (c[v_0] + i) \bmod 2$. Poich\'e $v_k = v_0$, deve valere $c[v_0] = (c[v_0] + k) \bmod 2$, dunque $k$ \`e necessariamente \textbf{pari}.
+    \item \textbf{Nessun ciclo dispari $\implies$ 2-colorabile:} in ogni componente connessa scegliamo una radice $r$ e calcoliamo una foresta BFS da $r$, assegnando $c[v] = d(r, v) \bmod 2$. Supponiamo per assurdo esista un arco $\{u, v\} \in E$ con $c[u] = c[v]$ (stessa parit\`a di distanza da $r$). Sia $a$ il minimo antenato comune (LCA) di $u$ e $v$ nell'albero BFS di radice $r$: i due cammini nell'albero $a \leadsto u$ e $a \leadsto v$ hanno lunghezze $d(a, u) = d(r, u) - d(r, a)$ e $d(a, v) = d(r, v) - d(r, a)$, che hanno quindi la \textbf{medesima parit\`a}. Unendoli tramite l'arco $\{u, v\}$ si forma il ciclo semplice $a \leadsto u - v \leadsto a$ di lunghezza $d(a, u) + d(a, v) + 1$, che \`e \textbf{dispari}, in contraddizione con l'ipotesi.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[
+    n0/.style={circle, draw=black, fill=SkyBlue!30, text=black, minimum size=6.2mm, font=\small\bfseries},
+    n1/.style={circle, draw=black, fill=Goldenrod!45, text=black, minimum size=6.2mm, font=\small\bfseries}
+]
+    \node[n0] (a0) at (0, 1.4) {0};
+    \node[n1] (a1) at (1.5, 1.4) {1};
+    \node[n1] (a2) at (0, 0) {1};
+    \node[n0] (a3) at (1.5, 0) {0};
+    \draw[thick] (a0) -- (a1) -- (a3) -- (a2) -- (a0);
+    \node[font=\footnotesize, below] at (0.75, -0.42) {Bipartito ($C_4$: $2$-colorabile)};
+
+    \begin{scope}[xshift=4.8cm]
+        \node[n0] (b0) at (0, 1.4) {0};
+        \node[n1] (b1) at (1.5, 1.4) {1};
+        \node[n1] (b2) at (0, 0) {1};
+        \node[n0] (b3) at (1.5, 0) {0};
+        \draw[thick] (b0) -- (b1) -- (b3) -- (b2) -- (b0);
+        \draw[very thick, red] (b1) -- (b2);
+        \node[font=\footnotesize, below] at (0.75, -0.42) {Non bipartito (ciclo dispari di lungh.\ $3$)};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\textbf{2. Algoritmo di verifica e 2-colorazione ($O(m + n)$):}
+\begin{lstlisting}[style=pseudo]
+int[] bipartito(Graph G)
+    int[] c = new int[G.size()]
+    foreach u in G.V() do
+        c[u] = -1                          % -1: nodo non ancora visitato
+    foreach u in G.V() do
+        if c[u] == -1 then
+            if not coloraDFS(G, u, 0, c) then
+                return nil
+    return c
+
+boolean coloraDFS(Graph G, Node u, int col, int[] c)
+    c[u] = col
+    foreach v in G.adj(u) do
+        if c[v] == -1 then
+            if not coloraDFS(G, v, 1 - col, c) then
+                return false
+        else if c[v] == c[u] then
+            return false                   % Conflitto: individuato ciclo dispari!
+    return true
+\end{lstlisting}
+\textbf{Complessit\`a:} \textbf{$\Theta(m + n)$} in tempo (ogni nodo e ogni arco vengono visitati al pi\`u una volta per ciascun verso) e \textbf{$\Theta(n)$} in spazio per il vettore \texttt{c} e lo stack di ricorsione (o coda in versione BFS, consigliata per grafi molto profondi).
+\end{solutionbox}
+
+\begin{theorybox}
+Questo risultato \`e noto come \textbf{Teorema di K\H{o}nig (1916)} di caratterizzazione dei grafi bipartiti. Dal punto di vista algoritmico, mentre decidere la $k$-colorabilit\`a di un grafo generico per $k \ge 3$ \`e un problema \textbf{NP-completo}, il caso $k = 2$ \`e risolvibile in \textbf{tempo lineare} $O(m+n)$ tramite una semplice visita DFS/BFS, perch\'e la scelta del colore della radice di ciascuna componente forza univocamente i colori di tutti gli altri nodi della componente.
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E04 - ESERCIZIO 4
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 4 --- Divide-et-Impera: Punto fisso e Chi manca?}
+
+\begin{problembox}{E04 --- Esercizio 4: Divide-et-Impera: Punto fisso e Chi manca?}
+\begin{enumerate}
+    \item \textbf{Punto fisso:} dato un vettore ordinato $A[0 \dots n-1]$ di $n$ interi distinti, scrivere un algoritmo in tempo $O(\log n)$ per determinare se esiste un indice $i$ tale che $A[i] = i$.
+    \item \textbf{Chi manca?:} dato un vettore ordinato $A[0 \dots n-1]$ contenente $n$ interi distinti compresi in $\{0, 1, \dots, n\}$, esattamente un numero manca: scrivere un algoritmo in tempo $O(\log n)$ per individuare l'intero mancante.
+\end{enumerate}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+Entrambi i problemi si risolvono con lo stesso \textbf{trucco algebrico}: studiare la funzione differenza \textbf{$D[i] = A[i] - i$}!
+Poich\'e $A$ \`e ordinato e gli elementi sono \textbf{interi distinti}, ogni elemento cresce almeno di $1$ rispetto al precedente ($A[i+1] \ge A[i] + 1$), per cui $D[i+1] = A[i+1] - (i+1) \ge A[i] - i = D[i]$: \textbf{$D[i]$ \`e monotona non decrescente}!
+\begin{enumerate}
+    \item \textbf{Punto fisso ($A[i] = i \iff D[i] = 0$):} guardiamo il punto medio $m$:
+    \begin{itemize}
+        \item se $A[m] == m$, abbiamo trovato il punto fisso (\texttt{return true});
+        \item se $A[m] < m$ (cio\`e $D[m] < 0$), allora per la monotonicit\`a di $D$ tutti gli indici $\le m$ avranno $D[k] \le D[m] < 0$: possiamo scartare la met\`a sinistra e cercare in $[m+1, \text{end}]$!
+        \item se $A[m] > m$ ($D[m] > 0$), tutti gli indici $\ge m$ avranno $D[k] > 0$: cerchiamo in $[\text{start}, m-1]$!
+    \end{itemize}
+    \item \textbf{Chi manca? ($n$ numeri distinti in $\{0, \dots, n\}$):} qui i valori partono da $0$ e manca un solo intero $x \in \{0, \dots, n\}$. Quindi:
+    \begin{itemize}
+        \item prima di $x$ ($i < x$), tutti gli elementi sono al proprio posto: \textbf{$A[i] = i$} ($D[i] = 0$);
+        \item da $x$ in poi ($i \ge x$), la mancanza di $x$ fa ``slittare'' i valori di $+1$: \textbf{$A[i] = i + 1$} ($D[i] = 1$)!
+    \end{itemize}
+    Dobbiamo solo trovare il \textbf{primo indice $i$} in cui vale $A[i] > i$ (se tutti soddisfano $A[i] = i$, manca esattamente $n$)!
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.84, every node/.style={transform shape},
+    cell/.style={draw, minimum width=1.0cm, minimum height=0.6cm, anchor=south west, font=\small\ttfamily}
+]
+    % Esempio visivo Chi Manca?: A = [0, 1, 2, 4, 5, 6] (n=6, manca 3)
+    \node[anchor=east, font=\small\bfseries] at (-0.2, 0.9) {$i$};
+    \node[anchor=east, font=\small\bfseries] at (-0.2, 0.25) {$A[i]$};
+    \node[anchor=east, font=\small\bfseries] at (-0.2, -0.4) {$A[i]-i$};
+    \foreach \idx/\val/\diff/\col in {0/0/0/solBg, 1/1/0/solBg, 2/2/0/solBg, 3/4/1/reasonBg, 4/5/1/reasonBg, 5/6/1/reasonBg} {
+        \node[cell, fill=gray!10] at (\idx*1.0, 0.6) {\idx};
+        \node[cell, fill=\col, font=\small\ttfamily\bfseries] at (\idx*1.0, -0.05) {\val};
+        \node[cell, fill=\col] at (\idx*1.0, -0.7) {\diff};
+    }
+    \draw[ultra thick, probCol, dashed] (3.0, -0.85) -- (3.0, 1.35) node[above, font=\footnotesize\bfseries] {manca $x = 3$ (transizione $0 \to 1$)};
+\end{tikzpicture}
+\end{center}
+
+\textbf{1. Algoritmo per Punto Fisso ($O(\log n)$):}
+\begin{lstlisting}[style=pseudo]
+boolean hasFixedPoint(int[] A, int n)
+    return fixedPointRec(A, 0, n - 1)
+
+boolean fixedPointRec(int[] A, int start, int end)
+    if start > end then
+        return false
+    int m = start + floor((end - start) / 2)
+    if A[m] == m then
+        return true
+    else if A[m] < m then
+        return fixedPointRec(A, m + 1, end)    % Impossibile a sinistra
+    else
+        return fixedPointRec(A, start, m - 1)  % Impossibile a destra
+\end{lstlisting}
+
+\textbf{2. Algoritmo per Chi manca? ($O(\log n)$):}
+\begin{lstlisting}[style=pseudo]
+int findMissing(int[] A, int n)
+    int start = 0
+    int end = n - 1
+    while start <= end do
+        int m = start + floor((end - start) / 2)
+        if A[m] == m then
+            start = m + 1                      % Tutti i valori <= m sono presenti
+        else
+            end = m - 1                        % A[m] > m: il mancante e' <= m
+    return start
+\end{lstlisting}
+\emph{Controllo dei casi limite per \texttt{findMissing}:}
+\begin{itemize}
+    \item Se manca $0$ ($A = [1, 2, \dots, n]$): sempre $A[m] > m$, dunque \texttt{end} scende fino a $-1$ e ritorna $\texttt{start} = 0$.
+    \item Se manca $n$ ($A = [0, 1, \dots, n-1]$): sempre $A[m] == m$, dunque \texttt{start} sale fino a $n$ e ritorna $\texttt{start} = n$.
+\end{itemize}
+
+\textbf{Complessit\`a (entrambi i problemi):}
+Ad ogni confronto si esegue lavoro $\Theta(1)$ e si dimezza l'intervallo di ricerca:
+$$T(n) = T(\lfloor n/2 \rfloor) + \Theta(1) \implies \mathbf{T(n) = O(\log n)}$$
+(dal Master Theorem con $a=1, b=2, \beta=0 \implies \alpha=0=\beta$). Lo spazio ausiliario \`e $O(\log n)$ per la versione ricorsiva (stack) e \textbf{$O(1)$} per la versione iterativa.
+\end{solutionbox}
+
+\begin{theorybox}
+L'ipotesi cruciale in entrambi i problemi \`e la \textbf{distinzione degli interi ordinati}: in $\mathbb{Z}$, $x < y \implies x + 1 \le y$, che rende la funzione trasformata $D(i) = A[i] - i$ monotona non decrescente. Questo permette di applicare la \textbf{ricerca dicotomica} mantenendo l'invariante sull'intervallo attivo $[ \text{start}, \text{end} ]$. (Se fossero ammessi duplicati in \emph{Punto Fisso}, ad es.\ $[0, 2, 2, 2]$, il test su $m=1$ darebbe $A[1]=2>1$ e scarterebbe erroneamente il lato destro dove invece $A[2]=2$ \`e punto fisso: in tal caso il problema richiederebbe $\Omega(n)$!)
+\end{theorybox}
+
+\clearpage
+
+% ------------------------------------------------------------------------------
+% E04 - ESERCIZIO 5
+% ------------------------------------------------------------------------------
+\subsection{Esercizio 5 --- Grafi: Tutte le strade portano a Roma}
+
+\begin{problembox}{E04 --- Esercizio 5: Grafi: Tutte le strade portano a Roma}
+Dato un grafo orientato $G = (V, E)$, un vertice $v \in V$ si dice ``Roma'' se \`e raggiungibile da ogni altro vertice $u \in V$.
+\begin{enumerate}
+    \item Dato un vertice $v \in V$, scrivere un algoritmo efficiente per verificare se $v$ \`e ``Roma''.
+    \item Scrivere un algoritmo efficiente che stabilisca se in $G$ esiste almeno un vertice ``Roma'' (si pu\`o fare in $O(m + n)$).
+\end{enumerate}
+\end{problembox}
+
+\spazioragionamento
+
+\begin{reasoningbox}
+\begin{enumerate}
+    \item \textbf{Parte 1 (Verificare un singolo nodo $v$):} vogliamo sapere se ogni $u \in V$ pu\`o raggiungere $v$ in $G$. Se lanciassimo una visita da ogni $u$, spenderemmo $O(n(m+n))$. Come rovesciamo la prospettiva? \textbf{Invertiamo tutti gli archi} costruendo il \textbf{grafo trasposto} $G^T$! Esiste un cammino $u \leadsto v$ in $G$ se e solo se esiste $v \leadsto u$ in $G^T$. Quindi basta \textbf{una sola BFS/DFS a partire da $v$ su $G^T$} e controllare che il numero di nodi visitati sia uguale a $n = |V|$! Costo: $O(m + n)$.
+    \item \textbf{Parte 2 (Trovare se esiste almeno una ``Roma'' in $O(m + n)$):}
+    Provare tutti gli $n$ nodi costerebbe $O(n(m+n))$. Come troviamo un \emph{unico candidato} in $O(m+n)$?
+    Ragioniamo su $G^T$: essere ``Roma'' in $G$ significa poter \textbf{raggiungere tutti i nodi} in $G^T$ (essere un \emph{Mother Vertex} in $G^T$)!
+    Eseguiamo una DFS completa su tutto $G^T$:
+    \begin{lstlisting}[style=pseudo]
+foreach u in GT.V() do
+    if not visited[u] then
+        dfs(GT, u, visited)
+        candidate = u
+    \end{lstlisting}
+    \textbf{Perch\'e \texttt{candidate} (l'ultimo nodo da cui parte una visita top-level su $G^T$) \`e l'unico nodo che serve controllare?}
+    Supponiamo esista almeno una Roma $w$ in $G$ (quindi $w$ raggiunge tutto $V$ in $G^T$). Quando l'algoritmo sceglie \texttt{candidate} (l'ultimo nodo ancora non visitato al momento in cui parte la sua DFS top-level su $G^T$), $w$ poteva essere gi\`a stato visitato in una chiamata precedente? \textbf{No!} Se $w$ fosse stato visitato prima, la DFS avrebbe esplorato tutto ci\`o che \`e raggiungibile da $w$ in $G^T$ --- cio\`e \textbf{tutto il grafo $V$}, incluso \texttt{candidate}, che quindi non sarebbe mai rimasto non visitato!
+    Pertanto $w$ viene necessariamente visitato dentro la chiamata avviata da \texttt{candidate}: esiste un cammino $\texttt{candidate} \leadsto w$ in $G^T$. Poich\'e $w$ raggiunge tutto $V$ in $G^T$, per transitivit\`a \textbf{anche \texttt{candidate} raggiunge tutto $V$ in $G^T$}, ed \`e dunque ``Roma''!
+    A quel punto basta verificare \texttt{isRoma(G, candidate)} (con un'ultima visita da \texttt{candidate} su $G^T$)!
+\end{enumerate}
+\end{reasoningbox}
+
+\begin{solutionbox}
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.86, every node/.style={transform shape},
+    scc/.style={ellipse, draw=theoCol, fill=theoBg, minimum width=1.6cm, minimum height=0.85cm, font=\small\bfseries},
+    >=Latex
+]
+    \node[scc] (c1) at (0, 1.2) {$\text{SCC}_1$};
+    \node[scc] (c2) at (0, -0.4) {$\text{SCC}_2$};
+    \node[scc, draw=solCol, fill=solBg, very thick] (roma) at (3.2, 0.4) {SCC Roma};
+    \draw[->, thick] (c1) -- (roma);
+    \draw[->, thick] (c2) -- (roma);
+    \draw[->, thick] (c1) -- (c2);
+    \node[font=\footnotesize, align=center, text=solCol!80!black] at (3.2, -0.55) {Unico pozzo in $C(G)$:\\[-1pt]unica sorgente in $C(G^T)$};
+
+    \begin{scope}[xshift=6.8cm]
+        \node[scc] (d1) at (0, 0.4) {$\text{SCC}_1$};
+        \node[scc, draw=BrickRed, fill=BrickRed!10] (d2) at (2.8, 1.2) {$\text{SCC}_2$};
+        \node[scc, draw=BrickRed, fill=BrickRed!10] (d3) at (2.8, -0.4) {$\text{SCC}_3$};
+        \draw[->, thick] (d1) -- (d2);
+        \draw[->, thick] (d1) -- (d3);
+        \node[font=\footnotesize, align=center, text=BrickRed] at (2.1, -1.05) {Due pozzi in $C(G)$ $\implies$ nessuna Roma!};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\textbf{1. Pseudocodice per verificare un dato vertice $v$ (\texttt{isRoma}):}
+\begin{lstlisting}[style=pseudo]
+boolean isRoma(Graph G, Node v)
+    Graph GT = transpose(G)                % Inverte tutti gli archi: O(m + n)
+    return (countReachable(GT, v) == G.size())
+
+int countReachable(Graph GT, Node start)
+    boolean[] visited = new boolean[GT.size()]
+    foreach u in GT.V() do visited[u] = false
+    return dfsCount(GT, start, visited)
+
+int dfsCount(Graph GT, Node u, boolean[] visited)
+    visited[u] = true
+    int cnt = 1
+    foreach x in GT.adj(u) do
+        if not visited[x] then
+            cnt = cnt + dfsCount(GT, x, visited)
+    return cnt
+\end{lstlisting}
+
+\textbf{2. Pseudocodice per decidere l'esistenza di almeno una ``Roma'' in $O(m + n)$:}
+\begin{lstlisting}[style=pseudo]
+boolean existsRoma(Graph G)
+    if G.size() == 0 then return false
+    Graph GT = transpose(G)                % O(m + n)
+    boolean[] visited = new boolean[GT.size()]
+    foreach u in GT.V() do visited[u] = false
+
+    Node candidate = nil
+    foreach u in GT.V() do                 % Prima DFS completa su GT: O(m + n)
+        if not visited[u] then
+            dfsVisit(GT, u, visited)
+            candidate = u                  % Ultimo nodo che avvia una visita
+
+    % Verifica se candidate raggiunge tutti i nodi in GT: O(m + n)
+    return (countReachable(GT, candidate) == G.size())
+\end{lstlisting}
+\emph{(Nota: l'algoritmo pu\`o restituire direttamente \texttt{candidate} se \texttt{countReachable == n}, altrimenti \texttt{nil}.)}
+
+\textbf{Correttezza della Parte 2:}
+\begin{itemize}
+    \item ($\Leftarrow$) Se \texttt{countReachable(GT, candidate) == n}, allora ogni nodo $u \in V$ \`e raggiungibile da \texttt{candidate} in $G^T$, ossia \texttt{candidate} \`e raggiungibile da ogni $u \in V$ in $G$: dunque esiste almeno una Roma.
+    \item ($\Rightarrow$) Supponiamo esista almeno una Roma $w \in V$. In $G^T$, esiste un cammino da $w$ verso ogni nodo $u \in V$. Consideriamo il nodo \texttt{candidate} assegnato all'ultima esecuzione del blocco \texttt{if not visited[u]} su $G^T$: immediatamente prima che parta \texttt{dfsVisit(GT, candidate, visited)}, \texttt{candidate} non \`e stato visitato. Quindi neppure $w$ pu\`o essere stato visitato in precedenza (altrimenti la chiamata che scopr\`i $w$ avrebbe raggiunto tutto $V$, incluso \texttt{candidate}). Ne segue che $w$ viene visitato durante la chiamata avviata da \texttt{candidate} o \`e \texttt{candidate} stesso; pertanto esiste un cammino $\texttt{candidate} \leadsto w$ in $G^T$. Per transitivit\`a ($w$ raggiunge tutto $V$ in $G^T$), anche \texttt{candidate} raggiunge tutto $V$ in $G^T$, sicch\'e il test finale restituisce \texttt{true}.
+\end{itemize}
+
+\textbf{Complessit\`a:}
+\begin{itemize}
+    \item Costruzione di $G^T$: $\Theta(m + n)$.
+    \item Prima DFS completa su $G^T$: $\Theta(m + n)$.
+    \item Verifica finale con \texttt{countReachable(GT, candidate)}: $O(m + n)$.
+    \item \textbf{Totale:} \textbf{$\Theta(m + n)$} in tempo e \textbf{$\Theta(m + n)$} in spazio (per memorizzare $G^T$ e il vettore \texttt{visited}).
+\end{itemize}
+\end{solutionbox}
+
+\begin{theorybox}
+Il problema \`e direttamente collegato alla struttura del \textbf{grafo delle Componenti Fortemente Connesse (SCC)} $C(G)$:
+\begin{itemize}
+    \item Poich\'e $C(G)$ \`e sempre un \textbf{DAG}, un nodo $v$ \`e ``Roma'' $\iff$ la sua SCC \`e l'\textbf{unica componente pozzo} (priva di archi uscenti) in $C(G)$, e ogni altra componente ha almeno un cammino verso di essa.
+    \item Passando al trasposto $G^T$, la componente ``Roma'' diventa l'\textbf{unica componente sorgente} di $C(G^T)$, ovvero possiede il massimo tempo di fine $ft$ in una DFS su $G^T$ (proprio come nella prima fase dell'algoritmo di \textbf{Kosaraju})! L'ultimo nodo a iniziare una visita top-level \`e garantito coincidere con l'ultimo nodo a terminare la DFS su $G^T$ e quindi risiede nella componente sorgente candidata.
+\end{itemize}
+\end{theorybox}
+
+\end{document}
