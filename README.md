@@ -1,11 +1,10 @@
-# 🎓 University Archive
+# University Archive
 
-[![Java](https://img.shields.io/badge/Language-Java-b07219?style=for-the-badge)](https://www.java.com/)
-[![C++](https://img.shields.io/badge/Language-C%2B%2B-f34b7d?style=for-the-badge)](https://isocpp.org/)
-[![ML](https://img.shields.io/badge/Language-ML-dc566d?style=for-the-badge)](https://smlfamily.github.io/)
+[![LaTeX](https://img.shields.io/badge/Format-LaTeX-008080?style=for-the-badge&logo=latex&logoColor=white)](https://www.latex-project.org/)
+[![UniTrento](https://img.shields.io/badge/University-UniTrento-8C1D40?style=for-the-badge)](https://www.unitn.it/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-> 🌐 **<a href="https://university.mirconegri.com" target="_blank">Visit the project website</a>**
+> **[Visit the project website](https://university.mirconegri.com)**
 
 A structured archive of notes, LaTeX cheat sheets, and study materials for Computer Science coursework at the Università degli Studi di Trento — organized by semester and course.
 
@@ -14,8 +13,10 @@ Built because university materials tend to accumulate across download folders, c
 ## Table of Contents
 
 - [Features](#features)
+- [Courses](#courses)
 - [Direct Links to Schemi](#direct-links-to-schemi)
 - [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
 - [Usage](#usage)
 - [Configuration and Environment](#configuration-and-environment)
@@ -26,9 +27,20 @@ Built because university materials tend to accumulate across download folders, c
 
 - Materials organized by semester and course — consistent folder structure across all subjects
 - LaTeX cheat sheets (schemi) and summaries (riassunti) compiled to PDF, one per course
-- Per-course README indexes with page-anchored links — jump directly to a specific topic in a PDF (e.g. `schemi_calcolatori.pdf#page=20`)
+- Per-course README indexes with page-anchored links for the courses that have them — jump directly to a specific topic in a PDF (e.g. `schemi_calcolatori.pdf#page=20`)
 - Dual light and dark PDF variants for cheat sheets, toggled via a LaTeX conditional macro (`\islight`) — one source file, two outputs
-- Currently covers coursework across the first and second year, including:
+- Lecture slides, past exams, exercises, and lab material alongside the cheat sheets
+- Covers coursework from the 1st through the 5th semester, including:
+  - **1st Semester (1st Year):**
+    - **Analisi 1** — notes, cheat sheet, and past exams
+    - **Programmazione 1** — C code, exercises, tutoring material, and past exams
+    - **Geometria e Algebra Lineare (GAL)** — notes, cheat sheet, and past exams
+  - **2nd Semester (1st Year):**
+    - **Fondamenti Matematici** — set theory, induction, modular arithmetic, Euclidean division, proof techniques
+    - **Calcolatori (Computer Architecture)** — binary arithmetic, RISC-V/x86-64/ARM assembly, pipelining, memory hierarchy, I/O
+    - **Probabilità e Statistica** — axioms, combinatorics, random variables, notable distributions, MLE and inference
+    - **Programmazione Funzionale** — PolyML basics, recursion, pattern matching, higher-order functions, ADTs, lambda calculus, Prolog
+    - **Programmazione 2** — lecture notes, handouts, cheat sheet, and tutoring material
   - **3rd Semester (2nd Year):**
     - **Basi di dati** — relational model, SQL, ER diagrams, normal forms, transactions
     - **Algoritmi e strutture dati** — complexity analysis, sorting, trees, graphs, dynamic programming
@@ -36,41 +48,96 @@ Built because university materials tend to accumulate across download folders, c
     - **Ingegneria del software** — software lifecycle, agile methodologies, UML, design patterns, testing
     - **Reti logiche** — Boolean algebra, combinational logic, sequential circuits, finite state machines
     - **Reti** — OSI model, TCP/IP, routing, transport layer, application protocols
-  - **2nd Semester (1st Year):**
-    - **Fondamenti Matematici** — set theory, induction, modular arithmetic, Euclidean division, proof techniques
-    - **Calcolatori (Computer Architecture)** — binary arithmetic, RISC-V/x86-64/ARM assembly, pipelining, memory hierarchy, I/O
-    - **Probabilità e Statistica** — axioms, combinatorics, random variables, notable distributions, MLE and inference
-    - **Programmazione Funzionale** — PolyML basics, recursion, pattern matching, higher-order functions, ADTs, lambda calculus, Prolog
+  - **5th Semester (3rd Year):**
+    - **Fondamenti di elaborazione dei segnali** — analog and digital signals and systems, Fourier series and transform, distortion and equalization, AD/DA conversion, digital filters
+
+## Courses
+
+15 course folders across 4 semester folders. There is no 4th-semester folder in the repository.
+
+| Semester | Course | Folder | Contents |
+| --- | --- | --- | --- |
+| 1st | Analisi 1 | `1st_semester/analisi_1` | appunti, esami, schemi |
+| 1st | Programmazione 1 | `1st_semester/prog_1` | C code, exercises, tutoring, esami, schemi |
+| 1st | Geometria e Algebra Lineare | `1st_semester/GAL` | appunti, esami, schemi |
+| 2nd | Programmazione 2 | `2nd_semester/P2` | dispense, lezioni, schemi, tutor |
+| 2nd | Calcolatori | `2nd_semester/calcolatori` | dispense, esami, schemi, tutor |
+| 2nd | Fondamenti Matematici | `2nd_semester/fondamenti` | esami, schemi |
+| 2nd | Programmazione Funzionale | `2nd_semester/funzionale` | esami, esercizi, lezioni, schemi |
+| 2nd | Probabilità e Statistica | `2nd_semester/statistica` | esami, schemi |
+| 3rd | Algoritmi e Strutture Dati | `3rd_semester/algoritmi` | esami, lab, lezioni, progetti, schemi |
+| 3rd | Basi di Dati | `3rd_semester/basi_di_dati` | esami, esercizi, lezioni, schemi |
+| 3rd | Ingegneria del Software | `3rd_semester/ingegneria_del_software` | deliverable (D1–D4, pitch), lezioni |
+| 3rd | Introduction to Computer Network Security | `3rd_semester/network_security` | esami, lezioni, schemi |
+| 3rd | Reti | `3rd_semester/reti` | esami, esercizi, lezioni, schemi |
+| 3rd | Reti Logiche | `3rd_semester/reti_logiche` | esami, esercitazioni, lab, lezioni, schemi |
+| 5th | Fondamenti di Elaborazione dei Segnali | `5th_semester/elab_segnali` | esami, esercitazioni, esercizi, lezioni, schemi |
+
 ## Direct Links to Schemi
 
-Jump straight to the LaTeX cheat sheets and compiled PDFs for each course:
+Jump straight to the LaTeX cheat sheets and compiled PDFs for each course. 14 of the 15 courses have a `schemi/` folder; Ingegneria del Software does not — its folder contains project deliverables and lecture slides instead.
 
 **1st Semester**
-* [Analisi 1](./1st_semester/analisi_1/schemi)
-* [Programmazione 1](./1st_semester/prog_1/schemi)
-* [Geometria e Algebra Lineare (GAL)](./1st_semester/GAL/schemi)
+
+- [Analisi 1](./1st_semester/analisi_1/schemi)
+- [Programmazione 1](./1st_semester/prog_1/schemi)
+- [Geometria e Algebra Lineare (GAL)](./1st_semester/GAL/schemi)
 
 **2nd Semester**
-* [Programmazione 2 (P2)](./2nd_semester/P2/schemi)
-* [Calcolatori](./2nd_semester/calcolatori/schemi)
-* [Fondamenti Matematici](./2nd_semester/fondamenti/schemi)
-* [Programmazione Funzionale](./2nd_semester/funzionale/schemi)
-* [Probabilità e Statistica](./2nd_semester/statistica/schemi)
+
+- [Programmazione 2 (P2)](./2nd_semester/P2/schemi)
+- [Calcolatori](./2nd_semester/calcolatori/schemi)
+- [Fondamenti Matematici](./2nd_semester/fondamenti/schemi)
+- [Programmazione Funzionale](./2nd_semester/funzionale/schemi)
+- [Probabilità e Statistica](./2nd_semester/statistica/schemi)
 
 **3rd Semester (2nd Year, 1st Semester)**
-* [Basi di dati](./3rd_semester/basi_di_dati/schemi)
-* [Algoritmi e strutture dati](./3rd_semester/algoritmi/schemi)
-* [Introduction to Computer Network Security](./3rd_semester/network_security/schemi)
-* [Ingegneria del software](./3rd_semester/ingegneria_software/schemi)
-* [Reti](./3rd_semester/reti/schemi)
-* [Reti logiche](./3rd_semester/reti_logiche/schemi)
+
+- [Basi di dati](./3rd_semester/basi_di_dati/schemi)
+- [Algoritmi e strutture dati](./3rd_semester/algoritmi/schemi)
+- [Introduction to Computer Network Security](./3rd_semester/network_security/schemi)
+- [Reti](./3rd_semester/reti/schemi)
+- [Reti logiche](./3rd_semester/reti_logiche/schemi)
+- [Ingegneria del software — deliverables](./3rd_semester/ingegneria_del_software/deliverable) (no cheat sheet for this course)
+
+**5th Semester (3rd Year, 1st Semester)**
+
+- [Fondamenti di elaborazione dei segnali](./5th_semester/elab_segnali/schemi)
 
 ## Tech Stack
 
-- **Languages covered in coursework:** Java, C++, PolyML (Standard ML)
+- **Languages covered in coursework:** Java, C, C++, PolyML (Standard ML)
 - **Documentation format:** LaTeX — compiled to PDF using `pdflatex`
-- **Index format:** Markdown per-course README files with page-anchored PDF links
+- **Index format:** Markdown README files with page-anchored PDF links, where present (Calcolatori, Fondamenti Matematici, Programmazione Funzionale, Probabilità e Statistica, and the Ingegneria del Software deliverables)
 - **LaTeX packages used:** `geometry`, `hyperref`, `booktabs`, `tocloft`, `xcolor`, `microtype`
+- **Content:** 17 LaTeX sources and over 1,000 PDFs (lecture slides, past exams, exercises, and compiled cheat sheets)
+
+## Project Structure
+
+```
+1st_semester/
+  ├── analisi_1/
+  ├── prog_1/
+  └── GAL/
+2nd_semester/
+  ├── P2/
+  ├── calcolatori/
+  ├── fondamenti/
+  ├── funzionale/
+  └── statistica/
+3rd_semester/
+  ├── basi_di_dati/
+  ├── algoritmi/
+  ├── network_security/
+  ├── ingegneria_del_software/
+  ├── reti/
+  └── reti_logiche/
+5th_semester/
+  └── elab_segnali/
+LICENSE
+README.md
+CONTRIBUTING.md
+```
 
 ## Getting Started
 
@@ -91,27 +158,7 @@ No build step is required to read the existing PDFs.
 
 ## Usage
 
-Browse by semester and course:
-
-```
-1st_semester/
-  ├── analisi_1/
-  ├── prog_1/
-  └── GAL/
-2nd_semester/
-  ├── P2/
-  ├── calcolatori/
-  ├── fondamenti/
-  ├── funzionale/
-  └── statistica/
-3rd_semester/
-  ├── basi_di_dati/
-  ├── algoritmi/
-  ├── network_security/
-  ├── ingegneria_software/
-  ├── reti/
-  └── reti_logiche/
-```
+Browse by semester and course using the table in [Courses](#courses), or open a cheat sheet directly from [Direct Links to Schemi](#direct-links-to-schemi).
 
 Each course folder may contain a `schemi/` subfolder with a README index and compiled PDFs. Follow the page-anchored links in each index to jump directly to a topic, or open the PDFs directly.
 
@@ -130,23 +177,9 @@ No environment variables or runtime configuration required. The only configurabl
 
 ## Contributing
 
-This is a personal archive, but corrections to notes or broken links are welcome:
+This is a personal archive, but corrections to notes or broken links are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b fix/your-fix`)
-3. Commit your changes
-4. Open a Pull Request
-
-For errors in the notes or broken page anchors, open an [Issue](https://github.com/mirconegri/University/issues).
-
-### Author
-
-**Mirco Negri** — Computer Science @ UniTrento
-
-[![Portfolio](https://img.shields.io/badge/Portfolio-00599C?style=for-the-badge&logo=globe&logoColor=white)](https://mirconegri.github.io/Portfolio/)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mirconegri)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mirco-negri-263810225)
-[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:mirconegri06@gmail.com)
+Maintained by **Mirco Negri** — Computer Science @ UniTrento.
 
 ## License
 
