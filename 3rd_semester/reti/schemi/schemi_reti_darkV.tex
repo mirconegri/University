@@ -21,6 +21,8 @@
 \usepackage{datetime} 
 \usepackage{array}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
 \newcounter{domandateoria}
 
 \newcommand{\myfootertext}{}
@@ -47,7 +49,7 @@
     colorlinks=true,
     linkcolor=lightergray,
     urlcolor=cyan,
-    pdftitle={Appunti di Funzionale},
+    pdftitle={Appunti di Reti},
     pdfauthor={Mirco Negri}
 }
 
@@ -129,13 +131,12 @@
 
 \subsection{Modalità d'esame}
 
-\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Struttura della valutazione}]
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Struttura della valutazione (slide 0-16 e regolamento corso)}]
 \begin{itemize}
-    \item \textbf{Esame scritto} a domande aperte -- peso \textcolor{blue!70!black}{60\%} (1-2 domande che richiedono la soluzione di un problema)
-    \item \textbf{Esame di laboratorio} -- peso \textcolor{blue!70!black}{40\%} (prova pratica con Wireshark e Katharà)
-    \item \textbf{Prova orale} -- $\pm 3$ punti circa; accesso solo con media pesata scritto+lab $\geq 18$; 10-15 minuti a testa
-    \item \textcolor{red!80!black}{\textbf{Vincolo importante}}: tutte le prove vanno superate nello stesso appello
-    \item 5 appelli l'anno, come da regolamento; la lode è a discrezione del docente
+    \item \textbf{Esame scritto} (slide 0-16): \textbf{11 domande a scelta multipla} (4 alternative di cui 1 corretta); dà accesso all'orale e il voto è tenuto in conto per il voto finale. \textit{(In altri anni/canali: scritto a domande aperte 60\% + laboratorio 40\% con Wireshark e Katharà, o prove intermedie + prova finale.)}
+    \item \textbf{Prova orale}: accesso con almeno \textbf{6/11} allo scritto; durata circa \textbf{15 minuti}, tipicamente \textbf{$\sim$2 domande di teoria e 1 esercizio}.
+    \item \textcolor{red!80!black}{\textbf{Vincolo importante}}: scritto e orale vanno completati nello \textbf{stesso appello}.
+    \item 5 appelli l'anno, come da regolamento; la lode è a discrezione del docente.
 \end{itemize}
 \end{tcolorbox}
 
@@ -2009,8 +2010,365 @@ Chiusura riflessiva del capitolo: quanto siamo davvero liberi quando navighiamo,
     \item \textbf{Instradamento tra AS}: \textbf{BGP}, un \textit{path vector protocol} \textbf{policy-driven} (non orientato alle prestazioni), che tiene insieme l'intera Internet come rete di reti amministrativamente indipendenti.
 \end{itemize}
 
-\textcolor{blue!70!black}{\textbf{Prossimo argomento}}: dal ``cuore'' della rete (IP, routing) si torna verso il livello immediatamente sottostante -- il \textbf{livello di collegamento} (\textit{data link}): Ethernet, WiFi, switch, ARP visto dal basso (Capitolo 6).
+\textcolor{cyan}{\textbf{Passaggio di livello}}: dal ``cuore'' della rete (IP, routing) si scende al livello immediatamente sottostante --- il \textbf{livello di collegamento} (\textit{data link}): rilevamento errori, accesso multiplo, Ethernet, switch, VLAN, MPLS e WiFi 802.11.
 
+\newpage
+\section{Capitolo 6 -- Il livello data link e le reti locali}
+
+\subsection{6.1 -- Introduzione, contesto e adattatori di rete (NIC)}
+
+\subsubsection{Terminologia e ruolo nel contesto}
+\begin{itemize}
+    \item \textbf{Nodi}: host e router.
+    \item \textbf{Collegamenti (\textit{link})}: canali di comunicazione che connettono due nodi \emph{fisicamente adiacenti} lungo un percorso (cablati, wireless, LAN).
+    \item \textbf{Frame}: pacchetto di livello 2; incapsula un datagramma di livello 3 aggiungendo \textit{header} e \textit{trailer}.
+\end{itemize}
+
+Un singolo datagramma IP, attraversando Internet da sorgente a destinazione, percorre link che possono adottare \textbf{protocolli di livello 2 differenti} (es.\ Ethernet sul primo tratto, Frame Relay sui link intermedi, IEEE 802.11 sull'ultimo tratto). Ogni protocollo data link offre servizi specifici lungo il singolo salto (\textit{hop-by-hop}).
+
+\textit{Analogia di viaggio} (Princeton -- Losanna): il turista è il datagramma; ogni tratta (limousine Princeton--JFK, aereo JFK--Ginevra, treno Ginevra--Losanna) è un link; la modalità di trasporto è il protocollo di livello 2; l'agenzia di viaggio corrisponde all'algoritmo di routing.
+
+\subsubsection{Servizi offerti dal livello data link}
+\begin{itemize}
+    \item \textbf{Framing e accesso al link}: incapsulamento del datagramma e coordinamento dell'accesso al mezzo se condiviso; impiego di \textbf{indirizzi MAC} (livello 2, 6 byte) negli header per identificare sorgente e destinazione sul singolo link (concetto distinto dall'indirizzo IP di livello 3).
+    \item \textbf{Consegna affidabile tra nodi adiacenti}: raramente implementata su link cablati a basso tasso d'errore (es.\ fibra ottica, Ethernet), fondamentale invece su \textbf{link wireless} ad alto tasso d'errore (es.\ ACK in 802.11).
+    \item \textbf{Controllo di flusso}: adatta il ritmo di trasmissione alle capacità di ricevitore e trasmettitore adiacenti.
+    \item \textbf{Rilevamento e correzione d'errore}: dovuti ad attenuazione e rumore; il ricevitore rileva bit alterati (e scarta il frame o chiede ritrasmissione) oppure li corregge direttamente (FEC) senza ritrasmissioni.
+    \item \textbf{Half-duplex vs Full-duplex}: in \textit{full-duplex} i due nodi agli estremi del link possono trasmettere e ricevere simultaneamente; in \textit{half-duplex} no.
+\end{itemize}
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=cyan, title=\textbf{Possibile domanda orale}]
+\textit{``Perché inserire controllo di errore sia al livello 2 sia al livello 4 (TCP)?''} -- Il livello 2 protegge soltanto i singoli link dove serve (es.\ WiFi o frame scartati per CRC su Ethernet), ma un pacchetto può comunque essere perso nei buffer dei router o su link/nodi intermedi senza consegna affidabile. Solo un controllo \textbf{end-to-end} a livello di trasporto (TCP) garantisce affidabilità sull'intero percorso.
+\end{tcolorbox}
+
+\subsubsection{Adattatori di rete (NIC)}
+Il livello data link è implementato in ogni host tramite una combinazione di hardware, software e firmware: tipicamente risiede nel firmware/chipset dell'\textbf{adattatore di rete} (\textbf{NIC}, \textit{Network Interface Card}, es.\ scheda Ethernet o 802.11), collegato al bus di sistema dell'host (es.\ PCI) verso CPU e memoria. La NIC implementa sia il livello \textbf{data link} (controller) sia il livello \textbf{fisico}.
+\begin{itemize}
+    \item \textbf{Lato mittente}: incapsula il datagramma in un frame, calcola e inserisce i bit di controllo errore/flusso e trasmette sul mezzo.
+    \item \textbf{Lato ricevente}: verifica eventuali errori, gestisce controllo di flusso/accesso, estrae il datagramma e lo consegna ai livelli superiori tramite bus e interrupt.
+\end{itemize}
+
+\subsection{6.2 -- Rilevamento e correzione di errori}
+
+\subsubsection{6.2.1 -- Principi di base ed EDC}
+Siano $D$ i bit di dati da proteggere (inclusi eventuali campi d'header) ed \textbf{EDC} (\textit{Error Detection and Correction}) i bit ridondanti aggiunti dal mittente. Sul link affetto da rumore arrivano $D'$ ed $\mathrm{EDC}'$.
+\begin{itemize}
+    \item Nessun schema di rilevamento è affidabile al 100\%: alcune configurazioni sfortunate di errori possono lasciare inalterato il controllo.
+    \item In generale, \textbf{maggiore è la ridondanza (EDC), maggiore è la capacità di protezione}.
+\end{itemize}
+
+\subsubsection{6.2.2 -- Controllo di parità 1D, 2D e interleaving}
+\begin{itemize}
+    \item \textbf{Singolo bit di parità (1D)}: nella parità pari (\textit{even parity}), si sceglie il bit di parità affinché il numero totale di $1$ in $D + 1\text{ bit}$ sia pari. \textbf{Rileva qualsiasi errore su un numero dispari di bit} (in particolare errori singoli), ma non rileva errori su un numero pari di bit e \emph{non corregge}.
+    \item \textbf{Parità bidimensionale (2D)}: i dati sono disposti in una matrice di $i$ righe e $j$ colonne; si aggiunge un bit di parità per ogni riga, un bit di parità per ogni colonna e il bit d'angolo. Un singolo bit invertito viola esattamente \emph{una} riga e \emph{una} colonna: all'incrocio si \textbf{rileva e corregge il singolo errore}. Errori doppi sono rilevabili ma non sempre localizzabili univocamente.
+    \item \textbf{Interleaving + ridondanza (protezione contro errori a raffica / \textit{burst})}: se un disturbo corrompe bit adiacenti, ripetere ogni carattere in blocco (es.\ \texttt{HHH EEE LLL LLL OOO}) fallirebbe su un burst lungo. Riordinando i bit (\textit{interleaving}: \texttt{HEL LOH ELL OHE LLO}), un burst contiguo colpisce al più un simbolo per blocco dopo il \textit{de-interleaving}, consentendo il recupero tramite voto a maggioranza.
+\end{itemize}
+
+\subsubsection{6.2.3 -- CRC (Cyclic Redundancy Check) e aritmetica modulo 2}
+Il \textbf{CRC} è l'algoritmo più diffuso ed efficiente per il \textbf{rilevamento di errore} nei frame di livello 2 (usato ad es.\ in Ethernet e 802.11). \textbf{Attenzione:} come il checksum di TCP/UDP, il CRC \textbf{rileva soltanto} gli errori, \textbf{non li corregge}.
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Definizione e calcolo del CRC (modulo 2)}]
+Siano:
+\begin{itemize}
+    \item $D$: sequenza binaria dei bit dati (vista come intero/polinomio);
+    \item $G$: sequenza \textbf{generatore} di $r+1$ bit nota a mittente e ricevente (con MSB $=1$);
+    \item $R$: $r$ bit del campo CRC accodati a $D$ formando la parola trasmessa $\langle D, R \rangle = (D \cdot 2^r) \oplus R$.
+\end{itemize}
+\textbf{Aritmetica modulo 2}: somma senza riporti e sottrazione senza prestiti coincidono entrambe con lo \textbf{XOR} bit a bit ($\oplus$).
+
+Vogliamo che $\langle D, R \rangle$ sia divisibile modulo 2 per $G$ senza resto:
+\[
+D \cdot 2^r \oplus R = nG \quad \Longleftrightarrow \quad D \cdot 2^r = nG \oplus R
+\]
+Pertanto il campo CRC si calcola come il resto della divisione modulo 2:
+\[
+R = \mathrm{resto}\!\left(\frac{D \cdot 2^r}{G}\right)
+\]
+\textbf{Verifica al ricevente}: divide $\langle D', R' \rangle$ per $G$ modulo 2; se il resto è diverso da $0$, è stato rilevato un errore e il frame viene scartato. Il CRC garantisce il rilevamento di qualsiasi errore a raffica (\textit{burst}) di lunghezza strettamente inferiore a $r+1$ bit (e in generale meno di $r$ bit consecutivi errati, oltre a tutti gli errori singoli e molti altri pattern).
+\end{tcolorbox}
+
+\textbf{Esempio numerico (dalle slide)}: con $G = \texttt{1001}$ ($r = 3$) e $D = \texttt{101110}$, si calcola $D \cdot 2^3 = \texttt{101110000}$; dividendo modulo 2 (XOR senza prestito) per \texttt{1001} si ottiene resto $R = \texttt{011}$, quindi si trasmette \texttt{101110011}.
+
+\subsection{6.3 -- Protocolli per il controllo dell'accesso multiplo (MAC)}
+
+\subsubsection{6.3.1 -- Collegamenti punto-punto vs broadcast e protocollo MAC ideale}
+I collegamenti si dividono in due categorie:
+\begin{itemize}
+    \item \textbf{Punto-punto}: collegano due soli nodi (es.\ PPP su dial-up, collegamento dedicato tra host e switch Ethernet).
+    \item \textbf{Broadcast (mezzo condiviso)}: più nodi condividono lo stesso mezzo trasmissivo (vecchia Ethernet su cavo coassiale, HFC, radio WiFi 802.11, canale satellitare). Se due o più nodi trasmettono contemporaneamente, i segnali interferiscono generando una \textbf{collisione}.
+\end{itemize}
+
+Un \textbf{protocollo MAC} (\textit{Multiple Access Control}) è un algoritmo distribuito che stabilisce quando un nodo può trasmettere sul canale condiviso, quasi sempre coordinandosi \emph{in-band} (senza un canale esterno dedicato al controllo).
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Proprietà desiderabili di un protocollo MAC ideale (canale a $R$ bit/s)}]
+\begin{enumerate}
+    \item Se trasmette un solo nodo, deve poter sfruttare l'intera capacità $R$.
+    \item Se $M$ nodi vogliono trasmettere, devono ottenere in media un tasso pari a $R/M$ ciascuno.
+    \item Il sistema deve essere completamente \textbf{decentralizzato} (nessun coordinatore centrale o \textit{single point of failure}, nessuna sincronizzazione stretta di clock).
+    \item Il protocollo deve essere \textbf{semplice}.
+\end{enumerate}
+\end{tcolorbox}
+
+\textbf{Tassonomia dei protocolli MAC} in tre grandi famiglie:
+\begin{enumerate}
+    \item \textbf{A ripartizione del canale} (\textit{channel partitioning}): TDMA, FDMA, CDMA.
+    \item \textbf{Ad accesso casuale} (\textit{random access}): Slotted ALOHA, ALOHA puro, CSMA, CSMA/CD, CSMA/CA.
+    \item \textbf{A turni} (\textit{taking turns}): Polling, Token Passing.
+\end{enumerate}
+
+\subsubsection{6.3.2 -- Protocolli a ripartizione: TDMA, FDMA, CDMA}
+\begin{itemize}
+    \item \textbf{TDMA (\textit{Time Division Multiple Access})}: il tempo è diviso in \textit{round} (spesso chiamati ``frame''); in ogni round ciascun nodo ha uno \textbf{slot temporale fisso} (pari al tempo di trasmissione di un pacchetto). Svantaggio: se un nodo non ha dati, il suo slot resta vuoto (spreco).
+    \item \textbf{FDMA (\textit{Frequency Division Multiple Access})}: lo spettro del canale è diviso in \textbf{sotto-bande di frequenza} dedicate alle singole stazioni. Anche qui una sotto-banda inutilizzata non è riallocata dinamicamente e resta sprecata.
+    \item \textbf{CDMA (\textit{Code Division Multiple Access})}: tutti i nodi trasmettono contemporaneamente sulla stessa banda assegnando a ciascuno un \textbf{codice ortogonale} di \textit{chip} (con $T_{\text{chip}} \ll T_{\text{bit}}$). Ogni bit dati viene combinato (XOR / prodotto antipodale) con il codice del nodo; il ricevitore applica lo stesso codice per estrarre i dati del mittente desiderato, trattando gli altri segnali come rumore incoerente.
+\end{itemize}
+
+\subsubsection{6.3.3 -- Protocolli ad accesso casuale: Slotted ALOHA e ALOHA puro}
+Nei protocolli ad accesso casuale, un nodo trasmette al pieno data rate $R$ senza coordinamento preventivo; in caso di collisione ritrasmette dopo un ritardo casuale.
+
+\paragraph{Slotted ALOHA.}
+Assunzioni: pacchetti tutti di uguale durata; tempo diviso in slot sincronizzati lunghi quanto un pacchetto; trasmissioni ammesse solo all'inizio dello slot; tutti rilevano le collisioni.
+\begin{itemize}
+    \item Se c'è collisione, il nodo ritrasmette negli slot successivi con probabilità $p$ finché non riesce.
+    \item \textbf{Vantaggi}: decentralizzato (serve solo la sincronia di slot), un solo nodo attivo usa tutta la banda, molto semplice.
+    \item \textbf{Svantaggi}: collisioni e slot vuoti sprecano risorse; non interrompe una trasmissione già in collisione; richiede sincronizzazione di slot.
+    \item \textbf{Efficienza massima}: con $N$ nodi che trasmettono con probabilità $p$, la probabilità di successo è $Np(1-p)^{N-1}$, massimizzata per $p^* = 1/N$; al limite $N \to \infty$ (modello Poissoniano con traffico offerto $G$ pacchetti/slot, $P(k=1)=Ge^{-G}$ massimizzato in $G^*=1$):
+    \[
+    \eta_{\text{Slotted ALOHA}} = \lim_{N\to\infty}\left(1 - \frac{1}{N}\right)^{N-1} = \frac{1}{e} \approx 0{,}368 \; (36{,}8\%)
+    \]
+\end{itemize}
+
+\paragraph{ALOHA puro (non slotted).}
+Nessuna sincronizzazione di slot: appena un frame arriva viene trasmesso subito. Il periodo di vulnerabilità di un frame inviato a $t_0$ (durata normalizzata $1$) diventa $[t_0-1,\, t_0+1]$ (ampiezza doppia): deve iniziare un solo frame in $[t_0-1, t_0]$ e nessuno in $[t_0, t_0+1]$, quindi la probabilità di successo è $G e^{-G} \cdot e^{-G} = G e^{-2G}$. Derivando rispetto a $G$ si trova il massimo in $G^* = 1/2$:
+\[
+\eta_{\text{ALOHA puro}} = \frac{1}{2e} \approx 0{,}184 \; (18{,}4\%)
+\]
+cioè esattamente la metà dello Slotted ALOHA perché il periodo di vulnerabilità raddoppia.
+
+\subsubsection{6.3.4 -- CSMA, varianti di persistenza, CSMA/CD e CSMA/CA}
+\textbf{CSMA (\textit{Carrier Sense Multiple Access})}: ``ascolta prima di parlare'' (verifica se c'è portante sul canale prima di trasmettere).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{3.2cm}p{5.5cm}p{5.5cm}}
+\toprule
+\textbf{Variante CSMA} & \textbf{Se il canale è vuoto} & \textbf{Se il canale è occupato} \\
+\midrule
+\textbf{Non-persistente (0-persistente)} & Trasmette subito & Attende un tempo casuale \emph{molto più lungo} del tempo di trasmissione, poi rifà sensing \\
+\textbf{1-persistente} & Trasmette subito & Rimane in ascolto finché si libera, quindi trasmette \emph{immediatamente} (alto rischio collisioni se più nodi aspettano) \\
+\textbf{$p$-persistente} & Trasmette subito & Attende che si liberi; poi trasmette con prob.\ $p$, oppure con prob.\ $1-p$ attende un tempo casuale lungo e riprova \\
+\bottomrule
+\end{tabular}
+\caption{Confronto tra le tre varianti di persistenza in CSMA (in caso di collisione si attende sempre un tempo casuale e si ripete).}
+\end{table}
+
+\textbf{Perché in CSMA ci sono ancora collisioni? (Periodo di vulnerabilità).}
+A causa del \textbf{ritardo di propagazione} $\tau$ e del tempo necessario a rilevare il canale occupato $T_a$, un nodo $B$ può ascoltare il canale e trovarlo ancora vuoto mentre un segnale trasmesso da $A$ non l'ha ancora raggiunto. Il periodo di vulnerabilità vale quindi $T_v = \tau + T_a$, e il CSMA classico è efficace solo quando $\tau \ll T$ (tempo di trasmissione del frame). Quando avviene una collisione nel CSMA base, l'intero tempo $T$ va sprecato.
+
+\textbf{CSMA/CD (\textit{Collision Detection})} vs \textbf{CSMA/CA (\textit{Collision Avoidance})}:
+\begin{itemize}
+    \item \textbf{CSMA/CD}: come CSMA, ma la stazione \emph{ascolta il canale anche mentre trasmette}; se rileva una collisione interrompe immediatamente (segnale di \textit{abort/jam}), riducendo drasticamente lo spreco di canale ed energia (``il chiacchierone educato''). Facile sulle \textbf{LAN cablate} perché la potenza ricevuta è confrontabile con quella trasmessa e i link sono full-duplex/isolabili.
+    \item \textbf{CSMA/CA}: usato quando \textbf{non è possibile rilevare le collisioni} (tipico delle \textbf{reti wireless 802.11}), dove la potenza irradiata localmente sovrasta di ordini di grandezza i segnali provenienti da stazioni remote (autointerferenza / half-duplex radio) e può aversi $T$ confrontabile con o minore di $\tau+T_a$. Poiché non si può abortire a metà, si usano tempi di attesa (\textit{DIFS}), \textit{backoff} adattivo (\textit{Contention Window}), ACK espliciti e opzionalmente prenotazione RTS/CTS per \emph{evitare} le collisioni prima che accadano.
+\end{itemize}
+
+\subsubsection{6.3.5 -- Protocolli ``a turni'': Polling e Token Passing}
+Cercano di combinare l'assenza di collisioni (come TDMA) con la flessibilità sull'uso della banda da parte dei soli nodi attivi (come accesso casuale):
+\begin{itemize}
+    \item \textbf{Polling}: un nodo \textbf{master} interpella a turno gli \textbf{slave} invitandoli a trasmettere (adatto a slave semplici/poco potenti). \textit{Problemi}: overhead dei messaggi di poll, latenza, \textbf{single point of failure} (se cade il master si ferma la rete).
+    \item \textbf{Token passing}: un piccolo frame speciale (\textbf{token}, ``gettone'') circola sequenzialmente da un nodo all'altro (anello logico, es.\ Token Ring 802.5); solo chi possiede il token può trasmettere dati, poi lo passa al successivo. \textit{Problemi}: overhead di passaggio del token, latenza, \textbf{single point of failure} (se si perde o corrompe il token serve una procedura di rigenerazione).
+\end{itemize}
+
+\subsection{6.4 -- Standard IEEE 802 ed Ethernet}
+
+\subsubsection{6.4.1 -- Famiglia IEEE 802 ed evoluzione storica di Ethernet}
+Lo standard IEEE 802 divide il livello data link in un sottolivello comune \textbf{802.2 LLC} (\textit{Logical Link Control}) verso il livello rete (IP) e un sottolivello \textbf{MAC + PHY} specifico per tecnologia:
+\begin{itemize}
+    \item \textbf{802.1}: LAN Internetworking (STP, VLAN 802.1Q); \quad \textbf{802.3}: Ethernet;
+    \item \textbf{802.4 / 802.5}: Token Bus / Token Ring; \quad \textbf{802.11}: Wireless LAN (WiFi);
+    \item \textbf{802.15}: PAN (.1 Bluetooth, .4 ZigBee); \quad \textbf{802.16}: Wireless MAN (WiMAX).
+\end{itemize}
+
+\textbf{Evoluzione di Ethernet:}
+\begin{itemize}
+    \item \textbf{1973 (Xerox PARC)}: Robert Metcalfe idea Ethernet (evoluzione di Alto Aloha a 2,94/3 Mbit/s con CSMA/CD e backoff esponenziale).
+    \item \textbf{1980 DIX} (Digital--Intel--Xerox) $\to$ \textbf{1985 IEEE 802.3} a 10 Mbit/s su bus coassiale condiviso (\texttt{10BASE5} thick max 500 m, \texttt{10BASE2} thin max 185 m, max $<4$ ripetitori).
+    \item \textbf{1990}: passaggio alla \textbf{topologia a stella} con \textbf{hub}, \textbf{doppini ritorti} (UTP/STP) e connettori \textbf{RJ45}.
+    \item \textbf{Standard su rame (100 m su Cat 5e/6/6A, 30 m su Cat 8)}: \texttt{10BASE-T} (10 Mbit/s), \texttt{100BASE-TX} (Fast Ethernet, 100 Mbit/s, ultimo standard che supporta ancora hub/CSMA-CD oltre agli switch), \texttt{1000BASE-T} (Gigabit Ethernet, 1 Gbit/s), \texttt{5G/10GBASE-T} (5/10 Gbit/s), \texttt{25G/40GBASE-T}; \textbf{40/100 Gigabit Ethernet} operano \textbf{solo con switch} e prevalentemente su fibra ottica (fino a 40 km).
+\end{itemize}
+
+\subsubsection{6.4.2 -- Struttura del frame Ethernet 802.3 e proprietà del servizio}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{cccccc}
+\toprule
+\textbf{Preambolo} & \textbf{MAC Destinazione} & \textbf{MAC Sorgente} & \textbf{Tipo / Lunghezza} & \textbf{Dati (Payload)} & \textbf{CRC} \\
+\midrule
+8 byte & 6 byte & 6 byte & 2 byte & 46--1500 byte & 4 byte \\
+\bottomrule
+\end{tabular}
+\caption{Campi principali del frame Ethernet.}
+\end{table}
+\begin{itemize}
+    \item \textbf{Preambolo}: 7 byte \texttt{10101010} seguiti da 1 byte \texttt{10101011} (SFD) per sincronizzare il clock di trasmettitore e ricevitore.
+    \item \textbf{Indirizzo MAC di destinazione prima di quello sorgente}: permette alla NIC ricevente di controllare subito se il frame è per sé (o broadcast \texttt{FF:FF:FF:FF:FF:FF}, es.\ ARP) e di scartarlo immediatamente se non le compete, risparmiando elaborazione.
+    \item \textbf{Tipo / Lunghezza}: valori $>1536$ indicano il protocollo di livello superiore incapsulato (EtherType, es.\ IPv4 \texttt{0x0800}, ARP \texttt{0x0806}, 802.1Q \texttt{0x8100}); valori minori indicano la lunghezza in byte.
+    \item \textbf{CRC in coda (trailer)}: può essere calcolato ``al volo'' in hardware mentre i bit scorrono prima di terminare la trasmissione/ricezione. Se la verifica CRC fallisce, il frame viene semplicemente \textbf{scartato}.
+\end{itemize}
+
+\textbf{Proprietà del servizio Ethernet}:
+\begin{itemize}
+    \item \textbf{Connectionless}: nessun handshake fra le NIC prima di inviare i frame.
+    \item \textbf{Non affidabile}: nessun ACK/NACK e nessuna correzione d'errore (solo rilevamento CRC); eventuali frame persi vengono recuperati solo se un protocollo superiore (es.\ TCP) implementa affidabilità.
+\end{itemize}
+
+\subsubsection{6.4.3 -- CSMA/CD in Ethernet ed exponential backoff}
+Quando Ethernet opera su un mezzo condiviso (bus o hub):
+\begin{enumerate}
+    \item La NIC riceve un datagramma dal livello rete e lo incapsula in un frame.
+    \item Se rileva il canale libero inizia a trasmettere; se occupato attende che si liberi e poi trasmette.
+    \item Se termina la trasmissione senza rilevare altri segnali, il frame è consegnato con successo.
+    \item Se durante la trasmissione rileva una \textbf{collisione}, interrompe e trasmette un segnale di \textbf{abort} (\textit{jam}) per assicurarsi che tutti i nodi percepiscano la collisione.
+    \item \textbf{Binary Exponential Backoff}: dopo la $k$-esima collisione sullo stesso frame, la NIC attende un tempo casuale estratto uniformemente nell'intervallo $[0,\; 2^k - 1] \cdot T$ (con $k \le 7$ nelle slide del corso, dove $T$ è il tempo di trasmissione di \textbf{512 bit}), poi riparte dal passo 2.
+\end{enumerate}
+
+\subsection{6.5 -- Switch Ethernet, Spanning Tree Protocol (STP), VLAN e MPLS}
+
+\subsubsection{6.5.1 -- Hub vs Switch vs Router; domini di collisione e di broadcast}
+\begin{itemize}
+    \item \textbf{Hub (livello 1 -- fisico)}: puro ripetitore elettrico/di segnale. Tutto ciò che entra su una porta viene replicato su tutte le altre senza leggere alcun header né avere memoria. Tutte le porte appartengono allo \textbf{stesso dominio di collisione} e allo stesso dominio di broadcast.
+    \item \textbf{Switch (livello 2 -- data link)}: dispositivo attivo \textit{store-and-forward} che ispeziona gli indirizzi MAC dei frame Ethernet e li inoltra selettivamente verso la porta corretta. \textbf{Trasparente} agli host e \textbf{plug-and-play} (nessuna configurazione manuale richiesta). Ogni porta dello switch costituisce un \textbf{dominio di collisione separato}, ma tutte le porte (in assenza di VLAN) appartengono allo \textbf{stesso dominio di broadcast}.
+    \item \textbf{Router (livello 3 -- rete)}: dispositivo \textit{store-and-forward} che esamina l'header IP e popola le tabelle mediante algoritmi di routing (OSPF, RIP, BGP). \textbf{Separa sia i domini di collisione sia i domini di broadcast} (i frame broadcast di livello 2 si fermano al router).
+\end{itemize}
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Definizione chiave per l'esame: domini}]
+\begin{itemize}
+    \item \textbf{Dominio di collisione}: porzione di rete in cui, se due nodi trasmettono contemporaneamente, si verifica una collisione. Un \textbf{hub} estende il dominio di collisione; ogni porta di uno \textbf{switch} o di un \textbf{router} isola un proprio dominio di collisione.
+    \item \textbf{Dominio di broadcast}: insieme dei nodi raggiungibili da un frame broadcast di livello 2 (\texttt{FF:FF:FF:FF:FF:FF}). Switch e hub inoltrano i broadcast di livello 2 (salvo configurazione VLAN); solo un \textbf{router} (o una \textbf{VLAN}) delimita il dominio di broadcast.
+\end{itemize}
+\end{tcolorbox}
+
+\subsubsection{6.5.2 -- Trasmissioni simultanee, filtraggio e inoltro}
+In una rete \textit{switched} moderna, ogni link host--switch è punto-punto e full-duplex: più coppie (es.\ $A \to A'$ e $B \to B'$) possono trasmettere simultaneamente senza collidere.
+Alla ricezione di un frame con destinazione MAC $D$ sulla porta di ingresso $p_{\text{in}}$, dopo aver aggiornato la tabella con il mittente, lo switch decide come inoltrare:
+\begin{enumerate}
+    \item \textbf{Destinazione $D$ non presente in tabella} (o broadcast): \textbf{flooding} su tutte le porte \emph{tranne} quella di arrivo $p_{\text{in}}$.
+    \item \textbf{Destinazione $D$ presente sulla porta $p_{\text{out}} = p_{\text{in}}$}: il frame viene \textbf{scartato} (filtrato), perché mittente e destinatario condividono già quel segmento (es.\ tramite un hub a valle di $p_{\text{in}}$) e il destinatario lo ha già ricevuto.
+    \item \textbf{Destinazione $D$ presente sulla porta $p_{\text{out}} \neq p_{\text{in}}$}: \textbf{inoltro selettivo} (\textit{forwarding}) unicamente sulla porta $p_{\text{out}}$.
+\end{enumerate}
+
+\subsubsection{6.5.3 -- Tabella di inoltro e autoapprendimento (Backward Learning)}
+La tabella dello switch (\textit{switch table}) contiene triple $\langle \text{MAC address},\; \text{Interfaccia (porta)},\; \text{TTL} \rangle$ ed è inizialmente vuota.
+\begin{itemize}
+    \item \textbf{Backward learning (autoapprendimento)}: ogni volta che arriva un frame con MAC sorgente $S$ sulla porta $p$, lo switch registra (o aggiorna) la voce $(S \to p)$ impostando il timer TTL (es.\ 60 s). Se il TTL scade senza ricevere nuovi frame da $S$, la riga viene eliminata (utile se l'host cambia porta o viene spento).
+    \item \textbf{Relazione porte--MAC}: su una singola porta possono essere raggiunti \textbf{molti indirizzi MAC} (se dietro quella porta c'è un hub o un altro switch), ma un singolo MAC \textbf{non} può comparire contemporaneamente su due porte diverse (indicherebbe un loop).
+    \item Funziona in modo identico anche con \textbf{più switch interconnessi} ad albero.
+\end{itemize}
+
+\subsubsection{6.5.4 -- Il problema dei loop e lo Spanning Tree Protocol (STP / BPDU)}
+Se gli switch sono collegati in modo da formare un \textbf{anello (loop)} per ridondanza:
+\begin{enumerate}
+    \item Alla partenza le tabelle sono vuote: un frame per destinazione sconosciuta (o broadcast come ARP) scatena \textbf{flooding} in entrambe le direzioni dell'anello.
+    \item I frame continuano a circolare indefinitamente (\textbf{broadcast storm}), saturando la banda, sovraccaricando le CPU e corrompendo continuamente le tabelle di backward learning (i TTL vengono sempre rinfrescati e lo stesso MAC appare su porte diverse).
+\end{enumerate}
+
+\textbf{Soluzione: Spanning Tree Protocol (STP)} (ideato da \textbf{Radia Perlman}), che mantiene fisicamente i collegamenti ridondanti ma costruisce dinamicamente una \textbf{topologia logica priva di cicli (albero ricoprente)} disattivando logicamente le porte ridondanti.
+\begin{itemize}
+    \item \textbf{Switch ID (64 bit)}: 16 bit di priorità configurabili dall'amministratore + 48 bit del MAC address dello switch. Lo switch con l'\textbf{ID più basso} viene eletto \textbf{Root Bridge (radice)} dell'albero; l'amministratore può abbassare i primi 16 bit per posizionare la radice vicino al router di bordo e ottimizzare i flussi.
+    \item \textbf{BPDU (\textit{Bridge Protocol Data Unit})}: pacchetti di controllo scambiati periodicamente fra gli switch contenenti l'ID del mittente, l'ID della radice nota e il costo cumulativo del percorso verso la radice.
+    \item \textbf{Elezione e ruoli delle porte}:
+    \begin{itemize}
+        \item Ogni switch non-radice sceglie come \textbf{Root Port} la porta da cui riceve la BPDU con il costo minimo verso la radice ($c = \mathrm{COST}_A + \mathrm{COST}_B$).
+        \item Le porte verso switch/LAN per cui lo switch corrente offre il costo migliore diventano \textbf{Designated Ports} (verso i figli nell'albero).
+        \item Le porte ridondanti su link che formerebbero cicli diventano \textbf{Blocked Ports}: non inoltrano traffico dati né propagano BPDU, ma possono essere riattivate se un link attivo si guasta (quando l'età delle BPDU supera un massimo ammesso, l'albero viene ricalcolato bloccando momentaneamente il traffico fino a convergenza).
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{6.5.5 -- Virtual LAN (VLAN) e standard IEEE 802.1Q}
+Una \textbf{VLAN} raggruppa logicamente un sottoinsieme di porte di uno o più switch in una LAN isolata, senza dover spostare fisicamente i cavi.
+\begin{itemize}
+    \item \textbf{Vantaggi}: separazione logica/sicurezza (es.\ server pubblici vs HR), contenimento del carico, \textbf{separazione dei domini di broadcast} (ogni VLAN effettua backward learning e flooding solo entro le proprie porte). \textit{Nota d'esame}: le VLAN operano al livello 2 e non servono a gestire algoritmi di routing (livello 3).
+    \item \textbf{VLAN su più switch (\textit{trunk} e IEEE 802.1Q)}: i collegamenti fra switch che trasportano traffico di più VLAN sono configurati come porte \textbf{trunk}. Nel 1998 \textbf{IEEE 802.1Q} estese il frame Ethernet inserendo 4 byte tra MAC sorgente e Tipo/Lunghezza:
+    \begin{itemize}
+        \item \textbf{TPID / VLAN Protocol ID (2 byte)}: fissato a \texttt{0x8100};
+        \item \textbf{Tag Control Information (2 byte)}: 3 bit \textbf{Pri} (priorità QoS), 1 bit \textbf{CFI} (\textit{Canonical Format Indicator}), e \textbf{12 bit di VLAN ID} (\texttt{0}: nessuna VLAN, \texttt{0xFFF}: riservato).
+    \end{itemize}
+    \item \textbf{Trasparenza e retrocompatibilità}: gli host non hanno bisogno di essere \textit{VLAN-aware}; sono gli switch ad aggiungere/rimuovere il tag 802.1Q (salvo host che taggano flussi separati, es.\ dati vs VoIP). Uno switch moderno che non implementa VLAN ma conosce 802.1Q può comunque inoltrare il frame ignorando il tag.
+\end{itemize}
+
+\subsubsection{6.5.6 -- Multi-Protocol Label Switching (MPLS)}
+Nato negli anni '90 per velocizzare l'inoltro dei router evitando ricerche lunghe nelle tabelle IP: aggiunge un'etichetta (\textit{label}) fissa tra header L2 e header IP, usata dai router MPLS per decidere subito porta di uscita e nuova etichetta senza ispezionare l'header IP. Usi principali: \textbf{fast failover} su cammini alternativi, \textbf{traffic engineering} (instradamento vincolato per policy/prestazioni) e \textbf{VPN} (incapsulando e nascondendo gli header IP privati ai router intermedi).
+
+\subsection{6.6 -- Reti Wireless LAN IEEE 802.11 (WiFi)}
+
+\subsubsection{6.6.1 -- Elementi e tassonomia delle reti wireless}
+Componenti: \textbf{host wireless} (statici o mobili), \textbf{stazione base} (Access Point o radiobase, che fa da ponte/relay verso la rete cablata; cambio di AP = \textit{handover}) e \textbf{collegamento wireless}. Tassonomia:
+\begin{itemize}
+    \item \textbf{Infrastrutturata, singolo salto}: AP/radiobase connette gli host a Internet (WiFi classico, cellulare).
+    \item \textbf{Infrastrutturata, multi-salto}: \textit{mesh network} con AP/nodi wireless che rilanciano prima di raggiungere la rete cablata.
+    \item \textbf{Senza infrastruttura, singolo salto}: comunicazione diretta senza stazione base né Internet (es.\ Bluetooth).
+    \item \textbf{Senza infrastruttura, multi-salto (ad hoc)}: nessuna stazione base; scoperta dei vicini e routing multi-salto distribuito tra nodi.
+\end{itemize}
+
+\subsubsection{6.6.2 -- Standard IEEE 802.11 e architettura BSS / AP / ESS}
+Principali standard IEEE 802.11: \textbf{802.11b} (2,4 GHz ISM, fino a 11 Mbit/s, spreading CDMA a codice comune), \textbf{802.11a} (5--6 GHz, fino a 54 Mbit/s), \textbf{802.11g} (2,4 GHz, fino a 54 Mbit/s), \textbf{802.11n} (MIMO, fino a 600 Mbit/s), \textbf{802.11ac} (fino a 6,9 Gbit/s), \textbf{802.11ax / WiFi 6} (fino a 11 Gbit/s).
+
+Terminologia architetturale:
+\begin{itemize}
+    \item \textbf{STA (\textit{Station})}: terminale wireless.
+    \item \textbf{BSS (\textit{Basic Service Set})}: insieme di STA sullo stesso canale radio che competono con lo stesso protocollo MAC; può includere un \textbf{Access Point (AP)}, che di fatto opera come uno \textbf{switch} di livello 2 tra le STA e la rete cablata.
+    \item \textbf{Distribution System (DS)} e \textbf{Portal}: il DS interconnette più BSS; il Portal collega alla rete cablata. L'unione logica di più BSS tramite un DS forma un \textbf{ESS (\textit{Extended Service Set})}, percepito come un'unica LAN.
+\end{itemize}
+
+\subsubsection{6.6.3 -- Canali radio, beacon, associazione, scansione passiva e attiva}
+In 802.11b la banda 2,4--2,485 GHz è divisa in 11 canali (fino a 14 in altri Paesi); AP vicini sullo stesso canale interferiscono. Prima di trasmettere dati (e di solito ottenere un IP via DHCP), una STA deve \textbf{associarsi} a un AP:
+\begin{itemize}
+    \item \textbf{Scansione passiva}: gli AP trasmettono periodicamente frame \textbf{beacon} (contenenti \textbf{SSID} e MAC dell'AP); H1 ascolta sui canali, sceglie l'AP, invia richiesta di associazione e riceve conferma.
+    \item \textbf{Scansione attiva}: H1 invia in broadcast un frame \textbf{probe request}; gli AP in ascolto rispondono con \textbf{probe response}; seguono richiesta e conferma di associazione.
+\end{itemize}
+
+\subsubsection{6.6.4 -- Caratteristiche del mezzo radio e impossibilità di Collision Detection}
+Rispetto ai cavi, il mezzo wireless presenta forte \textbf{attenuazione}, \textbf{interferenza} da altre sorgenti sulla stessa banda (es.\ microonde sui 2,4 GHz) e propagazione \textbf{multipath} (riflessioni con ritardi diversi).
+L'attenuazione in spazio libero segue una legge quadratica ($P_{\text{rx}} = k\,P_{\text{tx}} / d^2$). Di conseguenza, una stazione radio \textbf{non può fare Collision Detection}: durante la trasmissione la propria antenna (o un'altra antenna a 10 cm) satura il ricevitore rispetto al segnale proveniente da una STA distante 10 m ($P_{\text{rx}}(10\text{ cm})/P_{\text{rx}}(10\text{ m}) = 10\,000$), rendendo impossibile accorgersi se il frame sta collidendo altrove.
+
+\subsubsection{6.6.5 -- Protocollo MAC 802.11: CSMA/CA, DIFS/SIFS/NAV, terminale nascosto/esposto, RTS/CTS}
+Poiché non esiste CD, 802.11 usa \textbf{CSMA/CA (\textit{Collision Avoidance})} con conferme esplicite (\textbf{ACK}).
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Meccanismo CSMA/CA in 802.11}]
+\begin{enumerate}
+    \item \textbf{Trasmettitore}: ascolta il canale. Se resta libero per un intervallo \textbf{DIFS} (\textit{Distributed Inter-Frame Space}), può trasmettere il frame (o, se il canale era occupato, appena torna libero per un DIFS estrae un \textbf{backoff casuale} in $[0, \mathrm{CW}-1]$ slot).
+    \item \textbf{Congelamento del backoff e NAV}: se durante il conto alla rovescia un'altra STA inizia a trasmettere, la STA in attesa \textbf{congela} il contatore di backoff e legge nel campo \textbf{NAV} (\textit{Network Allocation Vector}) dell'header la durata prenotata; trascorso l'ACK e un nuovo DIFS, riprende il countdown dal valore congelato.
+    \item \textbf{Ricevitore e ACK dopo SIFS}: se il frame arriva integro (CRC OK), il ricevitore attende un intervallo più breve \textbf{SIFS} (\textit{Short Inter-Frame Space}, con $\text{SIFS} < \text{DIFS}$) e invia l'\textbf{ACK}. Poiché $\text{SIFS} < \text{DIFS}$, nessun'altra STA in contesa può inserirsi prima dell'ACK!
+    \item \textbf{Mancato ACK (collisione o errore)}: se due STA arrivano a $0$ insieme, collidono e l'AP non invia ACK; allo scadere, le STA \textbf{raddoppiano la Contention Window} ($\mathrm{CW} \leftarrow 2\,\mathrm{CW}$) ed estraggono un nuovo backoff.
+\end{enumerate}
+\textit{Eccezione (TXOP)}: in 802.11n/ac una STA può ottenere una finestra \textbf{TXOP} per inviare più frame consecutivi senza ripetere ogni volta la contesa.
+\end{tcolorbox}
+
+\textbf{Terminale nascosto ed esposto, prenotazione RTS/CTS}:
+\begin{itemize}
+    \item \textbf{Terminale nascosto}: $A$ e $C$ sentono entrambi l'AP (o il nodo $B$ al centro), ma \emph{non si sentono fra loro} per ostacoli o attenuazione. Con il solo carrier sensing, $A$ e $C$ trovano il canale libero e collidono sistematicamente su $B$.
+    \item \textbf{Soluzione RTS/CTS (handshaking MAC)}: prima dei dati, il mittente invia un breve \textbf{RTS (\textit{Request To Send})} e il destinatario (AP) risponde con un breve \textbf{CTS (\textit{Clear To Send})}. Il CTS viene udito anche dai terminali nascosti (che impostano il proprio NAV e tacciono), prenotando il canale; eventuali collisioni sugli RTS sprecano molto meno tempo di un intero frame dati, al prezzo di un maggiore overhead.
+    \item \textbf{Terminale esposto}: $B$ vorrebbe trasmettere ad $\text{AP}_2$, ma sente la trasmissione di $A$ diretta ad $\text{AP}_1$ (che è fuori portata rispetto a $B$); il carrier sensing (o il NAV) blocca inutilmente $B$ anche se le due comunicazioni non interferirebbero ai rispettivi ricevitori.
+\end{itemize}
+
+\subsubsection{6.6.6 -- Struttura del frame 802.11 e i quattro indirizzi MAC}
+Il frame 802.11 contiene: \textit{Frame Control} (2 B), \textit{NAV/Duration} (2 B), \textbf{Address 1, 2, 3} (6 B ciascuno), \textit{Sequence Control} (2 B), \textbf{Address 4} (6 B), \textit{Payload} (0--2312 B) e \textit{CRC} (4 B).
+
+\begin{itemize}
+    \item \textbf{Address 1}: MAC del ricevitore wireless diretto sul salto radio (es.\ AP se invia H1; STA H1 se invia l'AP).
+    \item \textbf{Address 2}: MAC del trasmettitore wireless diretto sul salto radio (es.\ H1 oppure AP).
+    \item \textbf{Address 3}: MAC dell'interfaccia di destinazione/sorgente sulla LAN cablata (tipicamente il MAC dell'interfaccia del \textbf{router R1} a cui l'AP è connesso). \textit{Perché serve?} Perché l'AP è un dispositivo di livello 2 (non ha IP e opera da switch): quando converte il frame 802.11 in frame Ethernet 802.3 verso il router, deve mettere l'Address 3 (R1) come MAC di destinazione 802.3 e l'Address 2 (H1) come MAC sorgente!
+    \item \textbf{Address 4}: usato solo nelle reti \textit{ad hoc} (o ponti wireless tra AP).
+\end{itemize}
+
+\subsection{6.7 -- Riepilogo del Capitolo 6}
+\begin{itemize}
+    \item Il livello data link trasporta frame tra nodi fisicamente adiacenti tramite NIC, usando indirizzi MAC (48 bit) e rilevamento errori (\textbf{CRC}, che rileva ma non corregge).
+    \item L'accesso multiplo si divide in \textbf{ripartizione} (TDMA, FDMA, CDMA), \textbf{accesso casuale} (ALOHA puro $1/2e$, Slotted ALOHA $1/e$, CSMA 0/1/$p$-persistente, CSMA/CD cablato con abort+backoff, CSMA/CA wireless) e \textbf{a turni} (Polling, Token Passing).
+    \item Gli \textbf{switch Ethernet} separano i domini di collisione (non di broadcast), popolano le tabelle tramite \textbf{backward learning} + flooding e prevengono cicli tramite \textbf{STP/BPDU}; le \textbf{VLAN (802.1Q, \texttt{0x8100})} segmentano logicamente i domini di broadcast.
+    \item Nel \textbf{WiFi 802.11} l'attenuazione e l'autointerferenza impediscono il CD: si usa \textbf{CSMA/CA} con DIFS, backoff congelato su \textbf{NAV}, ACK dopo \textbf{SIFS} ($\text{SIFS}<\text{DIFS}$), e scambio opzionale \textbf{RTS/CTS} contro il terminale nascosto.
+\end{itemize}
 
 \section*{Appendice A -- Banca domande d'esame (con soluzioni ragionate)}
 \addcontentsline{toc}{section}{Appendice A -- Banca domande d'esame}
@@ -2492,7 +2850,6 @@ R4e0 -- R2e0 & \texttt{10.10.0.16/30} & R4e0: \texttt{10.10.0.17}, R2e0: \texttt
 In alternativa, se le interconnessioni fra router sono realizzate su una rete broadcast (es. Ethernet commutata, plausibile in una rete di campus), si può assegnare un'unica sottorete a tutte le interfacce di interconnessione: in tal caso serve un \texttt{/28} per avere gli 8 indirizzi unicast necessari (un \texttt{/29} ne darebbe solo 6), ad esempio \texttt{10.10.0.0/28}.
 
 \textbf{Punto 5.} No, non serve alcun meccanismo particolare: basta che i router annuncino correttamente le sottoreti via routing interno. Un indirizzo IP privato non può essere instradato su Internet, ma \textbf{all'interno di un'Intranet sì} --- e qui tutta la comunicazione (sottoreti private verso i server, anche quelli con IP pubblico) avviene internamente alla rete dell'università, non attraversa mai Internet.
-\end{enumerate}
 
 \begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 2 (Progetto di un Protocollo) --- AA 2018/19}]
 Si deve progettare un protocollo di livello applicativo per l'interrogazione e la configurazione di sensori remoti. Il protocollo si appoggia su UDP, con il server sulla porta 5555. Vincoli: i pacchetti IP non devono superare i 128 byte (header inclusi), e comandi/risposte devono sempre stare in un singolo datagramma UDP. Progettare un protocollo che supporti la lettura dei valori dei sensori e operazioni semplici (reset di una periferica, riavvio, ecc.).
@@ -2728,5 +3085,118 @@ Gli archi \texttt{R3--R4} (peso 5) e \texttt{R9--R5} (peso 5) \textbf{non} entra
   \draw[very thick,tocsec] (R5)--(R2) node[midway,above right]{1};
 \end{tikzpicture}
 \end{center}
+
+\newpage
+\section{Appendice F: Prontuario di Laboratorio e Tutorato (Wireshark, Kathar\`a, Routing e Congestione)}
+
+\textit{Sintesi operativa basata sulle slide ufficiali del tutorato (\texttt{Slides\_Teoria\&Esercizi.pdf}): comandi rapidi per Wireshark e Kathar\`a, esercizi tipo di subnetting, longest prefix matching, distance vector e controllo di congestione TCP.}
+
+\subsection{F.1 -- Wireshark: cattura live, DNS flush e analisi TCP}
+
+\subsubsection{Pulizia cache DNS prima di una cattura}
+Per forzare l'osservazione delle query DNS all'inizio di una cattura HTTP/HTTPS, svuotare la cache locale del sistema operativo:
+\begin{itemize}
+    \item \textbf{Windows}: \texttt{ipconfig /flushdns}
+    \item \textbf{macOS}: \texttt{lookupd -flushcache} (oppure \texttt{dscacheutil -flushcache})
+    \item \textbf{Linux}: \texttt{sudo systemd-resolve -{}-flush-caches} (o \texttt{resolvectl flush-caches})
+\end{itemize}
+Consiglio di laboratorio (TBL): visitare un sito mai aperto nella giornata e confrontare i campi mostrati in Wireshark (IP client/server, frame Ethernet, numero di sequenza/ACK, flag TCP, eventuali ritrasmissioni/errori in \textit{Visualizza $\to$ Regole di colorazione}) con quanto mostrato dal DevTools del browser.
+
+\subsubsection{Checklist analisi TCP in Wireshark}
+\begin{enumerate}
+    \item \textbf{Filtri di visualizzazione utili}: \texttt{dns}, \texttt{http}, \texttt{tcp.port == 80}, \texttt{tcp.flags.syn == 1}, \texttt{tcp.flags.reset == 1}, \texttt{tcp.analysis.retransmission}, oppure tasto destro $\to$ \textit{Follow $\to$ TCP Stream}.
+    \item \textbf{3-way handshake}: individuare \texttt{SYN} (client $\to$ server, $\mathrm{Seq}=x$), \texttt{SYN, ACK} (server $\to$ client, $\mathrm{Seq}=y, \mathrm{Ack}=x+1$), \texttt{ACK} ($\mathrm{Ack}=y+1$); notare eventuali opzioni MSS / Window Scale.
+    \item \textbf{Scambio pacchetti e RTT}: calcolare l'\textbf{RTT} come differenza tra il timestamp del pacchetto dati inviato e il timestamp del corrispondente \texttt{ACK} ricevuto; verificare l'avanzamento cumulativo del numero di ACK (\textit{next expected byte}).
+    \item \textbf{Chiusura connessione TCP (due modalità)}:
+    \begin{itemize}
+        \item \textbf{Chiusura graziosa (4 vie / half-close)}: $A$ invia \texttt{FIN} (o \texttt{FIN|ACK}) e riceve \texttt{ACK}/\texttt{FIN|ACK}; $B$ può continuare a inviare gli ultimi \texttt{DATA()} finché non invia a sua volta il proprio \texttt{FIN}, chiuso dall'ultimo \texttt{ACK} di $A$.
+        \item \textbf{Chiusura forzata (abrupt)}: uno degli host invia un segmento con flag \textbf{RST} (\texttt{Reset}), abbattendo immediatamente la connessione senza attendere gli ACK pendenti.
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{Richiamo rapido ISO-OSI PDU e incapsulamento}
+Per ogni livello $N$: $\text{(N)-PDU} = \text{(N)-PCI} + \text{(N)-SDU} = \text{(N)-PCI} + \text{(N+1)-PDU}$, dove \textbf{PCI} (\textit{Protocol Control Information}) è l'header/trailer del livello $N$ e \textbf{SDU} (\textit{Service Data Unit}) è il payload proveniente dal livello superiore.
+
+\subsection{F.2 -- Kathar\`a: struttura dei laboratori e comandi essenziali}
+
+\subsubsection{Struttura di un laboratorio Kathar\`a}
+Un progetto Kathar\`a contiene:
+\begin{itemize}
+    \item \textbf{\texttt{lab.conf}}: descrive topologia e metadati (\texttt{LAB\_DESCRIPTION}, \texttt{LAB\_VERSION}, \texttt{LAB\_AUTHOR}). Ogni riga \texttt{device[arg]=value} collega l'interfaccia \texttt{eth<arg>} del dispositivo \texttt{device} al dominio di collisione \texttt{value} (es.\ \texttt{pc1[0]="A"}, \texttt{r1[1]="AB"}).
+    \item \textbf{\texttt{<device>.startup}}: script eseguito all'avvio del container \texttt{<device>}. Comandi tipici:
+\begin{verbatim}
+ip a add 192.168.0.1/24 dev eth0
+ip link set eth0 up
+route add default gw 192.168.0.100 dev eth0
+\end{verbatim}
+    \item \textbf{Cartella \texttt{shared/} (o sottocartelle per nodo)}: file condivisi montati automaticamente nei container.
+\end{itemize}
+
+\subsubsection{Comandi CLI principali}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{8.0cm}p{6.5cm}}
+\toprule
+\textbf{Comando} & \textbf{Azione} \\
+\midrule
+\texttt{kathara vstart -n pc1} & Avvia un singolo host chiamato \texttt{pc1} \\
+\texttt{kathara vstart -n pc1 -i my-image -{}-mem 128m} & Avvia con immagine e limite RAM personalizzati \\
+\texttt{kathara vstart -n pc1 -{}-eth 0:A} & Avvia \texttt{pc1} collegando \texttt{eth0} al dominio \texttt{A} \\
+\texttt{kathara vclean -n pc1} & Ferma e rimuove il singolo host \texttt{pc1} \\
+\texttt{kathara lstart} & Avvia l'intero laboratorio nella directory corrente \\
+\texttt{kathara vconfig} & Aggiunge/modifica interfacce su un host al volo \\
+\texttt{kathara ltest} & Esegue snapshot/test automatico sullo stato del lab \\
+\texttt{kathara lrestart} & Riavvia il laboratorio già in esecuzione \\
+\texttt{kathara lclean} & Ferma e ripulisce l'intero laboratorio \\
+\bottomrule
+\end{tabular}
+\caption{Riepilogo dei comandi Kathar\`a (\textit{v-command} per singolo nodo, \textit{l-command} per intero lab).}
+\end{table}
+
+\subsubsection{Esercitazione guidata (4 router ad anello con \texttt{/30} e 4 LAN \texttt{/24})}
+Dalla topologia del tutorato: quattro router \texttt{R1--R4} collegati ad anello tramite quattro sottoreti \texttt{/30} tratte da \texttt{192.168.100.0/24} e ciascuno attestato su una LAN \texttt{/24} su \texttt{eth0}:
+\begin{itemize}
+    \item \textbf{LAN su \texttt{eth0}}: \texttt{L1 = 192.168.0.0/24} (R1), \texttt{L2 = 192.168.1.0/24} (R2), \texttt{L3 = 192.168.2.0/24} (R3), \texttt{L4 = 192.168.3.0/24} (R4).
+    \item \textbf{Link P2P (\texttt{/30})}: R1(\texttt{eth1}:\texttt{.100.1})--R2(\texttt{eth1}:\texttt{.100.2}) in \texttt{.100.0/30}; R2(\texttt{eth2}:\texttt{.100.5})--R4(\texttt{eth1}:\texttt{.100.6}) in \texttt{.100.4/30}; R4(\texttt{eth2}:\texttt{.100.9})--R3(\texttt{eth2}:\texttt{.100.10}) in \texttt{.100.8/30}; R3(\texttt{eth1}:\texttt{.100.13})--R1(\texttt{eth2}:\texttt{.100.14}) in \texttt{.100.12/30}.
+    \item \textbf{Verifica su nodo}: eseguire \texttt{ip a} per controllare IP e stato \texttt{UP} delle interfacce, \texttt{route} (o \texttt{ip r}) per ispezionare il default gateway e le rotte, e \texttt{ping <IP>} per testare la connettività. Su un router abilitare il forwarding (se necessario) e configurare le rotte statiche o demoni di routing (RIP/OSPF/BGP).
+\end{itemize}
+
+\subsection{F.3 -- Prontuario esercizi numerici da tutorato}
+
+\subsubsection{1. Controllo congestione TCP (SS, CA, Fast Recovery)}
+Regole chiave viste negli esercizi del tutorato (con tracciamento finestra $[a\text{--}b]$, \texttt{WL}/\texttt{REC}, ACK parziali):
+\begin{itemize}
+    \item \textbf{Slow Start (SS)}: parte tipicamente con $\mathrm{CWND}=1$ (o valore dato) e raddoppia a ogni RTT finché $\mathrm{CWND} < \mathrm{SSTH}$; appena raggiunge $\mathrm{SSTH}$ passa in \textbf{Congestion Avoidance (CA)} dove cresce di $+1$ MSS per intero RTT.
+    \item \textbf{3 ACK duplicati $\to$ Fast Retransmit \& Fast Recovery (FR)}: $\mathrm{SSTH} = \lfloor \mathrm{CWND}/2 \rfloor$ (almeno 2 negli esercizi standard), $\mathrm{CWND} = \mathrm{SSTH} + 3$; ogni ulteriore ACK duplicato aumenta temporaneamente $\mathrm{CWND}$ di $+1$ finché non arriva un \textbf{nuovo ACK} (uscita da FR $\to$ CA con $\mathrm{CWND} = \mathrm{SSTH}$).
+    \item \textbf{Timeout} (es.\ se dopo una perdita non arrivano abbastanza segmenti successivi per generare 3 DUP ACK, come perdendo anche 6 e 7): $\mathrm{SSTH} = \lfloor \mathrm{CWND}/2 \rfloor$, reset drastico $\mathrm{CWND} = 1$ e ripartenza in \textbf{Slow Start}.
+\end{itemize}
+
+\subsubsection{2. Scenari di congestione teorici (Kurose--Ross, dom.\ tipiche)}
+Sia $R$ la capacità del link condiviso tra due flussi (limite ideale per flusso $R/2$) con $\lambda_{\text{in}}$ tasso dati originali, $\lambda'_{\text{in}}$ tasso comprensivo di ritrasmissioni e $\lambda_{\text{out}}$ throughput utile al destinatario:
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{3.8cm}p{3.8cm}p{6.6cm}}
+\toprule
+\textbf{Scenario} & \textbf{Throughput max $\lambda_{\text{out}}$} & \textbf{Effetto chiave} \\
+\midrule
+\textbf{1.} 1 router, buffer $\infty$, no perdite & $\to R/2$ & Quando $\lambda_{\text{in}} \to R/2$ il ritardo medio di accodamento diverge a $+\infty$. \\
+\textbf{2.1.} Buffer finiti, mittente conosce lo stato & $\to R/2$ & Nessuna perdita né ritrasmissione ($\lambda_{\text{in}} = \lambda'_{\text{in}} = \lambda_{\text{out}}$). \\
+\textbf{2.2.} Buffer finiti, perdite + ritrasmissioni esatte & $\approx R/3$ (con $\lambda'_{\text{in}} = R/2$) & Circa $0{,}166 R$ sono ritrasmissioni di pacchetti persi e $0{,}333 R$ dati originali. \\
+\textbf{2.3.} Buffer finiti, ritrasmissioni spurie (timeout prematuro) & $\approx R/4$ (quando $\lambda'_{\text{in}} \to R/2$) & I pacchetti arrivano duplicati in ritardo e vengono scartati: banda sprecata. \\
+\textbf{3.} Più router in cascata, multi-hop & Crolla a $0$ per $\lambda'_{\text{in}}$ alto & I pacchetti occupano link a monte ma vengono scartati nei router a valle già saturati (\textit{congestion collapse}). \\
+\bottomrule
+\end{tabular}
+\caption{Riepilogo degli scenari canonici di costo della congestione.}
+\end{table}
+
+\subsubsection{3. Subnetting CIDR e Longest Prefix Matching (casi trappola)}
+\begin{itemize}
+    \item \textbf{Conteggio host e sottoreti}: con prefisso $/p$ restano $h = 32-p$ bit host $\implies 2^h$ indirizzi totali, ma solo \textbf{$2^h - 2$ host utilizzabili} (sottraendo indirizzo di rete e di broadcast). Quindi un $/27$ ha $30$ host (non basta per $31$ host!), un $/28$ ne ha $14$ (non basta per $15$), un $/29$ ne ha $6$. Per avere $k$ sottoreti servono $\lceil \log_2 k \rceil$ bit presi in prestito dal prefisso (per 3 sottoreti servono 2 bit $\to$ 4 sottoreti).
+    \item \textbf{Sottoreti contigue eterogenee (VLSM)}: assegnare sempre \textbf{prima la sottorete più grande}, in modo da rispettare l'allineamento binario (es.\ $10\,000$ host $\implies 2^{14}=16\,384$ ind.\ $\to \texttt{10.0.0.0/18}$, broadcast \texttt{10.0.63.255}; segue subito $5\,000$ host $\implies 2^{13}=8\,192$ ind.\ $\to \texttt{10.0.64.0/19}$, broadcast \texttt{10.0.95.255}).
+    \item \textbf{Aggregazione (Supernetting)}: un router di bordo aggrega i prefissi interni contigui se condividono i bit più significativi (es.\ \texttt{10.0.0.0/18} + \texttt{10.0.64.0/19} stanno dentro \texttt{10.0.0.0/17}, \emph{senza} annunciare reti private su Internet pubblico!).
+    \item \textbf{LPM e default route}: confrontare l'IP di destinazione in AND bit-a-bit con tutte le maschere in tabella; fra tutte quelle che danno match, vince il \textbf{prefisso più lungo}. Se nessuna corrisponde (es.\ indirizzo nella seconda metà non annunciata di un $/25$), cade nella rotta di default \texttt{0.0.0.0/0}.
+\end{itemize}
 
 \end{document}
