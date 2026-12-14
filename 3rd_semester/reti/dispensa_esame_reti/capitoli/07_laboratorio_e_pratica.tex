@@ -1,0 +1,1073 @@
+\chapter{Laboratorio e pratica}
+\label{ch:lab}
+
+\chapterprecis{Comandi, filtri e file di configurazione che servono all'esame di laboratorio: Kathara, i laboratori del corso, una simulazione d'esame completa con soluzione, Linux networking, Wireshark, FRR, BIND e DHCP.}
+
+% ---------------------------------------------------------------------
+\section{Come è fatto l'esame di laboratorio}
+
+L'esame pratico dura \textbf{1 ora e 30 minuti} e assegna una topologia
+(tipicamente 5 router, 2--3 PC e un server DNS). Il modello ufficiale è
+\file{exam-example/} della repository del corso:
+\url{https://github.com/Marrocco-Simone/reti-lab-kathara}.
+Le consegne tipiche sono quattro:
+\begin{enumerate}
+\item \textbf{Configurazione rete} (2 punti): scrivere il \file{lab.conf} con tutte le macchine e i
+      collision domain, usando l'immagine \file{kathara/base}.
+\item \textbf{Configurazione routing} (6 punti): per ogni macchina uno \file{.startup} con indirizzi,
+      link up e rotte statiche \textbf{di costo minimo}; tutti i PC e router devono comunicare.
+\item \textbf{Verifica} (3 punti): \code{traceroute} tra le coppie di PC e controllo che i percorsi
+      siano ottimi.
+\item \textbf{Integrazione DNS} (2 punti): collegare il server DNS fornito, configurarlo sui PC e
+      verificare.
+\end{enumerate}
+
+\begin{definizione}{Convenzioni del corso (obbligatorie)}
+\begin{itemize}
+\item \textbf{PC e DNS}: indirizzo che termina in \code{.1}.
+\item \textbf{Router}: interfacce con indirizzo che termina in \code{.2} o \code{.3}.
+\item Tutte le sottoreti della topologia devono essere implementate e raggiungibili, anche se non
+      attraversate dal traffico tra PC.
+\item ``Rotta ottima'' = somma dei costi minima: si calcola con Dijkstra, non con il minor numero
+      di hop.
+\end{itemize}
+\end{definizione}
+
+% ---------------------------------------------------------------------
+\section{Kathara}
+
+\begin{definizione}{Kathara in due parole}
+Emula una rete con container Docker: ogni nodo è un container con \file{eth0}, \file{eth1}\dots{}
+e un filesystem condiviso. Due file di controllo per ogni laboratorio:
+\file{lab.conf} (topologia) e \file{<nodo>.startup} (comandi eseguiti all'avvio).
+La relazione tra i due è meccanica: \code{nodo[N]} in \file{lab.conf} diventa \file{ethN} dentro la
+macchina.
+\end{definizione}
+
+\begin{laboratorio}{Struttura minima di un laboratorio}
+\begin{lstlisting}[style=conf,caption={lab.conf --- eth0 di ogni nodo sulla stessa rete},label={lst:labconf}]
+pc1[0]="A"
+pc2[0]="A"
+r1[0]="A"
+r1[1]="B"
+pc3[0]="B"
+\end{lstlisting}
+\begin{lstlisting}[style=conf,caption={r1.startup},label={lst:startup}]
+ip address add 192.168.0.100/24 dev eth0
+ip link set eth0 up
+ip address add 192.168.1.100/24 dev eth1
+ip link set eth1 up
+ip route add 10.0.2.0/24 via 192.168.1.2
+ip route add default via 192.168.1.2
+\end{lstlisting}
+Comandi utili:
+\begin{lstlisting}[style=shell]
+kathara lstart --noterminals   # avvia senza aprire un terminale per macchina
+kathara list                   # macchine attive e interfacce
+kathara connect pc1            # shell nel nodo
+kathara connect -l r1          # log di avvio + shell (per gli errori negli .startup)
+kathara exec r1 -- ip route   # comando singolo
+kathara lclean                 # distrugge tutto: rifare dopo ogni modifica
+\end{lstlisting}
+Le immagini del corso arrivano da \file{ghcr.io/marrocco-simone/reti-lab-kathara}: oltre a
+\file{kathara/base} e \file{kathara/frr} ci sono \file{api}, \file{frontend}, \file{llm} (servizi
+HTTP) e \file{dhcp}. Il container \file{wireshark} si dichiara con \code{wireshark[bridged]=true} e
+\code{wireshark[port]="3000:3000"}, poi si usa da \url{http://localhost:3000}.
+\end{laboratorio}
+
+\begin{attenzione}{L'ordine dei comandi conta}
+\code{ip address add} su un'interfaccia \emph{down} salva la configurazione ma il link non passa
+traffico: prima \code{ip link set up}. Nei \file{.startup} l'ordine è quello di scrittura, e Kathara
+\textbf{non} controlla i comandi: un refuso compare solo nel terminale della macchina, non
+all'avvio del laboratorio.
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{I laboratori del corso}
+
+La repository del corso contiene cinque laboratori crescenti; all'esame si ritrova la loro somma.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Laboratorio} & \textbf{Lezione} & \textbf{Cosa insegna} \\
+\midrule
+\file{lab3-two-pcs}        & 3 & due PC nello stesso dominio di collisione: ARP e \code{ping} \\
+\file{lab3-router}         & 3 & due sottoreti con un router: default gateway e rotte \\
+\file{lab4-dns-http}       & 4 & gerarchia DNS, HTTP e Wireshark in un'unica sottorete \\
+\file{lab5-dns-http-routed}& 5 & gli stessi servizi su tre sottoreti con tre router \\
+\file{lab6-ospf-dhcp}      & 6 & otto router con OSPF, DHCP per \file{pc1}, guasti di link \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Lab 3 --- due PC nello stesso dominio}
+
+Lo scenario più semplice: nessun router, un solo collision domain \code{A}.
+\begin{lstlisting}[style=conf,caption={lab3-two-pcs: lab.conf}]
+pc1[0]="A"
+pc2[0]="A"
+\end{lstlisting}
+\begin{lstlisting}[style=conf,caption={pc1.startup e pc2.startup}]
+# pc1.startup
+ip address add 192.168.0.1/24 dev eth0
+
+# pc2.startup
+ip address add 192.168.0.2/24 dev eth0
+\end{lstlisting}
+Senza rotte, i due host si raggiungono perché sono nella stessa sottorete: il primo
+\code{ping 192.168.0.2} innesca la richiesta ARP, il secondo risponde e la voce resta nella cache
+(\code{ip neigh show}). È il modo più diretto per osservare ARP e il livello link.
+
+% ---------------------------------------------------------------------
+\section{Lab 3 --- due sottoreti con un router}
+
+Il router \code{r1} ha un piede in ciascuna LAN; ogni PC deve conoscere solo la propria sottorete e
+il default gateway.
+\begin{lstlisting}[style=conf,caption={lab3-router: lab.conf}]
+r1[0]="A"
+r1[1]="B"
+pc1[0]="A"
+pc2[0]="B"
+\end{lstlisting}
+\begin{lstlisting}[style=conf,caption={lab3-router: startup dei nodi}]
+# r1.startup
+ip address add 192.168.0.100/24 dev eth0
+ip link set eth0 up
+ip address add 192.168.1.100/24 dev eth1
+ip link set eth1 up
+
+# pc1.startup
+ip address add 192.168.0.1/24 dev eth0
+ip link set eth0 up
+ip route add default via 192.168.0.100 dev eth0
+
+# pc2.startup
+ip address add 192.168.1.1/24 dev eth0
+ip link set eth0 up
+ip route add default via 192.168.1.100 dev eth0
+\end{lstlisting}
+Il router non ha bisogno di rotte: conosce già entrambe le reti dalle interfacce. I PC hanno solo la
+\code{default}: è sufficiente perché ogni destinazione remota passa dal router. Questa è la forma
+mentale da riusare all'esame: \emph{rotte esplicite sui router, default sui PC e sul DNS}.
+
+% ---------------------------------------------------------------------
+\section{Lab 4 --- DNS e HTTP in una sola sottorete}
+
+Dodici nodi tutti sulla rete \code{A} (\code{192.168.0.0/24}): tre gerarchie DNS, tre servizi HTTP
+e un Wireshark bridged.
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Nodo} & \textbf{IP} & \textbf{Ruolo} \\
+\midrule
+\file{dnsroot}      & 192.168.0.5   & root server: \code{zone "."} di tipo \code{master} \\
+\file{dnsit}        & 192.168.0.1   & TLD \code{.it}, delega \code{uniroma3.it} \\
+\file{dnsuni}       & 192.168.0.11  & zona \code{uniroma3.it} con i record A dei servizi \\
+\file{dnsnet}       & 192.168.0.2   & TLD \code{.net} \\
+\file{dnsstart}     & 192.168.0.22  & zona \code{startup.net} \\
+\file{localuni}     & 192.168.0.110 & resolver locale con \code{forwarders} \\
+\file{localstart}   & 192.168.0.220 & resolver locale con \code{forwarders} \\
+\file{api}          & 192.168.0.212 & FastAPI: \code{/}, \code{/visitors}, \code{/delay}, \code{/payload} \\
+\file{frontend}     & 192.168.0.213 & HTML che chiama \file{api} \\
+\file{llm}          & 192.168.0.214 & streaming su Ollama locale \\
+\file{pc1}, \file{pc2} & \dots.111, \dots.222 & client \\
+\file{wireshark}    & ---           & cattura bridged, porta 3000 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Ogni nodo DNS si avvia con la sola configurazione di rete e \code{systemctl start named}; le zone
+stanno in \file{etc/bind/}. Per esempio il TLD \code{.it}:
+\begin{lstlisting}[style=conf,caption={dnsit/etc/bind/named.conf}]
+include "/etc/bind/named.conf.options";
+zone "." {
+    type hint;
+    file "/etc/bind/db.root";
+};
+zone "it" {
+    type master;
+    file "/etc/bind/db.it";
+};
+\end{lstlisting}
+\begin{lstlisting}[style=conf,caption={dnsit/etc/bind/db.it --- delega della zona figlia}]
+$TTL 60000
+@               IN  SOA  dnsit.it. root.dnsit.it. (
+                    2006031201 ; serial
+                    28800 ; refresh
+                    14400 ; retry
+                    3600000 ; expire
+                    0 ; negative cache ttl
+                    )
+@                       IN  NS   dnsit.it.
+dnsit.it.               IN  A    192.168.0.1
+uniroma3.it.            IN  NS   dnsuni.uniroma3.it.
+dnsuni.uniroma3.it.     IN  A    192.168.0.11
+\end{lstlisting}
+Il root server è l'unico con la zona radice \code{master}:
+\begin{lstlisting}[style=conf,caption={dnsroot/etc/bind/named.conf}]
+include "/etc/bind/named.conf.options";
+zone "." {
+    type master;
+    file "/etc/bind/db.root";
+};
+\end{lstlisting}
+La zona \file{uniroma3.it} contiene i record finali:
+\begin{lstlisting}[style=conf,caption={dnsuni/etc/bind/db.it.uniroma3 (parte)}]
+@                       IN  NS   dnsuni.uniroma3.it.
+dnsuni.uniroma3.it.     IN  A    192.168.0.11
+localuni.uniroma3.it.   IN  A    192.168.0.110
+api.uniroma3.it.        IN  A    192.168.0.212
+frontend.uniroma3.it.   IN  A    192.168.0.213
+llm.uniroma3.it.        IN  A    192.168.0.214
+\end{lstlisting}
+I due resolver locali non hanno zone proprie: hanno solo \code{zone "."} di tipo \code{hint} e in
+\file{named.conf.options} i \code{forwarders} verso il server da interrogare; è il modo in cui la
+risoluzione \emph{ricorsiva} arriva alla gerarchia \emph{iterativa}.
+
+\begin{esempio}{Cosa osservare nel Lab 4}
+\begin{enumerate}
+\item \code{dig api.uniroma3.it @192.168.0.110}: il resolver locale inoltra alla gerarchia.
+\item Con Wireshark: filtro \code{dns}; si vedono le query iterative del resolver, una per livello.
+\item \code{curl http://frontend.uniroma3.it/}: il browser chiede l'HTML, il frontend chiama l'API.
+\item \code{curl "http://api.uniroma3.it/delay?seconds=10"}: tiene aperta la connessione TCP, utile
+      per osservare timeout e RTO.
+\item \code{curl "http://api.uniroma3.it/payload?chars=50000"}: risposta su più segmenti TCP.
+\end{enumerate}
+\end{esempio}
+
+% ---------------------------------------------------------------------
+\section{Lab 5 --- tre sottoreti e tre router}
+
+Gli stessi servizi, ma separati in tre LAN collegate da tre router:
+\code{IT} (\code{192.168.1.0/24}), \code{NET} (\code{192.168.2.0/24}) e \code{ROOT}
+(\code{192.168.0.0/24}), con i link \code{LINK\_RI} (\code{192.168.10.0/24}),
+\code{LINK\_IN} (\code{192.168.20.0/24}) e \code{LINK\_RN} (\code{192.168.30.0/24}).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Router} & \textbf{Interfacce} & \textbf{Rotte statiche} \\
+\midrule
+\file{r\_root} & \code{eth0} ROOT .100, \code{eth1} LINK\_RI .1, \code{eth2} LINK\_RN .1 &
+     IT via \code{192.168.10.2}, NET via \code{192.168.30.2}, LINK\_IN via \code{192.168.10.2} \\
+\file{r\_it}   & \code{eth0} IT .100, \code{eth1} LINK\_RI .2, \code{eth2} LINK\_IN .1 &
+     ROOT via \code{192.168.10.1}, NET via \code{192.168.20.2}, LINK\_RN via \code{192.168.10.1} \\
+\file{r\_net}  & \code{eth0} NET .100, \code{eth1} LINK\_IN .2, \code{eth2} LINK\_RN .2 &
+     ROOT via \code{192.168.30.1}, IT via \code{192.168.20.1}, LINK\_RI via \code{192.168.20.1} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{lstlisting}[style=conf,caption={lab5-dns-http-routed: r\_it.startup}]
+ip addr add 192.168.1.100/24 dev eth0
+ip addr add 192.168.10.2/24 dev eth1
+ip addr add 192.168.20.1/24 dev eth2
+ip link set eth0 up
+ip link set eth1 up
+ip link set eth2 up
+
+ip route add 192.168.0.0/24  via 192.168.10.1   # ROOT via r_root
+ip route add 192.168.2.0/24  via 192.168.20.2   # NET via r_net
+ip route add 192.168.30.0/24 via 192.168.10.1   # LINK_RN via r_root
+\end{lstlisting}
+Il punto didattico: ogni router ha una \code{default} solo se ha un solo vicino logico; qui i tre
+router formano un triangolo, quindi \emph{tutte} le reti remote vanno elencate una per una con il
+next hop corretto. Un \code{default} messo ``per comodità'' su un router di transito produce
+percorsi non ottimi.
+
+% ---------------------------------------------------------------------
+\section{Lab 6 --- OSPF e DHCP}
+
+Quattro LAN (\code{ROOT}, \code{IT}, \code{NET}, \code{HOME}) e otto router in immagine
+\file{kathara/frr}.
+\begin{center}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Router} & \textbf{Interfacce} \\
+\midrule
+\file{r\_root} & ROOT \code{192.168.0.100}, LINK\_ROOT\_1 \code{10.0.1.1} \\
+\file{r1} & LINK\_ROOT\_1 \code{10.0.1.2}, LINK\_IT\_1 \code{10.0.2.2}, LINK\_1\_2 \code{10.0.4.1}, LINK\_1\_3 \code{10.0.5.1} \\
+\file{r\_it} & IT \code{192.168.1.100}, LINK\_IT\_1 \code{10.0.2.1}, LINK\_IT\_2 \code{10.0.3.1} \\
+\file{r2} & LINK\_IT\_2 \code{10.0.3.2}, LINK\_1\_2 \code{10.0.4.2}, LINK\_2\_4 \code{10.0.6.1}, LINK\_2\_HOME \code{10.0.11.1} \\
+\file{r3} & LINK\_1\_3 \code{10.0.5.2}, LINK\_3\_4 \code{10.0.7.1}, LINK\_3\_NET \code{10.0.8.1} \\
+\file{r4} & LINK\_2\_4 \code{10.0.6.2}, LINK\_3\_4 \code{10.0.7.2}, LINK\_4\_NET \code{10.0.9.1}, LINK\_4\_HOME \code{10.0.10.1} \\
+\file{r\_net} & NET \code{192.168.2.100}, LINK\_3\_NET \code{10.0.8.2}, LINK\_4\_NET \code{10.0.9.2} \\
+\file{r\_home} & HOME \code{192.168.3.100}, LINK\_4\_HOME \code{10.0.10.2}, LINK\_2\_HOME \code{10.0.11.2} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Il \file{lab.conf} assegna le interfacce e le immagini; le LAN hanno anche \file{pc1}
+(\code{192.168.1.111} da DHCP), \file{pc2}, \file{pc3} e i nodi DNS del Lab 5. Ogni router si avvia
+con \code{systemctl start frr} (in \file{kathara/frr}) e la configurazione sta in
+\file{etc/frr/frr.conf}:
+\begin{lstlisting}[style=conf,caption={etc/frr/frr.conf dei quattro router interni (soluzione)}]
+# r1
+router ospf
+ ospf router-id 1.1.1.1
+ network 10.0.0.0/16 area 0
+
+# r2 --- costa di proposito di più sul link verso r4
+interface eth2
+ ip ospf cost 30
+router ospf
+ ospf router-id 2.2.2.2
+ network 10.0.0.0/16 area 0
+
+# r3
+router ospf
+ ospf router-id 3.3.3.3
+ network 10.0.0.0/16 area 0
+
+# r4 --- costa di più sul link verso r2
+interface eth0
+ ip ospf cost 30
+router ospf
+ ospf router-id 4.4.4.4
+ network 10.0.0.0/16 area 0
+\end{lstlisting}
+I quattro router di bordo aggiungono le LAN:
+\begin{lstlisting}[style=conf,caption={LAN annunciate dai router di bordo}]
+router ospf
+ ospf router-id 5.5.5.5          ! r_root
+ network 10.0.0.0/16 area 0
+ network 192.168.0.0/24 area 0
+
+router ospf
+ ospf router-id 8.8.8.8          ! r_home
+ network 10.0.0.0/16 area 0
+ network 192.168.3.0/24 area 0
+
+router ospf
+ ospf router-id 6.6.6.6          ! r_it
+ network 10.0.0.0/16 area 0
+ network 192.168.1.0/24 area 0
+
+router ospf
+ ospf router-id 7.7.7.7          ! r_net
+ network 10.0.0.0/16 area 0
+ network 192.168.2.0/24 area 0
+\end{lstlisting}
+
+\paragraph{DHCP.} Due server sulla LAN IT, con pool adiacenti e senza sovrapposizioni:
+\begin{lstlisting}[style=conf,caption={dhcp\_it\_1/etc/dhcp/dhcpd.conf}]
+default-lease-time 600;
+max-lease-time 7200;
+subnet 192.168.1.0 netmask 255.255.255.0 {
+  range 192.168.1.150 192.168.1.174;
+  option routers 192.168.1.100;
+  option domain-name-servers 192.168.1.110;
+  option domain-name "uniroma3.it";
+}
+\end{lstlisting}
+\begin{lstlisting}[style=conf,caption={dhcp\_it\_2: seconda metà del pool}]
+subnet 192.168.1.0 netmask 255.255.255.0 {
+  range 192.168.1.175 192.168.1.199;
+  option routers 192.168.1.100;
+  option domain-name-servers 192.168.1.110;
+  option domain-name "uniroma3.it";
+}
+\end{lstlisting}
+\begin{lstlisting}[style=conf,caption={avvio del server e del client}]
+# /etc/default/isc-dhcp-server
+INTERFACESv4="eth0"
+
+# dhcp_it_1.startup
+ip address add 192.168.1.201/24 dev eth0
+ip route add default via 192.168.1.100 dev eth0
+systemctl start isc-dhcp-server
+
+# pc1.startup
+dhclient eth0
+\end{lstlisting}
+\file{isc-dhcp-server} ascolta solo sull'interfaccia dichiarata in
+\file{/etc/\allowbreak default/\allowbreak isc-dhcp-server}: dimenticarla è l'errore che rende il server muto.
+
+\begin{esempio}{Verifiche del Lab 6}
+\begin{enumerate}
+\item \code{kathara exec r1 -- vtysh -c "show ip ospf neighbor"}: tutti gli adiacenti in stato
+      \code{FULL}?
+\item \code{kathara exec r3 -- ip route}: le rotte \code{O} (OSPF) coprono tutte le LAN?
+\item \code{kathara exec pc1 -- ip addr show eth0}: il lease DHCP ha dato indirizzo, gateway e DNS?
+\item Togli un link da \file{lab.conf} e riavvia: OSPF riconverge; controlla in \code{traceroute}
+      che il percorso cambi.
+\end{enumerate}
+\end{esempio}
+
+% ---------------------------------------------------------------------
+\section{Esame di laboratorio: esempio completo}
+
+Il testo ufficiale (\file{exam-example/text/esame\_laboratorio\_reti.tex}) chiede una rete con
+\textbf{5 router} (R1--R5) e \textbf{3 PC} (PC1--PC3) più un server DNS. I quattro router esterni
+sono ad anello e ognuno è connesso al centrale R5; le rotte statiche devono seguire i percorsi a
+costo minimo.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95,transform shape]
+  \node[router] (R1) at (0,2.5) {R1};
+  \node[router] (R2) at (6,2.5) {R2};
+  \node[router] (R3) at (6,-1.5) {R3};
+  \node[router] (R4) at (0,-1.5) {R4};
+  \node[router] (R5) at (3,0.5) {R5};
+
+  \node[host] (PC1) at (0,4.3) {PC1};
+  \node[host] (PC2) at (6,4.3) {PC2};
+  \node[host] (PC3) at (6,-3.3) {PC3};
+  \node[host] (DNS) at (0,-3.3) {DNS};
+
+  \draw[link] (PC1) -- node[lbl,left]{A} (R1);
+  \draw[link] (PC2) -- node[lbl,right]{B} (R2);
+  \draw[link] (PC3) -- node[lbl,right]{C} (R3);
+  \draw[link] (DNS) -- node[lbl,left]{D} (R4);
+
+  \draw[link] (R1) -- node[lbl,above]{E} node[cost,below]{5} (R2);
+  \draw[link] (R2) -- node[lbl,right]{F} node[cost,left]{1} (R3);
+  \draw[link] (R3) -- node[lbl,below]{G} node[cost,above]{6} (R4);
+  \draw[link] (R4) -- node[lbl,left]{H} node[cost,right]{2} (R1);
+
+  \draw[link] (R1) -- node[lbl,pos=0.35]{J} node[cost,pos=0.72,above]{1} (R5);
+  \draw[link] (R2) -- node[lbl,pos=0.35]{K} node[cost,pos=0.72,below]{3} (R5);
+  \draw[link] (R3) -- node[lbl,pos=0.35]{L} node[cost,pos=0.72,below]{1} (R5);
+  \draw[link] (R4) -- node[lbl,pos=0.35]{M} node[cost,pos=0.72,above]{2} (R5);
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}c l l r@{}}
+\toprule
+\textbf{Dominio} & \textbf{Subnet} & \textbf{Collegamento} & \textbf{Peso} \\
+\midrule
+A & \code{10.0.1.0/24}  & PC1 \arr\ R1 & -- \\
+B & \code{10.0.2.0/24}  & PC2 \arr\ R2 & -- \\
+C & \code{10.0.3.0/24}  & PC3 \arr\ R3 & -- \\
+D & \code{10.0.4.0/24}  & DNS \arr\ R4 & -- \\
+E & \code{10.0.5.0/24}  & R1 \arr\ R2  & 5 \\
+F & \code{10.0.6.0/24}  & R2 \arr\ R3  & 1 \\
+G & \code{10.0.7.0/24}  & R3 \arr\ R4  & 6 \\
+H & \code{10.0.8.0/24}  & R4 \arr\ R1  & 2 \\
+J & \code{10.0.9.0/24}  & R5 \arr\ R1  & 1 \\
+K & \code{10.0.10.0/24} & R5 \arr\ R2  & 3 \\
+L & \code{10.0.11.0/24} & R5 \arr\ R3  & 1 \\
+M & \code{10.0.12.0/24} & R5 \arr\ R4  & 2 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Consegne.} (1) \file{lab.conf} con tutte le macchine, immagine \file{kathara/base};
+(2) \file{.startup} con indirizzi e rotte statiche ottime; (3) \code{traceroute} tra le coppie di
+PC; (4) integrare il DNS fornito collegato a R4 con subnet \code{10.0.4.0/24}, configurando i PC
+con \code{echo "nameserver 10.0.4.1" > /etc/resolv.conf}.
+
+% ---------------------------------------------------------------------
+\section{Soluzione dell'esempio d'esame}
+
+\begin{lstlisting}[style=conf,caption={lab.conf --- un piede per dominio, nomi = file .startup}]
+pc1[0]="A"
+pc1[image]="kathara/base"
+pc2[0]="B"
+pc2[image]="kathara/base"
+pc3[0]="C"
+pc3[image]="kathara/base"
+dns[0]="D"
+dns[image]="kathara/base"
+r1[0]="A"
+r1[1]="E"
+r1[2]="H"
+r1[3]="J"
+r1[image]="kathara/base"
+r2[0]="B"
+r2[1]="E"
+r2[2]="F"
+r2[3]="K"
+r2[image]="kathara/base"
+r3[0]="C"
+r3[1]="F"
+r3[2]="G"
+r3[3]="L"
+r3[image]="kathara/base"
+r4[0]="D"
+r4[1]="G"
+r4[2]="H"
+r4[3]="M"
+r4[image]="kathara/base"
+r5[0]="J"
+r5[1]="K"
+r5[2]="L"
+r5[3]="M"
+r5[image]="kathara/base"
+\end{lstlisting}
+
+\begin{lstlisting}[style=conf,caption={host finali e DNS}]
+# pc1.startup
+ip address add 10.0.1.1/24 dev eth0
+ip link set eth0 up
+ip route add default via 10.0.1.2
+echo "nameserver 10.0.4.1" > /etc/resolv.conf
+
+# pc2.startup
+ip address add 10.0.2.1/24 dev eth0
+ip link set eth0 up
+ip route add default via 10.0.2.2
+echo "nameserver 10.0.4.1" > /etc/resolv.conf
+
+# pc3.startup
+ip address add 10.0.3.1/24 dev eth0
+ip link set eth0 up
+ip route add default via 10.0.3.2
+echo "nameserver 10.0.4.1" > /etc/resolv.conf
+
+# dns.startup
+ip address add 10.0.4.1/24 dev eth0
+ip link set eth0 up
+ip route add default via 10.0.4.2
+systemctl start named
+\end{lstlisting}
+
+\begin{lstlisting}[style=conf,caption={r1.startup --- il diretto H costa 2, conviene per il DNS}]
+ip address add 10.0.1.2/24 dev eth0   # A: R1 lato PC1
+ip link set eth0 up
+ip address add 10.0.5.2/24 dev eth1   # E: R1-R2, R1 usa .2
+ip link set eth1 up
+ip address add 10.0.8.2/24 dev eth2   # H: R4-R1, R1 usa .2
+ip link set eth2 up
+ip address add 10.0.9.2/24 dev eth3   # J: R5-R1, R1 usa .2
+ip link set eth3 up
+
+ip route add 10.0.2.0/24  via 10.0.9.3    # B: via R5 (1+1+1=3 < 5 diretto)
+ip route add 10.0.3.0/24  via 10.0.9.3    # C: via R5 (1+1=2)
+ip route add 10.0.4.0/24  via 10.0.8.3    # D: diretto H (2, ottimo)
+ip route add 10.0.6.0/24  via 10.0.9.3    # F: via R5
+ip route add 10.0.7.0/24  via 10.0.9.3    # G: via R5
+ip route add 10.0.10.0/24 via 10.0.9.3    # K: via R5
+ip route add 10.0.11.0/24 via 10.0.9.3    # L: via R5
+ip route add 10.0.12.0/24 via 10.0.9.3    # M: via R5
+\end{lstlisting}
+
+\begin{lstlisting}[style=conf,caption={r2.startup}]
+ip address add 10.0.2.2/24 dev eth0   # B
+ip link set eth0 up
+ip address add 10.0.5.3/24 dev eth1   # E, R2 usa .3
+ip link set eth1 up
+ip address add 10.0.6.2/24 dev eth2   # F
+ip link set eth2 up
+ip address add 10.0.10.2/24 dev eth3  # K
+ip link set eth3 up
+
+ip route add 10.0.1.0/24  via 10.0.6.3    # A: via R3 (1+1+1=3 < 5)
+ip route add 10.0.3.0/24  via 10.0.6.3    # C: diretto F
+ip route add 10.0.4.0/24  via 10.0.6.3    # D
+ip route add 10.0.7.0/24  via 10.0.6.3    # G
+ip route add 10.0.8.0/24  via 10.0.6.3    # H
+ip route add 10.0.9.0/24  via 10.0.6.3    # J
+ip route add 10.0.11.0/24 via 10.0.6.3    # L
+ip route add 10.0.12.0/24 via 10.0.6.3    # M
+\end{lstlisting}
+
+\begin{lstlisting}[style=conf,caption={r3.startup}]
+ip address add 10.0.3.2/24 dev eth0    # C
+ip link set eth0 up
+ip address add 10.0.6.3/24 dev eth1    # F, R3 usa .3
+ip link set eth1 up
+ip address add 10.0.7.2/24 dev eth2    # G
+ip link set eth2 up
+ip address add 10.0.11.2/24 dev eth3   # L
+ip link set eth3 up
+
+ip route add 10.0.1.0/24  via 10.0.11.3   # A: via R5 (2)
+ip route add 10.0.2.0/24  via 10.0.6.2    # B: diretto F
+ip route add 10.0.4.0/24  via 10.0.11.3   # D: via R5 (3 < 6 diretto)
+ip route add 10.0.5.0/24  via 10.0.6.2    # E
+ip route add 10.0.8.0/24  via 10.0.11.3   # H
+ip route add 10.0.9.0/24  via 10.0.11.3   # J
+ip route add 10.0.10.0/24 via 10.0.6.2    # K
+ip route add 10.0.12.0/24 via 10.0.11.3   # M
+\end{lstlisting}
+
+\begin{lstlisting}[style=conf,caption={r4.startup}]
+ip address add 10.0.4.2/24 dev eth0    # D
+ip link set eth0 up
+ip address add 10.0.7.3/24 dev eth1    # G, R4 usa .3
+ip link set eth1 up
+ip address add 10.0.8.3/24 dev eth2    # H, R4 usa .3
+ip link set eth2 up
+ip address add 10.0.12.2/24 dev eth3   # M
+ip link set eth3 up
+
+ip route add 10.0.1.0/24  via 10.0.8.2    # A: diretto H
+ip route add 10.0.2.0/24  via 10.0.12.3   # B: via R5 (4)
+ip route add 10.0.3.0/24  via 10.0.12.3   # C: via R5 (3 < 6 diretto)
+ip route add 10.0.5.0/24  via 10.0.8.2    # E
+ip route add 10.0.6.0/24  via 10.0.12.3   # F
+ip route add 10.0.9.0/24  via 10.0.8.2    # J
+ip route add 10.0.10.0/24 via 10.0.12.3   # K
+ip route add 10.0.11.0/24 via 10.0.12.3   # L
+\end{lstlisting}
+
+\begin{lstlisting}[style=conf,caption={r5.startup}]
+ip address add 10.0.9.3/24 dev eth0    # J, R5 usa .3
+ip link set eth0 up
+ip address add 10.0.10.3/24 dev eth1   # K
+ip link set eth1 up
+ip address add 10.0.11.3/24 dev eth2   # L
+ip link set eth2 up
+ip address add 10.0.12.3/24 dev eth3   # M
+ip link set eth3 up
+
+ip route add 10.0.1.0/24  via 10.0.9.2    # A: via R1
+ip route add 10.0.2.0/24  via 10.0.11.2   # B: via R3 (2 < 3 via R2)
+ip route add 10.0.3.0/24  via 10.0.11.2   # C: via R3
+ip route add 10.0.4.0/24  via 10.0.12.2   # D: via R4
+ip route add 10.0.5.0/24  via 10.0.9.2    # E
+ip route add 10.0.6.0/24  via 10.0.11.2   # F
+ip route add 10.0.7.0/24  via 10.0.11.2   # G: via R3 (1 < 2 via R4)
+ip route add 10.0.8.0/24  via 10.0.9.2    # H
+\end{lstlisting}
+
+\begin{lstlisting}[style=conf,caption={dns/etc/bind/named.conf}]
+options {
+    directory "/var/cache/bind";
+    recursion yes;
+    allow-query { any; };
+    dnssec-validation no;
+};
+
+zone "lab.local" {
+    type master;
+    file "/etc/bind/db.lab.local";
+};
+\end{lstlisting}
+\begin{lstlisting}[style=conf,caption={dns/etc/bind/db.lab.local}]
+$TTL    604800
+@       IN      SOA     dns.lab.local. admin.lab.local. (
+                        1         ; Serial
+                        604800    ; Refresh
+                        86400     ; Retry
+                        2419200   ; Expire
+                        604800 )  ; Negative Cache TTL
+
+@               IN      NS      dns.lab.local.
+dns.lab.local.  IN      A       10.0.4.1
+
+pc1             IN      A       10.0.1.1
+pc2             IN      A       10.0.2.1
+pc3             IN      A       10.0.3.1
+\end{lstlisting}
+
+\begin{ricetta}{Come si verifica la soluzione}
+\begin{enumerate}
+\item Da ogni PC: \code{traceroute -n 10.0.4.1} e \code{dig pc2.lab.local}: il DNS risolve.
+\item Da PC1 a PC2: confronta gli hop con la somma dei pesi (PC1 \arr\ R1 \arr\ R5 \arr\ R3
+      \arr\ R2: costi 1+1+1+1 = 4; il diretto E costerebbe 5).
+\item La tabella di ogni router deve contenere \emph{tutte} le subnet A--M, non solo quelle usate.
+\item Sui router, \code{route -n} mostra Genmask \code{255.255.255.0}; sui PC una sola
+      \code{default}.
+\end{enumerate}
+\end{ricetta}
+
+% ---------------------------------------------------------------------
+\section{Comandi Linux di rete}
+
+\begin{laboratorio}{\code{ip}: indirizzi, link, rotte}
+\begin{lstlisting}[style=shell]
+ip addr show                  # indirizzi di tutte le interfacce
+ip addr add 10.0.0.1/24 dev eth0
+ip link set eth0 up
+ip link show                  # stato dei link
+ip route show                 # tabella di routing
+ip route add 10.0.2.0/24 via 10.0.0.2
+ip route add default via 10.0.0.2
+ip route del 10.0.2.0/24
+ip -6 addr show               # IPv6
+\end{lstlisting}
+\end{laboratorio}
+
+\begin{laboratorio}{Diagnostica}
+\begin{lstlisting}[style=shell]
+ping -c 4 10.0.0.1            # ICMP echo
+ping -i 0.2 -c 10 host        # intervallo ridotto
+traceroute -n 10.0.2.1        # percorso hop per hop, senza risoluzione DNS
+tracepath host                # variante senza root
+ss -tulpn                     # socket in ascolto con PID
+ss -tan                       # connessioni TCP con stato
+arp -n                        # cache ARP (vecchio)
+ip neigh show                 # cache ARP (moderno)
+tcpdump -i eth0 -n -vv        # cattura
+tcpdump -i eth0 port 80 -w out.pcap
+\end{lstlisting}
+\end{laboratorio}
+
+\begin{laboratorio}{DNS}
+\begin{lstlisting}[style=shell]
+dig example.com A             # query ricorsiva, risposta completa
+dig @10.0.0.53 example.com    # verso un server specifico
+dig +norecurse @a.root-servers.net . NS   # iterativa
+dig example.com ANY           # tutti i record
+dig -x 10.0.0.1               # reverse lookup (PTR)
+nslookup example.com          # interattivo
+cat /etc/resolv.conf          # server DNS usati dal sistema
+\end{lstlisting}
+\end{laboratorio}
+
+\begin{laboratorio}{NAT e filtro con iptables}
+\begin{lstlisting}[style=shell]
+# abilitare il forwarding (altrimenti il NAT non serve a nulla)
+sysctl -w net.ipv4.ip_forward=1
+
+# PAT in uscita
+iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+# oppure SNAT con IP fisso
+iptables -t nat -A POSTROUTING -o eth0 -j SNAT --to-source 1.2.3.4
+
+# accettare il transito
+iptables -A FORWARD -i eth1 -o eth0 -j ACCEPT
+iptables -A FORWARD -m state --state ESTABLISHED,RELATED -j ACCEPT
+
+# port forwarding verso un server interno
+iptables -t nat -A PREROUTING -p tcp --dport 80 -j DNAT --to-destination 10.0.0.10:80
+
+iptables -t nat -L -n -v       # vedere le regole NAT
+iptables -F && iptables -t nat -F   # svuotare
+\end{lstlisting}
+\end{laboratorio}
+
+% ---------------------------------------------------------------------
+\section{Wireshark}
+
+\begin{definizione}{Filtri di cattura vs filtri di visualizzazione}
+I \term{capture filter} usano la sintassi BPF (\code{tcp port 80}) e si applicano prima della
+cattura: tutto il resto è perso. I \term{display filter} usano la sintassi Wireshark
+(\code{tcp.port == 80}) e filtrano solo ciò che è già stato catturato.
+\end{definizione}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Display filter} & \textbf{Cosa mostra} \\
+\midrule
+\code{ip.addr == 10.0.0.2} & traffico da o verso quell'host \\
+\code{ip.src == 10.0.0.2 \&\& ip.dst == 10.0.0.3} & direzione precisa \\
+\code{tcp.port == 80} & HTTP \\
+\code{tcp.flags.syn == 1} & apertura di connessione \\
+\code{tcp.flags.reset == 1} & reset \\
+\code{tcp.analysis.retransmission} & ritrasmissioni \\
+\code{http.request.method == "GET"} & solo richieste GET \\
+\code{http.response.code == 304} & risposte non modificate \\
+\code{dns.qry.name contains "un"} & query DNS che contengono ``un'' \\
+\code{dns.flags.response == 0} & solo query, non risposte \\
+\code{arp} / \code{icmp} & solo ARP / solo ICMP \\
+\code{frame contains "password"} & ricerca nel contenuto \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{laboratorio}{Operazioni che l'esame chiede spesso}
+\begin{itemize}
+\item \textbf{Follow TCP stream} (tasto destro su un pacchetto TCP): ricostruisce la conversazione
+      applicativa, mostrando richiesta e risposta HTTP.
+\item \textbf{Statistics \arr\ Flow Graph}: disegna il diagramma temporale client-server, utile per
+      contare gli RTT e riconoscere handshake e chiusura.
+\item \textbf{Statistics \arr\ Conversations}: chi parla con chi e quanti byte.
+\item \textbf{Statistics \arr\ HTTP \arr\ Requests}: elenco delle richieste con codici di stato.
+\item \textbf{Expert Information}: errori e avvisi rilevati (checksum errati, ritrasmissioni).
+\end{itemize}
+\end{laboratorio}
+
+\begin{esempio}{Analisi guidata di una cattura HTTP}
+Apri la cattura e rispondi:
+\begin{enumerate}
+\item \code{tcp.flags.syn == 1 \&\& tcp.flags.ack == 0}: trova la SYN del client.
+\item Calcola il tempo tra SYN e I/O FIN: è la durata della connessione.
+\item \code{http}: conta quante richieste condividono la stessa porta sorgente: se sono più di
+      una e la connessione non si chiude dopo la prima risposta, è \textbf{persistent}.
+\item \code{http.response.code == 304}: c'è stata validazione di cache.
+\item \code{tcp.analysis.retransmission}: c'è stata perdita: annota il numero di sequenza per
+      capire chi ha ritrasmesso.
+\end{enumerate}
+\end{esempio}
+
+% ---------------------------------------------------------------------
+\section{Routing dinamico con FRR}
+
+\begin{laboratorio}{OSPF con vtysh}
+\begin{lstlisting}[style=shell]
+vtysh
+conf t
+router ospf
+ network 10.0.0.0/24 area 0
+ network 10.0.1.0/24 area 0
+ exit
+exit
+write memory
+\end{lstlisting}
+Oppure direttamente in \file{/etc/frr/frr.conf}, come nei laboratori:
+\begin{lstlisting}[style=conf,caption={frr.conf: router-id esplicito e costo su un'interfaccia}]
+interface eth2
+ ip ospf cost 30
+router ospf
+ ospf router-id 2.2.2.2
+ network 10.0.0.0/16 area 0
+\end{lstlisting}
+Verifica:
+\begin{lstlisting}[style=shell]
+show ip ospf neighbor
+show ip ospf route
+show ip route ospf
+show ip ospf database
+\end{lstlisting}
+\end{laboratorio}
+
+\begin{laboratorio}{RIP sempre con FRR}
+\begin{lstlisting}[style=shell]
+vtysh
+conf t
+router rip
+ version 2
+ network 10.0.0.0/24
+ network 10.0.1.0/24
+ no auto-summary
+ exit
+exit
+\end{lstlisting}
+\end{laboratorio}
+
+\begin{attenzione}{Differenza che frega}
+Le reti annunciate in \code{network} sono scritte come \emph{prefisso dell'interfaccia}
+abilitante, non come ``tutte le reti da annunciare''. In OSPF \code{network 10.0.0.0/16 area 0}
+abilita le interfacce che hanno un IP in quel prefisso, e solo quelle.
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{Server DNS con BIND}
+
+\begin{laboratorio}{Gerarchia: root, TLD, zona locale}
+Un root server possiede la zona radice come \code{master}:
+\begin{lstlisting}[style=conf,caption={dnsroot/etc/bind/named.conf}]
+include "/etc/bind/named.conf.options";
+zone "." {
+    type master;
+    file "/etc/bind/db.root";
+};
+\end{lstlisting}
+Un TLD usa la radice come \code{hint} e possiede la propria zona come \code{master}:
+\begin{lstlisting}[style=conf,caption={dnsit/etc/bind/named.conf}]
+include "/etc/bind/named.conf.options";
+zone "." {
+    type hint;
+    file "/etc/bind/db.root";
+};
+zone "it" {
+    type master;
+    file "/etc/bind/db.it";
+};
+\end{lstlisting}
+La zona figlia è delegata dalla zona padre con record \code{NS} seguiti dal \code{A} del server
+figlio:
+\begin{lstlisting}[style=conf,caption={db.it --- delega di uniroma3.it}]
+uniroma3.it.            IN  NS   dnsuni.uniroma3.it.
+dnsuni.uniroma3.it.     IN  A    192.168.1.11
+\end{lstlisting}
+
+\file{/etc/bind/named.conf.options} dei server della gerarchia:
+\begin{lstlisting}[style=conf]
+options {
+    directory "/var/cache/bind";
+};
+\end{lstlisting}
+I resolver locali non hanno zone proprie: solo \code{zone "." \{ type hint; \}} e i
+\code{forwarders} verso il server da contattare.
+\end{laboratorio}
+
+\begin{laboratorio}{Zona diretta minimale}
+File \file{/etc/bind/named.conf.local}:
+\begin{lstlisting}[style=conf]
+zone "lab.local" {
+    type master;
+    file "/etc/bind/db.lab.local";
+};
+\end{lstlisting}
+File \file{/etc/bind/db.lab.local}:
+\begin{lstlisting}[style=conf]
+$TTL 3600
+@   IN SOA ns.lab.local. admin.lab.local. (
+        2026010101 ; serial
+        3600       ; refresh
+        900        ; retry
+        604800     ; expire
+        300 )      ; negative TTL
+    IN NS  ns.lab.local.
+ns  IN A   10.0.0.53
+www IN A   10.0.0.1
+pc1 IN A   10.0.0.10
+\end{lstlisting}
+Riavvio e verifica:
+\begin{lstlisting}[style=shell]
+named-checkzone lab.local /etc/bind/db.lab.local
+service bind9 restart
+dig @10.0.0.53 www.lab.local
+\end{lstlisting}
+\end{laboratorio}
+
+\begin{attenzione}{Errori classici di zona}
+\begin{itemize}
+\item Dimenticare il \textbf{punto finale} in \code{ns.lab.local.}: senza punto il nome diventa
+      relativo alla zona (\code{ns.lab.local.lab.local.}).
+\item Serial non incrementato: i secondary non aggiornano mai.
+\item SOA con email sbagliata: il campo è un nome, la \code{@} si scrive
+      \code{admin.lab.local.}.
+\end{itemize}
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{Server DHCP}
+
+\begin{laboratorio}{dhcpd.conf}
+\begin{lstlisting}[style=conf]
+subnet 10.0.0.0 netmask 255.255.255.0 {
+    range 10.0.0.100 10.0.0.200;
+    option routers 10.0.0.1;
+    option domain-name-servers 10.0.0.53;
+    option domain-name "lab.local";
+    default-lease-time 3600;
+    max-lease-time 7200;
+}
+\end{lstlisting}
+Concessione fissa per MAC:
+\begin{lstlisting}[style=conf]
+host pc1 {
+    hardware ethernet 02:42:ac:11:00:02;
+    fixed-address 10.0.0.10;
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell]
+dhcpd -t -cf /etc/dhcp/dhcpd.conf     # controlla la sintassi
+service isc-dhcp-server restart
+\end{lstlisting}
+\end{laboratorio}
+
+\begin{attenzione}{Due errori che rendono il DHCP muto}
+\begin{itemize}
+\item \file{/etc/default/isc-dhcp-server} deve dichiarare \code{INTERFACESv4="eth0"}.
+\item Il client deve chiamare \code{dhclient eth0}: senza, l'indirizzo non arriva mai.
+\end{itemize}
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{Prima dell'esame: gli errori più comuni}
+
+\begin{attenzione}{\file{lab.conf}: il laboratorio non parte}
+\begin{itemize}
+\item Il file si chiama \file{lab.conf}, non \file{lab.config}.
+\item Niente spazi attorno a \code{=}: \code{pc1[0]="A"}. Nome macchina minuscolo e identico al
+      nome del file: \code{pc1[...]} deve corrispondere a \code{pc1.startup}.
+\item Una sola riga per ogni coppia macchina/interfaccia: scrivere due volte \code{pc1[0]} significa
+      collegare due cavi alla stessa porta.
+\item Kathara indica la riga sbagliata: \code{CRITICAL (SyntaxError) In lab.conf - Line 1}.
+\end{itemize}
+\end{attenzione}
+
+\begin{attenzione}{\file{lab.conf} e \file{.startup} devono coincidere}
+\code{r1[N]} in \file{lab.conf} diventa \file{ethN} nella macchina. Se in \file{r1.startup} metti
+su \code{eth3} l'indirizzo della sottorete che in \file{lab.conf} è su \code{eth2}, il laboratorio
+parte ma i due router ai capi del cavo hanno sottoreti diverse e i ping falliscono: errore
+silenzioso.
+\end{attenzione}
+
+\begin{attenzione}{Refusi nei \file{.startup}}
+\begin{lstlisting}[style=conf]
+ip adress add 10.0.1.1/24 dev eth0     # adress: nessun IP
+ip address add 10.0.1.1 dev eth0       # manca /24: diventa /32
+ip address add 10.0.1.1 dev/24 eth0    # dev e /24 invertiti
+ip route 10.0.9.0/24 via 10.0.5.3      # manca add
+ip route add default via 10.0.1.2/24   # il gateway NON ha /24
+ip route add 10.0.2.0 via 10.0.5.3     # manca /24: rotta inutile
+\end{lstlisting}
+Kathara non controlla i comandi: l'errore compare solo nel terminale della macchina;
+\code{kathara connect -l pc1} mostra i log di avvio.
+\end{attenzione}
+
+\begin{attenzione}{Indirizzi}
+\code{10.0.1.0} è la rete e \code{10.0.1.255} il broadcast: mai assegnarli a un host. Due
+interfacce con lo stesso IP (router e DNS entrambi \code{.1}) producono risposte casuali.
+\end{attenzione}
+
+\begin{attenzione}{Rotte, next hop e percorso di ritorno}
+\begin{itemize}
+\item Non bastano le rotte verso le LAN dei PC e del DNS: \emph{ogni} router deve mostrare in
+      \code{route -n} tutte le subnet della topologia.
+\item Il \code{via} deve essere l'IP di un router \textbf{vicino}, su una sottorete collegata; mai un
+      IP proprio.
+\item Il ritorno deve funzionare: PC1 \arr\ PC2 e PC2 \arr\ PC1. Ogni router sul percorso deve
+      sapere tornare indietro.
+\item Rotte esplicite \code{/24} sui router, \code{default} solo sui PC e sul DNS.
+\end{itemize}
+\end{attenzione}
+
+\begin{attenzione}{Percorsi non ottimi}
+Fai Dijkstra su carta: il link diretto non è sempre il migliore (nell'esempio, R1 verso B passa da
+R5). L'errore tipico è il secondo percorso migliore (costo 4 invece di 3), spesso causato da una
+\code{default} messa per comodità su un router di transito.
+\end{attenzione}
+
+\begin{attenzione}{DNS}
+\begin{itemize}
+\item \code{dns} manca in \file{lab.conf} o è collegato al dominio sbagliato.
+\item Manca la cartella \file{dns/etc/bind} nella consegna o \code{systemctl start named} in
+      \code{dns.startup}.
+\item \code{/etc/resolv.conf}: \code{echo "nameserver 10.0.4.1" > /etc/resolv.conf} su
+      \emph{almeno} un PC; sbagliati sono \code{dns 10.0.4.1} e il file \file{resolve.conf}.
+\item Il DNS è una macchina come le altre: serve la \code{default} e i router devono saperlo
+      raggiungere.
+\end{itemize}
+\end{attenzione}
+
+\begin{ricetta}{L'ordine di debug}
+\begin{enumerate}
+\item \code{kathara lstart}: leggi l'output. \code{CRITICAL} = riga sbagliata in \file{lab.conf}.
+\item \code{kathara list}: ci sono tutte le macchine? Le interfacce tornano?
+\item \code{kathara connect -l rX}: errori nei log di avvio?
+\item \code{route -n}: tutte le subnet, Genmask \code{255.255.255.0}?
+\item \code{ping} passo per passo: gateway, router successivo, destinazione.
+\item \code{traceroute -n}: il percorso è quello di Dijkstra?
+\item \code{dig pc2.lab.local}: risponde il DNS?
+\end{enumerate}
+Il primo passo che fallisce dice dove guardare.
+\end{ricetta}
+
+\begin{esempio}{Leggere \code{traceroute}}
+\begin{lstlisting}[style=shell]
+traceroute -n 192.168.3.1
+ 1  192.168.1.2    0.1 ms    # R1, il vostro gateway
+ 2  192.168.20.3   0.1 ms    # il router successivo
+ 3  192.168.3.1    0.2 ms    # arrivato
+\end{lstlisting}
+Ogni riga è un router; l'IP è l'interfaccia da cui risponde (di norma quella da cui è entrato il
+pacchetto). Confronta ogni hop con il percorso calcolato e somma i costi. \code{* * *} significa che
+il pacchetto \emph{o la risposta} si perdono lì: controlla andata e ritorno.
+\end{esempio}
+
+% ---------------------------------------------------------------------
+\section{Checklist prima di consegnare}
+
+\begin{ricetta}{Verifica finale del laboratorio}
+\begin{enumerate}
+\item Ogni interfaccia è \code{UP} e ha l'indirizzo?
+      \code{ip -br addr}
+\item Ogni router ha le reti connesse e le rotte verso le reti non connesse?
+      \code{ip route}
+\item \code{ping} tra ogni coppia di host finali funziona?
+\item \code{traceroute} segue il cammino previsto (non un loop)?
+\item Il DNS risolve da tutti i client? \code{dig @server nome}
+\item Se serve NAT: \code{sysctl net.ipv4.ip\_forward=1} e regole \code{POSTROUTING}.
+\item Se serve OSPF: \code{show ip ospf neighbor} mostra \code{FULL}?
+\item I file \file{lab.conf} e \file{.startup} sono coerenti con la topologia disegnata?
+\item I file copiati in \file{/tmp} sono stati salvati fuori: \file{/tmp} si svuota allo
+      spegnimento.
+\end{enumerate}
+\end{ricetta}

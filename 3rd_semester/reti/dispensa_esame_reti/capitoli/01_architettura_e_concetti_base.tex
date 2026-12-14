@@ -1,0 +1,331 @@
+\chapter{Architettura e concetti base}
+\label{ch:arch}
+
+\chapterprecis{Che cos'è Internet, come si organizza in livelli, perché la commutazione di pacchetto vince su quella di circuito e da dove nascono i ritardi che misuriamo con \code{ping} e \code{traceroute}.}
+
+% ---------------------------------------------------------------------
+\section{Che cos'è Internet}
+
+Due risposte, entrambe corrette, che all'orale vanno date insieme.
+
+\paragraph{Vista ``nuts and bolts'' (infrastruttura).} Internet è una rete mondiale di reti:
+miliardi di dispositivi (\term{host} o \term{end system}) connessi da \term{link di comunicazione}
+e da \term{commutatori di pacchetto} (\eng{packet switch}). I pacchetti viaggiano a velocità
+di trasmissione $R$ bit/s; chi genera e consuma dati sono le \term{applicazioni} agli estremi.
+Gli host sono collegati da \term{ISP} gerarchici (accesso, regionale, backbone, CDN), e il tutto
+è governato da \term{protocolli} e da uno standard de facto: lo stack TCP/IP.
+
+\paragraph{Vista ``services'' (servizi).} Internet è \emph{l'infrastruttura che fornisce servizi
+alle applicazioni distribuite}: Web, posta, streaming, VoIP, giochi. Le applicazioni sono
+\term{distributed application} perché girano su più end system che si scambiano messaggi.
+
+\begin{definizione}{Protocollo}
+Un \textbf{protocollo} definisce il formato e l'ordine dei messaggi scambiati tra due o più
+entità comunicanti, e le \textbf{azioni} intraprese alla trasmissione o ricezione di un messaggio
+(o di un evento come un timeout).
+\\[3pt]
+\emph{Parole chiave da dire}: formato, ordine, azioni, due entità pari (peer), tempo.
+\end{definizione}
+
+\begin{orale}
+\textbf{Domanda.} Che differenza c'è tra un protocollo e un servizio?
+\\[2pt]
+\textbf{Risposta.} Il \emph{servizio} è ciò che un livello offre a quello superiore (es.\ ``trasporto
+affidabile di byte''). Il \emph{protocollo} è il meccanismo con cui due entità pari realizzano quel
+servizio (es.\ sequenze, ACK, timer). Il servizio è verticale (interfaccia), il protocollo è
+orizzontale (dialogo tra pari).
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{La periferia della rete}
+
+\subsection{Reti di accesso}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Accesso} & \textbf{Mezzo} & \textbf{Caratteristiche} \\
+\midrule
+DSL & doppino telefonico & splitter in casa, DSLAM in centrale; FDM su tre bande (voce, upstream, downstream); \emph{dedicato} \\
+HFC (cavo) & fibra + coax & fibra fino al nodo, poi coassiale condiviso; \emph{condiviso} tra utenti dello stesso segmento \\
+FTTH & fibra & AON (switch) o PON (splitter passivo, downstream broadcast, upstream TDM); massima velocità \\
+Ethernet & doppino/UTP & LAN aziendale e universitaria, 100 Mbit/s -- 100 Gbit/s, commutata \\
+Wi-Fi / 4G-5G & radio & condiviso, half-duplex, interferenze, mobilità \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Mezzi fisici}
+
+\begin{itemize}
+\item \textbf{Doppino intrecciato (twisted pair)}: UTP cat.\ 5e/6/6a, fino a 10 Gbit/s su breve distanza; economico, sensibile a interferenze.
+\item \textbf{Cavo coassiale}: bidirezionale, condiviso, usato nell'HFC.
+\item \textbf{Fibra ottica}: immonde, altissima velocità, basso tasso d'errore, immune a EMI; monomodale (lunghe distanze) o multimodale.
+\item \textbf{Radio}: terrestre (Wi-Fi, cellulare), satellite (geostazionario $\approx$ 280 ms di propagazione sola andata), propagazione libera.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Il nucleo della rete}
+
+\subsection{Commutazione di circuito}
+
+Si riserva un \term{circuito} end-to-end prima di trasmettere. Le risorse (banda su ogni link)
+restano \emph{riservate} per tutta la durata: nessuna condivisione, nessuna coda, ritardo costante.
+Il circuito si realizza con \textbf{FDM} (una banda di frequenza per utente) o \textbf{TDM}
+(uno slot temporale per utente). Costo: \emph{setup} e \emph{spreco} quando l'utente è silenzioso.
+
+\subsection{Commutazione di pacchetto}
+
+I dati sono spezzati in \term{pacchetti}, ognuno con header; ogni pacchetto usa il link
+\emph{quando serve} (\eng{statistical multiplexing}), accodandosi se il link è occupato.
+Store-and-forward: il router riceve il pacchetto \emph{intero}, lo elabora e lo ritrasmette.
+
+\begin{esempio}{Commutazione di circuito vs pacchetto (classico da orale)}
+Un link da 1 Mbit/s, utenti che trasmettono al 10\% del tempo a 100 kbit/s.
+\begin{itemize}
+\item \textbf{Circuito}: servono $1\,000/100 = 10$ utenti al massimo, sempre.
+\item \textbf{Pacchetto}: con 35 utenti la probabilità che più di 10 trasmettano insieme è
+      $\sum_{i=11}^{35}\binom{35}{i}(0.1)^i(0.9)^{35-i} \approx 0.0004$, cioè il link è
+      quasi sempre sufficiente con \textbf{3,5 volte} gli utenti.
+\end{itemize}
+\textbf{Morale}: la commutazione di pacchetto guadagna in efficienza statistica, paga in
+ritardo variabile e perdite.
+\end{esempio}
+
+\begin{attenzione}{Trabocchetto: ``la commutazione di pacchetto è sempre meglio''}
+Falso. Per traffico \emph{continuo e costante} (voce tradizionale) il circuito è prevedibile;
+per traffico \emph{bursty} (dati) il pacchetto è enormemente più efficiente. La domanda d'esame
+tipica chiede \emph{quanti utenti} si possono servire nei due casi, non quale sia ``migliore'' in assoluto.
+\end{attenzione}
+
+\subsection{Struttura di Internet: gli ISP}
+
+Gerarchia: ISP di accesso \arr\ ISP regionali \arr\ ISP di backbone (tier-1) \arr\ IXP (Internet
+Exchange Point) e \term{peering} tra pari livello. I \term{Content Provider Network} (Google, Netflix)
+si collegano direttamente agli ISP di accesso o agli IXP per ridurre latenza e costi di transito.
+
+% ---------------------------------------------------------------------
+\section{Ritardo, perdita e throughput}
+
+\subsection{I quattro ritardi di nodo}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[fill=SoftBg,draw=PrimaryBlue,line width=0.9pt,rounded corners=3pt] (0,0) rectangle (7.2,2.6);
+  \node[anchor=north west,font=\small\bfseries,color=PrimaryBlue] at (0.15,2.5) {Nodo (router)};
+  \node[host,minimum width=1.4cm] (in) at (1.15,1.15) {ingresso};
+  \node[host,minimum width=1.6cm] (fab) at (3.5,1.15) {fabric};
+  \node[host,minimum width=1.4cm] (out) at (5.9,1.15) {uscita};
+  \draw[arr] (in) -- node[above,font=\scriptsize]{elaborazione} (fab);
+  \draw[arr] (fab) -- node[above,font=\scriptsize]{accodamento} (out);
+  \draw[link,line width=1.6pt] (-2.4,1.15) -- (in.west);
+  \draw[link,line width=1.6pt] (out.east) -- (8.6,1.15);
+  \node[font=\scriptsize,color=MutedGray,above] at (-1.5,1.25) {link in ingresso, $R$ bit/s};
+  \node[font=\scriptsize,color=MutedGray,above] at (7.9,1.25) {link in uscita};
+  \node[font=\scriptsize,color=AlertAmber,align=center] at (1.15,-0.55) {$d_{\text{proc}}$};
+  \node[font=\scriptsize,color=SuccessGreen,align=center] at (3.5,-0.55) {$d_{\text{queue}}$};
+  \node[font=\scriptsize,color=DangerRed,align=center] at (6.6,0.35) {$d_{\text{trans}}=\frac{L}{R}$};
+  \draw[decorate,decoration={brace,amplitude=4pt},DangerRed] (6.0,1.55) -- (8.4,1.55);
+\end{tikzpicture}
+\caption{I quattro contributi al ritardo di nodo. Il ritardo di propagazione $d_{\text{prop}}=d/s$
+dipende dalla distanza fisica e non compare dentro il router: è il tempo che il segnale impiega
+a percorrere il link.}
+\label{fig:nodo}
+\end{figure}
+
+\begin{formula}{Ritardo totale di nodo}
+\[
+d_{\text{nodal}} \;=\; d_{\text{proc}} + d_{\text{queue}} + d_{\text{trans}} + d_{\text{prop}}
+\;=\; d_{\text{proc}} + d_{\text{queue}} + \frac{L}{R} + \frac{d}{s}
+\]
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+$L$ & lunghezza del pacchetto [bit] \\
+$R$ & velocità di trasmissione del link [bit/s] \\
+$d$ & lunghezza fisica del link [m] \\
+$s$ & velocità di propagazione nel mezzo [m/s] ($\approx 2\cdot10^8$ m/s in rame/fibra) \\
+\end{tabularx}
+\end{formula}
+
+\begin{attenzione}{Trasmissione $\neq$ propagazione}
+$L/R$ è il tempo per ``spingere'' i bit sul filo; $d/s$ è il tempo perché il primo bit arrivi
+all'altro capo. Su un link lungo e veloce domina la propagazione; su un link corto e lento domina
+la trasmissione. Confonderli è l'errore più penalizzato.
+\end{attenzione}
+
+\subsection{Intensità di traffico e accodamento}
+
+\begin{formula}{Intensità di traffico}
+\[
+\rho = \frac{L\,a}{R}
+\qquad
+\begin{cases}
+\rho \approx 0 & \text{ritardo di accodamento trascurabile}\\
+\rho \to 1 & \text{ritardo medio cresce molto}\\
+\rho > 1 & \text{la coda cresce senza limite (perdite)}
+\end{cases}
+\]
+$a$ è il tasso medio di arrivo dei pacchetti [pacchetti/s], $L$ la loro lunghezza media.
+\end{formula}
+
+Quando la coda è piena il pacchetto viene \term{scartato} (\eng{tail drop} o \eng{active queue
+management}). Le perdite si recuperano a livello trasporto (TCP) o applicativo.
+
+\subsection{Ritardo end-to-end e traceroute}
+
+Su un percorso di $N$ link ognuno con ritardo medio $d_i$:
+\[
+d_{\text{end-to-end}} = N \cdot \bar d \quad\text{(se tutti i nodi sono uguali)}.
+\]
+\code{traceroute} misura l'RTT verso ogni router del percorso mandando datagrammi con TTL
+crescente: il router $i$-esimo, quando il TTL arriva a zero, risponde con ICMP
+\emph{Time Exceeded}, rivelando il proprio indirizzo IP.
+
+\begin{esempio}{Traceroute: cosa significano i tre tempi}
+\begin{lstlisting}
+traceroute to gaia.cs.umass.edu (128.119.245.12), 30 hops max
+ 1  192.168.1.1        1.1 ms   0.9 ms   1.0 ms
+ 2  10.10.0.1          8.2 ms   7.9 ms   8.4 ms
+ 3  * * *
+ 4  border.unitn.it   12.4 ms  12.1 ms  12.8 ms
+\end{lstlisting}
+Tre misure per hop (tre probe). I \code{*} indicano che il router non risponde (filtra ICMP)
+oppure che il pacchetto è stato scartato: non è detto che il percorso si interrompa.
+\end{esempio}
+
+\subsection{Throughput}
+
+\begin{formula}{Throughput di un percorso}
+\[
+\text{throughput} = \min\{R_1, R_2, \dots, R_N\}
+\qquad\text{(link ``collo di bottiglia'')}
+\]
+Tempo per trasferire un file di $F$ bit: $\;T \approx F / \min_i R_i$ (trascurando header e ACK).
+\end{formula}
+
+\begin{definizione}{Bandwidth-Delay Product (BDP)}
+\[
+\BDP = R \cdot \RTT
+\]
+È la quantità di dati ``in volo'' necessaria a riempire il pipe: il numero di bit che possono
+stare contemporaneamente sul percorso. Un TCP efficiente deve avere
+$\cwnd \ge \BDP$; se $\cwnd < \BDP$ il link è sotto-utilizzato.
+\\[2pt]
+\emph{Esempio}: $R=\SI{200}{Mbit/s}$, $\RTT=\SI{20}{ms}$ $\Rightarrow \BDP = 200\cdot10^6 \cdot 0.02 / 8
+= \SI{500000}{B} = \SI{500}{kB}$.
+\end{definizione}
+
+% ---------------------------------------------------------------------
+\section{Livelli, modelli e incapsulamento}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,color=PrimaryBlue] at (1.75,8.1) {ISO/OSI};
+    \foreach \i/\t in {0/Applicazione,1/Presentazione,2/Sessione,3/Trasporto,4/Rete,5/Data link,6/Fisico}{
+      \node[hdr,minimum width=3.5cm,fill=SoftBg] at (1.75,7.3-\i) {\t};
+    }
+  \end{scope}
+  \begin{scope}[shift={(6.4,0)}]
+    \node[font=\small\bfseries,color=AccentTeal] at (2.1,8.1) {TCP/IP};
+    \node[hdr2,minimum width=4.2cm,minimum height=2.2cm] at (2.1,6.9) {Applicazione};
+    \node[hdr2,minimum width=4.2cm,minimum height=1.1cm] at (2.1,5.1) {Trasporto};
+    \node[hdr2,minimum width=4.2cm,minimum height=1.1cm] at (2.1,3.9) {Rete (IP)};
+    \node[hdr2,minimum width=4.2cm,minimum height=1.1cm] at (2.1,2.7) {Link};
+    \node[hdr2,minimum width=4.2cm,minimum height=1.1cm] at (2.1,1.5) {Fisico};
+  \end{scope}
+  \draw[arrg] (3.6,7.3) -- (4.2,6.9);
+  \draw[arrg] (3.6,6.3) -- (4.2,6.5);
+  \draw[arrg] (3.6,5.3) -- (4.2,6.1);
+  \draw[arrg] (3.6,4.3) -- (4.2,5.1);
+  \draw[arrg] (3.6,3.3) -- (4.2,3.9);
+  \draw[arrg] (3.6,2.3) -- (4.2,2.7);
+  \draw[arrg] (3.6,1.3) -- (4.2,1.5);
+\end{tikzpicture}
+\caption{Confronto ISO/OSI (7 livelli) e TCP/IP (5 livelli, o 4 se si uniscono link e fisico).
+I tre livelli alti di OSI (presentazione, sessione) sono assorbiti nell'applicazione.}
+\label{fig:stack}
+\end{figure}
+
+\subsection{Cosa fa ogni livello}
+
+\begin{description}[style=nextline]
+\item[\textcolor{PrimaryBlue}{\textbf{Applicazione}}] Protocolli che servono all'utente: HTTP, DNS, SMTP, IMAP, FTP, DHCP. Unità dati: \term{messaggio}.
+\item[\textcolor{PrimaryBlue}{\textbf{Trasporto}}] Comunicazione \emph{processo-a-processo}. TCP (affidabile, orientato alla connessione, controllo di flusso e congestione) e UDP (non affidabile, minimale). Unità: \term{segmento} (TCP) o \term{datagramma} (UDP).
+\item[\textcolor{PrimaryBlue}{\textbf{Rete}}] Instradamento \emph{host-a-host} attraverso più reti. Protocollo: IP (v4/v6). Unità: \term{datagramma}/\term{pacchetto}. Funzioni: indirizzamento logico, forwarding, frammentazione.
+\item[\textcolor{PrimaryBlue}{\textbf{Link}}] Trasferimento di un frame su \emph{un singolo link}. Ethernet, Wi-Fi, PPP. Unità: \term{frame}. Funzioni: framing, accesso al mezzo, rilevazione errori, indirizzamento fisico (MAC).
+\item[\textcolor{PrimaryBlue}{\textbf{Fisico}}] Trasmissione dei bit sul mezzo.
+\end{description}
+
+\begin{definizione}{Incapsulamento}
+Ogni livello aggiunge il proprio header (e talvolta un trailer) ai dati ricevuti dal livello
+superiore. Il messaggio applicativo diventa payload del segmento TCP, che diventa payload del
+datagramma IP, che diventa payload del frame Ethernet.
+\[
+\begin{aligned}
+\text{segmento TCP} &= [\text{header TCP} \mid \text{dati applicativi}]\\
+\text{datagramma IP} &= [\text{header IP} \mid \text{segmento TCP}]\\
+\text{frame Ethernet} &= [\text{header L2} \mid \text{datagramma IP} \mid \text{FCS}]
+\end{aligned}
+\]
+Terminologia: \term{SDU} (i dati del livello superiore), \term{PCI} (l'header aggiunto),
+\term{PDU} (SDU + PCI, cioè l'unità del livello).
+\end{definizione}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.85cm]
+  \node[font=\scriptsize\bfseries,color=PrimaryBlue,anchor=east] at (0,0) {Applicazione};
+  \draw[fill=SuccessGreen!25,draw=SuccessGreen!70] (0.2,0) rectangle (4.2,0.75) node[midway,font=\scriptsize]{dati};
+  \node[font=\scriptsize\bfseries,color=PrimaryBlue,anchor=east] at (0,-1.15) {Trasporto};
+  \draw[fill=AccentTeal!25,draw=AccentTeal] (0.2,-1.15) rectangle (1.6,-0.4) node[midway,font=\scriptsize]{TCP};
+  \draw[fill=SuccessGreen!25,draw=SuccessGreen!70] (1.6,-1.15) rectangle (4.2,-0.4) node[midway,font=\scriptsize]{dati};
+  \node[font=\scriptsize\bfseries,color=PrimaryBlue,anchor=east] at (0,-2.3) {Rete};
+  \draw[fill=AlertAmber!30,draw=AlertAmber] (0.2,-2.3) rectangle (1.3,-1.55) node[midway,font=\scriptsize]{IP};
+  \draw[fill=AccentTeal!25,draw=AccentTeal] (1.3,-2.3) rectangle (2.7,-1.55) node[midway,font=\scriptsize]{TCP};
+  \draw[fill=SuccessGreen!25,draw=SuccessGreen!70] (2.7,-2.3) rectangle (4.2,-1.55) node[midway,font=\scriptsize]{dati};
+  \node[font=\scriptsize\bfseries,color=PrimaryBlue,anchor=east] at (0,-3.45) {Link};
+  \draw[fill=PrimaryBlue!20,draw=PrimaryBlue] (0.2,-3.45) rectangle (1.1,-2.7) node[midway,font=\scriptsize]{Eth};
+  \draw[fill=AlertAmber!30,draw=AlertAmber] (1.1,-3.45) rectangle (2.2,-2.7) node[midway,font=\scriptsize]{IP};
+  \draw[fill=AccentTeal!25,draw=AccentTeal] (2.2,-3.45) rectangle (3.6,-2.7) node[midway,font=\scriptsize]{TCP};
+  \draw[fill=SuccessGreen!25,draw=SuccessGreen!70] (3.6,-3.45) rectangle (4.2,-2.7) node[midway,font=\scriptsize]{dati};
+  \draw[fill=PrimaryBlue!20,draw=PrimaryBlue] (4.2,-3.45) rectangle (4.8,-2.7) node[midway,font=\scriptsize]{FCS};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},PrimaryBlue] (0.2,-3.7) -- (1.1,-3.7) node[midway,below=4pt,font=\scriptsize]{header L2};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},AlertAmber] (1.1,-3.7) -- (2.2,-3.7) node[midway,below=4pt,font=\scriptsize]{header IP};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},AccentTeal] (2.2,-3.7) -- (3.6,-3.7) node[midway,below=4pt,font=\scriptsize]{header TCP};
+\end{tikzpicture}
+\caption{Incapsulamento: ogni livello avvolge la PDU del livello superiore. A sinistra cresce
+l'overhead, a destra resta intatto il payload applicativo.}
+\label{fig:incaps}
+\end{figure}
+
+\subsection{Perché i livelli}
+
+Ogni livello offre un \term{servizio} al superiore nascondendo i dettagli realizzativi
+(\eng{information hiding}). Vantaggi: modularità (si cambia un livello senza toccare gli altri),
+riuso (IP sopra Ethernet, Wi-Fi, fibra), interoperabilità (standard aperti).
+Contro: overhead di header e incapsulamento, ``violazioni'' pratiche (NAT, firewall che guardano
+dentro il livello trasporto).
+
+% ---------------------------------------------------------------------
+\section{Sicurezza: lessico minimo}
+
+Anche se non è materia d'esame approfondita, serve per l'orale:
+\term{malware} (virus, worm, trojan), \term{botnet}, \term{DoS}/DDoS (flood di traffico o esaurimento
+risorse), \term{packet sniffing} (interfaccia in modalità promiscua), \term{IP spoofing}
+(falsificare l'indirizzo sorgente), \term{man-in-the-middle}. Difese: crittografia (TLS),
+autenticazione, firewall, IDS/IPS.
+
+% ---------------------------------------------------------------------
+\section{Riepilogo del capitolo}
+
+\begin{itemize}
+\item Internet = infrastruttura (nuts and bolts) \emph{e} servizio per applicazioni distribuite.
+\item Protocollo = formato + ordine + azioni.
+\item Periferia (host, reti di accesso), nucleo (commutazione di pacchetto, store-and-forward), ISP gerarchici.
+\item Quattro ritardi: elaborazione, accodamento, trasmissione $L/R$, propagazione $d/s$; intensità $\rho=La/R$.
+\item Throughput = link più lento; BDP = $R\cdot\RTT$.
+\item Cinque livelli, incapsulamento, SDU/PCI/PDU.
+\end{itemize}

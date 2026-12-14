@@ -1,0 +1,387 @@
+\chapter{Livello rete: IP e subnetting}
+\label{ch:rete}
+
+\chapterprecis{Indirizzamento IPv4, maschere, VLSM, longest prefix matching, forwarding, DHCP, NAT, ICMP e IPv6: le fondamenta dell'Esercizio 1 dello scritto.}
+
+% ---------------------------------------------------------------------
+\section{Piano dati e piano di controllo}
+
+\begin{definizione}{Due piani}
+\term{Piano dati} (\eng{data plane}, locale a ogni router): decide, pacchetto per pacchetto,
+su quale porta uscire. È l'hardware, opera in nanosecondi.
+\\[2pt]
+\term{Piano di controllo} (\eng{control plane}, distribuito o centralizzato): costruisce le
+tabelle di inoltro. Nei router classici è un protocollo distribuito (OSPF, BGP); nelle reti SDN è
+un controllore centralizzato.
+\end{definizione}
+
+Architettura interna di un router:
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[PrimaryBlue,thick,fill=SoftBg,rounded corners=3pt] (0,0) rectangle (9.4,-3.6);
+  \node[hdr,minimum width=1.6cm,minimum height=2.4cm] (in) at (1.2,-1.8) {porte\\ingresso};
+  \node[hdr,minimum width=1.6cm,minimum height=1.8cm] (sw) at (4.2,-1.8) {switching\\fabric};
+  \node[hdr,minimum width=1.6cm,minimum height=2.4cm] (out) at (7.6,-1.8) {porte\\uscita};
+  \node[hdr,minimum width=1.6cm,minimum height=0.9cm,fill=AccentTeal!15] (cpu) at (4.2,-0.4) {processore di\\controllo};
+  \draw[arr] (in.east) -- (sw.west);
+  \draw[arr] (sw.east) -- (out.west);
+  \draw[arr,AccentTeal] (cpu.south) -- (sw.north);
+  \node[lbl,anchor=west] at (2.2,-3.15) {lookup + accodamento};
+  \node[lbl,anchor=west] at (5.15,-3.15) {buffer di uscita};
+\end{tikzpicture}
+\end{center}
+
+\begin{attenzione}{Dove si perde tempo}
+Se la velocità del fabric è inferiore alla somma delle porte di ingresso, si forma una coda
+\emph{all'ingresso}: \term{head-of-line blocking}. Se la porta di uscita è più lenta, la coda è
+\emph{in uscita} e il ritardo è quello della formula di accodamento.
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{IPv4: header e indirizzamento}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.46cm,y=0.9cm,every node/.style={font=\tiny,align=center}]
+  % riga 0: 0-31 bit
+  \draw[hdr] (0,0) rectangle (4,1) node[midway]{Version\\(4)};
+  \draw[hdr] (4,0) rectangle (8,1) node[midway]{IHL\\(4)};
+  \draw[hdr] (8,0) rectangle (16,1) node[midway]{TOS\\(8)};
+  \draw[hdr] (16,0) rectangle (32,1) node[midway]{Total Length (16)};
+  % riga 1
+  \draw[hdr] (0,-1) rectangle (16,0) node[midway]{Identification (16)};
+  \draw[hdr3] (16,-1) rectangle (19,0) node[midway]{Flags\\(3)};
+  \draw[hdr] (19,-1) rectangle (32,0) node[midway]{Fragment Offset (13)};
+  % riga 2
+  \draw[hdr] (0,-2) rectangle (8,-1) node[midway]{TTL\\(8)};
+  \draw[hdr] (8,-2) rectangle (16,-1) node[midway]{Protocol\\(8)};
+  \draw[hdr] (16,-2) rectangle (32,-1) node[midway]{Header Checksum (16)};
+  % righe 3-4
+  \draw[hdr2] (0,-3) rectangle (32,-2) node[midway]{Source IP Address (32)};
+  \draw[hdr2] (0,-4) rectangle (32,-3) node[midway]{Destination IP Address (32)};
+  \draw[hdr] (0,-5) rectangle (32,-4) node[midway]{Options (0--40 byte, padding a multiplo di 4)};
+  % numerazione dei bit
+  \foreach \b in {0,8,16,24}{
+    \node[font=\tiny,color=MutedGray,anchor=south] at (\b,1.05) {\b};
+  }
+  \node[font=\tiny,color=MutedGray,anchor=south] at (32,1.05) {31};
+  % graffa dei primi 20 byte
+  \draw[decorate,decoration={brace,amplitude=3pt},PrimaryBlue] (-0.5,0.3) -- (-0.5,-3.3)
+    node[midway,left=4pt,font=\scriptsize,rotate=90,anchor=south]{20 byte minimo};
+\end{tikzpicture}
+\caption{Header IPv4. \code{IHL} in parole da 32 bit (5 = 20 byte). \code{Protocol}:
+6 = TCP, 17 = UDP, 1 = ICMP.}
+\label{fig:ipv4}
+\end{figure}
+
+\begin{formula}{Frammentazione}
+\[
+\text{payload massimo per frammento} = \left\lfloor \frac{MTU - 20}{8} \right\rfloor \times 8
+\]
+Il \code{Fragment Offset} conta \emph{ottetti di payload divisi per 8}: quindi ogni frammento
+(tranne l'ultimo) deve avere payload multiplo di 8 byte. \code{MF=1} su tutti tranne l'ultimo.
+La riassemblazione avviene solo a destinazione (IPv4) o solo al nodo precedente (IPv6).
+\end{formula}
+
+\subsection{Classi e CIDR}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l c c X@{}}
+\toprule
+\textbf{Classe} & \textbf{Prefisso} & \textbf{Maschera} & \textbf{Uso} \\
+\midrule
+A & /8  & \code{255.0.0.0}     & \code{0.0.0.0}--\code{127.255.255.255} \\
+B & /16 & \code{255.255.0.0}   & \code{128.0.0.0}--\code{191.255.255.255} \\
+C & /24 & \code{255.255.255.0} & \code{192.0.0.0}--\code{223.255.255.255} \\
+D & --- & ---                  & multicast \code{224.0.0.0}--\code{239.255.255.255} \\
+E & --- & ---                  & sperimentale \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Indirizzi riservati (RFC 1918): \code{10.0.0.0/8}, \code{172.16.0.0/12},
+\code{192.168.0.0/16}. Loopback \code{127.0.0.0/8}. Link-local \code{169.254.0.0/16}
+(APIPA: il PC non ha trovato DHCP).
+
+\begin{definizione}{CIDR e maschera}
+Notazione \code{a.b.c.d/p}: i primi $p$ bit sono \term{prefisso di rete}, i restanti $32-p$
+identificano l'host. La maschera ha $p$ bit a 1 seguiti da $32-p$ zeri.
+\[
+\text{indirizzo di rete} = \text{IP} \wedge \text{maschera}
+\qquad
+\text{broadcast} = \text{rete} \vee \lnot\text{maschera}
+\]
+Host utilizzabili: $2^{32-p}-2$ (si tolgono rete e broadcast).
+\end{definizione}
+
+\begin{formula}{Le tre domande di ogni esercizio}
+Dato \code{192.168.10.0/26}:
+\begin{enumerate}
+\item \textbf{Maschera}: $/26 \Rightarrow$ 26 bit a 1 $\Rightarrow$ \code{255.255.255.192}
+      (quarto ottetto: \code{11000000}).
+\item \textbf{Passo (block size)}: $2^{32-26} = 64$. Le sottoreti cadono ogni 64 nel quarto ottetto:
+      \code{.0}, \code{.64}, \code{.128}, \code{.192}.
+\item \textbf{Host}: $2^6-2 = 62$ per sottorete.
+\end{enumerate}
+Esempio completo per \code{192.168.10.0/26}:
+\code{net .0}, host \code{.1}--\code{.62}, broadcast \code{.63}.
+Per \code{/27} (blocco 32): \code{.0--.31}, \code{.32--.63}, \code{.64--.95}, \code{.96--.127},
+\code{.128--.159}, \code{.160--.191}, \code{.192--.223}, \code{.224--.255}.
+\end{formula}
+
+\begin{attenzione}{Il ``magic number''}
+Nel quarto ottetto, $256 - \text{valore dell'ottetto della maschera}$ dà il passo.
+Per \code{/28} la maschera finisce con \code{240}: $256-240 = 16$. Sottoreti a
+\code{.0}, \code{.16}, \code{.32}, \dots{} Host: 14.
+\end{attenzione}
+
+\subsection{VLSM}
+
+\begin{ricetta}{VLSM con l'albero binario (metodo del corso)}
+\begin{enumerate}
+\item Ordina le richieste dalla \textbf{più grande alla più piccola}: serve per non sprecare
+      blocchi.
+\item Scrivi lo spazio di indirizzi come un albero binario: radice = blocco assegnato,
+      ogni suddivisione dimezza il blocco ($1 \rightarrow 2 \rightarrow 4 \rightarrow 8$).
+\item Per una sottorete che richiede $n$ host servono $\lceil \log_2(n+2) \rceil$ bit di host,
+      cioè il blocco più piccolo con $2^{\text{bit}} \ge n+2$.
+\item Taglia un ramo dell'albero della dimensione richiesta e annotane il nome.
+      Ripeti sull'albero residuo.
+\item I blocchi liberi \emph{non vanno} frammentati inutilmente: restano riservati per crescita
+      o per aggregazione di rotte.
+\end{enumerate}
+\end{ricetta}
+
+\begin{esempio}{VLSM su \code{10.0.0.0/24}}
+Richieste: LAN A 100 host, LAN B 50, LAN C 20, link seriale punto-punto (2 host).
+\\[3pt]
+\begin{tikzpicture}[x=1cm,y=0.75cm,level distance=1.2cm,
+                    level 1/.style={sibling distance=6.5cm},
+                    level 2/.style={sibling distance=3.2cm},
+                    level 3/.style={sibling distance=1.6cm},
+                    every node/.style={font=\scriptsize},
+                    edge from parent/.style={draw=SoftLine,thick}]
+\node[draw=PrimaryBlue,fill=SoftBg,rounded corners=1pt,inner sep=3pt]{10.0.0.0/24}
+  child { node[draw=PrimaryBlue,fill=SoftBg,rounded corners=1pt,inner sep=3pt]{10.0.0.0/25}
+    child { node[draw=SuccessGreen,fill=SuccessGreen!12,rounded corners=1pt,inner sep=3pt]{10.0.0.0/25\\LAN A (126 host)}
+      edge from parent node[left,lbl]{/25}
+    }
+    child { node[draw=PrimaryBlue,fill=SoftBg,rounded corners=1pt,inner sep=3pt]{10.0.0.128/25}
+      child { node[draw=SuccessGreen,fill=SuccessGreen!12,rounded corners=1pt,inner sep=3pt]{10.0.0.128/26\\LAN B (62)}
+        edge from parent node[left,lbl]{/26}
+      }
+      child { node[draw=PrimaryBlue,fill=SoftBg,rounded corners=1pt,inner sep=3pt]{10.0.0.192/26}
+        child { node[draw=SuccessGreen,fill=SuccessGreen!12,rounded corners=1pt,inner sep=3pt]{10.0.0.192/27\\LAN C (30)}
+          edge from parent node[left,lbl]{/27}
+        }
+        child { node[draw=AlertAmber,fill=AlertAmber!12,rounded corners=1pt,inner sep=3pt]{10.0.0.224/27\\libero}
+          edge from parent node[right,lbl]{/27}
+        }
+      }
+    }
+  };
+\end{tikzpicture}
+\vspace{2pt}
+
+Il link seriale da 2 host non entra: serve \code{/30} (2 utilizzabili). Nell'esempio reale si
+ritaglia un \code{/30} dal blocco libero \code{10.0.0.224/27}.
+\code{/30} si usa per i link punto-punto: \code{.224/30}, \code{.228/30}, \dots
+\end{esempio}
+
+\begin{attenzione}{Errore tipico}
+Non si possono assegnare a una LAN indirizzi non allineati al proprio blocco: \code{10.0.0.200/27}
+è invalido perché un \code{/27} deve iniziare su un multiplo di 32 (\code{.192}, \code{.224}).
+Verifica sempre che il prefisso sia \emph{allineato}: i bit oltre il prefisso devono essere zero.
+\end{attenzione}
+
+\subsection{Rotte sovrapposte e Longest Prefix Matching}
+
+In alcuni esami si chiede di assegnare indirizzi in modo che una rotta \emph{più specifica}
+sovrascriva una più generale: è il meccanismo con cui si fa routing basato sull'host o si isola
+un server.
+
+\begin{definizione}{Longest Prefix Matching}
+Il router confronta l'IP di destinazione con \emph{tutte} le righe della tabella e sceglie quella
+con il \textbf{prefisso più lungo} che fa match. Le rotte più specifiche (\code{/32}, \code{/30})
+vincono su quelle aggregate (\code{/24}, \code{/16}); il \term{default} \code{0.0.0.0/0} è
+l'ultima risorsa.
+\end{definizione}
+
+\begin{esempio}{LPM a mano}
+Tabella:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Prefisso & Next hop & Interfaccia \\
+\midrule
+\code{10.0.0.0/8}   & R2 & eth0 \\
+\code{10.1.0.0/16}  & R3 & eth1 \\
+\code{10.1.2.0/24}  & R4 & eth2 \\
+\code{10.1.2.128/25}& R5 & eth3 \\
+\code{0.0.0.0/0}    & R1 & eth4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Destinazione \code{10.1.2.200}: match su \code{/8}, \code{/16}, \code{/24} e \code{/25}
+(200 = \code{11001000}, il bit 25 è 1) $\Rightarrow$ vince \code{/25} \arr\ \textbf{R5}.
+Destinazione \code{10.1.2.5}: match su \code{/8}, \code{/16}, \code{/24} ma \emph{non} \code{/25}
+$\Rightarrow$ \textbf{R4}.
+Destinazione \code{10.9.9.9}: solo \code{/8} $\Rightarrow$ \textbf{R2}.
+\end{esempio}
+
+\begin{ricetta}{Aggregazione di rotte (supernetting)}
+Per aggregare più prefissi contigui si prende il prefisso comune più lungo.
+\code{192.168.0.0/24} + \code{192.168.1.0/24} + \code{192.168.2.0/24} + \code{192.168.3.0/24}
+$\Rightarrow$ \code{192.168.0.0/22}.
+Verifica: scrivi in binario il terzo ottetto (0 = \code{00000000}, 3 = \code{00000011});
+i primi 6 bit sono identici $\Rightarrow$ $24-2 = 22$.
+\end{ricetta}
+
+% ---------------------------------------------------------------------
+\section{Forwarding e tabelle di routing}
+
+\begin{definizione}{Cos'è una tabella di inoltro}
+Ogni riga: \textbf{prefisso di destinazione}, \textbf{next hop} (IP del prossimo router o
+\code{connected} se la destinazione è direttamente collegata) e \textbf{interfaccia di uscita}.
+Se il next hop è raggiungibile direttamente, si risolve con ARP; altrimenti si consulta di nuovo
+la tabella (ricorsione) finché non si arriva a una rete connessa.
+\end{definizione}
+
+\begin{ricetta}{Compilare una tabella di routing da una topologia}
+\begin{enumerate}
+\item Segna tutte le reti connesse con next hop \code{connected}.
+\item Per ogni rete non connessa scrivi il \emph{vicino} verso cui mandarla (quello che, secondo
+      l'albero dei cammini minimi, è il prossimo passo).
+\item Aggiungi la rotta di default \code{0.0.0.0/0} solo se esiste un router di bordo.
+\item Aggrega le reti contigue che condividono lo stesso next hop.
+\item Controlla l'\textbf{LPM}: se due righe possono fare match, quella più specifica deve essere
+      quella voluta.
+\end{enumerate}
+\end{ricetta}
+
+% ---------------------------------------------------------------------
+\section{DHCP}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[PrimaryBlue,thick] (0,0) -- (0,-5.4);
+  \draw[AccentTeal,thick] (7.2,0) -- (7.2,-5.4);
+  \node[font=\small\bfseries] at (0,0.35) {client};
+  \node[font=\small\bfseries] at (7.2,0.35) {server DHCP};
+  \draw[arr] (0,-0.7) -- (7.2,-0.9) node[midway,above,font=\scriptsize]{DHCP DISCOVER (\code{0.0.0.0}, broadcast)};
+  \draw[arrg] (7.2,-1.5) -- (0,-1.7) node[midway,above,font=\scriptsize]{DHCP OFFER (IP offerto, lease)};
+  \draw[arr] (0,-2.3) -- (7.2,-2.5) node[midway,above,font=\scriptsize]{DHCP REQUEST (broadcast, richiesta formale)};
+  \draw[arrg] (7.2,-3.1) -- (0,-3.3) node[midway,above,font=\scriptsize]{DHCP ACK (parametri: maschera, gateway, DNS)};
+  \node[font=\scriptsize,color=MutedGray,align=left,anchor=west] at (0.2,-4.0)
+    {DORA: \textbf{D}iscover, \textbf{O}ffer, \textbf{R}equest, \textbf{A}ck};
+  \node[font=\scriptsize,color=MutedGray,align=left,anchor=west] at (0.2,-4.5)
+    {porta server 67, client 68. Il REQUEST è broadcast perché più server possono aver offerto.};
+\end{tikzpicture}
+\caption{DORA. Il rilascio (\code{RELEASE}) è un unicast; il rinnovo (\code{RENEW}) parte al 50\%
+del lease, con \code{REBIND} in broadcast all'87,5\%.}
+\label{fig:dhcp}
+\end{figure}
+
+\begin{orale}
+\textbf{Domanda.} Perché il client manda \code{DISCOVER} da \code{0.0.0.0}?
+\\[2pt]
+\textbf{Risposta.} Perché non ha ancora un indirizzo, e non può sapere l'IP o il MAC del server:
+il pacchetto è un broadcast a livello 2 (MAC \code{FF:FF:FF:FF:FF:FF}) e a livello 3
+(\code{255.255.255.255}). Il server risponde conoscendo solo il MAC del client.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{NAT e PAT}
+
+\begin{definizione}{NAT e PAT}
+\term{NAT} riscrive l'IP sorgente/destinazione al bordo della rete privata.
+\term{PAT} (o NAPT, la forma comune) aggiunge la traduzione della \textbf{porta}, così migliaia di
+host interni condividono un solo IP pubblico. Il router mantiene una tabella
+(interno:porta $\leftrightarrow$ esterno:porta) e la usa al ritorno.
+\end{definizione}
+
+\begin{attenzione}{Conseguenze di NAT}
+\begin{itemize}
+\item L'host interno \emph{non è raggiungibile} dall'esterno senza port forwarding.
+\item NAT rompe il modello end-to-end: applicazioni che incapsulano IP dentro payload (IPsec,
+      FTP attivo, SIP) richiedono ALG o STUN/TURN.
+\item Il router NAT deve ricalcolare le checksum di IP e TCP/UDP.
+\item IPv6 nasce anche per eliminare la necessità di NAT; \code{NAT66} esiste solo per opacità.
+\end{itemize}
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{ICMP}
+
+ICMP trasporta messaggi di controllo dentro datagrammi IP (\code{Protocol=1}).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Tipo} & \textbf{Nome} & \textbf{Uso} \\
+\midrule
+0/8   & Echo reply / Echo request & \code{ping} \\
+3     & Destination unreachable & sotto-codici: rete, host, porta, frammentazione necessaria \\
+5     & Redirect & il router suggerisce un percorso migliore \\
+11    & Time exceeded & TTL a zero: è ciò che rende possibile \code{traceroute} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{orale}
+\textbf{Domanda.} Come funziona \code{traceroute}?
+\\[2pt]
+\textbf{Risposta.} Manda datagrammi UDP (o ICMP echo) con TTL crescente 1, 2, 3\dots{} Il primo
+router decrementa a 0, scarta e risponde \code{Time exceeded} col proprio IP. Il secondo fa la
+stessa cosa con TTL 2, e così via. Quando si raggiunge la destinazione, questa risponde con
+\code{port unreachable} (UDP su porta alta) e la misura termina. Ogni misura è un RTT.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{IPv6}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Aspetto} & \textbf{IPv6} \\
+\midrule
+Indirizzo & 128 bit, 8 gruppi di 4 cifre hex separati da \code{:} \\
+Header & 40 byte \emph{fissi}: niente checksum, niente opzioni nell'header \\
+Frammentazione & solo dal mittente, non dai router \\
+Broadcast & eliminato: sostituito da multicast e \term{anycast} \\
+Configurazione & SLAAC (stateless), DHCPv6 \\
+Sicurezza & IPsec obbligatorio nel progetto originale, oggi opzionale \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{formula}{Notazione e prefissi IPv6}
+\code{2001:0db8:0000:0000:0000:ff00:0042:8329} si comprime in
+\code{2001:db8::ff00:42:8329}: zeri iniziali omessi, \code{::} sostituisce \emph{una sola}
+sequenza di gruppi nulli.
+Prefisso tipico \code{/64} per una LAN: $2^{64}$ indirizzi, metà dell'indirizzo.
+\end{formula}
+
+\begin{definizione}{Tunnelling e transizione}
+Poiché IPv6 non è universale, si incapsula un pacchetto IPv6 dentro un IPv4 (\term{6in4}) o
+viceversa. \term{Teredo} e \term{6to4} sono esempi; \term{NAT64/DNS64} permette a un host
+IPv6-only di parlare con il mondo IPv4 tramite traduzione al bordo.
+\end{definizione}
+
+% ---------------------------------------------------------------------
+\section{Riepilogo del capitolo}
+
+\begin{itemize}
+\item Header IPv4 20 byte; frammenti multipli di 8 byte; riassemblaggio a destinazione.
+\item CIDR: rete = IP AND maschera; broadcast = rete OR NOT maschera; host = $2^h-2$.
+\item VLSM: ordina dal più grande, albero binario, prefissi allineati, link punto-punto /30.
+\item LPM: vince il prefisso più lungo; default \code{0.0.0.0/0}.
+\item DHCP: DORA, porte 67/68, REQUEST broadcast.
+\item NAT/PAT: traduzione IP+porta, rompe end-to-end.
+\item ICMP: echo, unreachable, time exceeded; \code{traceroute} sfrutta il TTL.
+\item IPv6: 128 bit, header fisso 40 byte, SLAAC, tunnelling per la transizione.
+\end{itemize}

@@ -1,0 +1,289 @@
+\chapter{Guida all'esame scritto: ricette e svolgimenti}
+\label{ch:scritto}
+
+\chapterprecis{Le due tipologie di esercizio dello scritto, svolte per intero: indirizzamento + routing nel primo, traccia TCP di congestione nel secondo.}
+
+% ---------------------------------------------------------------------
+\section{Struttura tipica della prova}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}c l X c@{}}
+\toprule
+\textbf{Es.} & \textbf{Argomento} & \textbf{Richiesta} & \textbf{Punti} \\
+\midrule
+1a & Indirizzamento & assegnare sottoreti da un pool, con prefisso minimo, a volte sovrapposte & 3--4 \\
+1b & Routing & tabella/i di routing, albero LS o DV con ordine imposto & 4--5 \\
+2  & TCP & traccia di congestione con perdite, calcolo di \cwnd, \ssthresh, RECOVER & 8--10 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{attenzione}{Regola d'oro}
+Nell'Esercizio 1 si parte \textbf{sempre} dalle richieste più grandi e si verifica
+l'\emph{allineamento} dei prefissi. Nell'Esercizio 2 si scrive \textbf{sempre} in testa alla
+tabella: MSS, \cwnd{} iniziale, \ssthresh{} iniziale, versione di TCP (Reno/NewReno), e la
+convenzione (segmenti o byte).
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{Esercizio 1a: indirizzamento}
+
+\begin{ricetta}{VLSM da un pool, prefisso minimo}
+\begin{enumerate}
+\item Per ogni LAN: $h$ = host richiesti; bit host $b = \lceil \log_2(h+2) \rceil$;
+      prefisso $= 32-b$.
+\item Ordina le LAN per $h$ decrescente.
+\item Per ogni LAN scegli il primo blocco \textbf{libero e allineato} della dimensione giusta
+      scorrendo il pool in ordine crescente.
+\item Assegna: primo indirizzo = rete+1 (o gateway, secondo la traccia), ultimo = broadcast$-1$.
+\item Annota i blocchi liberi, non spezzarli.
+\end{enumerate}
+\end{ricetta}
+
+\begin{esempio}{Pool \code{172.16.0.0/22}}
+Richieste: LAN A 500 host, LAN B 200, LAN C 60, link seriale.
+\\[2pt]
+\begin{center}
+\begin{tabular}{@{}lccc l l@{}}
+\toprule
+LAN & host & bit host & prefisso & blocco & intervallo \\
+\midrule
+A & 500 & 9 & /23 & \code{172.16.0.0/23}   & \code{.0.1}--\code{.1.254} \\
+B & 200 & 8 & /24 & \code{172.16.2.0/24}   & \code{.2.1}--\code{.2.254} \\
+C & 60  & 6 & /26 & \code{172.16.3.0/26}   & \code{.3.1}--\code{.3.62} \\
+link & 2 & 2 & /30 & \code{172.16.3.64/30}  & \code{.3.65}--\code{.3.66} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Restano liberi \code{172.16.3.68/30}, \code{.72/29}, \code{.80/28}, \code{.96/27}, \code{.128/25}.
+\end{esempio}
+
+\begin{ricetta}{Sottoreti sovrapposte (per LPM)}
+Quando la traccia chiede che un host specifico sia raggiungibile con una rotta più precisa,
+si assegnano due prefissi che si sovrappongono: il più specifico contiene l'host, il più generale
+la LAN. L'esercizio è \emph{corretto} solo se il router può distinguerli: verifica che l'host non
+cada nel prefisso generale in modo ambiguo, cioè che la rotta specifica sia davvero più lunga.
+\end{ricetta}
+
+\begin{esempio}{Sovrapposizione voluta}
+LAN \code{192.168.1.0/24}, ma il server di stampa deve stare su un link isolato.
+Soluzione: \code{192.168.1.128/25} per la LAN e \code{192.168.1.200/30} per il server.
+Il server è nel blocco \code{192.168.1.200/30}; il resto della LAN può usare
+\code{192.168.1.0/25} e \code{192.168.1.128/26} (che finisce a \code{.191}, senza toccare
+\code{.200}).
+\end{esempio}
+
+% ---------------------------------------------------------------------
+\section{Esercizio 1b: tabelle di routing}
+
+\begin{ricetta}{Tabella di routing di un router}
+\begin{enumerate}
+\item Reti connesse: next hop \code{connected}, interfaccia nota.
+\item Per ogni altra rete: chi è il \emph{primo passo} verso di essa (dal tuo albero)?
+\item Se la rete è raggiungibile via un solo vicino, aggiungi la rotta.
+\item Aggrega se possibile: due reti contigue con lo stesso next hop diventano un prefisso più
+      corto.
+\item Controlla che non esistano conflitti LPM non voluti.
+\end{enumerate}
+\end{ricetta}
+
+\begin{esempio}{Tabella completa}
+Router R1 connesso a \code{10.1.1.0/24} (eth0) e \code{10.1.2.0/24} (eth1).
+Cammini minimi: verso \code{10.2.0.0/16} via R2 (\code{10.1.2.2}); verso
+\code{10.3.0.0/16} via R2; verso \code{10.4.0.0/16} via R3 (\code{10.1.2.3}).
+\\[2pt]
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Destinazione & Next hop & Interfaccia \\
+\midrule
+\code{10.1.1.0/24} & connected & eth0 \\
+\code{10.1.2.0/24} & connected & eth1 \\
+\code{10.2.0.0/16} & \code{10.1.2.2} & eth1 \\
+\code{10.3.0.0/16} & \code{10.1.2.2} & eth1 \\
+\code{10.2.0.0/15} & \code{10.1.2.2} & eth1 \\
+\code{10.4.0.0/16} & \code{10.1.2.3} & eth1 \\
+\code{0.0.0.0/0}    & \code{10.1.2.2} & eth1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+L'aggregazione \code{10.2.0.0/15} sostituisce le prime due righe: \code{10.2.0.0/16} e
+\code{10.3.0.0/16} sono contigue e con lo stesso next hop. Se il router non ha un collegamento a
+Internet, la rotta di default non va messa.
+\end{esempio}
+
+% ---------------------------------------------------------------------
+\section{Esercizio 1c: LS/DV con ordine imposto}
+
+\begin{ricetta}{Sequenza con aggiornamenti sincroni}
+Se la traccia impone \emph{chi} aggiorna \emph{quando}, si esegue alla lettera:
+\begin{enumerate}
+\item Riporta la tabella delle distanze di partenza (solo vicini diretti, altri $\infty$).
+\item Per ogni passo indicato, aggiorna \textbf{solo} il vettore del nodo indicato, usando i
+      vettori degli altri \emph{come sono in quel momento} (non quelli precedenti né quelli
+      futuri).
+\item Segna in grassetto le celle cambiate: sono quelle che la correzione cerca.
+\item Fermati quando nessun vettore cambia, e dichiaralo (``convergenza all'iterazione $k$'').
+\end{enumerate}
+\end{ricetta}
+
+\begin{esempio}{DV sincrono su topologia a anello}
+Nodi A, B, C in anello: A-B costo 1, B-C costo 1, C-A costo 4.
+Vettori iniziali: $A=(0,1,4)$, $B=(1,0,1)$, $C=(4,1,0)$.
+Ordine imposto: A, C, poi A, C.
+\\[2pt]
+\begin{center}
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+passo & $D_A(B)$ & $D_A(C)$ & note \\
+\midrule
+iniziale & 1 & 4 & solo vicini \\
+A (1) & $\min(1, 4+1)=\mathbf{1}$ & $\min(4, 1+1)=\mathbf{2}$ & \\
+C (2) & --- & --- & $D_C(A)=\min(4, 1+1)=\mathbf{2}$ \\
+A (3) & 1 & $\min(2,\ 1+D_B(C)=2)$ & stabile \\
+\bottomrule
+\end{tabular}
+\end{center}
+Risultato: $\text{costo}(A\to C) = 2$ via B, non 4 diretto. Il vettore converge in due passi
+grazie agli aggiornamenti incrociati; l'ordine è ciò che rende l'esercizio verificabile.
+\end{esempio}
+
+% ---------------------------------------------------------------------
+\section{Esercizio 2: traccia TCP}
+
+\begin{ricetta}{Traccia di congestione, passo per passo}
+\begin{enumerate}
+\item \textbf{In testa}: MSS = 1460 B (MTU 1500 $-$ 20 IP $-$ 20 TCP), $\cwnd$ e $\ssthresh$
+      iniziali, algoritmo (Reno salvo diverso avviso).
+\item Traccia una riga per ogni \emph{evento} (invio, ACK, timeout, 3 dup ACK). Colonne:
+      tempo/RTT, evento, segmenti in volo, $\cwnd$ (segmenti e byte), $\ssthresh$, stato.
+\item Slow Start: raddoppia per RTT. Congestion Avoidance: +1 segmento per RTT
+      (equivalentemente $+\MSS^2/\cwnd$ byte per ACK).
+\item \textbf{Timeout}: $\ssthresh = \max(\cwnd/2, 2\MSS)$, $\cwnd = 1\MSS$, Slow Start.
+\item \textbf{3 ACK duplicati}: $\ssthresh = \max(\cwnd/2, 2\MSS)$, $\text{RECOVER}=\text{ultimo
+      segmento inviato}$, ritrasmissione del segmento mancante, $\cwnd = \ssthresh+3$,
+      stato \emph{Fast Recovery}.
+\item \textbf{Fast Recovery}: ogni ACK duplicato aggiuntivo $\cwnd \mathrel{+}= 1$; l'ACK che copre
+      RECOVER chiude il recupero con $\cwnd = \ssthresh$ e ritorno in Congestion Avoidance.
+\item \textbf{Perdite multiple}: un ACK \emph{parziale} (copre meno di RECOVER ma più di quanto
+      già noto) richiede la ritrasmissione del prossimo segmento mancante; in NewReno si aggiorna
+      la base di recupero e si resta in Fast Recovery.
+\end{enumerate}
+\end{ricetta}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[PrimaryBlue,thick] (0,0) -- (0,-9.4);
+  \draw[AccentTeal,thick] (8.4,0) -- (8.4,-9.4);
+  \node[font=\small\bfseries] at (0,0.4) {mittente};
+  \node[font=\small\bfseries] at (8.4,0.4) {ricevente};
+  \draw[arr] (0,-0.6) -- (8.4,-0.7) node[midway,above,font=\scriptsize]{seg 8};
+  \draw[arr] (0,-1.0) -- (8.4,-1.1) node[midway,above,font=\scriptsize]{seg 9};
+  \draw[arrr] (0,-1.4) -- (8.4,-1.5) node[midway,above,font=\scriptsize,color=DangerRed]{seg 10 (perso)};
+  \draw[arr] (0,-1.8) -- (8.4,-1.9) node[midway,above,font=\scriptsize]{seg 11};
+  \draw[arrg] (8.4,-2.3) -- (0,-2.4) node[midway,above,font=\scriptsize]{ACK 11 (dup 1)};
+  \draw[arrg] (8.4,-2.8) -- (0,-2.9) node[midway,above,font=\scriptsize]{ACK 11 (dup 2)};
+  \draw[arrg] (8.4,-3.3) -- (0,-3.4) node[midway,above,font=\scriptsize]{ACK 11 (dup 3)};
+  \node[font=\scriptsize,color=DangerRed,align=left,anchor=north west,text width=7.9cm]
+    at (0.15,-3.65) {3 dup ACK: $\ssthresh = \cwnd/2$, RECOVER $= 15$,\\
+                     $\cwnd = \ssthresh+3$ (Fast Recovery)};
+  \draw[arrr] (0,-4.9) -- (8.4,-5.0) node[midway,above,font=\scriptsize,color=DangerRed]{ritx seg 10};
+  \draw[arrg] (8.4,-5.5) -- (0,-5.6) node[midway,above,font=\scriptsize]{ACK 16 (completo)};
+  \node[font=\scriptsize,color=SuccessGreen,align=left,anchor=north west,text width=7.9cm]
+    at (0.15,-5.9) {ACK $\ge$ RECOVER: $\cwnd = \ssthresh$,\\ ritorno in Congestion Avoidance};
+  \draw[arr] (0,-7.3) -- (8.4,-7.4) node[midway,above,font=\scriptsize]{seg 16};
+  \draw[arr] (0,-7.8) -- (8.4,-7.9) node[midway,above,font=\scriptsize]{seg 17};
+  \draw[arr] (0,-8.3) -- (8.4,-8.4) node[midway,above,font=\scriptsize]{seg 18};
+\end{tikzpicture}
+\caption{Perdita singola con Fast Retransmit e Fast Recovery. Tre ACK duplicati \emph{non}
+aspettano il timeout.}
+\label{fig:trace}
+\end{figure}
+
+\begin{esempio}{Traccia completa svolta}
+\textbf{Dati}: MSS = 1460 B, $\cwnd = 1$ MSS, $\ssthresh = 16$ MSS, TCP Reno.
+\\[3pt]
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}c l X c c l@{}}
+\toprule
+\textbf{RTT} & \textbf{Evento} & \textbf{Segmenti in volo} & \textbf{\cwnd} & \textbf{\ssthresh} & \textbf{Stato} \\
+\midrule
+0 & inizio & [1] & 1 & 16 & Slow Start \\
+1 & ACK 2 & [2,3] & 2 & 16 & Slow Start \\
+2 & ACK 4 & [4--7] & 4 & 16 & Slow Start \\
+3 & ACK 8 & [8--15] & 8 & 16 & Slow Start \\
+4 & 3 dup ACK & [11--15] (10 perso) & 8 \arr\ 4 & 16 \arr\ \textbf{4} & Fast Recovery \\
+4 & (post 3 dup) & --- & \textbf{7} & 4 & Fast Recovery \\
+4 & ACK 16 & --- & \textbf{4} & 4 & Congestion Avoidance \\
+5 & ACK 20 & [16--19] & 5 & 4 & Congestion Avoidance \\
+6 & ACK 23 & [20--22] & 6 & 4 & Congestion Avoidance \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Commenti}.
+\begin{itemize}
+\item Al RTT 3 $\cwnd=8$: è l'ultimo raddoppio in Slow Start, perché $\cwnd < \ssthresh$ (8<16).
+      In realtà con $\cwnd$ che raggiunge 16 si passerebbe a CA, ma la perdita anticipa.
+\item Al momento della perdita $\cwnd = 8$: $\ssthresh = 8/2 = 4$. RECOVER = 15, l'ultimo
+      segmento inviato.
+\item In Fast Recovery $\cwnd = 4+3 = 7$; con un ACK duplicato aggiuntivo diventerebbe 8.
+\item L'ACK 16 copre tutti i segmenti fino al 15, quindi è \emph{completo}: $\cwnd = 4$ e si
+      riparte in CA, non in Slow Start.
+\item In CA la crescita è +1 per RTT: 5, 6, 7\dots{}
+\item In byte: $\cwnd = 4 \times 1460 = 5840$ B; al RTT 3 era $8 \times 1460 = 11\,680$ B.
+\end{itemize}
+\end{esempio}
+
+\begin{esempio}{Timeout: il caso che riparte da 1}
+Stessa traccia, ma al RTT 4 il timer scade (nessun ACK duplicato: i segmenti dopo il 10 sono
+persi anche loro).
+\\[2pt]
+\begin{center}
+\begin{tabular}{@{}clccl@{}}
+\toprule
+\textbf{RTT} & \textbf{Evento} & \textbf{\cwnd} & \textbf{\ssthresh} & \textbf{Stato} \\
+\midrule
+3 & ACK 8 & 8 & 16 & Slow Start \\
+4 & timeout & \textbf{1} & 16 \arr\ \textbf{4} & Slow Start \\
+5 & ACK 2 & 2 & 4 & Slow Start \\
+6 & ACK 4 & 4 & 4 & Congestion Avoidance \\
+7 & ACK 5 & 5 & 4 & Congestion Avoidance \\
+\bottomrule
+\end{tabular}
+\end{center}
+Differenza chiave: il timeout manda $\cwnd$ a \textbf{1} e resta in Slow Start; i 3 ACK duplicati
+mandano $\cwnd$ a $\ssthresh+3$ e portano in Fast Recovery.
+\end{esempio}
+
+\begin{esempio}{Perdita doppia con ACK parziale}
+Segmenti inviati [16--23] con $\cwnd = 8$; si perdono 18 e 20.
+\begin{enumerate}
+\item Arrivano 16, 17 \arr\ ACK 18.
+\item Arriva 19 \arr\ ACK 18 duplicato (1).
+\item Arrivano 21, 22, 23 \arr\ ACK 18 duplicato (2), (3), (4).
+\item 3 ACK duplicati: $\ssthresh = 4$, RECOVER $= 23$, $\cwnd = 7$, ritx 18, FR.
+\item Arriva 18 \arr\ ACK 20: \textbf{parziale} (20 < RECOVER). Resto in FR:
+      ritx 20, $\cwnd$ aggiornata, base di recupero $= 20$.
+\item Arriva 20 \arr\ ACK 24: completo ($\ge$ RECOVER) \arr\ $\cwnd = \ssthresh = 4$, CA.
+\end{enumerate}
+\end{esempio}
+
+\begin{attenzione}{Byte o segmenti?}
+La traccia del corso lavora in \textbf{segmenti} per \cwnd{} e \ssthresh, e in \textbf{byte} solo
+quando lo chiede esplicitamente. Se la traccia dà ``$\cwnd = 4380$ byte'' allora
+$\cwnd = 3$ MSS. Non mescolare le unità nella stessa riga di tabella: scegli una colonna.
+\end{attenzione}
+
+\begin{ricetta}{Controllo finale della traccia}
+\begin{enumerate}
+\item $\cwnd$ non supera mai la finestra annunciata, e cresce con la regola giusta.
+\item Ogni volta che $\ssthresh$ cambia, il nuovo valore è $\cwnd/2$ \emph{prima} della modifica
+      di $\cwnd$ (mai $\cwnd$ nuovo / 2).
+\item RECOVER è l'ultimo segmento \emph{trasmesso}, non l'ultimo riscontrato.
+\item Dopo un ACK completo $\cwnd = \ssthresh$; dopo il timeout $\cwnd = 1$.
+\item Se la traccia chiede il throughput: $\cwnd_{\text{medio}} \cdot \MSS / \RTT$.
+\end{enumerate}
+\end{ricetta}

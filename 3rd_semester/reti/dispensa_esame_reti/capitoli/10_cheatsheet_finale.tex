@@ -1,0 +1,219 @@
+\chapter{Cheatsheet finale}
+\label{ch:cheat}
+
+\chapterprecis{Tutto ciò che serve negli ultimi dieci minuti: tabella dei prefissi, formule, campi degli header, porte, comandi.}
+
+% ---------------------------------------------------------------------
+\section{Tabella completa dei prefissi IPv4}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.02}
+\small
+\begin{longtable}{@{}c c c r@{\hspace{0.3cm}} c c c r@{}}
+\toprule
+\textbf{Pref.} & \textbf{Maschera} & \textbf{Blocco} & \textbf{Host} &
+\textbf{Pref.} & \textbf{Maschera} & \textbf{Blocco} & \textbf{Host} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Pref.} & \textbf{Maschera} & \textbf{Blocco} & \textbf{Host} &
+\textbf{Pref.} & \textbf{Maschera} & \textbf{Blocco} & \textbf{Host} \\
+\midrule
+\endhead
+/8  & \code{255.0.0.0}       & 16\,777\,216 & 16\,777\,214 & /21 & \code{255.255.248.0} & 2\,048 & 2\,046 \\
+/9  & \code{255.128.0.0}     & 8\,388\,608  & 8\,388\,606  & /22 & \code{255.255.252.0} & 1\,024 & 1\,022 \\
+/10 & \code{255.192.0.0}     & 4\,194\,304  & 4\,194\,302  & /23 & \code{255.255.254.0} & 512   & 510 \\
+/11 & \code{255.224.0.0}     & 2\,097\,152  & 2\,097\,150  & /24 & \code{255.255.255.0} & 256   & 254 \\
+/12 & \code{255.240.0.0}     & 1\,048\,576  & 1\,048\,574  & /25 & \code{255.255.255.128} & 128 & 126 \\
+/13 & \code{255.248.0.0}     & 524\,288    & 524\,286    & /26 & \code{255.255.255.192} & 64  & 62 \\
+/14 & \code{255.252.0.0}     & 262\,144    & 262\,142    & /27 & \code{255.255.255.224} & 32  & 30 \\
+/15 & \code{255.254.0.0}     & 131\,072    & 131\,070    & /28 & \code{255.255.255.240} & 16  & 14 \\
+/16 & \code{255.255.0.0}     & 65\,536     & 65\,534     & /29 & \code{255.255.255.248} & 8   & 6 \\
+/17 & \code{255.255.128.0}   & 32\,768     & 32\,766     & /30 & \code{255.255.255.252} & 4   & 2 \\
+/18 & \code{255.255.192.0}   & 16\,384     & 16\,382     & /31 & \code{255.255.255.254} & 2   & 2$^{*}$ \\
+/19 & \code{255.255.224.0}   & 8\,192      & 8\,190      & /32 & \code{255.255.255.255} & 1   & 1$^{\dagger}$ \\
+/20 & \code{255.255.240.0}   & 4\,096      & 4\,094      &     & & & \\
+\bottomrule
+\end{longtable}
+\footnotesize $^{*}$ RFC 3021: link punto-punto, nessun indirizzo di rete/broadcast.
+$^{\dagger}$ host route.
+\end{center}
+
+\begin{attenzione}{Magic number}
+Passo nel quarto ottetto $= 256 - \text{ultimo ottetto della maschera}$. Per \code{/27} è 32,
+per \code{/26} è 64, per \code{/25} è 128. Per prefissi minori di \code{/24} il passo si conta
+sull'ottetto che contiene l'ultimo bit di maschera.
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{Formule}
+
+\begin{formula}{Ritardi e prestazioni}
+\[
+d_{\text{nodal}} = \frac{L}{R} + \frac{d}{s} + d_{\text{queue}} + d_{\text{proc}}
+\qquad
+\rho = \frac{La}{R}
+\qquad
+\text{throughput} = \min_i R_i
+\]
+\[
+\BDP = R \cdot \RTT
+\qquad
+\text{utilizzazione} = \frac{\BDP}{L/R} \quad\text{(pacchetti in volo)} 
+\]
+Accodamento medio (M/M/1): $d_{\text{queue}} = \dfrac{L/R}{1-\rho}$.
+\end{formula}
+
+\begin{formula}{Trasmissione e affidabilità}
+\[
+U_{\text{stop-and-wait}} = \frac{L/R}{RTT + L/R}
+\qquad
+U_{\text{pipelining}} = \min\!\left(1, \frac{N L/R}{RTT + L/R}\right)
+\]
+\[
+\text{RTO} = \text{EstimatedRTT} + 4\,\text{DevRTT}
+\]
+\[
+\text{EstimatedRTT} \leftarrow (1-\alpha)\,\text{EstimatedRTT} + \alpha\,\text{SampleRTT}
+\]
+Throughput di TCP con perdita: $\approx \dfrac{\MSS}{\RTT}\cdot\dfrac{1{,}22}{\sqrt p}$.
+\end{formula}
+
+\begin{formula}{Indirizzamento}
+\[
+\text{host utilizzabili} = 2^{32-p} - 2
+\qquad
+\text{sottoreti} = 2^{p-p_0}
+\]
+\[
+\MSS = MTU - 20_{\text{IP}} - 20_{\text{TCP}} = 1460
+\]
+Frammento: payload $= \left\lfloor (MTU-20)/8 \right\rfloor \times 8$ byte.
+\end{formula}
+
+% ---------------------------------------------------------------------
+\section{Header in un colpo d'occhio}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Header} & \textbf{Dimensione} & \textbf{Campi da ricordare} \\
+\midrule
+UDP & 8 B & source port, dest port, length, checksum \\
+TCP & 20--60 B & seq, ack, data offset, flags, rwnd, checksum, urgent, opzioni \\
+IPv4 & 20--60 B & version/IHL, TTL, protocol, checksum, src, dst, ID/offset/flags \\
+IPv6 & 40 B fissi & version, traffic class, flow label, payload length, next header, hop limit \\
+Ethernet & 14 B + 4 B & dest MAC, src MAC, type, FCS (CRC-32) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Porte e protocolli}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Protocollo} & \textbf{Porta} & \textbf{Trasporto} & \textbf{Nota} \\
+\midrule
+HTTP   & 80   & TCP & stateless, testuale \\
+HTTPS  & 443  & TCP & HTTP su TLS \\
+DNS    & 53   & UDP (TCP per zone transfer) & ricorsivo verso il client, iterativo tra server \\
+SMTP   & 25   & TCP & push, comandi testuali \\
+IMAP   & 143  & TCP & casella sul server \\
+POP3   & 110  & TCP & download \\
+DHCP   & 67/68 & UDP & server 67, client 68 \\
+TFTP   & 69   & UDP & trasferimento semplice \\
+SNMP   & 161  & UDP & gestione \\
+RIP    & 520  & UDP & distance vector \\
+BGP    & 179  & TCP & path vector \\
+OSPF   & ---  & IP protocol 89 & link state \\
+ICMP   & ---  & IP protocol 1 & controllo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Confronti da sapere a memoria}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & \textbf{TCP} & \textbf{UDP} \\
+\midrule
+Connessione & handshake a 3 vie & nessuna \\
+Affidabilità & ACK, ritrasmissione, ordinamento & nessuna \\
+Flusso/congestione & \rwnd, \cwnd & nessuno \\
+Header & 20+ byte & 8 byte \\
+Uso & web, mail, file & DNS, VoIP, streaming, DHCP \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & \textbf{OSPF} & \textbf{RIP} \\
+\midrule
+Tipo & link state & distance vector \\
+Metrica & costo (rif/banda) & hop, max 15 \\
+Trasporto & IP 89 & UDP 520 \\
+Convergenza & rapida & lenta, count-to-infinity \\
+Scala & grande, aree & piccola \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Comandi da avere in mano}
+
+\begin{laboratorio}{Linux}
+\begin{lstlisting}[style=shell]
+ip -br addr ; ip route ; ip neigh
+ping -c 4 HOST ; traceroute HOST
+ss -tulpn ; ss -tan
+dig @SERVER NAME TYPE ; dig +trace NAME
+iptables -t nat -L -n -v
+tcpdump -i eth0 -n port 80
+\end{lstlisting}
+\end{laboratorio}
+
+\begin{laboratorio}{Wireshark --- display filter}
+\begin{lstlisting}[style=shell]
+ip.addr == 10.0.0.2
+tcp.flags.syn == 1 && tcp.flags.ack == 0
+tcp.analysis.retransmission
+http.request.method == "GET"
+dns.qry.name contains "lab"
+arp || icmp
+\end{lstlisting}
+\end{laboratorio}
+
+\begin{laboratorio}{Kathara e FRR}
+\begin{lstlisting}[style=shell]
+kathara lstart / lclean / connect R1
+vtysh -c "show ip ospf neighbor"
+vtysh -c "show ip route"
+vtysh -c "show ip bgp summary"
+\end{lstlisting}
+\end{laboratorio}
+
+% ---------------------------------------------------------------------
+\section{Le dieci cose da ripetere all'ultimo minuto}
+
+\begin{enumerate}
+\item $2^{32-p}-2$ host; magia $= 256-\text{ottetto maschera}$.
+\item VLSM: dal più grande, blocchi allineati, /30 per i link punto-punto.
+\item LPM: vince il prefisso più lungo, mai ``la prima riga''.
+\item Dijkstra: nodo estratto = definitivo; next hop = primo passo, non destinazione.
+\item $\ssthresh = \cwnd/2$ al momento della perdita, minimo 2 MSS.
+\item Timeout \arr\ $\cwnd=1$; 3 dup ACK \arr\ $\cwnd=\ssthresh+3$, RECOVER = ultimo inviato.
+\item MSS = 1460; frame Ethernet minimo 64 byte ($T \ge 2\tau$).
+\item ARP è locale al link: per uscire si ARP-a il gateway.
+\item TCP: seq sui byte, ACK cumulativo, finestra effettiva $\min(\cwnd,\rwnd)$.
+\item Ogni risposta orale: definizione, meccanismo, \textbf{perché}, confronto, limite.
+\end{enumerate}

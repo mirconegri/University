@@ -1,0 +1,428 @@
+\chapter{Livello trasporto}
+\label{ch:trasp}
+
+\chapterprecis{UDP e TCP, il trasferimento affidabile da RDT 1.0 a Selective Repeat, e il cuore dello scritto: come cresce, dimezza e si riprende la finestra di congestione di TCP.}
+
+% ---------------------------------------------------------------------
+\section{Servizi del livello trasporto}
+
+Il livello trasporto offre comunicazione \textbf{processo-a-processo} (non host-a-host come IP).
+Due protocolli:
+\begin{itemize}
+\item \textbf{UDP}: multiplexing, demultiplexing e controllo di integrità. Niente affidabilità,
+      niente connessione, niente controllo di flusso o congestione.
+\item \textbf{TCP}: tutto quanto sopra più trasferimento affidabile, controllo di flusso e di
+      congestione, connessione.
+\end{itemize}
+Nessuno dei due offre garanzie di \emph{latenza} o di \emph{banda minima}: sono servizi ``best effort''
+sopra una rete best effort.
+
+\subsection{Multiplexing e demultiplexing}
+
+\begin{definizione}{Chiave di demultiplexing}
+\textbf{UDP}: il socket è identificato dalla coppia \textbf{(IP destinazione, porta destinazione)}.
+Due datagrammi con la stessa coppia finiscono nello stesso socket, anche se arrivano da sorgenti diverse.
+\\[2pt]
+\textbf{TCP}: il socket è identificato dalla \textbf{quadrupla} (IP sorgente, porta sorgente,
+IP destinazione, porta destinazione). Connessioni diverse hanno socket distinti anche sulla stessa
+porta di ascolto.
+\end{definizione}
+
+% ---------------------------------------------------------------------
+\section{UDP}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \def\w{2.1}
+  \foreach \i/\l in {0/{Source Port (16)},1/{Dest Port (16)}}{
+    \node[hdr,minimum width=\w cm] at ({0.15+\i*(\w+0.12)+\w/2},0) {\l};
+  }
+  \foreach \i/\l in {0/{Length (16)},1/{Checksum (16)}}{
+    \node[hdr,minimum width=\w cm] at ({0.15+\i*(\w+0.12)+\w/2},-0.85) {\l};
+  }
+  \pgfmathparse{2*\w+0.12}\let\payloadW\pgfmathresult
+  \node[hdr,minimum width=\payloadW cm,fill=SoftBg] at ({0.15+\w+0.06},-1.75) {Dati applicativi (payload)};
+  \draw[decorate,decoration={brace,amplitude=4pt},PrimaryBlue] (-0.05,0.55) -- (-0.05,-2.15)
+     node[midway,left=4pt,font=\scriptsize,align=right]{header\\8 byte};
+\end{tikzpicture}
+\caption{Header UDP: 8 byte fissi. \code{Length} copre header + dati.}
+\label{fig:udp}
+\end{figure}
+
+\begin{formula}{Checksum UDP}
+Si sommano in complemento a uno a 16 bit: pseudo-header IP (IP sorgente, IP destinazione, protocollo,
+lunghezza UDP), header UDP e dati. Il risultato si complementa. In ricezione la somma di tutti i
+blocchi deve dare \code{0xFFFF}. Il checksum è \emph{opzionale} in IPv4 (campo a zero = non usato),
+\emph{obbligatorio} in IPv6.
+\end{formula}
+
+\begin{orale}
+\textbf{Domanda.} Perché esiste UDP se non garantisce nulla?
+\\[2pt]
+\textbf{Risposta.} Perché per molte applicazioni l'affidabilità è dannosa: VoIP, streaming, giochi,
+DNS, DHCP. Un ACK in ritardo è inutile quanto il dato perso; meglio perdere un frame che
+accumulare ritardo. UDP ha overhead minimo (8 byte), nessuno stato, nessun handshake: perfetto
+per richieste \emph{una tantum} e per costruire protocolli applicativi su misura (QUIC).
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Trasferimento dati affidabile}
+
+\subsection{Da RDT 1.0 a RDT 3.0}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Versione} & \textbf{Assunzioni} & \textbf{Meccanismo aggiunto} \\
+\midrule
+RDT 1.0 & canale perfetto & nessuno \\
+RDT 2.0 & errori sui bit & checksum + ACK/NAK, stop-and-wait \\
+RDT 2.1 & ACK/NAK corrotti & numero di sequenza a 1 bit (alternating bit) \\
+RDT 2.2 & niente NAK & solo ACK con numero di sequenza (ACK duplicato = NAK) \\
+RDT 3.0 & perdite & \textbf{timer} + ritrasmissione (stop-and-wait con timeout) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{attenzione}{La perdita di un ACK non è un disastro}
+Se l'ACK va perso, il mittente va in timeout e ritrasmette il \emph{segmento dati}. Il ricevente,
+grazie al numero di sequenza, riconosce il duplicato e lo scarta, rimandando l'ACK. Non si
+ritrasmette mai ``l'ACK perso'': si ritrasmette il dato.
+\end{attenzione}
+
+\subsection{Pipelining: Go-Back-N e Selective Repeat}
+
+\begin{formula}{Utilizzazione con stop-and-wait e con pipelining}
+\[
+U_{\text{stop-and-wait}} = \frac{L/R}{RTT + L/R}
+\qquad
+U_{\text{pipelining}} = \min\!\left\{1,\; \frac{N\,L/R}{RTT + L/R}\right\}
+\]
+$L$ = bit per pacchetto, $R$ = rate del link, $N$ = finestra (pacchetti in volo).
+Con $L/R = 1$ ms e $RTT = 30$ ms, lo stop-and-wait usa il link al $3\%$: servono $N \approx 31$.
+\end{formula}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.75cm]
+  % GBN
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,color=PrimaryBlue] at (3.0,1.2) {Go-Back-N (finestra 4)};
+    \draw[PrimaryBlue,thick] (0,0) -- (0,-6.4);
+    \draw[AccentTeal,thick] (5.6,0) -- (5.6,-6.4);
+    \foreach \y/\n in {-0.7/0,-1.3/1,-1.9/2,-2.5/3}{
+      \draw[arr] (0,\y) -- (5.6,\y-0.15); \node[font=\tiny,anchor=west] at (0.08,\y+0.05) {\seg{\n}};
+    }
+    \node[font=\tiny,color=DangerRed] at (2.8,-2.75) {segmento 2 perso};
+    \draw[arrg] (5.6,-3.2) -- (0,-3.35); \node[font=\tiny,anchor=west] at (0.08,-3.12) {ACK1};
+    \draw[arrg] (5.6,-3.7) -- (0,-3.85); \node[font=\tiny,anchor=west] at (0.08,-3.62) {ACK1 (dup)};
+    \draw[arrg] (5.6,-4.2) -- (0,-4.35); \node[font=\tiny,anchor=west] at (0.08,-4.12) {ACK1 (dup)};
+    \draw[arrr] (0,-5.0) -- (5.6,-5.15); \node[font=\tiny,anchor=west,color=DangerRed] at (0.08,-4.92) {ritx 2,3,4,5};
+    \draw[arrg] (5.6,-5.8) -- (0,-5.95); \node[font=\tiny,anchor=west] at (0.08,-5.72) {ACK5};
+  \end{scope}
+  % SR
+  \begin{scope}[shift={(8.6,0)}]
+    \node[font=\small\bfseries,color=PrimaryBlue] at (3.0,1.2) {Selective Repeat (finestra 4)};
+    \draw[PrimaryBlue,thick] (0,0) -- (0,-6.4);
+    \draw[AccentTeal,thick] (5.6,0) -- (5.6,-6.4);
+    \foreach \y/\n in {-0.7/0,-1.3/1,-1.9/2,-2.5/3}{
+      \draw[arr] (0,\y) -- (5.6,\y-0.15); \node[font=\tiny,anchor=west] at (0.08,\y+0.05) {\seg{\n}};
+    }
+    \node[font=\tiny,color=DangerRed] at (2.8,-2.75) {segmento 2 perso};
+    \draw[arrg] (5.6,-3.2) -- (0,-3.35); \node[font=\tiny,anchor=west] at (0.08,-3.12) {ACK0};
+    \draw[arrg] (5.6,-3.7) -- (0,-3.85); \node[font=\tiny,anchor=west] at (0.08,-3.62) {ACK1};
+    \draw[arrg] (5.6,-4.2) -- (0,-4.35); \node[font=\tiny,anchor=west] at (0.08,-4.12) {ACK3 (buffer)};
+    \draw[arrr] (0,-5.0) -- (5.6,-5.15); \node[font=\tiny,anchor=west,color=DangerRed] at (0.08,-4.92) {ritx 2};
+    \draw[arrg] (5.6,-5.8) -- (0,-5.95); \node[font=\tiny,anchor=west] at (0.08,-5.72) {ACK4};
+  \end{scope}
+\end{tikzpicture}
+\caption{Confronto: GBN il ricevente ha finestra 1 e scarta tutto ciò che arriva fuori ordine;
+SR bufferizza i pacchetti corretti e ritrasmette solo quello perso.}
+\label{fig:gbnsr}
+\end{figure}
+
+\begin{formula}{Vincolo sullo spazio dei numeri di sequenza}
+Con $k$ bit di numero di sequenza e finestra $N$:
+\[
+\text{Go-Back-N: } N \le 2^k - 1
+\qquad
+\text{Selective Repeat: } N \le \frac{2^k}{2}
+\]
+Con SR e $N > 2^k/2$ il ricevente non riesce a distinguere un pacchetto nuovo da una ritrasmissione
+della finestra precedente.
+\end{formula}
+
+% ---------------------------------------------------------------------
+\section{TCP}
+
+\subsection{Header}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.25cm,y=0.8cm,every node/.style={font=\tiny}]
+  \draw[hdr] (0,0) rectangle (16,1) node[midway]{Source Port};
+  \draw[hdr] (16,0) rectangle (32,1) node[midway]{Destination Port};
+  \draw[hdr] (0,-1) rectangle (32,0) node[midway]{Sequence Number (32 bit)};
+  \draw[hdr] (0,-2) rectangle (32,-1) node[midway]{Acknowledgment Number (32 bit)};
+  \draw[hdr] (0,-3) rectangle (4,-2) node[midway,align=center]{Data\\offset};
+  \draw[hdr] (4,-3) rectangle (7,-2) node[midway,align=center]{res.};
+  \draw[hdr2] (7,-3) rectangle (17,-2) node[midway,align=center]{Flags};
+  \draw[hdr] (17,-3) rectangle (32,-2) node[midway]{Receive Window (rwnd)};
+  \draw[hdr] (0,-4) rectangle (32,-3) node[midway]{Checksum (16) \hspace{2.5cm} Urgent pointer (16)};
+  \draw[hdr] (0,-5) rectangle (32,-4) node[midway]{Options (variabile, max 40 byte)};
+  % flag detail
+  \foreach \i/\f in {0/U,1/A,2/P,3/R,4/S,5/F}{
+    \draw[draw=PrimaryBlue!50] ({7+\i*1.66},-3) rectangle ({7+(\i+1)*1.66},-2);
+    \node at ({7.83+\i*1.66},-2.5) {\f};
+  }
+  \draw[decorate,decoration={brace,amplitude=4pt},PrimaryBlue] (-0.6,0.4) -- (-0.6,-4.2)
+    node[midway,left=5pt,font=\scriptsize,align=right,rotate=90,anchor=south]{header 20 byte minimo};
+\end{tikzpicture}
+\caption{Header TCP. I flag rilevanti: \code{URG}, \code{ACK}, \code{PSH}, \code{RST}, \code{SYN}, \code{FIN}.
+\code{Data offset} vale 5 senza opzioni (5$\times$4 = 20 byte).}
+\label{fig:tcp}
+\end{figure}
+
+\begin{definizione}{Sequence number e ACK number}
+\textbf{Sequence number}: posizione del \emph{primo byte} del segmento nello stream di byte
+(non il numero del pacchetto). L'ISN iniziale è scelto casualmente.
+\\[2pt]
+\textbf{Acknowledgment number}: il prossimo byte che il ricevente \emph{si aspetta}, cioè
+ACK cumulativo di tutto ciò che è arrivato fino a lì. \code{ACK = seq + lunghezza dati}.
+\\[2pt]
+\emph{Convenzione d'esame}: quando il testo parla di ``segmento 7'' intende il settimo segmento
+dello stream, non il byte 7. Si lavora quindi in unità di segmenti, salvo diversa indicazione.
+\end{definizione}
+
+\subsection{Apertura e chiusura}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[PrimaryBlue,thick] (0,0) -- (0,-6.2);
+  \draw[AccentTeal,thick] (6.6,0) -- (6.6,-6.2);
+  \node[font=\small\bfseries] at (0,0.35) {client};
+  \node[font=\small\bfseries] at (6.6,0.35) {server};
+  \node[font=\scriptsize,align=center,color=MutedGray] at (-1.3,-0.4) {CLOSED};
+  \node[font=\scriptsize,align=center,color=MutedGray] at (7.9,-0.4) {LISTEN};
+  \draw[arr] (0,-0.6) -- (6.6,-0.8) node[midway,above,font=\scriptsize]{SYN, seq = x};
+  \node[font=\scriptsize,align=center,color=MutedGray] at (-1.3,-1.0) {SYN\_SENT};
+  \draw[arrg] (6.6,-1.3) -- (0,-1.5) node[midway,above,font=\scriptsize]{SYN+ACK, seq = y, ack = x+1};
+  \node[font=\scriptsize,align=center,color=MutedGray] at (8.0,-1.6) {SYN\_RCVD};
+  \draw[arr] (0,-2.0) -- (6.6,-2.2) node[midway,above,font=\scriptsize]{ACK, ack = y+1};
+  \node[font=\scriptsize,align=center,color=MutedGray] at (-1.3,-2.4) {ESTABLISHED};
+  \node[font=\scriptsize,align=center,color=MutedGray] at (8.0,-2.4) {ESTABLISHED};
+  \draw[arr] (0,-3.0) -- (6.6,-3.2) node[midway,above,font=\scriptsize]{dati};
+  \draw[arr] (0,-4.0) -- (6.6,-4.2) node[midway,above,font=\scriptsize]{FIN, seq = u};
+  \node[font=\scriptsize,align=center,color=MutedGray] at (-1.3,-4.4) {FIN\_WAIT\_1};
+  \draw[arrg] (6.6,-4.7) -- (0,-4.9) node[midway,above,font=\scriptsize]{ACK, ack = u+1};
+  \draw[arrg] (6.6,-5.3) -- (0,-5.5) node[midway,above,font=\scriptsize]{FIN, seq = w};
+  \node[font=\scriptsize,align=center,color=MutedGray] at (8.0,-5.4) {CLOSE\_WAIT};
+  \draw[arr] (0,-5.9) -- (6.6,-6.1) node[midway,above,font=\scriptsize]{ACK, ack = w+1};
+\end{tikzpicture}
+\caption{Three-way handshake e chiusura a quattro vie. Il client resta in \code{TIME\_WAIT}
+per $2\cdot MSL$ per assorbire ACK ritardati e vecchi segmenti.}
+\label{fig:handshake}
+\end{figure}
+
+\begin{orale}
+\textbf{Domanda.} Perché il three-way handshake e non due vie?
+\\[2pt]
+\textbf{Risposta.} Servono \emph{due} numeri di sequenza iniziali da sincronizzare: con due soli
+messaggi il server non saprebbe che il client ha ricevuto il proprio ISN, e vecchi segmenti
+duplicati potrebbero essere accettati come nuovi. Il terzo messaggio conferma entrambe le direzioni
+e stabilisce l'ISN del server.
+\end{orale}
+
+\subsection{Stima dell'RTT e timeout}
+
+\begin{formula}{RFC 6298}
+\[
+\text{EstimatedRTT} = (1-\alpha)\,\text{EstimatedRTT} + \alpha\,\text{SampleRTT},
+\qquad \alpha = \frac{1}{8}
+\]
+\[
+\text{DevRTT} = (1-\beta)\,\text{DevRTT} + \beta\,\bigl|\text{SampleRTT}-\text{EstimatedRTT}\bigr|,
+\qquad \beta = \frac{1}{4}
+\]
+\[
+\boxed{\;\text{TimeoutInterval} = \text{EstimatedRTT} + 4\cdot\text{DevRTT}\;}
+\]
+Dopo un timeout il valore raddoppia (\term{exponential backoff}) fino a un massimo.
+\term{Karn}: non si usa il SampleRTT dei segmenti ritrasmessi (ambiguità su quale invio ha
+prodotto l'ACK).
+\end{formula}
+
+\subsection{Controllo di flusso}
+
+\begin{formula}{Receiver window}
+Il ricevente annuncia:
+\[
+\rwnd = \text{RcvBuffer} - (\text{LastByteRcvd} - \text{LastByteRead})
+\]
+Il mittente tiene in volo al massimo
+\[
+\text{LastByteSent} - \text{LastByteAcked} \;\le\; \min\{\cwnd,\ \rwnd\}
+\]
+Se $\rwnd = 0$ il mittente non chiude la connessione: invia \term{probe} di 1 byte per scoprire
+quando la finestra si riapre (\emph{window probe}).
+\end{formula}
+
+% ---------------------------------------------------------------------
+\section{Controllo di congestione}
+
+\begin{definizione}{Perché serve}
+Il controllo di flusso protegge il \emph{ricevente}; il controllo di congestione protegge la
+\emph{rete}. Senza di esso, l'aumento del carico produce ritardo di accodamento, perdite,
+ritrasmissioni e quindi ancora più carico: \term{congestion collapse}.
+\end{definizione}
+
+\subsection{Le due fasi}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Fase} & \textbf{Regola di crescita} \\
+\midrule
+Slow Start & $\cwnd$ parte da 1 MSS e \textbf{raddoppia ogni RTT} (+1 MSS per ogni ACK ricevuto).
+             Termina quando $\cwnd \ge \ssthresh$ si passa a Congestion Avoidance. \\
+Congestion Avoidance & $\cwnd$ cresce di \textbf{1 MSS per RTT} (additivo): in pratica
+             $+ \MSS^2/\cwnd$ byte per ACK, oppure $+1$ MSS per finestra di ACK.
+             È la parte ``AI'' di AIMD. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Reazione alle perdite}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+\textbf{Evento} & \textbf{Meccanismo} & \textbf{Azione} \\
+\midrule
+Timeout & il timer scade senza ACK & $\ssthresh = \max(\cwnd/2,\,2\MSS)$; $\cwnd = 1\MSS$;
+                                   si riparte in Slow Start \\
+3 ACK duplicati & Fast Retransmit & $\ssthresh = \max(\cwnd/2,\,2\MSS)$;
+                                   ritrasmissione immediata; $\cwnd = \ssthresh + 3\MSS$;
+                                   ingresso in \textbf{Fast Recovery} \\
+ACK parziale & (NewReno) ACK che copre solo parte della finestra & resta in Fast Recovery,
+                                   ritrasmette il primo segmento non riscontrato,
+                                   $\cwnd \leftarrow \cwnd - \text{byte riscontrati} + 1\MSS$ \\
+ACK completo & ACK $\ge$ RECOVER & $\cwnd = \ssthresh$; ritorno in Congestion Avoidance \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{definizione}{Variabili della traccia TCP (convenzione del corso)}
+\begin{description}[leftmargin=1.6cm,style=nextline]
+\item[$\cwnd$] finestra di congestione, in segmenti (o byte) che il mittente può avere in volo.
+\item[$\ssthresh$] soglia: sopra di essa la crescita diventa lineare. Vale $\cwnd/2$ al momento
+      della perdita, con minimo 2 MSS.
+\item[RECOVER] (o \code{recover}) il più alto numero di sequenza \emph{trasmesso} al momento
+      dell'ingresso in Fast Recovery. Un ACK $\ge$ RECOVER chiude il recupero.
+\item[W\_LOW] (o \code{recover} in RFC 6582) limite inferiore della finestra di recupero: serve a
+      distinguere ACK parziali da ACK completi nei casi con più perdite.
+\end{description}
+\end{definizione}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm,height=7.2cm,
+  xlabel={tempo [RTT]}, ylabel={$\cwnd$ [segmenti]},
+  xmin=0,xmax=26,ymin=0,ymax=44,
+  grid=major,grid style={SoftLine!70},
+  axis line style={PrimaryBlue}, tick style={PrimaryBlue},
+  label style={font=\small\color{PrimaryBlue}},
+  tick label style={font=\scriptsize},
+  legend style={font=\scriptsize,at={(1.02,1)},anchor=north west,draw=SoftLine},
+]
+% slow start 1..16 (ssthresh=16) then CA
+\addplot[PrimaryBlue,line width=1.2pt,mark=none] coordinates {
+ (0,1)(1,2)(2,4)(3,8)(4,16)(5,17)(6,18)(7,19)(8,20)(9,21)(10,22)(11,23)
+};
+\node[font=\scriptsize,color=PrimaryBlue,anchor=west] at (axis cs:2.2,6) {Slow Start};
+\node[font=\scriptsize,color=AccentTeal,anchor=west] at (axis cs:6,20.5) {Congestion Avoidance};
+% loss at t=11: 3 dup ack -> ssthresh=11, cwnd=14 fast recovery
+\addplot[DangerRed,line width=1.2pt,mark=*] coordinates {(11,23)};
+\node[font=\scriptsize,color=DangerRed,align=center,anchor=south west] at (axis cs:11.2,23.4) {3 dup ACK\\$\ssthresh=11$};
+\addplot[AlertAmber,line width=1.2pt,dashed,mark=none] coordinates {(11,23)(11.6,14)(12,14)};
+\node[font=\scriptsize,color=AlertAmber,anchor=west] at (axis cs:12.1,13.6) {Fast Recovery $\cwnd=\ssthresh+3=14$};
+% back to CA
+\addplot[PrimaryBlue,line width=1.2pt,mark=none] coordinates {(12,11)(13,12)(14,13)(15,14)(16,15)(17,16)};
+% timeout at 17
+\addplot[DangerRed,line width=1.2pt,mark=*] coordinates {(17,16)};
+\node[font=\scriptsize,color=DangerRed,anchor=south west] at (axis cs:17.1,16.3) {timeout};
+\addplot[AlertAmber,line width=1.2pt,dashed,mark=none] coordinates {(17,16)(17,8)(17.6,8)};
+\node[font=\scriptsize,color=AlertAmber,anchor=west] at (axis cs:17.7,7.4) {$\ssthresh=8$};
+% slow start again
+\addplot[PrimaryBlue,line width=1.2pt,mark=none] coordinates {(17,1)(18,2)(19,4)(20,8)(21,9)(22,10)};
+\node[font=\scriptsize,color=PrimaryBlue,anchor=west] at (axis cs:18.2,1.5) {Slow Start};
+\draw[SoftLine,dashed] (axis cs:0,16) -- (axis cs:11,16);
+\node[font=\scriptsize,color=MutedGray,anchor=east] at (axis cs:0.4,16.6) {$\ssthresh$ iniziale};
+\end{axis}
+\end{tikzpicture}
+\caption{Evoluzione tipica di \cwnd: crescita esponenziale, soglia, crescita lineare, Fast Recovery
+dopo 3 ACK duplicati, crollo a 1 MSS dopo timeout.}
+\label{fig:cwnd}
+\end{figure}
+
+\begin{formula}{Throughput medio e formula di Mathis}
+In Congestion Avoidance, con perdita singola e $\cwnd$ medio:
+\[
+\text{throughput} \approx \frac{\cwnd \cdot \MSS}{\RTT}
+\qquad
+\text{throughput} \approx \frac{\MSS}{\RTT}\cdot\frac{C}{\sqrt{p}}
+\quad\text{(Mathis et al., } C \approx 1.22\text{)}
+\]
+$p$ = probabilità di perdita. Il throughput scala come $1/\sqrt{p}$ e come $1/\RTT$.
+\end{formula}
+
+\subsection{AIMD e fairness}
+
+AIMD (Additive Increase, Multiplicative Decrease) converge: due flussi che condividono un link
+tendono a dividersi la banda in parti uguali, perché chi cresce linearmente e dimezza alla perdita
+si assesta attorno al punto di equità. TCP non è però equo con flussi a RTT molto diversi
+(i flussi a RTT basso occupano più banda).
+
+\begin{attenzione}{Errori classici nella traccia TCP}
+\begin{enumerate}
+\item \textbf{Contare l'ACK come segmento}: un ACK cumulativo può riscontrarne più di uno.
+\item \textbf{Dimenticare l'inflazione}: in Fast Recovery ogni ACK duplicato aggiuntivo gonfia
+      \cwnd{} di 1 MSS finché non arriva l'ACK completo.
+\item \textbf{Confondere RECOVER con l'ultimo ACK}: RECOVER è l'ultimo \emph{segmento inviato},
+      non l'ultimo riscontrato.
+\item \textbf{Ripartire da 1 dopo 3 ACK duplicati}: solo il timeout porta a 1 MSS (Tahoe);
+      con Fast Recovery (Reno) si riparte da $\ssthresh$.
+\item \textbf{Non dichiarare l'algoritmo}: scrivi ``uso TCP Reno con Fast Recovery'' in testa
+      alla traccia.
+\end{enumerate}
+\end{attenzione}
+
+\begin{orale}
+\textbf{Domanda.} Slow Start: perché si chiama ``slow'' se raddoppia?
+\\[2pt]
+\textbf{Risposta.} Perché parte da 1 MSS e impiega diversi RTT a raggiungere il BDP, mentre senza
+controllo il mittente partirebbe subito alla massima velocità. Il nome storico indica che la
+partenza è lenta \emph{rispetto} a un invio immediato dell'intera finestra; la crescita è poi
+esponenziale.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Riepilogo del capitolo}
+
+\begin{itemize}
+\item Demux: UDP per coppia (IP, porta), TCP per quadrupla.
+\item UDP: 8 byte, checksum opzionale, nessuna garanzia.
+\item RDT: checksum \arr\ seq \arr\ timer; GBN finestra ricevente 1, SR buffer e $N\le 2^k/2$.
+\item TCP: seq sui byte, ACK cumulativo, handshake a 3 vie, chiusura a 4.
+\item RTO = EstimatedRTT + 4 DevRTT; backoff esponenziale; Karn.
+\item Flusso: $\min(\cwnd,\rwnd)$.
+\item Congestione: Slow Start (doppio per RTT), CA (+1 MSS/RTT), timeout \arr\ 1 MSS,
+      3 dup ACK \arr\ Fast Recovery $\cwnd=\ssthresh+3$.
+\end{itemize}

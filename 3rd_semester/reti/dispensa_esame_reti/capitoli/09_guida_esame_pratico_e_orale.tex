@@ -1,0 +1,257 @@
+\chapter{Guida all'orale}
+\label{ch:orale}
+
+\chapterprecis{Le domande che tornano, con risposte pronte all'uso: confronti tra protocolli, ``perché è fatto così'', e gli errori che fanno scartare una risposta corretta.}
+
+% ---------------------------------------------------------------------
+\section{Come si risponde}
+
+\begin{ricetta}{Struttura di una buona risposta orale}
+\begin{enumerate}
+\item \textbf{Definizione in una frase}: cosa è, in quale livello, a chi serve.
+\item \textbf{Meccanismo}: i passi, in ordine, con i nomi esatti dei campi e dei messaggi.
+\item \textbf{Perché è progettato così}: il compromesso o il problema che risolve.
+\item \textbf{Confronto}: con l'alternativa (TCP/UDP, LS/DV, IPv4/IPv6, hub/switch).
+\item \textbf{Limite}: cosa non garantisce, quando fallisce.
+\end{enumerate}
+Se manca il punto 3, la risposta sembra imparata a memoria: è quello che distingue 18 da 28.
+\end{ricetta}
+
+% ---------------------------------------------------------------------
+\section{Architettura e concetti base}
+
+\begin{orale}
+\textbf{Perché la rete è a livelli?}
+\\[2pt]
+Ogni livello offre un \emph{servizio} al livello superiore e usa i servizi di quello inferiore,
+senza conoscerne l'implementazione. Vantaggi: modularità (si cambia Ethernet senza toccare HTTP),
+riuso, debug per livelli, standardizzazione. Costo: overhead di incapsulamento e duplicazione di
+funzioni (affidabilità sia in TCP sia in alcuni link).
+\end{orale}
+
+\begin{orale}
+\textbf{Commutazione di circuito vs pacchetto: quando conviene la prima?}
+\\[2pt]
+La commutazione di circuito riserva banda costante e garantisce ritardo e jitter bassi: conviene
+per traffico \emph{continuo} e a rate costante (voce su rete tradizionale). Ha due difetti:
+spreca capacità durante i silenzi e richiede tempo di setup. La commutazione di pacchetto
+statistica multiplexa e sfrutta meglio il link, al prezzo di code e ritardo variabile.
+\end{orale}
+
+\begin{orale}
+\textbf{Perché la trasmissione non è la propagazione?}
+\\[2pt]
+$L/R$ (tempo di mettere i bit sul link) dipende da lunghezza del pacchetto e rate del link; $d/s$
+(tempo di viaggiare) dipende da distanza e velocità del segnale. Su un link molto veloce e lungo
+domina la propagazione, su un link lento e corto domina la trasmissione. Il BDP è il prodotto:
+quanti bit stanno ``nel tubo''.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Applicazione}
+
+\begin{orale}
+\textbf{HTTP è stateless: come si mantiene il login?}
+\\[2pt]
+Con i \term{cookie}: il server manda \code{Set-Cookie} nella risposta, il browser la salva e la
+rimanda in ogni richiesta successiva con \code{Cookie}. È uno stato \emph{nel client}, non nel
+server: il server deve conservare la sessione associata all'ID. Alternativa: token firmati
+(JWT), che spostano lo stato nel client e non richiedono memoria sul server.
+\end{orale}
+
+\begin{orale}
+\textbf{Persistent vs non-persistent: conto degli RTT}
+\\[2pt]
+Non-persistent: una connessione per oggetto \arr\ per $n$ oggetti servono almeno
+$2+2n$ RTT se il client non parallelizza, e $2+n$ contando handshake e un RTT per oggetto.
+Persistent: $2$ RTT per l'handshake iniziale e, con pipelining, circa $1$ RTT per il primo
+oggetto più il tempo di trasmissione degli altri. HTTP/2 riduce ulteriormente con il
+multiplexing su un'unica connessione.
+\end{orale}
+
+\begin{orale}
+\textbf{DNS iterativo vs ricorsivo}
+\\[2pt]
+\textbf{Iterativo}: il resolver chiede al server di turno, che risponde con il \emph{rinvio} al
+server successivo; il resolver ripete la domanda. È il comportamento dei server tra loro.
+\textbf{Ricorsivo}: il resolver chiede al server locale ``dammi la risposta finale'' e il server
+fa tutto il lavoro al posto suo. È il comportamento del resolver locale verso i client (porta 53).
+\end{orale}
+
+\begin{orale}
+\textbf{Perché SMTP non si usa per leggere la posta?}
+\\[2pt]
+SMTP è push e assume che il destinatario sia sempre raggiungibile e che il server consegni;
+è pensato per il trasferimento, non per la consultazione con stato (lette, cartelle, flag).
+IMAP mantiene la casella sul server e sincronizza lo stato, POP3 scarica e tipicamente cancella.
+Servono due protocolli diversi per due compiti diversi.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Trasporto}
+
+\begin{orale}
+\textbf{Perché TCP ha sia controllo di flusso sia di congestione?}
+\\[2pt]
+Proteggono due risorse diverse. Il controllo di flusso evita di sommergere il
+\emph{ricevente} (buffer limitato), tramite \rwnd. Il controllo di congestione evita di sommergere
+la \emph{rete} (code nei router), tramite \cwnd. Il mittente usa $\min(\cwnd, \rwnd)$: la finestra
+effettiva è il minimo dei due limiti.
+\end{orale}
+
+\begin{orale}
+\textbf{Un ACK duplicato cosa significa?}
+\\[2pt]
+Il ricevente ha visto un segmento fuori ordine e sta riscontrando di nuovo l'ultimo byte
+contiguo: quindi manca un segmento in mezzo. Tre duplicati (tre \emph{oltre} all'ACK originale) sono
+la prova che non è un semplice riordino: si fa Fast Retransmit senza aspettare il timeout.
+\end{orale}
+
+\begin{orale}
+\textbf{Perché Slow Start raddoppia e Congestion Avoidance è lineare?}
+\\[2pt]
+All'inizio il mittente non sa quanto è grande la rete: crescere esponenzialmente trova il limite
+in $O(\log \cwnd)$ RTT. Superata la soglia, la rete è probabilmente vicina alla saturazione, e
+crescere linearmente permette di sondare margini piccoli senza innescare valanghe di perdite:
+è l'AI di AIMD. Alla perdita si dimezza (MD): la combinazione converge all'equità.
+\end{orale}
+
+\begin{orale}
+\textbf{Timeout e 3 dup ACK: perché reazioni diverse?}
+\\[2pt]
+Il timeout non dice nulla sulla causa: può essere congestione grave, ma anche un guasto. Per
+sicurezza si riparte da 1 MSS. Tre ACK duplicati indicano che la rete \emph{sta consegnando} il resto
+del traffico: la perdita è isolata, quindi si dimezza soltanto e si recupera senza azzerare la
+finestra (Fast Recovery).
+\end{orale}
+
+\begin{orale}
+\textbf{Perché MSS = 1460?}
+\\[2pt]
+MTU Ethernet 1500 byte $-$ header IP 20 $-$ header TCP 20. Segmentare meno evita la
+frammentazione IP, che sposta il costo di riassemblaggio sui router e peggiora in caso di perdita
+di un frammento: se ne perde uno si perde tutto il datagramma.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Rete}
+
+\begin{orale}
+\textbf{Perché CIDR ha sostituito le classi?}
+\\[2pt]
+Le classi assegnavano blocchi fissi (8, 16, 24 bit): un'organizzazione con 300 host riceveva una
+/16 da 65\,534 indirizzi, sprecandone il 99\%. CIDR permette prefissi arbitrari, quindi
+dimensionamento preciso e \emph{aggregazione} delle rotte (supernetting), che tiene piccola la
+tabella globale.
+\end{orale}
+
+\begin{orale}
+\textbf{Un router può avere due rotte che fanno match?}
+\\[2pt]
+Sì, ed è normale: si applica il \term{longest prefix match}. La rotta più specifica vince. Il
+default \code{0.0.0.0/0} fa match con tutto ed è per definizione l'ultima scelta. Non esiste
+``la prima che matcha'': l'ordine in tabella non conta, conta la lunghezza del prefisso.
+\end{orale}
+
+\begin{orale}
+\textbf{NAT rompe l'end-to-end: conseguenze pratiche?}
+\\[2pt]
+Un host interno non è indirizzabile dall'esterno: servono port forwarding o un relay. I protocolli
+che mettono indirizzi IP nel payload (FTP, SIP, IPsec AH) si rompono e richiedono ALG o
+STUN/TURN. Il router deve mantenere stato e riscrivere le checksum. È anche il motivo per cui
+molte applicazioni P2P faticano.
+\end{orale}
+
+\begin{orale}
+\textbf{Perché IPv6 non ha il checksum nell'header?}
+\\[2pt]
+Perché il checksum di link (Ethernet FCS) e quello di trasporto (TCP/UDP) già coprono il caso
+normale, e ricalcolarlo a ogni router (TTL cambia) costa. Eliminandolo si riduce il lavoro per
+hop e si semplifica l'hardware. Il prezzo è che un errore in un campo dell'header IPv6 non viene
+rilevato da IPv6 stesso.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Routing}
+
+\begin{orale}
+\textbf{LS o DV: quando l'uno è meglio dell'altro?}
+\\[2pt]
+DV ha messaggi piccoli e converge in fretta in reti piccole e stabili; soffre di count-to-infinity
+e di convergenza lenta quando i costi \emph{crescono}. LS paga flooding e memoria (topologia
+completa in ogni router) ma converge rapidamente e non ha loop transitori. Su reti grandi e
+dinamiche vince LS (OSPF, IS-IS).
+\end{orale}
+
+\begin{orale}
+\textbf{Split horizon e poison reverse: differenza?}
+\\[2pt]
+Split horizon: non annuncio a un vicino la rotta che ho imparato \emph{da lui}. Poison reverse:
+gliela annuncio con metrica infinita. Il secondo è più esplicito e funziona anche quando il
+vicino deve sapere che la rotta è morta; entrambi risolvono solo i loop a due nodi.
+\end{orale}
+
+\begin{orale}
+\textbf{Perché Internet usa BGP e non OSPF?}
+\\[2pt]
+Perché tra AS non esiste un ``costo'' comune e soprattutto non esiste un'autorità che ottimizzi
+per tutti: ogni AS persegue interessi commerciali. BGP è un protocollo di \emph{policy}, non di
+costo: si annunciano percorsi e si filtrano. Inoltre la scala (circa un milione di prefissi,
+centinaia di migliaia di sessioni) rende impraticabile un LS globale.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Link}
+
+\begin{orale}
+\textbf{Perché il frame Ethernet minimo è 64 byte?}
+\\[2pt]
+Perché CSMA/CD funziona solo se il mittente trasmette almeno per il round trip del mezzo
+($2\tau$): altrimenti ha già smesso di trasmettere quando la collisione torna indietro, e non la
+rileva. A 10 Mbit/s $2\tau = 512$ bit = 64 byte. Frame più corti (runt) sono trattati come
+collisioni.
+\end{orale}
+
+\begin{orale}
+\textbf{Switch e hub: cosa cambia davvero?}
+\\[2pt]
+L'hub ripete il segnale su tutte le porte: un solo dominio di collisione, half-duplex, CSMA/CD.
+Lo switch memorizza i frame e inoltra solo sulla porta giusta: un dominio di collisione per
+porta, full-duplex, niente CSMA/CD. Entrambi mantengono un solo dominio di broadcast (per VLAN).
+\end{orale}
+
+\begin{orale}
+\textbf{ARP: cosa succede se la destinazione è fuori subnet?}
+\\[2pt]
+Il client non ARP-a l'IP finale, ARP-a il \emph{default gateway}. Il frame ha MAC destinazione del
+router e IP destinazione finale. Il router decrementa TTL, rifà il frame con i propri MAC e lo
+inoltra. ARP è quindi sempre e solo locale al link.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Errori che abbassano il voto}
+
+\begin{attenzione}{Da non dire}
+\begin{itemize}
+\item ``TCP sceglie il percorso'' --- il routing è del livello rete; TCP al massimo reagisce.
+\item ``Il checksum corregge gli errori'' --- rileva, non corregge (a parte FEC e 2D parity).
+\item ``Il MAC è unico quindi non serve autenticare'' --- il MAC è falsificabile: ARP spoofing.
+\item ``La /24 ha 256 host'' --- 254 utilizzabili (rete e broadcast esclusi).
+\item ``Il router guarda la porta'' --- guarda indirizzo IP di destinazione e prefisso.
+\item ``UDP non ha checksum'' --- ce l'ha, ed è obbligatorio in IPv6.
+\item ``Il Fast Recovery riparte da 1'' --- quello è il timeout; con 3 dup ACK si riparte da
+      $\ssthresh+3$.
+\item ``BGP sceglie il percorso più corto'' --- applica policy; l'AS-PATH è solo un criterio
+      e non il primo.
+\end{itemize}
+\end{attenzione}
+
+\begin{ricetta}{Ultimi dieci minuti prima dell'orale}
+\begin{enumerate}
+\item Ripeti la differenza tra i tre ``controlli'': flusso (\rwnd), congestione (\cwnd),
+      errore (checksum/ACK).
+\item Ripeti le tre sequenze: handshake TCP, DORA, ARP.
+\item Ripeti i tre ``perché'': frame minimo, MSS, checksum IPv6 assente.
+\item Ripeti le due reazioni: timeout \arr\ 1 MSS; 3 dup ACK \arr\ $\ssthresh+3$.
+\end{enumerate}
+\end{ricetta}

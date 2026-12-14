@@ -1,0 +1,432 @@
+\chapter{Livello applicazione}
+\label{ch:app}
+
+\chapterprecis{HTTP, DNS, posta e socket: i protocolli che usiamo ogni giorno, visti dal lato di chi scrive un'applicazione e dal lato di chi li cattura con Wireshark.}
+
+% ---------------------------------------------------------------------
+\section{Architetture delle applicazioni}
+
+\begin{definizione}{Client-server e peer-to-peer}
+\textbf{Client-server}: un host sempre acceso (\term{server}) con IP fisso serve richieste di molti
+\term{client}. Il server è il collo di bottiglia: la scalabilità richiede farm di server e CDN.
+\\[2pt]
+\textbf{Peer-to-peer (P2P)}: host \emph{pari} si scambiano dati direttamente, senza server
+dedicato. Ogni peer è sia client sia server: la capacità di servizio \emph{cresce} con il numero
+di partecipanti.
+\\[2pt]
+\textbf{Ibrido}: Napster (indice centralizzato, trasferimento P2P), BitTorrent (tracker + DHT).
+\end{definizione}
+
+\begin{formula}{Tempo di distribuzione di un file (confronto C-S vs P2P)}
+File di $F$ bit, $N$ peer, upload del server $u_s$, upload del peer $i$-esimo $u_i$,
+download del peer $i$-esimo $d_i$ (assumiamo $d_i$ grande).
+\[
+T_{\text{CS}} = \max\!\left\{\frac{NF}{u_s},\; \frac{F}{d_{\min}}\right\}
+\qquad
+T_{\text{P2P}} = \max\!\left\{\frac{F}{u_s},\; \frac{F}{d_{\min}},\; \frac{NF}{u_s+\sum_{i=1}^{N} u_i}\right\}
+\]
+Nel modello C-S il tempo cresce \emph{linearmente} con $N$; nel P2P cresce come $N/(N+1)$,
+quindi si stabilizza al crescere dei peer.
+\end{formula}
+
+\begin{orale}
+\textbf{Domanda.} Perché il P2P scala meglio del client-server?
+\\[2pt]
+\textbf{Risposta.} Perché la capacità aggregata di upload aumenta con il numero di peer, mentre
+nel client-server è fissata a $u_s$. Nel P2P il tempo di distribuzione tende asintoticamente a
+$F/u_s$ invece di crescere con $N$. Contro: gestione della fiducia, incentivi (tit-for-tat),
+traffico asimmetrico.
+\end{orale}
+
+\subsection{Content Delivery Network}
+
+Una \term{CDN} è una \textbf{rete overlay} di server distribuiti geograficamente che replicano i
+contenuti vicino agli utenti. Due strategie: \emph{enter deep} (molti nodi piccoli dentro gli ISP)
+e \emph{bring home} (pochi nodi grandi agli IXP). La selezione del nodo avviene via DNS
+(risposta con l'IP del nodo più vicino) o via \term{anycast}.
+Riduce la latenza, perché la latenza di accesso \emph{cresce con la distanza dal data center}
+(limite principale del cloud puro).
+
+% ---------------------------------------------------------------------
+\section{Socket e multiplexing applicativo}
+
+\begin{definizione}{Socket}
+Un \textbf{socket} è l'interfaccia tra il processo applicativo e il livello trasporto,
+identificata dalla coppia \textbf{(indirizzo IP, numero di porta)}. Il sistema operativo assegna
+le porte effimere ai client (tipicamente $>1023$ o $>49152$), mentre i server usano porte note.
+\end{definizione}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l c c X@{}}
+\toprule
+\textbf{Servizio} & \textbf{Porta} & \textbf{Trasporto} & \textbf{Note} \\
+\midrule
+HTTP & 80 & TCP & web \\
+HTTPS & 443 & TCP & web cifrato (TLS) \\
+DNS & 53 & UDP (TCP per zone transfer) & risoluzione nomi \\
+SMTP & 25 & TCP & invio posta \\
+IMAP & 143 & TCP & lettura posta (mantiene stato) \\
+POP3 & 110 & TCP & scarica e cancella \\
+FTP & 21 controllo, 20 dati & TCP & due connessioni \\
+DHCP & 67 server, 68 client & UDP & configurazione automatica \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{laboratorio}{Socket TCP e UDP in Python: scheletro minimo}
+\begin{lstlisting}[language=Python]
+# --- server TCP ---
+import socket
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.bind(("0.0.0.0", 6789)); s.listen(1)
+conn, addr = s.accept()            # blocca finche' un client si connette
+data = conn.recv(1024)             # TCP = stream di byte, nessun confine di messaggio
+conn.sendall(data.upper())
+conn.close()
+
+# --- client UDP (senza connessione) ---
+c = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+c.sendto(b"ciao", ("127.0.0.1", 6789))   # un datagramma = un messaggio
+reply, _ = c.recvfrom(2048)
+\end{lstlisting}
+Differenza chiave: TCP è uno \emph{stream} (servono delimitatori o lunghezza), UDP conserva i
+confini dei messaggi ma non garantisce né ordine né consegna.
+\end{laboratorio}
+
+% ---------------------------------------------------------------------
+\section{Il Web e HTTP}
+
+\subsection{Panoramica}
+
+Una pagina web è composta da un file base HTML e da \term{oggetti} referenziati (immagini, CSS, JS),
+ognuno identificato da un \term{URL}. HTTP è un protocollo \textbf{application-layer},
+\textbf{stateless}, \textbf{text-based}, che usa TCP sulla porta 80.
+
+\begin{definizione}{HTTP senza stato}
+Il server non conserva informazione sulle richieste precedenti dello stesso client: ogni richiesta
+è indipendente. Lo stato (carrello, login) va ricostruito con \term{cookie}, token o sessioni lato
+server. Vantaggi dello stateless: semplicità, scalabilità, robustezza ai riavvii.
+\end{definizione}
+
+\subsection{Messaggi}
+
+\begin{center}
+\begin{minipage}[t]{0.47\textwidth}
+\begin{tcolorbox}[colback=CodeBg,colframe=SoftLine,title={\small Richiesta},fonttitle=\small\bfseries]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,frame=none,backgroundcolor=\color{white}]
+GET /index.html HTTP/1.1
+Host: www.unitn.it
+User-Agent: Mozilla/5.0
+Accept: text/html
+Connection: keep-alive
+
+\end{lstlisting}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\begin{tcolorbox}[colback=CodeBg,colframe=SoftLine,title={\small Risposta},fonttitle=\small\bfseries]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,frame=none,backgroundcolor=\color{white}]
+HTTP/1.1 200 OK
+Date: Thu, 06 Aug 2026 12:00:15 GMT
+Server: nginx
+Last-Modified: Wed, 05 Aug 2026 ...
+Content-Length: 6821
+Content-Type: text/html
+
+(dati)
+\end{lstlisting}
+\end{tcolorbox}
+\end{minipage}
+\end{center}
+
+\paragraph{Metodi.} \code{GET} (legge), \code{POST} (invia dati nel corpo, usato da form),
+\code{PUT} (carica/sostituisce una risorsa), \code{DELETE}, \code{HEAD} (solo header, utile per
+cache e diagnostica).
+
+\paragraph{Status code.}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Codice} & \textbf{Significato} \\
+\midrule
+\code{200 OK} & richiesta soddisfatta \\
+\code{301 Moved Permanently} & risorsa spostata, il client deve aggiornare l'URL \\
+\code{304 Not Modified} & la copia in cache è ancora valida (risposta a GET condizionale) \\
+\code{400 Bad Request} & sintassi errata \\
+\code{404 Not Found} & risorsa inesistente \\
+\code{505 HTTP Version Not Supported} & versione non supportata \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Connessioni persistenti e non persistenti}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % ---- non persistente
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,color=PrimaryBlue] at (2.6,0.6) {Non persistente (HTTP/1.0)};
+    \draw[PrimaryBlue,thick] (0,0) -- (0,-7.2);
+    \draw[AccentTeal,thick] (5.2,0) -- (5.2,-7.2);
+    \node[font=\scriptsize\bfseries] at (0,0.25) {client};
+    \node[font=\scriptsize\bfseries] at (5.2,0.25) {server};
+    \foreach \y/\lab/\col in {-0.8/{SYN}/{PrimaryBlue},-1.5/{SYN+ACK}/{AccentTeal},-2.1/{ACK}/{PrimaryBlue},
+                              -2.8/{GET /a}/{PrimaryBlue},-3.6/{200 OK}/{AccentTeal},-4.2/{FIN}/{PrimaryBlue},
+                              -4.8/{SYN (nuova conn.)}/{PrimaryBlue},-5.5/{SYN+ACK}/{AccentTeal},
+                              -6.1/{ACK, GET /b}/{PrimaryBlue},-6.9/{200 OK}/{AccentTeal}}{
+      \ifnum\pdfstrcmp{\col}{PrimaryBlue}=0
+        \draw[arr] (0,\y) -- (5.2,\y+0.18);
+      \else
+        \draw[arrg] (5.2,\y) -- (0,\y+0.18);
+      \fi
+      \node[font=\tiny,anchor=west] at (0.1,\y+0.06) {\lab};
+    }
+    \draw[decorate,decoration={brace,amplitude=3pt},DangerRed] (5.6,-0.6) -- (5.6,-2.9)
+      node[midway,right=4pt,font=\tiny,align=left]{1 RTT\\ handshake};
+    \draw[decorate,decoration={brace,amplitude=3pt},AlertAmber] (5.6,-2.9) -- (5.6,-3.8)
+      node[midway,right=4pt,font=\tiny,align=left]{1 RTT\\ richiesta};
+  \end{scope}
+  % ---- persistente
+  \begin{scope}[shift={(8.2,0)}]
+    \node[font=\small\bfseries,color=PrimaryBlue] at (2.6,0.6) {Persistente + pipelining};
+    \draw[PrimaryBlue,thick] (0,0) -- (0,-7.2);
+    \draw[AccentTeal,thick] (5.2,0) -- (5.2,-7.2);
+    \node[font=\scriptsize\bfseries] at (0,0.25) {client};
+    \node[font=\scriptsize\bfseries] at (5.2,0.25) {server};
+    \draw[arr] (0,-0.8) -- (5.2,-0.95); \node[font=\tiny,anchor=west] at (0.1,-0.72) {SYN};
+    \draw[arrg] (5.2,-1.5) -- (0,-1.65); \node[font=\tiny,anchor=west] at (0.1,-1.42) {SYN+ACK};
+    \draw[arr] (0,-2.1) -- (5.2,-2.25); \node[font=\tiny,anchor=west] at (0.1,-2.02) {ACK};
+    \draw[arr] (0,-2.8) -- (5.2,-2.95); \node[font=\tiny,anchor=west] at (0.1,-2.72) {GET /a};
+    \draw[arr] (0,-3.2) -- (5.2,-3.35); \node[font=\tiny,anchor=west] at (0.1,-3.12) {GET /b};
+    \draw[arrg] (5.2,-4.2) -- (0,-4.35); \node[font=\tiny,anchor=west] at (0.1,-4.12) {200 OK a};
+    \draw[arrg] (5.2,-4.9) -- (0,-5.05); \node[font=\tiny,anchor=west] at (0.1,-4.82) {200 OK b};
+    \draw[decorate,decoration={brace,amplitude=3pt},DangerRed] (5.6,-0.6) -- (5.6,-2.3)
+      node[midway,right=4pt,font=\tiny,align=left]{1 RTT totale};
+  \end{scope}
+\end{tikzpicture}
+\caption{Connessioni non persistenti (una connessione TCP per oggetto) contro persistenti
+(una sola connessione riusata, con pipelining delle richieste).}
+\label{fig:httpconn}
+\end{figure}
+
+\begin{formula}{Tempo di risposta HTTP}
+Detto $RTT$ il round-trip time e $T_{\text{tr}}$ il tempo di trasmissione dell'oggetto:
+\begin{align*}
+\text{non persistente: } & 2\RTT + T_{\text{tr}} \quad\text{per oggetto (handshake + richiesta)}\\
+\text{persistente senza pipelining: } & 1\RTT + T_{\text{tr}} \quad\text{per oggetto}\\
+\text{persistente con pipelining: } & 1\RTT + n\,T_{\text{tr}} \quad\text{per } n \text{ oggetti}
+\end{align*}
+Se la pagina ha 1 base + $N$ oggetti, il non persistente paga $2(N+1)$ RTT, il persistente
+$N+1$ RTT, il pipelining circa $2$ RTT totali.
+\end{formula}
+
+\subsection{Cookie}
+
+Quattro componenti: (1) header \code{Set-Cookie} nella risposta del server, (2) header
+\code{Cookie} nelle richieste successive, (3) file sul client gestito dal browser,
+(4) database sul server. Servono per autenticazione, carrello, personalizzazione, tracciamento.
+
+\subsection{Web cache e GET condizionale}
+
+Un \term{proxy} (cache) intermedio soddisfa le richieste senza contattare il server d'origine.
+Riduce il tempo di risposta e il traffico sul link di accesso. Per evitare di servire copie
+obsolete si usa il \textbf{GET condizionale}:
+\begin{lstlisting}
+GET /index.html HTTP/1.1
+Host: www.unitn.it
+If-Modified-Since: Wed, 05 Aug 2026 10:00:00 GMT
+\end{lstlisting}
+Se il file non è cambiato il server risponde \code{304 Not Modified} con corpo vuoto: si risparmia
+la banda, non l'RTT.
+
+\subsection{HTTP/2}
+
+\begin{itemize}
+\item \textbf{Multiplexing}: più stream concorrenti su \emph{una sola} connessione TCP, con
+      framing binario e identificatore di stream; niente più 6 connessioni parallele del browser.
+\item \textbf{Header compression} (HPACK): gli header ripetuti non vengono ritrasmessi integralmente.
+\item \textbf{Server push} (oggi deprecato nei browser principali).
+\item \textbf{Priorità} degli stream.
+\item Limite residuo: il \term{head-of-line blocking a livello TCP}: la perdita di un segmento
+      blocca \emph{tutti} gli stream multiplexati (HTTP/3 su QUIC lo risolve usando UDP).
+\end{itemize}
+
+\begin{attenzione}{HTTP/2 non è ``HTTP cifrato''}
+HTTP/2 è un formato di trasporto dei messaggi; la cifratura è di TLS (HTTPS). Nella pratica i
+browser usano HTTP/2 solo su TLS, ma sono due cose distinte.
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{DNS --- Domain Name System}
+
+\begin{definizione}{DNS}
+Database distribuito e gerarchico che traduce \term{nomi} in \term{indirizzi IP} (e viceversa).
+Protocollo \textbf{application-layer}, tipicamente su \textbf{UDP porta 53}, con modello
+client-server e caching.
+\end{definizione}
+
+\subsection{Gerarchia}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,node distance=1.1cm and 2.4cm]
+  \node[host,minimum width=2.6cm] (root) at (0,0) {Root \code{.}};
+  \node[host,minimum width=2.4cm] (it)  at (-3.2,-1.6) {TLD \code{.it}};
+  \node[host,minimum width=2.4cm] (com) at (0,-1.6) {TLD \code{.com}};
+  \node[host,minimum width=2.4cm] (org) at (3.2,-1.6) {TLD \code{.org}};
+  \node[host,minimum width=2.9cm] (uni) at (-4.6,-3.2) {\code{unitn.it}};
+  \node[host,minimum width=2.9cm] (ex)  at (-1.8,-3.2) {\code{example.it}};
+  \node[host,minimum width=2.9cm] (goo) at (0.6,-3.2) {\code{google.com}};
+  \node[host,minimum width=3.2cm,fill=AlertAmber!12,draw=AlertAmber,align=center] (res) at (6.0,-1.6) {resolver locale\\ (ISP / 8.8.8.8)};
+  \node[host,minimum width=2.4cm,fill=SuccessGreen!12,draw=SuccessGreen] (cl) at (6.0,0.1) {client};
+  \draw[link] (root) -- (it); \draw[link] (root) -- (com); \draw[link] (root) -- (org);
+  \draw[link] (it) -- (uni); \draw[link] (it) -- (ex); \draw[link] (com) -- (goo);
+  \draw[arr] (cl) -- (res);
+  \node[font=\scriptsize,color=MutedGray,align=left,anchor=west] at (4.0,-3.4)
+    {il client interroga solo il resolver;\\il resolver naviga la gerarchia};
+\end{tikzpicture}
+\caption{Gerarchia DNS: root, TLD, server autoritativi per il dominio. Il resolver locale
+(ricorsivo) è il solo interlocutore del client.}
+\label{fig:dns}
+\end{figure}
+
+\subsection{Query iterativa e ricorsiva}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % iterativa
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,color=PrimaryBlue] at (3.2,0.7) {Iterativa (usata dai resolver)};
+    \node[host,minimum width=2.2cm] (r) at (3.2,0) {resolver};
+    \node[host,minimum width=2.2cm] (a) at (0,-1.5) {root};
+    \node[host,minimum width=2.2cm] (b) at (3.2,-1.5) {TLD};
+    \node[host,minimum width=2.2cm] (c) at (6.4,-1.5) {autoritativo};
+    \draw[arr] (r) -- node[above,font=\tiny,sloped]{1. dove sta .it?} (a);
+    \draw[arrg] (a) -- node[below,font=\tiny,sloped]{2. chiedi a questo IP} (r);
+    \draw[arr] (r) -- node[above,font=\tiny,sloped]{3. unitn.it?} (b);
+    \draw[arrg] (b) -- node[below,font=\tiny,sloped]{4. chiedi a questo IP} (r);
+    \draw[arr] (r) -- node[above,font=\tiny,sloped]{5. www.unitn.it?} (c);
+    \draw[arrg] (c) -- node[below,font=\tiny,sloped]{6. A 193.205.x.x} (r);
+  \end{scope}
+  % ricorsiva
+  \begin{scope}[shift={(9.4,0)}]
+    \node[font=\small\bfseries,color=AccentTeal] at (2.6,0.7) {Ricorsiva};
+    \node[host,minimum width=2.2cm] (r2) at (2.6,0) {resolver};
+    \node[host,minimum width=2.2cm] (a2) at (2.6,-1.5) {root};
+    \node[host,minimum width=2.2cm] (b2) at (2.6,-3.0) {TLD};
+    \node[host,minimum width=2.2cm] (c2) at (2.6,-4.5) {autoritativo};
+    \draw[arr] (r2) -- node[right,font=\tiny]{delega la risoluzione} (a2);
+    \draw[arr] (a2) -- node[right,font=\tiny]{continua tu} (b2);
+    \draw[arr] (b2) -- node[right,font=\tiny]{continua tu} (c2);
+    \draw[arrg] (c2) -- node[left,font=\tiny]{risposta finale} (r2);
+  \end{scope}
+\end{tikzpicture}
+\caption{Confronto: nella query iterativa il resolver riceve \emph{referral} e continua da solo;
+nella ricorsiva delega l'intera risoluzione al server interrogato.}
+\label{fig:dnsq}
+\end{figure}
+
+\subsection{Record DNS}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Tipo} & \textbf{Contenuto} & \textbf{Uso} \\
+\midrule
+\code{A} & IPv4 & mappatura nome \arr\ IPv4 \\
+\code{AAAA} & IPv6 & mappatura nome \arr\ IPv6 \\
+\code{NS} & nome del server & delega di una zona \\
+\code{CNAME} & nome canonico & alias (\code{www} \arr\ \code{server1.example.com}) \\
+\code{MX} & nome del mail server & instradamento della posta \\
+\code{TXT} & testo libero & SPF, DKIM, verifiche di dominio \\
+\code{SOA} & parametri di zona & serial, refresh, retry, expire, TTL negativo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Caching e TTL}
+
+Ogni record ha un \term{TTL}: il resolver lo tiene in cache per quel tempo. Il caching riduce
+latenza e carico sui server autoritativi, ma rende lenti gli aggiornamenti (propagazione).
+Il \code{negative caching} memorizza anche le risposte ``non esiste'' (NXDOMAIN), con TTL dal SOA.
+
+\begin{orale}
+\textbf{Domanda.} DNS iterativo o ricorsivo: quale conviene?
+\\[2pt]
+\textbf{Risposta.} La ricorsiva scarica il client ma carica molto i server di alto livello;
+la iterativa distribuisce il carico e rende il resolver responsabile del lavoro. In pratica:
+\emph{client \arr\ resolver} è ricorsiva (il client vuole solo la risposta), \emph{resolver \arr\
+gerarchia} è iterativa. Il caching è ciò che rende il sistema scalabile.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Posta elettronica}
+
+Tre componenti: \term{user agent} (client), \term{mail server} (coda e mailbox), \term{SMTP}
+(protocollo di trasferimento).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,node distance=2cm]
+  \node[host] (ua) at (0,0) {UA mittente};
+  \node[host,minimum width=2.6cm] (ms1) at (3.6,0) {mail server\\mittente};
+  \node[host,minimum width=2.6cm] (ms2) at (7.6,0) {mail server\\destinatario};
+  \node[host] (ub) at (11.2,0) {UA destinatario};
+  \draw[arr] (ua) -- node[above,font=\scriptsize]{SMTP/IMAP} (ms1);
+  \draw[arr] (ms1) -- node[above,font=\scriptsize]{SMTP (TCP 25)} (ms2);
+  \draw[arr] (ms2) -- node[above,font=\scriptsize]{IMAP/POP3} (ub);
+\end{tikzpicture}
+\caption{La posta è \emph{push} dal mittente al proprio server, \emph{push} tra server,
+\emph{pull} dal server al destinatario.}
+\label{fig:mail}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Protocollo} & \textbf{Porta} & \textbf{Caratteristiche} \\
+\midrule
+SMTP & 25 & push, solo ASCII a 7 bit (MIME/base64 per allegati), comandi testuali, stato di sessione \\
+IMAP & 143 & mantiene la mail sul server, cartelle e flag, sincronizzazione multi-dispositivo \\
+POP3 & 110 & scarica e tipicamente cancella, stato minimo, un solo dispositivo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{esempio}{Dialogo SMTP a mano}
+\begin{lstlisting}
+S: 220 mail.unitn.it ESMTP
+C: HELO client.unitn.it
+S: 250 Hello
+C: MAIL FROM:<mario@unitn.it>
+S: 250 OK
+C: RCPT TO:<lucia@example.com>
+S: 250 OK
+C: DATA
+S: 354 End data with <CR><LF>.<CR><LF>
+C: Subject: prova
+C:
+C: ciao
+C: .
+S: 250 OK queued
+C: QUIT
+S: 221 Bye
+\end{lstlisting}
+\end{esempio}
+
+% ---------------------------------------------------------------------
+\section{Riepilogo del capitolo}
+
+\begin{itemize}
+\item Client-server vs P2P; CDN come overlay per ridurre latenza.
+\item HTTP: stateless, TCP/80, metodi, status code, cookie, cache e GET condizionale.
+\item Non persistente $2\RTT$, persistente $1\RTT$, pipelining $\approx 2\RTT$ totali.
+\item HTTP/2: multiplexing binario, HPACK, resta il HOL blocking TCP.
+\item DNS: gerarchia root/TLD/autoritativo, iterativa vs ricorsiva, record A/AAAA/NS/CNAME/MX, TTL.
+\item Posta: SMTP push, IMAP/POP3 pull.
+\end{itemize}

@@ -1,0 +1,359 @@
+% =====================================================================
+%  APPUNTI DI RETI DI CALCOLATORI --- LT Informatica, Università di Trento
+%  Compilare con:  tectonic -X compile main.tex
+%  oppure:        pdflatex main && pdflatex main && pdflatex main
+% =====================================================================
+\documentclass[12pt, a4paper, openany]{book}
+
+% ---------------------------------------------------------------- lingua
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% ---------------------------------------------------------------- pagina
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{microtype}
+\usepackage{emptypage}
+\usepackage{parskip}
+% lascia stirare gli spazi per evitare righe che sbordano (indirizzi CIDR lunghi, \texttt)
+\setlength{\emergencystretch}{3em}
+\tolerance=1200
+
+% ---------------------------------------------------------------- matematica
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{siunitx}
+\sisetup{group-separator={\,},group-minimum-digits=4}
+
+% ---------------------------------------------------------------- tabelle e liste
+\usepackage{array,booktabs,tabularx,longtable,multirow,multicol}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=1pt}
+\usepackage{ragged2e}
+
+% ---------------------------------------------------------------- colori
+\usepackage[dvipsnames]{xcolor}
+\definecolor{lightergray}{gray}{0.35}
+\definecolor{tocsec}{gray}{0.35}
+\definecolor{tocsubsec}{gray}{0.45}
+
+\colorlet{defbg}{RoyalBlue!6}
+\colorlet{thmbg}{ForestGreen!6}
+\colorlet{algbg}{Cyan!6}
+\colorlet{notebg}{Orange!7}
+\colorlet{defcol}{RoyalBlue}
+\colorlet{thmcol}{ForestGreen}
+\colorlet{algcol}{TealBlue}
+\colorlet{notecol}{BurntOrange}
+
+% nomi storici usati nei capitoli (TikZ, tabelle, testo)
+\colorlet{PrimaryBlue}{defcol}
+\colorlet{PrimaryBlueL}{defcol!70!black}
+\colorlet{AccentTeal}{algcol}
+\colorlet{AlertAmber}{notecol}
+\colorlet{SuccessGreen}{thmcol}
+\colorlet{DangerRed}{BrickRed}
+\colorlet{SoftBg}{defbg}
+\colorlet{SoftLine}{lightergray!60}
+\colorlet{CodeBg}{lightergray!25}
+\colorlet{MutedGray}{black!60}
+
+% ---------------------------------------------------------------- figure
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=defcol},margin=0.5cm}
+
+% ---------------------------------------------------------------- grafica
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,shapes.misc,fit,backgrounds,decorations.pathreplacing,patterns,matrix}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+
+% ---------------------------------------------------------------- codice
+\usepackage{listings}
+
+% ---------------------------------------------------------------- indici e collegamenti
+\usepackage{tocloft}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=lightergray,
+  urlcolor=cyan,
+  citecolor=cyan,
+  bookmarksnumbered=true,
+  pdftitle={Appunti di Reti di Calcolatori},
+  pdfauthor={Mirco Negri},
+  pdfsubject={Reti di calcolatori --- LT Informatica, Università di Trento},
+  pdfkeywords={reti, TCP/IP, subnetting, OSPF, RIP, TCP congestion control, Wireshark, Kathara}
+}
+\usepackage{bookmark}
+\usepackage{datetime}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\renewcommand{\myicon}{assets/logo_unitn_chiaro.png}
+\renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/3rd_semester/reti/dispensa_esame_reti}{GitHub}.}
+
+% ---------------------------------------------------------------- stile dell'indice
+\renewcommand{\cftchapfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftchappagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftchapleader}{\color{tocsec}\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\color{tocsec}}
+\renewcommand{\cftsecpagefont}{\color{tocsec}}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+% =====================================================================
+%  MACRO MATEMATICHE E DI COMODO
+% =====================================================================
+\newcommand{\cwnd}{\ensuremath{\mathrm{cwnd}}}
+\newcommand{\ssthresh}{\ensuremath{\mathrm{ssthresh}}}
+\newcommand{\rwnd}{\ensuremath{\mathrm{rwnd}}}
+\newcommand{\MSS}{\ensuremath{\mathrm{MSS}}}
+\newcommand{\RTT}{\ensuremath{\mathrm{RTT}}}
+\newcommand{\BDP}{\ensuremath{\mathrm{BDP}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\kw}[1]{\textsf{\textbf{#1}}}
+\newcommand{\pref}[1]{\texttt{#1}}
+\newcommand{\seg}[1]{\texttt{#1}}
+\newcommand{\term}[1]{\textbf{\color{defcol}#1}}
+\newcommand{\eng}[1]{\emph{#1}}
+\newcommand{\hl}[1]{\colorbox{notebg}{#1}}
+\newcommand{\arr}{\ensuremath{\rightarrow}}
+\newcommand{\darr}{\ensuremath{\downarrow}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+% sottotitolo corsivo sotto il titolo di capitolo
+\newcommand{\chapterprecis}[1]{%
+  \begin{center}\begin{minipage}{0.9\textwidth}
+    \small\itshape\color{lightergray}#1
+  \end{minipage}\end{center}\vspace{2pt}}
+
+% =====================================================================
+%  AMBIENTI tcolorbox
+% =====================================================================
+\tcbset{
+  breakable,
+  arc=1pt,
+  boxrule=0.6pt,
+  left=4mm,right=4mm,top=2mm,bottom=2mm,
+  fonttitle=\bfseries,
+  before skip=6pt, after skip=6pt,
+}
+
+% --- Definizione -----------------------------------------------------
+\newtcolorbox[auto counter,number within=chapter]{definizione}[2][]{%
+  colback=defbg,colframe=defcol,
+  title={Definizione \thetcbcounter\ ---\ #2},
+  #1}
+
+% --- Formula ---------------------------------------------------------
+\newtcolorbox[auto counter,number within=chapter]{formula}[2][]{%
+  colback=algbg,colframe=algcol,
+  title={Formula \thetcbcounter\ ---\ #2},
+  #1}
+
+% --- Ricetta ---------------------------------------------------------
+\newtcolorbox[auto counter,number within=chapter]{ricetta}[2][]{%
+  colback=notebg,colframe=notecol,
+  title={Ricetta d'esame \thetcbcounter\ ---\ #2},
+  #1}
+
+% --- Esempio ---------------------------------------------------------
+\newtcolorbox[auto counter,number within=chapter]{esempio}[2][]{%
+  colback=thmbg,colframe=thmcol,
+  title={Esempio svolto \thetcbcounter\ ---\ #2},
+  #1}
+
+% --- Laboratorio -----------------------------------------------------
+\newtcolorbox[auto counter,number within=chapter]{laboratorio}[2][]{%
+  colback=defbg,colframe=defcol!80,
+  title={Laboratorio \thetcbcounter\ ---\ #2},
+  #1}
+
+% --- Attenzione ------------------------------------------------------
+\newtcolorbox[auto counter,number within=chapter]{attenzione}[2][]{%
+  colback=notebg,colframe=BrickRed,
+  title={Attenzione \thetcbcounter\ ---\ #2},
+  #1}
+
+% --- Orale -----------------------------------------------------------
+\newtcolorbox[auto counter,number within=chapter]{orale}[1][]{%
+  colback=defbg,colframe=defcol!70,
+  title={Domanda d'esame \thetcbcounter},
+  #1}
+
+% =====================================================================
+%  STILI listings
+% =====================================================================
+\lstdefinestyle{shell}{
+  backgroundcolor=\color{CodeBg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{defcol}\bfseries,
+  commentstyle=\color{lightergray}\itshape,
+  stringstyle=\color{thmcol!80!black},
+  numbers=none, frame=single, rulecolor=\color{SoftLine},
+  framesep=4pt, xleftmargin=6pt, xrightmargin=4pt,
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, upquote=true, aboveskip=4pt, belowskip=4pt,
+}
+\lstdefinestyle{conf}{
+  style=shell,
+  morecomment=[l]{\#}, morecomment=[l]{!}, morecomment=[l]{;},
+}
+\lstset{style=shell}
+
+% =====================================================================
+%  STILI TikZ
+% =====================================================================
+\tikzset{
+  hdr/.style={align=center,draw=defcol!70,fill=SoftBg,minimum height=7mm,font=\scriptsize,align=center,inner sep=1pt},
+  hdr2/.style={align=center,draw=defcol!70,fill=algcol!12,minimum height=7mm,font=\scriptsize,align=center,inner sep=1pt},
+  hdr3/.style={align=center,draw=defcol!70,fill=notecol!18,minimum height=7mm,font=\scriptsize,align=center,inner sep=1pt},
+  host/.style={align=center,draw=defcol,fill=SoftBg,rounded corners=2pt,minimum width=1.6cm,minimum height=0.8cm,font=\small\bfseries},
+  router/.style={circle,draw=defcol,fill=defcol!10,minimum size=0.9cm,font=\small\bfseries},
+  switch/.style={draw=algcol,fill=algcol!10,minimum width=1.8cm,minimum height=0.55cm,font=\scriptsize\bfseries},
+  link/.style={draw=defcol!70,line width=0.8pt},
+  linkc/.style={draw=lightergray,line width=0.6pt,dashed},
+  cost/.style={font=\scriptsize\color{BrickRed},fill=white,inner sep=1pt},
+  lbl/.style={font=\scriptsize\color{lightergray}},
+  arr/.style={-{Stealth[length=2mm]},draw=defcol!80,line width=0.7pt},
+  arrr/.style={-{Stealth[length=2mm]},draw=BrickRed,line width=0.7pt},
+  arrg/.style={-{Stealth[length=2mm]},draw=thmcol!80!black,line width=0.7pt},
+}
+
+% =====================================================================
+\begin{document}
+
+% =====================================================================
+%  FRONTESPIZIO
+% =====================================================================
+\begin{titlepage}
+  \centering
+
+  \begingroup
+  \hypersetup{hidelinks}
+  \href{https://www.unitn.it/}{%
+    \begin{tabular}{@{}c@{}}
+      {\includegraphics[width=0.25\textwidth]{\myicon}} \\[1cm]
+      {\scshape\LARGE Università degli Studi di Trento} \\[0.4cm]
+      {\large Dipartimento di Ingegneria e Scienza dell'Informazione}
+    \end{tabular}%
+  }\par
+  \endgroup
+
+  \vspace{2cm}
+
+  \begingroup
+  \hypersetup{hidelinks}
+  \href{https://github.com/mirconegri/University/tree/main/3rd_semester/reti/dispensa_esame_reti}{
+    \begin{tabular}{@{}c@{}}
+      {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+      {\Huge\bfseries Appunti di Reti di Calcolatori}\\ [0.3cm]
+      {\Large\itshape Lezioni, Laboratorio e Simulazioni d'esame}\\ [0.4cm]
+      {\color{cyan}\rule{\textwidth}{1pt}}
+    \end{tabular}%
+  }\par
+  \endgroup
+
+  \vspace{2.5cm}
+
+  {\Large A cura di: \par}
+  \vspace{0.3cm}
+  {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+  \vfill
+
+  {\small \textit{\myfootertext} \par}
+  \vspace{0.3cm}
+  {\small Anno Accademico 2025/2026 --- Corso di Reti, prof.\ Paolo Casari \par}
+  \vspace{0.8cm}
+
+  {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+% =====================================================================
+%  INDICI
+% =====================================================================
+\frontmatter
+\clearpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% =====================================================================
+%  COME USARE QUESTA DISPENSA
+% =====================================================================
+\chapter*{Come usare questa dispensa}
+\addcontentsline{toc}{chapter}{Come usare questa dispensa}
+\markboth{Come usare questa dispensa}{}
+
+Il documento è pensato per tre letture diverse, a seconda di quanto tempo manca all'appello.
+
+\begin{description}[style=nextline,leftmargin=*]
+\item[\textcolor{defcol}{\textbf{Studio completo (2--3 settimane)}}]
+  Leggi i capitoli \ref{ch:arch}--\ref{ch:link} in ordine, seguendo il percorso del corso.
+  Ogni concetto chiave è in un box \textbf{Definizione}, ogni conto in un box \textbf{Formula},
+  ogni esercizio in un box \textbf{Esempio svolto}. Il capitolo \ref{ch:lab} copre tutto il laboratorio.
+\item[\textcolor{notecol}{\textbf{Ripasso d'esame (3--5 giorni)}}]
+  Vai direttamente al capitolo \ref{ch:scritto}: contiene le ricette operative per i due esercizi
+  dello scritto (indirizzamento CIDR/VLSM + routing, e traccia TCP). Poi il capitolo \ref{ch:orale}
+  per le domande d'orale.
+\item[\textcolor{BrickRed}{\textbf{Ultime ore}}]
+  Solo il capitolo \ref{ch:cheat}: formulario, header bit-per-bit, tabella dei prefissi e comandi.
+\end{description}
+
+\subsection*{Legenda dei box}
+\begin{multicols}{2}
+\begin{tcolorbox}[colback=defbg,colframe=defcol,title={Definizione}]
+Concetto chiave, definizione formale, terminologia da usare all'orale.
+\end{tcolorbox}
+\begin{tcolorbox}[colback=algbg,colframe=algcol,title={Formula}]
+Relazione matematica con legenda completa delle variabili.
+\end{tcolorbox}
+\begin{tcolorbox}[colback=notebg,colframe=notecol,title={Ricetta d'esame}]
+Procedura passo-passo per risolvere un esercizio senza errori.
+\end{tcolorbox}
+\begin{tcolorbox}[colback=thmbg,colframe=thmcol,title={Esempio svolto}]
+Esercizio risolto e commentato, con i passaggi contati.
+\end{tcolorbox}
+\begin{tcolorbox}[colback=defbg,colframe=defcol!80,title={Laboratorio}]
+Comandi, configurazioni e analisi Wireshark.
+\end{tcolorbox}
+\begin{tcolorbox}[colback=notebg,colframe=BrickRed,title={Attenzione}]
+Trabocchetto d'esame, caso limite, errore frequente.
+\end{tcolorbox}
+\end{multicols}
+\begin{tcolorbox}[colback=defbg,colframe=defcol!70,title={Domanda d'esame}]
+Domanda d'orale ricorrente con risposta sintetica e parole chiave da pronunciare.
+\end{tcolorbox}
+
+\mainmatter
+\pagestyle{plain}
+
+% =====================================================================
+%  CAPITOLI
+% =====================================================================
+\input{capitoli/01_architettura_e_concetti_base}
+\input{capitoli/02_livello_applicazione}
+\input{capitoli/03_livello_trasporto}
+\input{capitoli/04_livello_rete_ip_subnetting}
+\input{capitoli/05_routing_ospf_rip_bgp}
+\input{capitoli/06_livello_link_ethernet_arp}
+\input{capitoli/07_laboratorio_e_pratica}
+\input{capitoli/08_guida_esame_scritto_ricette_svolte}
+\input{capitoli/09_guida_esame_pratico_e_orale}
+\input{capitoli/10_cheatsheet_finale}
+
+\end{document}

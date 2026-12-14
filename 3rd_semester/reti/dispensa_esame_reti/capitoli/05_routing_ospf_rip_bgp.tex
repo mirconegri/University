@@ -1,0 +1,297 @@
+\chapter{Routing: OSPF, RIP, BGP}
+\label{ch:routing}
+
+\chapterprecis{Link State e Distance Vector con tabelle passo-passo, i problemi del conteggio all'infinito, e perché Internet usa BGP invece di un algoritmo ottimo.}
+
+% ---------------------------------------------------------------------
+\section{Il problema del routing}
+
+Un algoritmo di routing deve, dato un grafo con costi sui link, trovare il \term{cammino di costo
+minimo} da ogni sorgente a ogni destinazione. Due famiglie:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & \textbf{Link State (LS)} & \textbf{Distance Vector (DV)} \\
+\midrule
+Informazione & ogni router conosce l'intera topologia & ogni router conosce solo i propri vicini \\
+Messaggi & flooding degli LSP, poi calcolo locale & vettori di distanze scambiati con i vicini \\
+Algoritmo & Dijkstra & Bellman-Ford, iterativo \\
+Convergenza & rapida, nessun loop transitorio & lenta, possibili loop e count-to-infinity \\
+Complessità & $O(n\log n)$ con heap, $O(n^2)$ naive & $O(n)$ messaggi per iterazione, $O(E)$ \\
+Protocollo & OSPF, IS-IS & RIP, IGRP \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Link State e Dijkstra}
+
+\begin{ricetta}{Dijkstra a mano: procedura d'esame}
+\begin{enumerate}
+\item Tabella con una riga per ogni router e colonne $(D(v), \text{pred}(v))$.
+      Inizializza $D(\text{sorgente})=0$, gli altri a $\infty$.
+\item Ripeti finché restano nodi fuori da $N'$:
+  \begin{enumerate}
+  \item scegli $w \notin N'$ con $D(w)$ minimo (a parità: ordine alfabetico o quello imposto);
+  \item aggiungi $w$ a $N'$;
+  \item per ogni vicino $v$ di $w$ non ancora in $N'$:
+        se $D(w)+c(w,v) < D(v)$, aggiorna $D(v)$ e $\text{pred}(v)=w$.
+  \end{enumerate}
+\item Il costo minimo è l'ultimo $D$; il next hop si ricava \textbf{risalendo i predecessori}
+      fino al primo passo dopo la sorgente.
+\item Costruisci l'albero dei cammini minimi e poi la tabella di routing.
+\end{enumerate}
+\end{ricetta}
+
+\begin{esempio}{Dijkstra passo-passo}
+Topologia (costi bidirezionali):
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[router] (R1) at (0,0) {R1};
+  \node[router] (R2) at (3,1.4) {R2};
+  \node[router] (R3) at (5.6,0.2) {R3};
+  \node[router] (R4) at (3.2,-1.6) {R4};
+  \draw[link] (R1) -- node[cost,above left]{2} (R2);
+  \draw[link] (R2) -- node[cost,above right]{1} (R3);
+  \draw[link] (R1) -- node[cost,above right]{5} (R3);
+  \draw[link] (R2) -- node[cost,left]{4} (R4);
+  \draw[link] (R3) -- node[cost,right]{2} (R4);
+\end{tikzpicture}
+\end{center}
+
+Dijkstra da \textbf{R1}:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}c|c|c|c|c|l@{}}
+\toprule
+$N'$ & $D(R2)$ & $D(R3)$ & $D(R4)$ & pred & nodo scelto \\
+\midrule
+$\{R1\}$          & $2,R1$ & $5,R1$ & $\infty$ & --- & R2 \\
+$\{R1,R2\}$       & ---    & $3,R2$ & $6,R2$   & --- & R3 \\
+$\{R1,R2,R3\}$    & ---    & ---    & $5,R3$   & --- & R4 \\
+$\{R1,R2,R3,R4\}$ & ---    & ---    & ---      & --- & fine \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Albero: $R1 \to R2$ (2), $R2 \to R3$ (3), $R3 \to R4$ (5).
+Tabella di routing di \textbf{R1}:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Destinazione & Next hop & Costo \\
+\midrule
+R2 & R2 & 2 \\
+R3 & R2 & 3 \\
+R4 & R2 & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nota: verso R3 il costo diretto (5) è peggiore del percorso via R2 ($2+1=3$): vince il minimo,
+non il link diretto.
+\end{esempio}
+
+\begin{attenzione}{Due errori che costano punti}
+\begin{itemize}
+\item Aggiornare $D(v)$ anche per nodi già in $N'$: non si fa. Una volta estratto, il nodo è
+      definitivo.
+\item Scrivere come next hop il nodo \emph{finale} invece del \emph{primo} passo: la tabella
+      contiene il vicino, non la destinazione.
+\end{itemize}
+\end{attenzione}
+
+\subsection{OSPF}
+
+OSPF è un protocollo LS con incapsulamento diretto in IP (\code{Protocol=89}).
+Funzionamento:
+\begin{enumerate}
+\item \textbf{HELLO}: scopre i vicini e verifica che siano vivi (intervallo 10 s su LAN,
+      30 s su NBMA). Elegge \textbf{DR} e \textbf{BDR} per ridurre il flooding.
+\item \textbf{DBD} (\eng{Database Description}): riassunto del database.
+\item \textbf{LSR} (\eng{Link State Request}): chiede gli LSA mancanti.
+\item \textbf{LSU} (\eng{Link State Update}): flooding degli LSA.
+\item \textbf{LSAck}: conferma.
+\end{enumerate}
+
+\begin{definizione}{Costo OSPF}
+\[
+\text{cost} = \frac{\text{reference bandwidth}}{\text{bandwidth del link}}
+\]
+Default 100 Mbit/s: un link Fast Ethernet costa 1, un Gigabit costa 1 (arrotondato), un seriale
+da 1,544 Mbit/s costa 64. Il reference si cambia con \code{auto-cost reference-bandwidth}.
+\end{definizione}
+
+\begin{orale}
+\textbf{Domanda.} Perché OSPF usa le aree?
+\\[2pt]
+\textbf{Risposta.} Per scalare: il flooding degli LSA e il calcolo Dijkstra costano
+$O(n \log n)$ e la convergenza peggiora con la dimensione. Le aree (tutte connesse all'area 0,
+la \emph{backbone}) confinano il flooding. I router di bordo d'area (\textbf{ABR}) riassumono le
+rotte; i router di bordo AS (\textbf{ASBR}) iniettano rotte esterne (redistribuzione).
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Distance Vector e RIP}
+
+\subsection{Bellman-Ford}
+
+\begin{formula}{Equazione di Bellman-Ford}
+\[
+D_x(y) = \min_{v \in \text{vicini}(x)} \bigl\{ c(x,v) + D_v(y) \bigr\}
+\]
+Ogni router manda al vicino il proprio vettore di distanze; il vicino somma il costo del link e
+tiene il minimo. Il processo converge in al più $n-1$ iterazioni, se la topologia è stabile.
+\end{formula}
+
+\begin{esempio}{Aggiornamento sincrono}
+Tre router in linea: $A-B$ costo 1, $B-C$ costo 1. Vettori iniziali (solo i vicini diretti):
+$A = (0, 1, \infty)$, $B = (1, 0, 1)$, $C = (\infty, 1, 0)$.
+\\[2pt]
+\begin{center}
+\begin{tabular}{@{}c|c|c|c@{}}
+\toprule
+iterazione & vettore di A & vettore di B & vettore di C \\
+\midrule
+0 & $(0,1,\infty)$ & $(1,0,1)$ & $(\infty,1,0)$ \\
+1 & $(0,1,2)$      & $(1,0,1)$ & $(2,1,0)$ \\
+2 & $(0,1,2)$      & $(1,0,1)$ & $(2,1,0)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Con aggiornamenti \emph{asincroni} l'ordine cambia ma il risultato è lo stesso. Il problema nasce
+con i \emph{costi che aumentano} o con un link che cade.
+\end{esempio}
+
+\subsection{Count-to-infinity}
+
+\begin{esempio}{Il conto all'infinito}
+$A-B$ costo 1, $B-C$ costo 1. A un certo punto il link $A$--$B$ cade, ma $A$ continua a
+ricevere da $C$ una distanza verso $B$ basata sul vecchio percorso.
+\begin{center}
+\begin{tabular}{@{}c|c|c@{}}
+\toprule
+passo & $D_A(B)$ & $D_C(B)$ \\
+\midrule
+0 & $\infty$ (link caduto) & 1 \\
+1 & $1 + D_C(B) = 2$ via C & 1 \\
+2 & $1 + D_C(B)$ con $D_C(B)=2$ \arr\ 3 & $1 + D_A(B) = 3$ \\
+3 & 4 & 5 \\
+\dots & \dots & \dots \\
+\bottomrule
+\end{tabular}
+\end{center}
+I due router si rimbalzano il conteggio fino a \code{16} (infinito in RIP). Nel frattempo i
+pacchetti verso B continuano a essere inoltrati nel loop A--C.
+\end{esempio}
+
+\begin{definizione}{Split horizon e poison reverse}
+\term{Split horizon}: un router non annuncia a un vicino una rotta appresa \emph{da quel vicino}.
+\\[2pt]
+\term{Poison reverse}: invece di tacere, annuncia la rotta con metrica infinita (16).
+\\[2pt]
+Entrambi eliminano i loop a due nodi, non quelli a tre o più: per quelli servono
+\term{triggered updates} con \term{hold-down timer} o \term{route poisoning}.
+\end{definizione}
+
+\subsection{RIP}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Metrica & numero di hop, massimo 15; 16 = irraggiungibile \\
+Trasporto & UDP porta 520, \code{Request}/\code{Response} \\
+Aggiornamenti & ogni 30 s, più triggered update su cambio \\
+Timer & \code{invalid} 180 s (rotta sospetta), \code{hold-down} 180 s, \code{flush} 240 s \\
+Versione & RIPv1 classful (broadcast), RIPv2 classless con maschera e autenticazione \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{orale}
+\textbf{Domanda.} Perché il limite è 15 hop?
+\\[2pt]
+\textbf{Risposta.} È la soglia scelta per far convergere il count-to-infinity in tempi brevi:
+un valore piccolo limita il danno, al prezzo di non poter gestire reti grandi. RIP è pensato per
+reti piccole e omogenee; per Internet serve altro, cioè BGP.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{BGP}
+
+\begin{definizione}{Autonomous System e BGP}
+Un \term{AS} è un insieme di reti sotto un'unica amministrazione (numero assegnato da IANA/ARIN
+ecc.). BGP è il protocollo \term{path-vector} che scambia raggiungibilità tra AS. Non cerca il
+cammino più corto: applica \textbf{policy} commerciali.
+\end{definizione}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Concetto} & \textbf{Significato} \\
+\midrule
+eBGP & sessione tra router di AS diversi: si annunciano i prefissi del proprio AS \\
+iBGP & sessione tra router dello stesso AS: propaga le rotte apprese dall'esterno \\
+AS-PATH & lista degli AS attraversati, usata per loop prevention e per la scelta \\
+NEXT-HOP & IP del router del AS successivo, da usare come next hop \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \n/\x/\y in {A1/0/0, A2/2.2/0, B1/4.4/0, B2/6.6/0, C1/8.8/0}{
+    \node[router] (\n) at (\x,\y) {\n};
+  }
+  \draw[link] (A1) -- (A2);
+  \draw[link] (A2) -- (B1);
+  \draw[link] (B1) -- (B2);
+  \draw[link] (B2) -- (C1);
+  \draw[linkc] (A1) -- (B1) .. controls (2.2,1.6) and (4.4,1.6) .. (C1);
+  \draw[PrimaryBlue,rounded corners=4pt,dashed] (-0.55,-0.55) rectangle (2.75,0.55);
+  \draw[AccentTeal,rounded corners=4pt,dashed] (3.85,-0.55) rectangle (7.15,0.55);
+  \draw[AlertAmber,rounded corners=4pt,dashed] (8.25,-0.55) rectangle (9.35,0.55);
+  \node[font=\scriptsize\bfseries,color=PrimaryBlue] at (1.1,0.85) {AS 100};
+  \node[font=\scriptsize\bfseries,color=AccentTeal] at (5.5,0.85) {AS 200};
+  \node[font=\scriptsize\bfseries,color=AlertAmber] at (8.8,0.85) {AS 300};
+  \node[font=\scriptsize,color=DangerRed] at (2.2,-0.85) {eBGP};
+  \node[font=\scriptsize,color=SuccessGreen] at (5.5,-0.85) {iBGP};
+  \node[font=\scriptsize,color=DangerRed] at (6.6,-0.85) {eBGP};
+\end{tikzpicture}
+\caption{Sessioni eBGP (tra AS) e iBGP (dentro un AS).}
+\label{fig:bgp}
+\end{figure}
+
+\begin{ricetta}{Ordine di selezione delle rotte BGP (Cisco)}
+\begin{enumerate}
+\item \code{Weight} più alto (locale al router, Cisco).
+\item \code{Local Preference} più alta (\emph{cheapest exit} per il proprio AS).
+\item Preferisci una rotta appresa localmente (\code{network}, \code{redistribute}).
+\item \code{AS-PATH} più corto.
+\item Origine più bassa (\code{IGP} < \code{EGP} < \code{incomplete}).
+\item \code{MED} più basso (\emph{cheapest entry}, suggerisce il punto d'ingresso).
+\item Preferisci eBGP a iBGP, poi il next hop con IGP metric minore (\term{hot potato}).
+\end{enumerate}
+Le prime due servono a esprimere \emph{policy}; le ultime privilegiano l'efficienza.
+\end{ricetta}
+
+\begin{definizione}{Hot potato routing}
+Il router di bordo sceglie l'uscita più vicina a sé, anche se il percorso globale del traffico
+è più lungo: conviene espellere il prima possibile il traffico di un altro AS e lasciare che
+paghi qualcun altro. È l'opposto di ottimizzare il cammino end-to-end.
+\end{definizione}
+
+% ---------------------------------------------------------------------
+\section{Riepilogo del capitolo}
+
+\begin{itemize}
+\item LS: topologia completa, Dijkstra, $O(n\log n)$; OSPF, costi = rif/banda, aree, DR/BDR.
+\item DV: solo vicini, Bellman-Ford, convergenza lenta; RIP, hop count, max 15.
+\item Count-to-infinity: risolto a due nodi da split horizon/poison reverse, non oltre.
+\item BGP: path vector, policy, AS-PATH, NEXT-HOP, local pref e hot potato.
+\end{itemize}

@@ -1,0 +1,242 @@
+\chapter{Livello link: Ethernet, ARP, switch}
+\label{ch:link}
+
+\chapterprecis{Come due host sullo stesso cavo si parlano: framing, CRC, accesso multiplo, indirizzi MAC, ARP, switch che imparano da soli e VLAN.}
+
+% ---------------------------------------------------------------------
+\section{Servizi del livello link}
+
+\begin{definizione}{Cosa fa (e cosa non fa) il livello link}
+\begin{itemize}
+\item \term{Framing}: delimita il payload del livello rete dentro un frame con header e trailer.
+\item \term{Error detection}: il frame porta un codice ridondante; se il frame è corrotto si scarta
+      (l'affidabilità è compito di TCP).
+\item \term{Accesso al mezzo}: decide chi trasmette quando il canale è condiviso.
+\item \term{Indirizzamento locale}: MAC, valido solo sulla LAN, non instradabile.
+\end{itemize}
+Non fa routing e non fornisce garanzie end-to-end.
+\end{definizione}
+
+% ---------------------------------------------------------------------
+\section{Rilevazione e correzione degli errori}
+
+\begin{formula}{Tre schemi a confronto}
+\begin{description}[leftmargin=1.4cm,style=nextline]
+\item[Parity] 1 bit di parità: rileva un numero dispari di errori. \term{2D parity} rileva e
+      \emph{corregge} un errore singolo. Costo basso, protezione bassa.
+\item[Checksum] somma in complemento a uno (usato da IP, TCP, UDP): semplice in software, rileva
+      la maggior parte degli errori ma non tutti.
+\item[CRC] divisione polinomiale modulo 2: con $r$ bit di CRC e generatore $G$ di grado $r$,
+      rileva tutti gli errori a burst di lunghezza $\le r$ e tutti gli errori con numero dispari
+      di bit se $G$ ha fattore $(x+1)$. È quello usato da Ethernet.
+\end{description}
+\end{formula}
+
+\begin{formula}{CRC in pratica}
+Dati $D$ di $d$ bit, generatore $G$ di $r+1$ bit. Si calcola $R$ tale che
+\[
+D \cdot 2^r \;\oplus\; R \equiv 0 \pmod{G}
+\]
+e si trasmette $\langle D, R\rangle$. In ricezione si divide tutto per $G$: resto zero \arr\
+nessun errore rilevato.
+\end{formula}
+
+% ---------------------------------------------------------------------
+\section{Accesso multiplo}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l X >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\textbf{Protocollo} & \textbf{Idea} & \textbf{Efficienza} \\
+\midrule
+ALOHA & trasmette appena ha un frame; collisione \arr\ attesa casuale & $\approx 18\%$ \\
+Slotted ALOHA & slot sincronizzati & $\approx 37\%$ \\
+CSMA & ascolta prima di trasmettere (\eng{carrier sense}) & migliora, ma collisioni
+        ancora possibili per il ritardo di propagazione \\
+CSMA/CD & ascolta mentre trasmette, abortisce e manda jam & Ethernet half-duplex, backoff
+        esponenziale binario \\
+CSMA/CA & evita la collisione con ACK, IFS e RTS/CTS & Wi-Fi: non può rilevare le collisioni \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{formula}{Turnaround e collision detection}
+Un host rileva una collisione solo se la trasmissione dura più del \term{round trip} del mezzo:
+\[
+T_{\text{frame}} \ge 2\tau
+\]
+Ethernet impone il \textbf{slot time} di 512 bit time ($\tau = 25{,}6\ \mu$s per 10 Mbit/s):
+per questo il frame minimo è 64 byte. Frame più corti sono \term{runt}.
+\end{formula}
+
+\begin{ricetta}{Backoff esponenziale binario}
+Dopo la $n$-esima collisione consecutiva ($n \le 10$) si sceglie $K$ uniforme in
+$\{0, 1, \dots, 2^n-1\}$ e si attende $K \cdot 512$ bit time. Dopo 16 tentativi si scarta il
+frame. Con $n$ grande l'attesa media cresce, distribuendo l'accesso.
+\end{ricetta}
+
+\begin{orale}
+\textbf{Domanda.} Perché Ethernet usa CSMA/CD e Wi-Fi CSMA/CA?
+\\[2pt]
+\textbf{Risposta.} In un cavo la collisione è rilevabile come variazione di tensione, e i due
+frame si distruggono a vicenda: conviene abortire subito. In radio la stazione non può ascoltare
+mentre trasmette (il proprio segnale copre quello degli altri) e non tutte le stazioni si sentono
+(\term{hidden terminal}): quindi si \emph{evita} la collisione con ACK, IFS crescenti e, nella
+modalità opzionale, RTS/CTS.
+\end{orale}
+
+% ---------------------------------------------------------------------
+\section{Indirizzi MAC e ARP}
+
+\begin{definizione}{MAC address}
+48 bit in notazione esadecimale \code{00:1A:2B:3C:4D:5E}. I primi 24 bit sono l'OUI
+(\eng{Organizationally Unique Identifier}) del produttore, i restanti 24 il numero di scheda.
+Indirizzi speciali: \code{FF:FF:FF:FF:FF:FF} = broadcast; il bit meno significativo del primo
+ottetto a 1 indica un indirizzo multicast.
+\end{definizione}
+
+\begin{esempio}{ARP: da IP a MAC}
+Host \code{192.168.1.10} vuole mandare a \code{192.168.1.20}, stessa LAN.
+\begin{enumerate}
+\item \textbf{ARP request} in broadcast Ethernet: ``chi ha \code{192.168.1.20}? dillo a
+      \code{192.168.1.10}''.
+\item Tutti gli host la ricevono, solo il proprietario risponde.
+\item \textbf{ARP reply} in unicast: ``\code{192.168.1.20} sono io, il mio MAC è
+      \code{00:1A:2B:3C:4D:5E}''.
+\item La coppia (IP, MAC) va in cache ARP per un timeout (\code{ip neigh} in Linux).
+\end{enumerate}
+Se la destinazione è fuori subnet, il MAC richiesto è quello del \textbf{default gateway}: il
+frame si manda al router, e l'IP destinazione resta quello finale.
+\end{esempio}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[PrimaryBlue,thick] (0,0) -- (0,-2.6);
+  \draw[AccentTeal,thick] (7.2,0) -- (7.2,-2.6);
+  \node[font=\small\bfseries] at (0,0.35) {host A};
+  \node[font=\small\bfseries] at (7.2,0.35) {host B};
+  \draw[arr,AlertAmber] (0,-0.5) -- (7.2,-0.9)
+    node[midway,above,font=\scriptsize]{ARP request (broadcast L2)};
+  \node[font=\scriptsize,color=MutedGray] at (3.6,-0.35) {``chi ha 192.168.1.20?''};
+  \draw[arrg] (7.2,-1.4) -- (0,-1.8)
+    node[midway,above,font=\scriptsize]{ARP reply (unicast L2)};
+  \node[font=\scriptsize,color=MutedGray] at (3.6,-1.25) {``sono io, MAC = 00:1A:2B:3C:4D:5E''};
+  \draw[arr] (0,-2.3) -- (7.2,-2.5) node[midway,above,font=\scriptsize]{frame dati};
+\end{tikzpicture}
+\caption{ARP è il ponte tra livello 3 e livello 2 sulla stessa LAN.}
+\label{fig:arp}
+\end{figure}
+
+\begin{attenzione}{ARP è senza autenticazione}
+Chiunque può rispondere con il proprio MAC e impersonare il gateway:
+\term{ARP spoofing}/\term{poisoning}, alla base di attacchi man-in-the-middle su LAN.
+Mitigazioni: \term{dynamic ARP inspection} sugli switch, ARP statiche, DHCP snooping.
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{Frame Ethernet}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center},node distance=0pt]
+  % --- prima riga: preambolo e indirizzi MAC
+  \node[hdr,minimum width=4.5cm,minimum height=0.95cm] (pre)
+       {Preamble (7 B) + SFD (1 B)};
+  \node[hdr2,minimum width=4.3cm,minimum height=0.95cm,right=0pt of pre] (dst)
+       {Dest MAC (6 B)};
+  \node[hdr2,minimum width=4.3cm,minimum height=0.95cm,right=0pt of dst] (src)
+       {Src MAC (6 B)};
+  % --- seconda riga: tipo, payload, FCS
+  \node[hdr,minimum width=3.3cm,minimum height=0.95cm,below=0.55cm of dst] (typ)
+       {Type / Len (2 B)};
+  \node[hdr,fill=SoftBg,minimum width=8.3cm,minimum height=0.95cm,right=0pt of typ] (pay)
+       {Payload 46--1500 B};
+  \node[hdr2,minimum width=2.5cm,minimum height=0.95cm,right=0pt of pay] (fcs)
+       {FCS (4 B)};
+  % --- annotazioni
+  \draw[decorate,decoration={brace,amplitude=3pt,mirror},PrimaryBlue]
+       (dst.south west) -- (src.south east)
+       node[midway,below=3pt,font=\scriptsize,color=MutedGray]{12 byte di indirizzi};
+  \node[font=\scriptsize,color=MutedGray,anchor=north] at (pay.south)
+       {frame minimo 64 B, massimo 1518 B (senza preamble: 60 / 1514)};
+\end{tikzpicture}%
+}
+\caption{Frame Ethernet II. \code{Type}: \code{0x0800} = IPv4, \code{0x86DD} = IPv6,
+\code{0x0806} = ARP. \code{FCS} è il CRC-32.}
+\label{fig:eth}
+\end{figure}
+
+\begin{formula}{MTU e MSS}
+MTU Ethernet = 1500 byte di payload.
+\[
+\MSS = 1500 - 20_{\text{IP}} - 20_{\text{TCP}} = 1460\ \text{byte}
+\]
+Questo valore serve \emph{sempre} negli esercizi TCP: MSS in byte, non in segmenti
+generici.
+\end{formula}
+
+% ---------------------------------------------------------------------
+\section{Switch}
+
+\begin{definizione}{Self-learning}
+Lo switch costruisce la tabella MAC (\term{CAM table}) osservando i frame:
+\begin{itemize}
+\item \textbf{Impara}: dal MAC sorgente e dalla porta di arrivo.
+\item \textbf{Forwarding}: se il MAC destinazione è in tabella, inoltra solo su quella porta.
+\item \textbf{Filtering}: se la porta di uscita è la stessa di ingresso, scarta.
+\item \textbf{Flooding}: se il MAC destinazione è sconosciuto (o broadcast/multicast), inoltra su
+      tutte le porte tranne quella di arrivo.
+\end{itemize}
+Le voci hanno un timeout di aging (default 300 s).
+\end{definizione}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & \textbf{Hub} & \textbf{Switch} \\
+\midrule
+Dominio di collisione & uno solo per hub & uno per porta \\
+Dominio di broadcast & uno & uno (per VLAN) \\
+Modalità & half-duplex, CSMA/CD & full-duplex, niente collisioni \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{orale}
+\textbf{Domanda.} Uno switch full-duplex ha bisogno di CSMA/CD?
+\\[2pt]
+\textbf{Risposta.} No: con un doppino dedicato per direzione non c'è mezzo condiviso e non ci
+sono collisioni. Il link diventa full-duplex e CSMA/CD è disabilitato; il frame minimo di 64 byte
+resta per compatibilità e perché alcuni errori si rilevano solo con quella lunghezza.
+\end{orale}
+
+\subsection{VLAN}
+
+\begin{definizione}{VLAN}
+Una VLAN segmenta logicamente uno switch (o più switch) in domini di broadcast separati, senza
+cavi separati. Meccanismo: ogni porta è assegnata a una VLAN; i frame tra switch viaggiano su un
+\term{trunk} con tag \textbf{802.1Q} (4 byte: TPID \code{0x8100}, PRI, DEI, VLAN ID 12 bit).
+Una porta \term{access} appartiene a una sola VLAN, una \term{trunk} a molte.
+\end{definizione}
+
+\begin{attenzione}{Cosa non risolve una VLAN}
+Una VLAN isola il broadcast, non garantisce sicurezza: per filtrare il traffico tra VLAN serve
+un router (o uno switch L3) con ACL, cioè \term{inter-VLAN routing}.
+\end{attenzione}
+
+% ---------------------------------------------------------------------
+\section{Riepilogo del capitolo}
+
+\begin{itemize}
+\item CRC: poli modulo 2, rileva burst $\le r$.
+\item CSMA/CD richiede $T_{\text{frame}} \ge 2\tau$: da qui il frame minimo di 64 byte.
+\item MAC 48 bit; ARP risolve IP\arr MAC \emph{solo nella stessa LAN}; per uscire si ARP-a il
+      gateway.
+\item Frame Ethernet: 14 byte header, 46--1500 di payload, 4 di FCS; MTU 1500 \arr\ MSS 1460.
+\item Switch: impara dai sorgenti, flooda gli sconosciuti, separa i domini di collisione; la VLAN
+      separa i domini di broadcast.
+\end{itemize}
