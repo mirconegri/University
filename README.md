@@ -12,6 +12,7 @@ Built because university materials tend to accumulate across download folders, c
 
 ## Table of Contents
 
+- [Preview](#preview)
 - [Features](#features)
 - [Courses](#courses)
 - [Direct Links to Schemi](#direct-links-to-schemi)
@@ -23,6 +24,11 @@ Built because university materials tend to accumulate across download folders, c
 - [Contributing](#contributing)
 - [License](#license)
 
+## Preview
+
+![Example schemi pages, light and dark versions](images/schemi-preview.png)
+
+First page of the Calcolatori schemi, in the light and dark (`_darkV`) versions.
 ## Features
 
 - Materials organized by semester and course — consistent folder structure across all subjects
@@ -134,6 +140,7 @@ Jump straight to the LaTeX cheat sheets and compiled PDFs for each course. 14 of
   └── reti_logiche/
 5th_semester/
   └── elab_segnali/
+images/                 # README preview image
 LICENSE
 README.md
 CONTRIBUTING.md
