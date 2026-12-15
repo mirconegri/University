@@ -1,0 +1,977 @@
+\documentclass[12pt, a4paper]{article}
+\newcounter{esercizio}[section]
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su GitHub.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/blob/main/3rd_semester/basi_di_dati/schemi/cheat_sheet_bdd_1_parziale_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Basi di dati -- Primo parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\tikzset{every path/.append style={draw=\fgcolor}, every node/.append style={text=\fgcolor}}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+\newcommand{\fd}[2]{#1 \rightarrow #2}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Basi di dati} \\ [0.5cm]
+            {\Large\itshape Guida al primo parziale}\\[0.15cm]
+            {\large\itshape Modello relazionale, algebra relazionale e SQL}\\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+\section*{Presentazione}
+Questa guida raccoglie in forma operativa il programma della prima verifica intermedia del corso di Basi di dati (DISI, Università di Trento): modello relazionale e vincoli di integrità, algebra relazionale, SQL. La trattazione segue l'impostazione degli appelli recenti: teoria essenziale, pattern ricorrenti, esercizi svolti passo passo, regole rapide di ripasso e una simulazione finale con soluzioni.
+
+\section{Modello Relazionale -- Sintesi}
+
+\subsection{Concetti chiave}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Termine} & \textbf{Definizione} \\
+\midrule
+\textbf{Relazione} & Tabella con righe (tuple) e colonne (attributi) \\
+\textbf{Schema} & Nome relazione + attributi + domini (livello intensionale) \\
+\textbf{Istanza} & Insieme di tuple in un dato momento (livello estensionale) \\
+\textbf{Grado (arietà)} & Numero di attributi \\
+\textbf{Cardinalità} & Numero di tuple \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Vincoli di integrità}
+
+\begin{enumerate}
+\item \textbf{Dominio}: i valori di un attributo appartengono al dominio specificato.
+\item \textbf{Chiave}: insieme minimale di attributi che identifica univocamente una tupla (chiave candidata). Una viene scelta come \textbf{chiave primaria}.
+\begin{itemize}
+\item \textbf{Superchiave}: insieme che contiene una chiave (può avere attributi in più).
+\item \textbf{Integrità entità}: nessun attributo della chiave primaria può essere \texttt{NULL}.
+\end{itemize}
+\item \textbf{Integrità referenziale}: una chiave esterna (FK) in $R_1$ deve corrispondere a una chiave primaria in $R_2$, oppure essere \texttt{NULL} (se non fa parte della PK).
+\end{enumerate}
+
+\subsection{Azioni su violazione di vincoli}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Azione} & \textbf{Comportamento} \\
+\midrule
+\texttt{RESTRICT} / \texttt{NO ACTION} & Rifiuta l'operazione \\
+\texttt{CASCADE} & Propaga l'operazione (es. cancella tuple che referenziano) \\
+\texttt{SET NULL} & Imposta la FK a \texttt{NULL} (solo se non fa parte della PK) \\
+\texttt{SET DEFAULT} & Imposta la FK a un valore di default \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Esempio rapido}
+
+{\footnotesize\begin{verbatim}
+CREATE TABLE Students (
+  sid CHAR(20) PRIMARY KEY,
+  name CHAR(30),
+  age INTEGER CHECK (age >= 16)
+);
+
+CREATE TABLE Enrolled (
+  studid CHAR(20),
+  cid CHAR(20),
+  grade CHAR(10),
+  PRIMARY KEY (studid, cid),
+  FOREIGN KEY (studid) REFERENCES Students(sid)
+    ON DELETE CASCADE
+    ON UPDATE NO ACTION
+);
+\end{verbatim}
+}
+
+\section{Algebra Relazionale -- Operatori e Pattern}
+
+\subsection{Operatori fondamentali}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lc p{3.6cm} p{5.4cm}@{}}
+\toprule
+\textbf{Operatore} & \textbf{Simbolo} & \textbf{Descrizione} & \textbf{Esempio} \\
+\midrule
+\textbf{Selezione} & $\sigma$ & Filtra tuple che soddisfano una condizione & $\sigma_{rating>8}(Sailors)$ \\
+\textbf{Proiezione} & $\pi$ & Seleziona attributi (elimina duplicati) & $\pi_{sname,\,rating}(Sailors)$ \\
+\textbf{Ridenominazione} & $\rho$ & Rinomina attributi o relazioni & $\rho_{C(1\to sid1,\,5\to sid2)}(S1 \times R1)$ \\
+\textbf{Unione} & $\cup$ & Tuple in $R$ o $S$ (schemi compatibili) & $R \cup S$ \\
+\textbf{Differenza} & $-$ & Tuple in $R$ ma non in $S$ & $R - S$ \\
+\textbf{Prodotto cartesiano} & $\times$ & Tutte le combinazioni di tuple & $R \times S$ \\
+\textbf{Join} & $\bowtie$ & Combinazione con condizione & $R \bowtie_{R.a=S.b} S$ \\
+\textbf{Divisione} & $/$ & Tuple di $R$ che si combinano con tutte le tuple di $S$ & $A/B$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Proprietà importanti}
+
+\begin{itemize}
+\item \textbf{SELECT} è commutativo: $\sigma_{c_1}(\sigma_{c_2}(R)) = \sigma_{c_2}(\sigma_{c_1}(R))$
+\item \textbf{PROJECT} non è commutativo: $\pi_Y(\pi_X(R)) = \pi_Y(R)$ solo se $Y \subseteq X$
+\item \textbf{JOIN} è commutativo e associativo
+\item \textbf{UNIONE} e \textbf{INTERSEZIONE} sono commutative e associative
+\item \textbf{DIFFERENZA} non è commutativa: $R - S \neq S - R$
+\end{itemize}
+
+\subsection{Pattern comuni}
+
+\subsubsection{Tutti i marinai che hanno prenotato tutte le barche}
+\[
+\pi_{sid}(Reserves)/\pi_{bid}(Boats)
+\]
+
+\subsubsection{Marinai che hanno prenotato almeno una barca rossa}
+\[
+\pi_{sname}\big((\sigma_{color=\text{'red'}}Boats) \bowtie Reserves \bowtie Sailors\big)
+\]
+
+\subsubsection{Marinai che hanno prenotato sia rosso che verde}
+\[
+\pi_{sid}\big((\sigma_{color=\text{'red'}}Boats) \bowtie Reserves\big)
+\cap \pi_{sid}\big((\sigma_{color=\text{'green'}}Boats) \bowtie Reserves\big)
+\]
+
+\subsubsection{Marinai che hanno prenotato rosso ma non verde}
+\[
+\pi_{sid}\big((\sigma_{color=\text{'red'}}Boats) \bowtie Reserves\big)
+- \pi_{sid}\big((\sigma_{color=\text{'green'}}Boats) \bowtie Reserves\big)
+\]
+
+\subsubsection{Marinai con rating massimo}
+\[
+\pi_{sname}(Sailors) - \pi_{sname}\big(Sailors \bowtie_{rating<rating2} \rho_{S2}(Sailors)\big)
+\]
+
+\section{SQL -- Sintassi e Pattern}
+
+\subsection{Struttura base}
+
+{\footnotesize\begin{verbatim}
+SELECT [DISTINCT] target-list
+FROM relation-list
+WHERE qualification
+GROUP BY grouping-list
+HAVING group-qualification
+ORDER BY ...;
+\end{verbatim}
+}
+
+\subsection{Operatori di confronto}
+
+\begin{itemize}
+\item $=$, $<$, $>$, $<=$, $>=$, $<>$
+\item \texttt{BETWEEN ... AND ...}
+\item \texttt{IN (lista)}
+\item \texttt{LIKE 'pattern'} (\% = zero o più caratteri, \_ = un carattere)
+\item \texttt{IS NULL} / \texttt{IS NOT NULL} (mai \texttt{= NULL})
+\end{itemize}
+
+\subsection{JOIN}
+
+\begin{center}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tipo} & \textbf{Sintassi} & \textbf{Comportamento} \\
+\midrule
+\texttt{INNER JOIN} & \texttt{A JOIN B ON cond} & Solo tuple con match \\
+\texttt{LEFT JOIN} & \texttt{A LEFT JOIN B ON cond} & Tutte le tuple di A, con NULL se non c'è match \\
+\texttt{RIGHT JOIN} & \texttt{A RIGHT JOIN B ON cond} & Tutte le tuple di B \\
+\texttt{FULL JOIN} & \texttt{A FULL JOIN B ON cond} & Tutte le tuple di entrambe (non supportato da MySQL/MariaDB) \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\subsection{Aggregazioni}
+
+{\footnotesize\begin{verbatim}
+SELECT rating, AVG(age) AS avg_age, COUNT(*) AS num
+FROM Sailors
+WHERE rating > 5
+GROUP BY rating
+HAVING COUNT(*) >= 2;
+\end{verbatim}
+}
+
+\begin{regola}
+Ogni colonna nel \texttt{SELECT} che non è aggregata deve apparire in \texttt{GROUP BY}.
+\end{regola}
+
+\subsection{Subquery}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Operatore} & \textbf{Uso} \\
+\midrule
+\texttt{IN} & Valore appartiene a un insieme \\
+\texttt{EXISTS} & La subquery restituisce almeno una tupla \\
+\texttt{ANY} / \texttt{SOME} & Confronto con almeno un valore \\
+\texttt{ALL} & Confronto con tutti i valori \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Subquery correlata}: fa riferimento a colonne della query esterna (rieseguita per ogni riga).
+
+\subsection{Operatori insiemistici}
+
+\begin{itemize}
+\item \texttt{UNION} (elimina duplicati) / \texttt{UNION ALL} (mantiene duplicati)
+\item \texttt{INTERSECT}
+\item \texttt{EXCEPT} (o \texttt{MINUS})
+\end{itemize}
+
+\subsection{Pattern comuni in SQL}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Richiesta} & \textbf{Query} \\
+\midrule
+``Tutti'' & \texttt{NOT EXISTS ( ... EXCEPT ... )} o doppio \texttt{NOT EXISTS} \\
+``Almeno uno'' & \texttt{EXISTS} o \texttt{IN} \\
+``Nessuno'' & \texttt{NOT EXISTS} \\
+``Massimo'' & \texttt{= (SELECT MAX(...))} \\
+``Almeno due'' & self-join con \texttt{<>} e \texttt{COUNT} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Esercizi Svolti -- Algebra Relazionale}
+
+\textbf{Schema esercitazione\_AR.pdf}
+
+{\footnotesize\begin{verbatim}
+IMPIEGATO(Matricola, Cognome, Stipendio, Dipartimento)
+DIPARTIMENTO(Codice, Nome, Sede, Direttore)
+PROGETTO(Sigla, Nome, Bilancio, Responsabile)
+PARTECIPAZIONE(Impiegato, Progetto)
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 1}
+Matricola e cognome degli impiegati con stipendio $> 50$M
+\end{esercizio}
+\sol
+\[
+\pi_{Matricola,\,Cognome}\big(\sigma_{Stipendio>50}(IMPIEGATO)\big)
+\]
+
+\begin{esercizio}{Esercizio 2}
+Cognome e stipendio degli impiegati che lavorano a Roma
+\end{esercizio}
+\sol
+\[
+\pi_{Cognome,\,Stipendio}\big(IMPIEGATO \bowtie_{Dipartimento=Codice}
+\sigma_{Sede=\text{'Roma'}}(DIPARTIMENTO)\big)
+\]
+
+\begin{esercizio}{Esercizio 3}
+Cognome degli impiegati e nome del dipartimento
+\end{esercizio}
+\sol
+\[
+\pi_{Cognome,\,Nome}\big(IMPIEGATO \bowtie_{Dipartimento=Codice} DIPARTIMENTO\big)
+\]
+
+\begin{esercizio}{Esercizio 4}
+Cognome degli impiegati che sono direttori
+\end{esercizio}
+\sol
+\[
+\pi_{Cognome}\big(IMPIEGATO \bowtie_{Matricola=Direttore} DIPARTIMENTO\big)
+\]
+
+\begin{esercizio}{Esercizio 5}
+Nomi dei progetti e cognomi dei responsabili
+\end{esercizio}
+\sol
+\[
+\pi_{Nome,\,Cognome}\big(PROGETTO \bowtie_{Responsabile=Matricola} IMPIEGATO\big)
+\]
+
+\begin{esercizio}{Esercizio 6}
+Nomi progetti con bilancio $> 100$K e cognomi impiegati che vi lavorano
+\end{esercizio}
+\sol
+{\footnotesize\[
+\begin{aligned}
+\pi_{Nome,\,Cognome}\Big(&\sigma_{Bilancio>100}(PROGETTO)
+\bowtie_{Sigla=Progetto} PARTECIPAZIONE \\
+&\bowtie_{Impiegato=Matricola} IMPIEGATO\Big)
+\end{aligned}\]
+}
+
+\begin{esercizio}{Esercizio 7}
+Cognome degli impiegati che guadagnano più del loro direttore
+\end{esercizio}
+\sol
+{\footnotesize\[
+\begin{aligned}
+\pi_{Cognome}\Big(\sigma_{I.Stipendio>Dir.Stipendio}\big(
+&\rho_I(IMPIEGATO) \bowtie_{I.Dipartimento=D.Codice} \rho_D(DIPARTIMENTO) \\
+&\bowtie_{D.Direttore=Dir.Matricola} \rho_{Dir}(IMPIEGATO)\big)\Big)
+\end{aligned}\]
+}
+
+\begin{esercizio}{Esercizio 8}
+Cognomi dei direttori e dei responsabili di progetto
+\end{esercizio}
+\sol
+{\footnotesize\[
+\begin{aligned}
+&\pi_{Cognome}\big(IMPIEGATO \bowtie_{Matricola=Direttore} DIPARTIMENTO\big) \\
+&\cup \pi_{Cognome}\big(IMPIEGATO \bowtie_{Matricola=Responsabile} PROGETTO\big)
+\end{aligned}\]
+}
+
+\begin{esercizio}{Esercizio 9}
+Nomi dei dipartimenti con impiegati che guadagnano $> 60$K
+\end{esercizio}
+\sol
+\[
+\pi_{Nome}\big(DIPARTIMENTO \bowtie_{Codice=Dipartimento} \sigma_{Stipendio>60}(IMPIEGATO)\big)
+\]
+
+\begin{esercizio}{Esercizio 10}
+Nomi dei dipartimenti in cui tutti gli impiegati guadagnano $> 60$K
+\end{esercizio}
+\sol
+{\footnotesize\[
+\begin{aligned}
+\pi_{Nome}(DIPARTIMENTO) - \pi_{Nome}\big(&DIPARTIMENTO \bowtie_{Codice=Dipartimento} \\
+&\sigma_{Stipendio\leq 60}(IMPIEGATO)\big)
+\end{aligned}\]
+}
+
+\begin{esercizio}{Esercizio 11}
+Cognome degli impiegati di stipendio massimo
+\end{esercizio}
+\sol
+\[
+\pi_{Cognome}(IMPIEGATO) - \pi_{Cognome}\big(IMPIEGATO \bowtie_{Stipendio<Stipendio2} \rho_{I2}(IMPIEGATO)\big)
+\]
+
+\begin{esercizio}{Esercizio 12}
+Matricola e cognome degli impiegati che non lavorano a nessun progetto
+\end{esercizio}
+\sol
+{\footnotesize\[
+\begin{aligned}
+\pi_{Matricola,\,Cognome}(IMPIEGATO) - \pi_{Matricola,\,Cognome}\big(&IMPIEGATO \\
+&\bowtie_{Matricola=Impiegato} PARTECIPAZIONE\big)
+\end{aligned}\]
+}
+
+\begin{esercizio}{Esercizio 13}
+Matricola e cognome degli impiegati che lavorano a più di un progetto
+\end{esercizio}
+\sol
+{\footnotesize\[
+\begin{aligned}
+\pi_{Matricola,\,Cognome}\Big(&IMPIEGATO
+\bowtie_{Matricola=P1.Impiegato} \rho_{P1}(PARTECIPAZIONE) \\
+&\bowtie_{P1.Impiegato=P2.Impiegato \wedge P1.Progetto\neq P2.Progetto} \rho_{P2}(PARTECIPAZIONE)\Big)
+\end{aligned}\]
+}
+
+\begin{esercizio}{Esercizio 14}
+Matricola e cognome degli impiegati che lavorano a un solo progetto
+\end{esercizio}
+\sol
+{\footnotesize\[
+\begin{aligned}
+&\pi_{Matricola,\,Cognome}\big(IMPIEGATO \bowtie_{Matricola=Impiegato} PARTECIPAZIONE\big) \\
+&- \pi_{Matricola,\,Cognome}\Big(IMPIEGATO
+\bowtie_{Matricola=P1.Impiegato} \rho_{P1}(PARTECIPAZIONE) \\
+&\qquad\bowtie_{P1.Impiegato=P2.Impiegato \wedge P1.Progetto\neq P2.Progetto} \rho_{P2}(PARTECIPAZIONE)\Big)
+\end{aligned}\]
+}
+
+\subsection{Interpretazione query (Esercizio 2)}
+
+\begin{enumerate}
+\item
+\[
+\pi_{Cognome}\big(\rho_{Matricola\leftarrow Responsabile}(PROGETTO) \bowtie IMPIEGATO\big)
+\]
+$\rightarrow$ \textbf{Cognomi dei responsabili di progetto} (impiegati che sono responsabili di almeno un progetto).
+
+\item
+{\footnotesize\[
+\begin{aligned}
+\pi_{Cognome}\big(&\rho_{Matricola\leftarrow Direttore}(DIPARTIMENTO) \bowtie {} \\
+&(IMPIEGATO \bowtie \rho_{Dipartimento\leftarrow Codice}(DIPARTIMENTO))\big)
+\end{aligned}\]
+}
+$\rightarrow$ \textbf{Cognomi degli impiegati che sono direttori di dipartimento} (la query è ridondante ma restituisce i direttori).
+\end{enumerate}
+
+\section{Esercizi Svolti -- SQL}
+
+\subsection{Da sailors\_esercizi\_1\_senza\_soluzioni.txt}
+
+\begin{esercizio}{Esercizio 1}
+Per ogni colore di barca, somma dei rating dei marinai che l'hanno prenotata, solo colori con rating medio $> 7$
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT B.color, SUM(S.rating) AS somma_rating
+FROM Sailors S, Reserves R, Boats B
+WHERE S.sid = R.sid AND R.bid = B.bid
+GROUP BY B.color
+HAVING AVG(S.rating) > 7;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 2}
+Giorni con almeno 2 prenotazioni, solo marinai con età $\geq 18$
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT R.day
+FROM Reserves R, Sailors S
+WHERE R.sid = S.sid AND S.age >= 18
+GROUP BY R.day
+HAVING COUNT(*) >= 2;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 3}
+Nomi di marinai omonimi con divario età $< 10$ anni
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT S.sname
+FROM Sailors S
+GROUP BY S.sname
+HAVING COUNT(*) > 1 AND MAX(S.age) - MIN(S.age) < 10;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 4}
+Età media e numero marinai per rating $> 5$, solo gruppi con $\geq 2$ marinai
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT S.rating, AVG(S.age) AS eta_media, COUNT(*) AS num_marinai
+FROM Sailors S
+WHERE S.rating > 5
+GROUP BY S.rating
+HAVING COUNT(*) >= 2;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 5}
+Barche (bid, bname) prenotate da marinai con età media $> 40$, solo barche prenotate $\geq 2$ volte
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT B.bid, B.bname
+FROM Boats B, Reserves R, Sailors S
+WHERE B.bid = R.bid AND R.sid = S.sid
+GROUP BY B.bid, B.bname
+HAVING COUNT(*) >= 2 AND AVG(S.age) > 40;
+\end{verbatim}
+}
+
+\subsection{Da Argomento04.1 SQL - Autoverifica.ppt (NorthWind)}
+
+\begin{esercizio}{Esercizio 1}
+Clienti francesi
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT * FROM Customers WHERE Country = 'France';
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 2}
+Numero di prodotti per fornitore
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT SupplierID, COUNT(*) AS num_prodotti
+FROM Products
+GROUP BY SupplierID;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 3}
+Valore totale delle categorie di prodotti in magazzino
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT c.CategoryName, SUM(p.UnitPrice * p.UnitsInStock) AS valore_totale
+FROM Products p
+JOIN Categories c ON p.CategoryID = c.CategoryID
+GROUP BY c.CategoryName;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 4}
+Numero di ordini per cliente
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT CustomerID, COUNT(*) AS num_ordini
+FROM Orders
+GROUP BY CustomerID;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 5}
+Valore totale degli ordini per cliente
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT o.CustomerID,
+       SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS valore_totale
+FROM Orders o
+JOIN Order_Details od ON o.OrderID = od.OrderID
+GROUP BY o.CustomerID;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 6}
+Numero di ordini gestiti per impiegato
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT EmployeeID, COUNT(*) AS num_ordini
+FROM Orders
+GROUP BY EmployeeID;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 7}
+Prodotti italiani
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT p.*
+FROM Products p
+JOIN Suppliers s ON p.SupplierID = s.SupplierID
+WHERE s.Country = 'Italy';
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 8}
+Incasso totale da ordini francesi
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS incasso_totale
+FROM Orders o
+JOIN Order_Details od ON o.OrderID = od.OrderID
+JOIN Customers c ON o.CustomerID = c.CustomerID
+WHERE c.Country = 'France';
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 9}
+Impiegati con più di 50 ordini gestiti
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT EmployeeID
+FROM Orders
+GROUP BY EmployeeID
+HAVING COUNT(*) > 50;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 10}
+Ordine/i con valore massimo
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT OrderID
+FROM (
+  SELECT OrderID, SUM(UnitPrice * Quantity * (1 - Discount)) AS totale
+  FROM Order_Details
+  GROUP BY OrderID
+) AS T
+WHERE totale = (
+  SELECT MAX(totale)
+  FROM (
+    SELECT SUM(UnitPrice * Quantity * (1 - Discount)) AS totale
+    FROM Order_Details
+    GROUP BY OrderID
+  ) AS T2
+);
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 11}
+Prodotti con più di 20 unità in magazzino
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT * FROM Products WHERE UnitsInStock > 20;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 12}
+Clienti che vivono nello stesso paese degli impiegati che hanno seguito il loro ordine
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT DISTINCT c.*
+FROM Customers c
+JOIN Orders o ON c.CustomerID = o.CustomerID
+JOIN Employees e ON o.EmployeeID = e.EmployeeID
+WHERE c.Country = e.Country;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 13}
+Bevande ordinate più di 5 volte
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT p.ProductName
+FROM Products p
+JOIN Order_Details od ON p.ProductID = od.ProductID
+JOIN Categories c ON p.CategoryID = c.CategoryID
+WHERE c.CategoryName = 'Beverages'
+GROUP BY p.ProductID, p.ProductName
+HAVING COUNT(*) > 5;
+\end{verbatim}
+}
+
+\begin{esercizio}{Esercizio 14}
+Valore degli ordini nel 3\textsuperscript{o} trimestre 1995
+\end{esercizio}
+\sol
+{\footnotesize\begin{verbatim}
+SELECT SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS valore_totale
+FROM Orders o
+JOIN Order_Details od ON o.OrderID = od.OrderID
+WHERE o.OrderDate >= '1995-07-01' AND o.OrderDate < '1995-10-01';
+\end{verbatim}
+}
+
+\section{Cheat Sheet -- Regole Rapide}
+
+\subsection{Algebra vs SQL}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Algebra Relazionale} & \textbf{SQL} \\
+\midrule
+$\sigma$ (selezione) & \texttt{WHERE} \\
+$\pi$ (proiezione) & \texttt{SELECT} \\
+$\bowtie$ (join) & \texttt{JOIN ... ON} o \texttt{WHERE ... = ...} \\
+$\cup$ & \texttt{UNION} \\
+$-$ & \texttt{EXCEPT} \\
+$\cap$ & \texttt{INTERSECT} \\
+$/$ (divisione) & \texttt{NOT EXISTS} doppio \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Errori comuni da evitare}
+
+\begin{trabocchetto}
+\begin{itemize}
+\item $\times$ \texttt{WHERE x = NULL} \quad $\checkmark$ \texttt{WHERE x IS NULL}
+\item $\times$ \texttt{SELECT rating, AVG(age) FROM Sailors} \quad $\checkmark$ \texttt{SELECT rating, AVG(age) FROM Sailors GROUP BY rating}
+\item $\times$ \texttt{COUNT(A)} include i NULL? No, li ignora. \texttt{COUNT(*)} conta tutte le righe.
+\item $\times$ \texttt{UNION} elimina i duplicati di default; per mantenerli si usa \texttt{UNION ALL}.
+\item $\times$ In algebra relazionale, la proiezione elimina i duplicati; in SQL, \texttt{SELECT} non lo fa a meno di usare \texttt{DISTINCT}.
+\end{itemize}
+\end{trabocchetto}
+
+\subsection{Traduzione richieste $\rightarrow$ query}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Richiesta} & \textbf{Strategia} \\
+\midrule
+``Tutti'' & Divisione (algebra) o doppio \texttt{NOT EXISTS} (SQL) \\
+``Almeno uno'' & \texttt{EXISTS} o \texttt{IN} \\
+``Nessuno'' & \texttt{NOT EXISTS} \\
+``Solo'' & \texttt{NOT EXISTS} con condizione negata \\
+``Massimo/minimo'' & \texttt{= (SELECT MAX(...))} \\
+``Almeno due'' & Self-join con \texttt{<>} \\
+``Contare per gruppo'' & \texttt{GROUP BY} + \texttt{COUNT(*)} \\
+``Filtrare gruppi'' & \texttt{HAVING} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Piano di Studio di 7 Giorni}
+
+\subsection{Giorno 1 -- Modello Relazionale}
+\begin{itemize}
+\item \textbf{Teoria (2h)}: sezione 1 di questa guida + slide Argomento02.
+\item \textbf{Esercizi (2h)}: Argomento02.E Modello Relazionale - Autoverifica.ppt.
+\item \textbf{Pratica (1h)}: aprire sailors.sql in DBeaver e provare a violare i vincoli.
+\end{itemize}
+
+\subsection{Giorno 2 -- Algebra Relazionale}
+\begin{itemize}
+\item \textbf{Teoria (2h)}: sezione 2 + slide Argomento03.
+\item \textbf{Esercizi (2h)}: le 14 query di esercitazione\_AR.pdf (sezione 4).
+\item \textbf{Pratica (1h)}: tradurre 5 query da algebra a SQL.
+\end{itemize}
+
+\subsection{Giorno 3 -- SQL Base e JOIN}
+\begin{itemize}
+\item \textbf{Teoria (1.5h)}: sezione 3 + slide Argomento04 (fino a JOIN).
+\item \textbf{Esercizi (2h)}: esercizi 1--8 da Argomento04.1 (NorthWind).
+\item \textbf{Pratica (1h)}: scrivere 5 query con JOIN su northwind.
+\end{itemize}
+
+\subsection{Giorno 4 -- SQL Aggregazioni e Subquery}
+\begin{itemize}
+\item \textbf{Teoria (2h)}: sezione 3 (aggregazioni, subquery, operatori insiemistici).
+\item \textbf{Esercizi (2h)}: le 5 query di sailors\_esercizi\_1\_senza\_soluzioni.txt (sezione 5).
+\item \textbf{Pratica (1h)}: esercizi 9--15 da Argomento04.1.
+\end{itemize}
+
+\subsection{Giorno 5 -- Esercizi Integrati}
+\begin{itemize}
+\item \textbf{Ripasso (1h)}: rilettura della cheat sheet.
+\item \textbf{Esercizi (3h)}: tutte le query di esercitazione\_AR.pdf e sailors\_esercizi\_1.
+\item \textbf{Autovalutazione}: segnare gli errori e rivederli.
+\end{itemize}
+
+\subsection{Giorno 6 -- Consolidamento}
+\begin{itemize}
+\item \textbf{Ripasso (2h)}: revisione degli esercizi sbagliati.
+\item \textbf{Esercizi (2h)}: inventare 5 query complesse e risolverle in algebra e SQL.
+\item \textbf{Mappa mentale (1h)}: disegnare uno schema con tutti gli operatori e le regole.
+\end{itemize}
+
+\subsection{Giorno 7 -- Simulazione Finale}
+\begin{itemize}
+\item \textbf{Simulazione (2h)}: sezione 8 senza guardare le soluzioni.
+\item \textbf{Correzione (1h)}: confronto con le soluzioni e revisione degli errori.
+\item \textbf{Ripasso leggero (1h)}: rilettura di cheat sheet e mappa mentale.
+\end{itemize}
+
+\section{Simulazione d'Esame}
+
+\subsection{Parte 1 -- Algebra Relazionale (Schema Sailors)}
+
+Risolvere le seguenti query in algebra relazionale:
+
+\begin{enumerate}
+\item Nomi dei marinai che hanno prenotato una barca blu.
+\item Nomi dei marinai che hanno prenotato tutte le barche rosse.
+\item Nomi dei marinai che hanno prenotato almeno due barche diverse.
+\item Nomi dei marinai che non hanno mai prenotato una barca verde.
+\item Per ogni età, numero di marinai con quell'età (solo età con più di 1 marinaio).
+\end{enumerate}
+
+\subsection{Parte 2 -- SQL (Schema Sailors)}
+
+Scrivere le query SQL equivalenti alle precedenti.
+
+\subsection{Soluzioni}
+
+\textbf{1.}
+
+\sol Algebra:
+\[
+\pi_{sname}\big((\sigma_{color=\text{'blue'}}Boats) \bowtie Reserves \bowtie Sailors\big)
+\]
+SQL:
+{\footnotesize\begin{verbatim}
+SELECT DISTINCT S.sname
+FROM Sailors S, Reserves R, Boats B
+WHERE S.sid = R.sid AND R.bid = B.bid AND B.color = 'blue';
+\end{verbatim}
+}
+
+\textbf{2.}
+
+\sol Algebra:
+\[
+\pi_{sname}\Big(\big(\pi_{sid,bid}(Reserves)/
+\pi_{bid}(\sigma_{color=\text{'red'}}Boats)\big) \bowtie Sailors\Big)
+\]
+SQL:
+{\footnotesize\begin{verbatim}
+SELECT S.sname
+FROM Sailors S
+WHERE NOT EXISTS (
+  SELECT B.bid FROM Boats B WHERE B.color = 'red'
+  EXCEPT
+  SELECT R.bid FROM Reserves R WHERE R.sid = S.sid
+);
+\end{verbatim}
+}
+
+\textbf{3.}
+
+\sol Algebra:
+{\footnotesize\[
+\begin{aligned}
+\pi_{sname}\Big(\big(&\pi_{sid}(Reserves) \bowtie_{sid=sid2 \wedge bid\neq bid2} \\
+&\rho_{R2}(\pi_{sid,bid}(Reserves))\big) \bowtie Sailors\Big)
+\end{aligned}\]
+}
+SQL:
+{\footnotesize\begin{verbatim}
+SELECT DISTINCT S.sname
+FROM Sailors S, Reserves R1, Reserves R2
+WHERE S.sid = R1.sid AND R1.sid = R2.sid AND R1.bid <> R2.bid;
+\end{verbatim}
+}
+
+\textbf{4.}
+
+\sol Algebra:
+\[
+\pi_{sname}(Sailors) - \pi_{sname}\big((\sigma_{color=\text{'green'}}Boats) \bowtie Reserves \bowtie Sailors\big)
+\]
+SQL:
+{\footnotesize\begin{verbatim}
+SELECT S.sname
+FROM Sailors S
+WHERE NOT EXISTS (
+  SELECT * FROM Reserves R, Boats B
+  WHERE R.sid = S.sid AND R.bid = B.bid AND B.color = 'green'
+);
+\end{verbatim}
+}
+
+\textbf{5.}
+
+\sol Algebra: $\rho_{T(age,num)}\big(\gamma_{age,\,COUNT(*)}(Sailors)\big)$ ma in algebra base si può fare con self-join e conteggio.
+
+SQL:
+{\footnotesize\begin{verbatim}
+SELECT age, COUNT(*) AS num_marinai
+FROM Sailors
+GROUP BY age
+HAVING COUNT(*) > 1;
+\end{verbatim}
+}
+
+\end{document}
