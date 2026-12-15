@@ -1,0 +1,1051 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/1st_semester/GAL/schemi/}{GitHub}.}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/1st_semester/GAL/schemi/}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Appunti di Geometria e Algebra Lineare},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://www.unitn.it/}{%
+        \begin{tabular}{@{}c@{}}
+            {\includegraphics[width=0.25\textwidth]{\myicon}} \\[1cm]
+            {\scshape\LARGE Università degli Studi di Trento} \\[0.4cm]
+            {\large Dipartimento di Ingegneria e Scienza dell'Informazione}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Appunti di Geometria} \\[0.4cm]
+            {\Huge\bfseries e Algebra Lineare} \\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+\section{Sistemi lineari e matrici}
+
+\subsection{Matrici e operazioni}
+
+Una \textbf{matrice} $A$ di ordine $m \times n$ a coefficienti reali è una tabella di $m$ righe e $n$ colonne:
+\[
+A = \begin{pmatrix}
+a_{11} & a_{12} & \cdots & a_{1n} \\
+a_{21} & a_{22} & \cdots & a_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{m1} & a_{m2} & \cdots & a_{mn}
+\end{pmatrix}, \qquad A \in M_{m,n}(\mathbb{R}).
+\]
+Le operazioni fondamentali sono le seguenti.
+\begin{itemize}
+\item \textbf{Somma:} $(A+B)_{ij} = a_{ij} + b_{ij}$, definita solo tra matrici dello stesso ordine.
+\item \textbf{Prodotto per uno scalare:} $(kA)_{ij} = k\,a_{ij}$ per $k \in \mathbb{R}$.
+\item \textbf{Prodotto righe per colonne:} se $A \in M_{m,n}(\mathbb{R})$ e $B \in M_{n,p}(\mathbb{R})$, allora $AB \in M_{m,p}(\mathbb{R})$ con
+\[
+(AB)_{ij} = \sum_{s=1}^{n} a_{is}\, b_{sj}.
+\]
+\item \textbf{Trasposta:} $(A^T)_{ij} = a_{ji}$; valgono $(A^T)^T = A$, $(A+B)^T = A^T + B^T$ e $(AB)^T = B^T A^T$.
+\end{itemize}
+Il prodotto tra matrici è associativo e distributivo rispetto alla somma, ma \textbf{non è commutativo}: in generale $AB \neq BA$. Per esempio, con
+\[
+A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \qquad
+B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix},
+\]
+si ha $AB = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$ mentre $BA = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}$.
+
+Tipi particolari di matrici quadrate ($m = n$): la \textbf{matrice identità} $I_n$ (con $1$ sulla diagonale principale e $0$ altrove), le matrici \textbf{diagonali}, \textbf{triangolari superiori} o \textbf{inferiori} (nulli gli elementi sotto o sopra la diagonale), le matrici \textbf{simmetriche} ($A^T = A$) e \textbf{antisimmetriche} ($A^T = -A$).
+
+\subsection{Sistemi lineari in forma matriciale}
+
+Un \textbf{sistema lineare} di $m$ equazioni in $n$ incognite si scrive in forma matriciale come
+\[
+Ax = b, \qquad A \in M_{m,n}(\mathbb{R}), \quad x \in \mathbb{R}^n, \quad b \in \mathbb{R}^m,
+\]
+dove $A$ è la \textbf{matrice dei coefficienti}, $x$ il vettore delle incognite e $b$ il vettore dei \textbf{termini noti}. La matrice $(A \mid b) \in M_{m,n+1}(\mathbb{R})$, ottenuta affiancando $b$ ad $A$, si chiama \textbf{matrice completa} del sistema. Se $b = 0$ il sistema si dice \textbf{omogeneo}.
+
+\subsection{Il metodo di Gauss}
+
+Le \textbf{operazioni elementari sulle righe} di una matrice sono:
+\begin{enumerate}
+\item scambiare due righe: $R_i \leftrightarrow R_j$;
+\item moltiplicare una riga per uno scalare non nullo: $R_i \to k R_i$, $k \neq 0$;
+\item sommare a una riga un multiplo di un'altra: $R_i \to R_i + k R_j$.
+\end{enumerate}
+Queste operazioni non cambiano l'insieme delle soluzioni del sistema. Applicandole alla matrice completa si ottiene una \textbf{forma a scalini}: in ogni riga non nulla il primo elemento non nullo, detto \textbf{pivot}, si trova strettamente più a destra del pivot della riga precedente, e le righe nulle stanno in fondo. Una volta ridotto il sistema, le soluzioni si ricavano per \textbf{sostituzione all'indietro}, dall'ultima equazione alla prima.
+
+\textbf{Esempio.} Risolviamo il sistema
+\[
+\begin{cases}
+x + 2y - z = 1 \\
+2x - y + z = 3 \\
+3x + y + 2z = 8
+\end{cases}
+\qquad\Longleftrightarrow\qquad
+\left(\begin{array}{ccc|c}
+1 & 2 & -1 & 1 \\
+2 & -1 & 1 & 3 \\
+3 & 1 & 2 & 8
+\end{array}\right).
+\]
+Con $R_2 \to R_2 - 2R_1$ e $R_3 \to R_3 - 3R_1$ la seconda e la terza riga diventano $(0, -5, 3 \mid 1)$ e $(0, -5, 5 \mid 5)$; con $R_3 \to R_3 - R_2$ si ottiene
+\[
+\left(\begin{array}{ccc|c}
+1 & 2 & -1 & 1 \\
+0 & -5 & 3 & 1 \\
+0 & 0 & 2 & 4
+\end{array}\right).
+\]
+Dall'ultima riga $2z = 4$, cioè $z = 2$; dalla seconda $-5y + 3z = 1$, cioè $-5y = 1 - 6 = -5$ e $y = 1$; dalla prima $x = 1 - 2y + z = 1 - 2 + 2 = 1$. La soluzione è $(x, y, z) = (1, 1, 2)$.
+
+\subsection{Il rango}
+
+\textbf{Definizione.} Il \textbf{rango} di una matrice $A$, indicato con $\operatorname{rg}(A)$, è il numero di pivot di una sua forma a scalini, cioè il numero di righe non nulle dopo la riduzione di Gauss. Equivalentemente, è l'ordine massimo di un \textbf{minore} non nullo di $A$, dove un minore di ordine $r$ è il determinante di una sottomatrice quadrata $r \times r$ estratta da $A$ (il determinante è introdotto nella Sezione 4).
+
+Proprietà immediate: $0 \le \operatorname{rg}(A) \le \min(m, n)$; $\operatorname{rg}(A) = 0$ se e solo se $A = 0$; le operazioni elementari non cambiano il rango; $\operatorname{rg}(A^T) = \operatorname{rg}(A)$.
+
+\textbf{Esempio.} Per
+\[
+A = \begin{pmatrix} 1 & 2 & 3 \\ 2 & 4 & 7 \\ 3 & 6 & 10 \end{pmatrix}
+\]
+con $R_2 \to R_2 - 2R_1$ e $R_3 \to R_3 - 3R_1$ si ottengono le righe $(0, 0, 1)$ e $(0, 0, 1)$; con $R_3 \to R_3 - R_2$ la terza riga si annulla. La forma a scalini ha $2$ righe non nulle, quindi $\operatorname{rg}(A) = 2$. Coerentemente, il minore $\det \begin{pmatrix} 1 & 3 \\ 2 & 7 \end{pmatrix} = 7 - 6 = 1 \neq 0$ è di ordine $2$, mentre $\det A = 0$.
+
+\subsection{Il teorema di Rouché-Capelli}
+
+\textbf{Teorema (Rouché-Capelli).} Il sistema $Ax = b$ ammette soluzioni se e solo se
+\[
+\operatorname{rg}(A) = \operatorname{rg}(A \mid b).
+\]
+In tal caso, posto $r = \operatorname{rg}(A)$, le soluzioni dipendono da $n - r$ parametri liberi: se $r = n$ la soluzione è unica, se $r < n$ vi sono infinite soluzioni ($\infty^{\,n-r}$).
+
+La lettura pratica è la seguente: si riduce la matrice completa a scalini; se compare una riga del tipo $(0, \dots, 0 \mid c)$ con $c \neq 0$, il sistema è \textbf{impossibile}; altrimenti le variabili corrispondenti ai pivot si esprimono in funzione delle \textbf{variabili libere} (quelle senza pivot).
+
+\textbf{Struttura delle soluzioni.} Per un sistema omogeneo $Ax = 0$ l'insieme delle soluzioni è un sottospazio vettoriale di $\mathbb{R}^n$ (il nucleo della matrice, Sezione 5) di dimensione $n - \operatorname{rg}(A)$. Per un sistema non omogeneo compatibile, ogni soluzione si scrive come
+\[
+x = x_p + x_o,
+\]
+dove $x_p$ è una soluzione particolare e $x_o$ è una soluzione generale del sistema omogeneo associato: l'insieme delle soluzioni è un \textbf{sottospazio affine}, traslato del nucleo.
+
+\subsection{Sistemi parametrici}
+
+Quando il sistema dipende da un parametro $k \in \mathbb{R}$ occorre discutere il rango al variare di $k$. La strategia standard è:
+\begin{enumerate}
+\item se $A$ è quadrata, calcolare $\det A$ in funzione di $k$ e trovare i valori critici $k_i$ per cui $\det A = 0$;
+\item per $k \neq k_i$ il rango è massimo e il sistema è determinato;
+\item per ciascun $k = k_i$ sostituire il valore e ricalcolare $\operatorname{rg}(A)$ e $\operatorname{rg}(A \mid b)$ con Gauss per decidere tra impossibile e indeterminato;
+\item se $A$ non è quadrata, ridurre a scalini tenendo il parametro e discutere per quali $k$ i pivot si annullano.
+\end{enumerate}
+
+\textbf{Esempio.} Sia
+\[
+\begin{cases}
+kx + y = 1 \\
+x + ky = 1
+\end{cases}
+\qquad A = \begin{pmatrix} k & 1 \\ 1 & k \end{pmatrix}, \quad \det A = k^2 - 1 = (k-1)(k+1).
+\]
+Se $k \neq \pm 1$ il sistema è determinato; per simmetria $x = y$ e da $(k+1)x = 1$ si ricava $x = y = \frac{1}{k+1}$. Se $k = 1$ le due equazioni coincidono ($x + y = 1$): $\operatorname{rg}(A) = \operatorname{rg}(A \mid b) = 1 < 2$, infinite soluzioni. Se $k = -1$ il sistema diventa $x - y = 1$, $-x + y = 1$, cioè $x - y = 1$ e $x - y = -1$: $\operatorname{rg}(A) = 1 < \operatorname{rg}(A \mid b) = 2$, sistema impossibile.
+
+\subsection{Matrice inversa}
+
+Una matrice quadrata $A \in M_{n,n}(\mathbb{R})$ si dice \textbf{invertibile} se esiste $A^{-1}$ tale che $AA^{-1} = A^{-1}A = I_n$. Ciò accade se e solo se $\operatorname{rg}(A) = n$ (equivalentemente $\det A \neq 0$, Sezione 4). In tal caso il sistema $Ax = b$ ha l'unica soluzione $x = A^{-1}b$.
+
+L'inversa si calcola con il metodo di \textbf{Gauss-Jordan}: si riduce la matrice $(A \mid I_n)$ a $(I_n \mid A^{-1})$ con operazioni elementari sulle righe.
+
+\textbf{Esempio.} Per $A = \begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix}$:
+\[
+\left(\begin{array}{cc|cc} 2 & 1 & 1 & 0 \\ 1 & 3 & 0 & 1 \end{array}\right)
+\xrightarrow{R_1 \leftrightarrow R_2}
+\left(\begin{array}{cc|cc} 1 & 3 & 0 & 1 \\ 2 & 1 & 1 & 0 \end{array}\right)
+\xrightarrow{R_2 \to R_2 - 2R_1}
+\left(\begin{array}{cc|cc} 1 & 3 & 0 & 1 \\ 0 & -5 & 1 & -2 \end{array}\right).
+\]
+Con $R_2 \to -\frac{1}{5} R_2$ e $R_1 \to R_1 - 3R_2$ si ottiene
+\[
+\left(\begin{array}{cc|cc} 1 & 0 & \frac{3}{5} & -\frac{1}{5} \\ 0 & 1 & -\frac{1}{5} & \frac{2}{5} \end{array}\right),
+\qquad\text{cioè}\qquad
+A^{-1} = \frac{1}{5} \begin{pmatrix} 3 & -1 \\ -1 & 2 \end{pmatrix}.
+\]
+
+\textbf{Nota per l'esame:} nei sistemi parametrici non dividere mai per un'espressione contenente il parametro senza aver discusso il caso in cui si annulla: è l'errore più frequente e fa perdere interi casi della discussione.
+
+\section{Spazi vettoriali e sottospazi}
+
+\subsection{Spazi vettoriali}
+
+\textbf{Definizione.} Uno \textbf{spazio vettoriale} reale è un insieme $V$ dotato di un'operazione di somma e di un prodotto per scalari reali, tali che per tutti $u, v, w \in V$ e $\alpha, \beta \in \mathbb{R}$ valgono: commutatività e associatività della somma; esistenza dell'elemento neutro $0$ e dell'opposto $-v$; $1v = v$; $\alpha(\beta v) = (\alpha\beta) v$; distributività $\alpha(u+v) = \alpha u + \alpha v$ e $(\alpha + \beta) v = \alpha v + \beta v$.
+
+Esempi fondamentali:
+\begin{itemize}
+\item $\mathbb{R}^n$, con somma e prodotto per scalare componente per componente;
+\item $M_{m,n}(\mathbb{R})$, lo spazio delle matrici $m \times n$;
+\item $\mathbb{R}_n[x]$, i polinomi a coefficienti reali di grado al più $n$;
+\item lo spazio delle funzioni da un insieme $X$ in $\mathbb{R}$, con operazioni puntuali.
+\end{itemize}
+
+Una \textbf{combinazione lineare} dei vettori $v_1, \dots, v_k \in V$ è un vettore della forma $c_1 v_1 + \cdots + c_k v_k$ con $c_i \in \mathbb{R}$. L'insieme di tutte le combinazioni lineari si chiama \textbf{sottospazio generato} (o \textbf{span}) e si indica con $\operatorname{Span}(v_1, \dots, v_k)$.
+
+\textbf{Esempio.} In $\mathbb{R}^2$, $\operatorname{Span}((1,1), (1,-1)) = \mathbb{R}^2$: infatti $(2,3) = \frac{5}{2}(1,1) - \frac{1}{2}(1,-1)$, e analogamente ogni vettore si ottiene risolvendo il sistema $a + b = x$, $a - b = y$.
+
+\subsection{Sottospazi vettoriali}
+
+\textbf{Definizione.} Un sottoinsieme $W \subseteq V$ è un \textbf{sottospazio vettoriale} se:
+\begin{enumerate}
+\item $0 \in W$;
+\item per ogni $u, v \in W$ si ha $u + v \in W$ (chiusura rispetto alla somma);
+\item per ogni $\lambda \in \mathbb{R}$ e $u \in W$ si ha $\lambda u \in W$ (chiusura rispetto al prodotto per scalare).
+\end{enumerate}
+Le tre condizioni equivalgono alla condizione compatta: per ogni $\alpha, \beta \in \mathbb{R}$ e $u, v \in W$, $\alpha u + \beta v \in W$. Lo span di qualsiasi insieme di vettori è un sottospazio; anche $\{0\}$ e $V$ stesso sono sottospazi (detti \textbf{banali}).
+
+\textbf{Esempi e controesempi.}
+\begin{itemize}
+\item $W = \{(x, y, z) \in \mathbb{R}^3 : x - 2y + z = 0\}$ è un sottospazio: è l'insieme delle soluzioni di un sistema omogeneo. Scrivendo $x = 2y - z$ la soluzione generale è $(2y - z, y, z) = y(2,1,0) + z(-1,0,1)$, quindi $W = \operatorname{Span}((2,1,0), (-1,0,1))$.
+\item $W = \{(x, y, z) \in \mathbb{R}^3 : x + y + z = 1\}$ non è un sottospazio: $0 \notin W$. È un piano affine, traslato del sottospazio $x + y + z = 0$.
+\item In $M_{n,n}(\mathbb{R})$ sono sottospazi: le matrici simmetriche $\{A : A = A^T\}$, le antisimmetriche $\{A : A = -A^T\}$, le matrici a traccia nulla $\{A : \operatorname{tr} A = 0\}$ (la \textbf{traccia} è la somma degli elementi diagonali).
+\item $W = \{A \in M_{n,n}(\mathbb{R}) : \det A = 1\}$ non è un sottospazio: la matrice nulla non vi appartiene, poiché $\det 0 = 0 \neq 1$.
+\end{itemize}
+
+\subsection{Esempio svolto: matrici che commutano}
+
+Data $A = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}$, determiniamo $S = \{X \in M_{2,2}(\mathbb{R}) : AX = XA\}$. Posto $X = \begin{pmatrix} x & y \\ z & w \end{pmatrix}$,
+\[
+AX = \begin{pmatrix} x + 2z & y + 2w \\ z & w \end{pmatrix}, \qquad
+XA = \begin{pmatrix} x & 2x + y \\ z & 2z + w \end{pmatrix}.
+\]
+Uguagliando gli elementi si ottiene il sistema omogeneo $2z = 0$, $2w = 2x$, cioè $z = 0$ e $w = x$, con $x$ e $y$ libere. Dunque
+\[
+S = \left\{ \begin{pmatrix} x & y \\ 0 & x \end{pmatrix} : x, y \in \mathbb{R} \right\}
+= \operatorname{Span}\left( \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} \right),
+\]
+un sottospazio di $M_{2,2}(\mathbb{R})$ di dimensione $2$. Il procedimento è generale: una condizione lineare sulle entrate di $X$ produce un sistema omogeneo, le cui soluzioni parametrizzano il sottospazio.
+
+\subsection{Equazioni cartesiane e parametriche}
+
+Un sottospazio $W \subseteq \mathbb{R}^n$ può essere descritto in due modi:
+\begin{itemize}
+\item tramite \textbf{equazioni cartesiane}: $W = \{x \in \mathbb{R}^n : Ax = 0\}$ per una matrice $A$;
+\item tramite \textbf{equazioni parametriche}: $W = \operatorname{Span}(v_1, \dots, v_k)$.
+\end{itemize}
+Per passare dalle cartesiane alle parametriche si risolve il sistema $Ax = 0$: esprimendo le variabili pivot in funzione delle variabili libere, la soluzione generale $x = t_1 v_1 + \cdots + t_k v_k$ fornisce i generatori $v_1, \dots, v_k$. Per il passaggio inverso si impongono le condizioni che un vettore generico deve soddisfare per stare in $W$: se $W = \operatorname{Span}(v_1, \dots, v_k)$, allora $x \in W$ se e solo se $\operatorname{rg}(v_1 | \cdots | v_k | x) = \operatorname{rg}(v_1 | \cdots | v_k)$, e le condizioni sui minori forniscono le equazioni cartesiane.
+
+\subsection{Somma e intersezione di sottospazi}
+
+Dati due sottospazi $U, W \subseteq V$, la \textbf{somma} è $U + W = \{u + w : u \in U, w \in W\}$ e l'\textbf{intersezione} è $U \cap W$. Entrambi sono sottospazi. Se $U \cap W = \{0\}$ la somma si dice \textbf{diretta} e si scrive $U \oplus W$: in tal caso ogni vettore di $U \oplus W$ si decompone in modo unico come $u + w$.
+
+\textbf{Teorema (formula di Grassmann).} Per sottospazi $U, W$ di dimensione finita,
+\[
+\dim(U + W) = \dim U + \dim W - \dim(U \cap W).
+\]
+In particolare, se $U \cap W = \{0\}$ allora $\dim(U \oplus W) = \dim U + \dim W$.
+
+Per calcolare $U + W$ si uniscono i generatori di $U$ e di $W$ e se ne estrae una base (Sezione 3); per $U \cap W$ si mettono a sistema le equazioni cartesiane di $U$ e di $W$.
+
+\textbf{Esempio.} In $\mathbb{R}^3$ siano $U = \operatorname{Span}((1,0,1), (0,1,1))$ e $W = \operatorname{Span}((1,1,0), (0,0,1))$. Un vettore di $U$ ha la forma $(a, b, a+b)$, quindi $U$ ha equazione cartesiana $z = x + y$; un vettore di $W$ ha la forma $(c, c, d)$, quindi $W$ ha equazione $x = y$. L'intersezione è data dal sistema $z = x + y$, $x = y$, cioè $z = 2x$ con $y = x$: $U \cap W = \operatorname{Span}((1,1,2))$, di dimensione $1$. Per Grassmann, $\dim(U + W) = 2 + 2 - 1 = 3$, quindi $U + W = \mathbb{R}^3$.
+
+\textbf{Nota per l'esame:} per verificare che un insieme è un sottospazio basta controllare le tre condizioni; il controllo più rapido è spesso $0 \in W$: se fallisce, l'insieme non è un sottospazio e non serve altro.
+
+\section{Indipendenza lineare, basi e dimensione}
+
+\subsection{Indipendenza lineare}
+
+\textbf{Definizione.} I vettori $v_1, \dots, v_k \in V$ sono \textbf{linearmente indipendenti} (L.I.) se l'unica combinazione lineare che dà il vettore nullo è quella con tutti i coefficienti nulli:
+\[
+c_1 v_1 + \cdots + c_k v_k = 0 \quad\Longrightarrow\quad c_1 = \cdots = c_k = 0.
+\]
+In caso contrario sono \textbf{linearmente dipendenti} (L.D.): almeno uno di essi è combinazione lineare degli altri.
+
+\textbf{Criteri pratici} in $\mathbb{R}^n$. Disposti i vettori come colonne di una matrice $A$:
+\begin{itemize}
+\item $v_1, \dots, v_k$ sono L.I. se e solo se $\operatorname{rg}(A) = k$ (rango massimo rispetto alle colonne);
+\item se $k = n$ (matrice quadrata), sono L.I. se e solo se $\det A \neq 0$;
+\item se $k > n$ sono certamente L.D.
+\end{itemize}
+
+\textbf{Esempio con parametro.} Siano $v_1 = (1, 2, 1)$, $v_2 = (0, k, 1)$, $v_3 = (1, 0, 2)$ in $\mathbb{R}^3$. La matrice con colonne $v_1, v_2, v_3$ ha determinante
+\[
+\det \begin{pmatrix} 1 & 0 & 1 \\ 2 & k & 0 \\ 1 & 1 & 2 \end{pmatrix}
+= 1 \cdot (2k - 0) - 2 \cdot (0 - 1) + 1 \cdot (0 - k) = k + 2.
+\]
+Se $k \neq -2$ i vettori sono L.I. e formano una base di $\mathbb{R}^3$. Se $k = -2$ sono L.D.: infatti $v_2 = (0, -2, 1)$ e $v_1 + v_2 = (1, 0, 2) = v_3$.
+
+\subsection{Basi e dimensione}
+
+\textbf{Definizione.} Una \textbf{base} di $V$ è un insieme di vettori L.I. che generano $V$: ogni $v \in V$ si scrive come combinazione lineare dei vettori della base, e tale scrittura è unica.
+
+\textbf{Teorema.} Tutte le basi di uno spazio vettoriale di dimensione finita hanno lo stesso numero di elementi. Tale numero è la \textbf{dimensione} $\dim V$.
+
+Il teorema si fonda sul \textbf{lemma di scambio di Steinitz}: se $v_1, \dots, v_k$ sono L.I. e $w_1, \dots, w_m$ generano $V$, allora $k \le m$. Ne seguono i fatti usati di continuo:
+\begin{itemize}
+\item un insieme L.I. di $n = \dim V$ vettori è una base; un insieme di $n$ generatori è una base;
+\item ogni insieme L.I. può essere \textbf{completato} a una base; da ogni insieme di generatori si può \textbf{estrarre} una base;
+\item se $W \subseteq V$ è un sottospazio, $\dim W \le \dim V$, con uguaglianza se e solo se $W = V$.
+\end{itemize}
+
+La \textbf{base canonica} di $\mathbb{R}^n$ è $e_1, \dots, e_n$, dove $e_i$ ha $1$ in posizione $i$ e $0$ altrove.
+
+\subsection{Estrazione di una base dai generatori}
+
+Dato $W = \operatorname{Span}(v_1, \dots, v_k)$, per estrarre una base si dispongono i vettori come colonne di una matrice $A$, si riduce $A$ a scalini e si prendono i vettori \textbf{originali} corrispondenti alle colonne dei pivot. In alternativa, disponendo i vettori come righe, le righe non nulle della forma a scalini formano una base di $W$ (ma non sono vettori originali).
+
+\textbf{Esempio.} Siano $v_1 = (1,0,1)$, $v_2 = (2,1,0)$, $v_3 = (3,1,1)$, $v_4 = (0,1,2)$ in $\mathbb{R}^3$. La matrice con colonne $v_1, \dots, v_4$ ridotta a scalini ha pivot nelle colonne $1$, $2$ e $4$: dunque $\{v_1, v_2, v_4\}$ è una base di $\operatorname{Span}(v_1, \dots, v_4) = \mathbb{R}^3$. Coerentemente, $v_3 = v_1 + v_2$ è il vettore ridondante, e $\det(v_1 | v_2 | v_4) = 4 \neq 0$.
+
+\subsection{Completamento a base}
+
+Dati $v_1, \dots, v_m$ L.I. in $\mathbb{R}^n$ con $m < n$, per completarli a una base si affiancano tutti i vettori della base canonica, $A = (v_1 | \cdots | v_m | e_1 | \cdots | e_n)$, si riduce a scalini e si aggiungono gli $e_j$ corrispondenti ai pivot successivi ai primi $m$.
+
+\textbf{Esempio.} In $\mathbb{R}^4$ siano $v_1 = (1,1,0,0)$ e $v_2 = (0,1,1,0)$, L.I. La matrice $(v_1 | v_2 | e_1 | e_2 | e_3 | e_4)$ ridotta a scalini ha pivot nelle colonne $1, 2, 3, 6$, cioè su $v_1, v_2, e_1, e_4$. Dunque $\{v_1, v_2, e_1, e_4\}$ è una base di $\mathbb{R}^4$ che completa $\{v_1, v_2\}$.
+
+\subsection{Coordinate}
+
+Sia $B = \{v_1, \dots, v_n\}$ una base (ordinata) di $V$. Ogni $v \in V$ si scrive in modo unico come $v = c_1 v_1 + \cdots + c_n v_n$; il vettore colonna
+\[
+[v]_B = \begin{pmatrix} c_1 \\ \vdots \\ c_n \end{pmatrix} \in \mathbb{R}^n
+\]
+è il \textbf{vettore delle coordinate} di $v$ rispetto a $B$. Le coordinate si ricavano risolvendo il sistema lineare $c_1 v_1 + \cdots + c_n v_n = v$.
+
+\textbf{Esempio.} In $\mathbb{R}^2$ con $B = \{(1,1), (1,-1)\}$, le coordinate di $v = (3,1)$ si ottengono da $a + b = 3$, $a - b = 1$, cioè $a = 2$, $b = 1$: $[v]_B = (2, 1)^T$ e infatti $2(1,1) + 1(1,-1) = (3,1)$.
+
+\subsection{Dimensioni notevoli}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Spazio & Dimensione \\
+\midrule
+$\mathbb{R}^n$ & $n$ \\
+$M_{m,n}(\mathbb{R})$ & $mn$ \\
+$\mathbb{R}_n[x]$ (polinomi di grado $\le n$) & $n + 1$ \\
+Matrici simmetriche $n \times n$ & $\frac{n(n+1)}{2}$ \\
+Matrici antisimmetriche $n \times n$ & $\frac{n(n-1)}{2}$ \\
+Soluzioni di $Ax = 0$, $A \in M_{m,n}(\mathbb{R})$ & $n - \operatorname{rg}(A)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Nota per l'esame:} se un esercizio chiede base e dimensione di un sottospazio definito da equazioni, la dimensione si legge subito: $\dim W = n - \operatorname{rg}(A)$, dove $A$ è la matrice delle equazioni. La base si ottiene poi dalla soluzione generale.
+
+\section{Il determinante}
+
+\subsection{Definizione e calcolo}
+
+Il \textbf{determinante} è una funzione $\det : M_{n,n}(\mathbb{R}) \to \mathbb{R}$. Per $n = 2$ e $n = 3$ vale
+\[
+\det \begin{pmatrix} a & b \\ c & d \end{pmatrix} = ad - bc,
+\]
+\[
+\det \begin{pmatrix} a & b & c \\ d & e & f \\ g & h & i \end{pmatrix}
+= aei + bfg + cdh - ceg - bdi - afh
+\]
+(regola di Sarrus). In generale il determinante si calcola con lo \textbf{sviluppo di Laplace}: fissata una riga $i$ (o una colonna),
+\[
+\det A = \sum_{j=1}^{n} a_{ij} C_{ij}, \qquad C_{ij} = (-1)^{i+j} M_{ij},
+\]
+dove $M_{ij}$ è il \textbf{minore complementare}, cioè il determinante della sottomatrice ottenuta cancellando la riga $i$ e la colonna $j$, e $C_{ij}$ è il \textbf{cofattore}. Conviene sviluppare lungo la riga o colonna con più zeri.
+
+\textbf{Esempio.} Per
+\[
+A = \begin{pmatrix} 1 & 2 & 0 & 1 \\ 0 & 1 & 3 & 0 \\ 2 & 1 & 0 & 0 \\ 0 & 0 & 1 & 2 \end{pmatrix}
+\]
+sviluppiamo lungo la seconda riga, che ha due zeri:
+\[
+\det A = 1 \cdot (+1) \det \begin{pmatrix} 1 & 0 & 1 \\ 2 & 0 & 0 \\ 0 & 1 & 2 \end{pmatrix}
++ 3 \cdot (-1) \det \begin{pmatrix} 1 & 2 & 1 \\ 2 & 1 & 0 \\ 0 & 0 & 2 \end{pmatrix}.
+\]
+Il primo minore vale $2$ (sviluppando lungo la seconda riga: $-2 \cdot \det \begin{pmatrix} 0 & 1 \\ 1 & 2 \end{pmatrix} = -2 \cdot (-1) = 2$), il secondo vale $2 \cdot \det \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix} = 2 \cdot (1 - 4) = -6$. Dunque $\det A = 2 - 3 \cdot (-6) = 20$.
+
+\subsection{Proprietà del determinante}
+
+\begin{itemize}
+\item $\det(A^T) = \det A$.
+\item $\det(AB) = \det A \cdot \det B$ (teorema di Binet); in particolare $\det(A^{-1}) = 1/\det A$ se $A$ è invertibile.
+\item $\det(kA) = k^n \det A$ per $A \in M_{n,n}(\mathbb{R})$.
+\item Se $A$ è triangolare (o diagonale), $\det A$ è il prodotto degli elementi diagonali.
+\item Effetto delle operazioni elementari sulle righe: scambiare due righe cambia il segno; moltiplicare una riga per $k$ moltiplica il determinante per $k$; sommare a una riga un multiplo di un'altra lo lascia invariato.
+\item Se due righe (o colonne) sono uguali o proporzionali, o una è combinazione lineare delle altre, $\det A = 0$.
+\item Il determinante è lineare in ciascuna riga separatamente: $\det(\dots, \alpha r + \beta s, \dots) = \alpha \det(\dots, r, \dots) + \beta \det(\dots, s, \dots)$.
+\end{itemize}
+
+Le operazioni elementari permettono di calcolare il determinante riducendo $A$ a forma triangolare e tenendo conto dei segni e dei fattori introdotti.
+
+\textbf{Esempio.} Per $A = \begin{pmatrix} 2 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 1 & 2 \end{pmatrix}$, sviluppando lungo la prima riga:
+\[
+\det A = 2 \det \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix} - 1 \det \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix} + 0 = 2 \cdot 5 - 2 = 8.
+\]
+
+\subsection{Determinante, rango e invertibilità}
+
+Per una matrice quadrata le seguenti condizioni sono equivalenti: $\det A \neq 0$; $\operatorname{rg}(A) = n$; $A$ è invertibile; le colonne (e le righe) di $A$ formano una base di $\mathbb{R}^n$; il sistema omogeneo $Ax = 0$ ha solo la soluzione banale.
+
+Per matrici rettangolari, $\operatorname{rg}(A)$ è l'ordine massimo di un minore non nullo. Il \textbf{criterio degli orlati} (di Kronecker) rende il calcolo efficiente: $\operatorname{rg}(A) = r$ se esiste un minore non nullo di ordine $r$ e tutti i minori di ordine $r+1$ che lo \textbf{orlando} (lo contengono) sono nulli.
+
+\subsection{Inversa tramite la matrice aggiunta}
+
+Se $\det A \neq 0$, l'inversa è
+\[
+A^{-1} = \frac{1}{\det A} \operatorname{adj}(A),
+\]
+dove $\operatorname{adj}(A)$ è la trasposta della matrice dei cofattori: $(\operatorname{adj} A)_{ij} = C_{ji}$.
+
+\textbf{Esempio.} Per la matrice $A$ dell'esempio precedente ($\det A = 8$) i cofattori sono
+\[
+C = \begin{pmatrix} 5 & -2 & 1 \\ -2 & 4 & -2 \\ 1 & -2 & 5 \end{pmatrix},
+\qquad\text{quindi}\qquad
+A^{-1} = \frac{1}{8} \begin{pmatrix} 5 & -2 & 1 \\ -2 & 4 & -2 \\ 1 & -2 & 5 \end{pmatrix},
+\]
+dove in questo caso $C$ è simmetrica e coincide con la sua trasposta. Per esempio $C_{11} = \det \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix} = 5$ e $C_{12} = -\det \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix} = -2$.
+
+\subsection{La regola di Cramer}
+
+\textbf{Teorema (Cramer).} Se $A \in M_{n,n}(\mathbb{R})$ con $\det A \neq 0$, l'unica soluzione di $Ax = b$ è
+\[
+x_i = \frac{\det A_i}{\det A}, \qquad i = 1, \dots, n,
+\]
+dove $A_i$ è la matrice ottenuta sostituendo la colonna $i$-esima di $A$ con $b$.
+
+\textbf{Esempio.} Risolviamo $Ax = b$ con la matrice $A$ precedente e $b = (1, 2, 3)^T$. Si ha $\det A = 8$ e
+\[
+\det A_1 = \det \begin{pmatrix} 1 & 1 & 0 \\ 2 & 3 & 1 \\ 3 & 1 & 2 \end{pmatrix} = 4, \qquad
+\det A_2 = \det \begin{pmatrix} 2 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 3 & 2 \end{pmatrix} = 0, \qquad
+\det A_3 = \det \begin{pmatrix} 2 & 1 & 1 \\ 1 & 3 & 2 \\ 0 & 1 & 3 \end{pmatrix} = 12.
+\]
+Dunque $x = \frac{4}{8} = \frac{1}{2}$, $y = \frac{0}{8} = 0$, $z = \frac{12}{8} = \frac{3}{2}$. Verifica: $2 \cdot \frac{1}{2} + 0 - 0 = 1$, $\frac{1}{2} + 0 + \frac{3}{2} = 2$, $0 + 0 + 2 \cdot \frac{3}{2} = 3$. 
+
+\textbf{Nota per l'esame:} Cramer è comodo per sistemi $2 \times 2$ e $3 \times 3$ e per le discussioni parametriche, dove $\det A$ e $\det A_i$ si calcolano in funzione del parametro. Per sistemi più grandi conviene Gauss.
+
+\section{Applicazioni lineari}
+
+\subsection{Definizione}
+
+\textbf{Definizione.} Un'applicazione $T : V \to W$ tra spazi vettoriali è \textbf{lineare} se per ogni $u, v \in V$ e $\lambda \in \mathbb{R}$:
+\[
+T(u + v) = T(u) + T(v), \qquad T(\lambda u) = \lambda T(u).
+\]
+In particolare $T(0) = 0$ e $T$ manda combinazioni lineari in combinazioni lineari con gli stessi coefficienti. Esempi: le proiezioni sulle coordinate, le rotazioni e riflessioni del piano, la derivazione $D : \mathbb{R}_n[x] \to \mathbb{R}_{n-1}[x]$, e ogni applicazione della forma $T(x) = Ax$ con $A$ matrice.
+
+\subsection{Nucleo e immagine}
+
+\textbf{Definizione.} Il \textbf{nucleo} (o kernel) di $T$ è
+\[
+\ker T = \{v \in V : T(v) = 0_W\},
+\]
+e l'\textbf{immagine} è
+\[
+\operatorname{Im} T = \{w \in W : \exists\, v \in V,\ T(v) = w\}.
+\]
+Entrambi sono sottospazi: $\ker T \subseteq V$ e $\operatorname{Im} T \subseteq W$. La dimensione di $\operatorname{Im} T$ si chiama \textbf{rango} di $T$, quella di $\ker T$ \textbf{nullità}.
+
+\subsection{Matrice associata}
+
+Sia $T : \mathbb{R}^n \to \mathbb{R}^m$ lineare. La sua \textbf{matrice associata} rispetto alle basi canoniche è $A \in M_{m,n}(\mathbb{R})$ definita da $T(x) = Ax$; la colonna $j$-esima di $A$ è $T(e_j)$:
+\[
+A = \big( T(e_1) \;\big|\; T(e_2) \;\big|\; \cdots \;\big|\; T(e_n) \big).
+\]
+Se $T$ è data da un'espressione esplicita, la matrice si legge direttamente: le righe corrispondono alle componenti dell'output, le colonne alle variabili dell'input. Per esempio $T(x, y, z) = (2x - y, x + 3z)$ ha matrice $\begin{pmatrix} 2 & -1 & 0 \\ 1 & 0 & 3 \end{pmatrix}$.
+
+In termini di $A$: $\operatorname{Im} T$ è lo span delle colonne di $A$ (lo \textbf{spazio delle colonne}) e $\ker T$ è l'insieme delle soluzioni di $Ax = 0$ (lo \textbf{spazio nullo}). Il calcolo procede così:
+\begin{enumerate}
+\item ridurre $A$ a scalini, ottenendo $S$ con $r$ pivot;
+\item $\dim \operatorname{Im} T = r = \operatorname{rg}(A)$ e una base di $\operatorname{Im} T$ è data dalle colonne di $A$ (originali) corrispondenti alle colonne dei pivot;
+\item $\dim \ker T = n - r$ e una base si ottiene risolvendo $Sx = 0$ ed esprimendo la soluzione generale in funzione delle variabili libere.
+\end{enumerate}
+
+\textbf{Esempio svolto.} Sia $T : \mathbb{R}^3 \to \mathbb{R}^3$, $T(x, y, z) = (x + y, y + z, x - z)$. La matrice associata è
+\[
+A = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & -1 \end{pmatrix}.
+\]
+Con $R_3 \to R_3 - R_1$ e poi $R_3 \to R_3 + R_2$ si ottiene la forma a scalini
+\[
+S = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{pmatrix},
+\]
+con pivot nelle colonne $1$ e $2$: $\operatorname{rg}(A) = 2$. Quindi $\dim \operatorname{Im} T = 2$ con base data dalle prime due colonne di $A$, $\{(1,0,1)^T, (1,1,0)^T\}$, e $T$ non è suriettiva. Il nucleo si ricava da $x + y = 0$, $y + z = 0$: posto $y = t$ si ha $x = -t$, $z = -t$, quindi $\ker T = \operatorname{Span}((-1, 1, -1)^T)$, di dimensione $1 = 3 - 2$; $T$ non è iniettiva.
+
+\subsection{Il teorema di nullità più rango}
+
+\textbf{Teorema.} Se $V$ ha dimensione finita e $T : V \to W$ è lineare, allora
+\[
+\dim V = \dim \ker T + \dim \operatorname{Im} T.
+\]
+
+\textit{Dimostrazione (schema).} Sia $\{v_1, \dots, v_k\}$ una base di $\ker T$, completata a una base $\{v_1, \dots, v_k, w_1, \dots, w_r\}$ di $V$. Mostriamo che $\{T(w_1), \dots, T(w_r)\}$ è una base di $\operatorname{Im} T$. Genera $\operatorname{Im} T$: ogni $T(v)$ con $v = \sum a_i v_i + \sum b_j w_j$ vale $\sum b_j T(w_j)$ poiché $T(v_i) = 0$. È L.I.: se $\sum b_j T(w_j) = 0$ allora $\sum b_j w_j \in \ker T$, quindi è combinazione dei $v_i$; per l'indipendenza dell'intera base segue $b_j = 0$ per ogni $j$. Dunque $\dim \operatorname{Im} T = r$ e $\dim V = k + r$. \hfill $\square$
+
+Il teorema è un controllo prezioso: in ogni esercizio le due dimensioni calcolate devono sommare a $n$.
+
+\subsection{Iniettività, suriettività, isomorfismi}
+
+Per $T : \mathbb{R}^n \to \mathbb{R}^m$ con matrice associata $A$:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Proprietà & Condizione & Possibile solo se \\
+\midrule
+$T$ iniettiva & $\ker T = \{0\}$, cioè $\operatorname{rg}(A) = n$ & $n \le m$ \\
+$T$ suriettiva & $\operatorname{Im} T = \mathbb{R}^m$, cioè $\operatorname{rg}(A) = m$ & $n \ge m$ \\
+$T$ biunivoca & $n = m$ e $\det A \neq 0$ & $n = m$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Un'applicazione lineare biunivoca si chiama \textbf{isomorfismo}; due spazi isomorfi hanno la stessa dimensione. Per $T : V \to W$ con $\dim V = \dim W$ finita, iniettività e suriettività sono equivalenti.
+
+\textbf{Esempio parametrico.} Sia $T : \mathbb{R}^2 \to \mathbb{R}^3$ con matrice $A_k = \begin{pmatrix} 1 & k \\ 0 & 2 \\ 1 & 1 \end{pmatrix}$. Il minore formato dalle prime due righe ha determinante $2 \neq 0$ per ogni $k$, quindi $\operatorname{rg}(A_k) = 2 = n$ e $T$ è iniettiva per ogni $k \in \mathbb{R}$ (ma mai suriettiva, poiché $2 < 3$).
+
+\subsection{Composizione}
+
+Se $S : U \to V$ e $T : V \to W$ sono lineari, la composizione $T \circ S : U \to W$ è lineare e la sua matrice associata è il prodotto delle matrici: $M(T \circ S) = M(T)\, M(S)$ (attenzione all'ordine: si applica prima $S$).
+
+\textbf{Esempio.} Siano $S(x, y) = (x + y, y)$ e $T(x, y) = (x - y, 2y)$, con matrici $M(S) = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ e $M(T) = \begin{pmatrix} 1 & -1 \\ 0 & 2 \end{pmatrix}$. Allora $(T \circ S)(x, y) = T(x+y, y) = (x, 2y)$ e infatti
+\[
+M(T) M(S) = \begin{pmatrix} 1 & -1 \\ 0 & 2 \end{pmatrix} \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}.
+\]
+
+\subsection{Matrici rispetto a basi generiche e cambiamento di base}
+
+Siano $B = \{v_1, \dots, v_n\}$ una base di $V$ e $C = \{w_1, \dots, w_m\}$ una base di $W$. La matrice $M_{BC}(T)$ di $T : V \to W$ rispetto a $B$ e $C$ si costruisce colonna per colonna: la colonna $j$-esima contiene le coordinate di $T(v_j)$ rispetto a $C$, cioè i coefficienti $a_{ij}$ tali che $T(v_j) = \sum_i a_{ij} w_i$. Vale la relazione $[T(v)]_C = M_{BC}(T)\, [v]_B$.
+
+La \textbf{matrice di passaggio} dalla base $B$ alla base canonica $E$ di $\mathbb{R}^n$ è $P = M_{BE} = (v_1 | \cdots | v_n)$: le sue colonne sono i vettori di $B$ e vale $[v]_E = P [v]_B$. Per un endomorfismo $T : \mathbb{R}^n \to \mathbb{R}^n$ con matrice canonica $A_E$, la matrice rispetto alla base $B$ è
+\[
+M_{BB}(T) = P^{-1} A_E P.
+\]
+Due matrici legate da una relazione di questo tipo si dicono \textbf{simili}: rappresentano lo stesso endomorfismo in basi diverse.
+
+\textbf{Esempio svolto.} Sia $T : \mathbb{R}^2 \to \mathbb{R}^2$, $T(x, y) = (2x, y)$, e $B = \{v_1 = (1,1), v_2 = (1,0)\}$. Calcoliamo $M_{BB}(T)$ con il metodo diretto: $T(v_1) = (2, 1) = 1 \cdot v_1 + 1 \cdot v_2$ (infatti $(1,1) + (1,0) = (2,1)$), quindi la prima colonna è $(1, 1)^T$; $T(v_2) = (2, 0) = 0 \cdot v_1 + 2 \cdot v_2$, quindi la seconda colonna è $(0, 2)^T$. Dunque
+\[
+M_{BB}(T) = \begin{pmatrix} 1 & 0 \\ 1 & 2 \end{pmatrix}.
+\]
+Verifica con la formula: $P = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$, $A_E = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$, e $P^{-1} A_E P = \begin{pmatrix} 1 & 0 \\ 1 & 2 \end{pmatrix}$. Si noti che $M_{BB}(T)$ e $A_E$ hanno gli stessi autovalori $1$ e $2$ (Sezione 6).
+
+\textbf{Nota per l'esame:} la base dell'immagine si prende dalle colonne della matrice \textbf{originale} $A$, non da quelle della forma a scalini $S$: le colonne di $S$ generano in generale un sottospazio diverso.
+
+\section{Endomorfismi, autovalori e autovettori}
+
+\subsection{Autovalori e autovettori}
+
+Un'applicazione lineare $T : V \to V$ si chiama \textbf{endomorfismo}. Per gli endomorfismi ha senso chiedersi quali vettori vengono mandati in un multiplo di se stessi.
+
+\textbf{Definizione.} Sia $A \in M_{n,n}(\mathbb{R})$. Un numero $\lambda \in \mathbb{R}$ è un \textbf{autovalore} di $A$ se esiste $v \neq 0$ tale che
+\[
+Av = \lambda v.
+\]
+Un tale $v$ si chiama \textbf{autovettore} associato a $\lambda$. L'insieme degli autovettori associati a $\lambda$, unito al vettore nullo, è l'\textbf{autospazio}
+\[
+E(\lambda) = \ker(A - \lambda I) = \{v : Av = \lambda v\},
+\]
+un sottospazio di $\mathbb{R}^n$. L'insieme degli autovalori si chiama \textbf{spettro} di $A$.
+
+Geometricamente, lungo la direzione di un autovettore l'endomorfismo agisce come una dilatazione di fattore $\lambda$ (con ribaltamento se $\lambda < 0$).
+
+\subsection{Il polinomio caratteristico}
+
+La condizione $Av = \lambda v$ con $v \neq 0$ equivale a $(A - \lambda I)v = 0$ con $v \neq 0$, cioè a $\det(A - \lambda I) = 0$. Il \textbf{polinomio caratteristico} di $A$ è
+\[
+p_A(\lambda) = \det(A - \lambda I),
+\]
+un polinomio di grado $n$ con coefficiente direttore $(-1)^n$. Gli autovalori sono esattamente le radici reali di $p_A$. La \textbf{molteplicità algebrica} $m_a(\lambda)$ di un autovalore è la sua molteplicità come radice:
+\[
+p_A(\lambda) = (-1)^n (\lambda - \lambda_1)^{m_a(\lambda_1)} \cdots (\lambda - \lambda_k)^{m_a(\lambda_k)} \cdot q(\lambda),
+\]
+dove $q$ raccoglie eventuali fattori quadratici irriducibili (radici complesse non reali). Se $p_A$ si spezza completamente in fattori lineari reali, $\sum_i m_a(\lambda_i) = n$.
+
+\textbf{Proprietà.} Confrontando i coefficienti di $p_A$ si ottiene: la somma degli autovalori (contati con molteplicità, anche complessi) è la traccia $\operatorname{tr} A$; il loro prodotto è $\det A$. Per una matrice triangolare gli autovalori sono gli elementi diagonali. Matrici simili hanno lo stesso polinomio caratteristico: infatti, se $B = P^{-1}AP$,
+\[
+\det(B - \lambda I) = \det\big(P^{-1}(A - \lambda I)P\big) = \det(A - \lambda I).
+\]
+
+\subsection{Calcolo di autovalori e autospazi}
+
+La procedura è sempre la stessa:
+\begin{enumerate}
+\item calcolare $p_A(\lambda) = \det(A - \lambda I)$ e trovare le radici $\lambda_i$ con le loro molteplicità algebriche;
+\item per ciascun $\lambda_i$, risolvere il sistema omogeneo $(A - \lambda_i I)v = 0$: la soluzione generale è $E(\lambda_i)$ e i suoi generatori formano una base dell'autospazio.
+\end{enumerate}
+
+\textbf{Esempio svolto.} Sia
+\[
+A = \begin{pmatrix} 0 & 0 & 6 \\ 1 & 0 & -11 \\ 0 & 1 & 6 \end{pmatrix}.
+\]
+Il polinomio caratteristico è
+\[
+p_A(\lambda) = \det \begin{pmatrix} -\lambda & 0 & 6 \\ 1 & -\lambda & -11 \\ 0 & 1 & 6 - \lambda \end{pmatrix}
+= -\lambda^3 + 6\lambda^2 - 11\lambda + 6 = -(\lambda - 1)(\lambda - 2)(\lambda - 3),
+\]
+quindi gli autovalori sono $1, 2, 3$, ciascuno con molteplicità algebrica $1$ (coerentemente, $\operatorname{tr} A = 6 = 1 + 2 + 3$ e $\det A = 6 = 1 \cdot 2 \cdot 3$). Per $\lambda = 1$ il sistema $(A - I)v = 0$ è
+\[
+\begin{cases} -x + 6z = 0 \\ x - y - 11z = 0 \\ y + 5z = 0 \end{cases}
+\]
+da cui $x = 6z$, $y = -5z$: $E(1) = \operatorname{Span}((6, -5, 1)^T)$. Analogamente $E(2) = \operatorname{Span}((3, -4, 1)^T)$ e $E(3) = \operatorname{Span}((2, -3, 1)^T)$. I tre autovettori sono L.I. e formano una base di $\mathbb{R}^3$: $A$ è diagonalizzabile (Sezione 7).
+
+\subsection{Autovettori di autovalori distinti}
+
+\textbf{Teorema.} Autovettori associati ad autovalori distinti sono linearmente indipendenti.
+
+\textit{Dimostrazione.} Siano $v_1, \dots, v_k$ autovettori con autovalori distinti $\lambda_1, \dots, \lambda_k$ e supponiamo $c_1 v_1 + \cdots + c_k v_k = 0$ con il minimo numero di coefficienti non nulli; riordinando, $c_1, \dots, c_r \neq 0$ con $r \ge 2$ (un singolo autovettore è non nullo). Applicando $A$ si ottiene $c_1 \lambda_1 v_1 + \cdots + c_r \lambda_r v_r = 0$; sottraendo $\lambda_r$ volte la prima relazione resta $c_1(\lambda_1 - \lambda_r) v_1 + \cdots + c_{r-1}(\lambda_{r-1} - \lambda_r) v_{r-1} = 0$, una relazione più corta con coefficienti non nulli, contro la minimalità. Dunque tutti i $c_i$ sono nulli. \hfill $\square$
+
+In particolare, una matrice $n \times n$ con $n$ autovalori reali distinti possiede una base di autovettori.
+
+\subsection{Il teorema di Cayley-Hamilton}
+
+\textbf{Teorema (Cayley-Hamilton).} Ogni matrice quadrata soddisfa il proprio polinomio caratteristico: $p_A(A) = 0$.
+
+Il teorema permette di ridurre le potenze alte di $A$ a combinazioni di potenze basse. Per esempio, $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ ha $p_A(\lambda) = \lambda^2 - 4\lambda + 3$, quindi $A^2 = 4A - 3I$: infatti $A^2 = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix} = 4 \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} - 3I$. Da $A^2 = 4A - 3I$ segue anche $A^{-1} = \frac{1}{3}(4I - A)$, moltiplicando per $A^{-1}$.
+
+\textbf{Nota per l'esame:} gli autovalori di una matrice triangolare si leggono sulla diagonale, ma gli autovettori vanno comunque calcolati risolvendo $(A - \lambda I)v = 0$: la triangolarità non li regala.
+
+\section{Diagonalizzazione}
+
+\subsection{Definizione e molteplicità geometrica}
+
+Una matrice $A \in M_{n,n}(\mathbb{R})$ è \textbf{diagonalizzabile} se è simile a una matrice diagonale, cioè se esistono una matrice invertibile $P$ e una matrice diagonale $D$ tali che
+\[
+A = P D P^{-1}, \qquad\text{equivalentemente}\qquad P^{-1} A P = D.
+\]
+Poiché $AP = PD$ significa che ogni colonna di $P$ è un autovettore di $A$, $A$ è diagonalizzabile se e solo se $\mathbb{R}^n$ possiede una \textbf{base di autovettori} di $A$: in tal caso le colonne di $P$ sono gli autovettori e la diagonale di $D$ contiene i corrispondenti autovalori, nello stesso ordine.
+
+La \textbf{molteplicità geometrica} di un autovalore $\lambda$ è la dimensione del suo autospazio:
+\[
+m_g(\lambda) = \dim E(\lambda) = n - \operatorname{rg}(A - \lambda I).
+\]
+Vale sempre la disuguaglianza fondamentale
+\[
+1 \le m_g(\lambda) \le m_a(\lambda).
+\]
+
+\subsection{Criterio di diagonalizzabilità}
+
+\textbf{Teorema.} $A \in M_{n,n}(\mathbb{R})$ è diagonalizzabile se e solo se valgono entrambe le condizioni:
+\begin{enumerate}
+\item $p_A$ si spezza completamente in fattori lineari reali, cioè $\sum_i m_a(\lambda_i) = n$;
+\item per ogni autovalore $\lambda_i$, $m_g(\lambda_i) = m_a(\lambda_i)$.
+\end{enumerate}
+
+Casi sufficienti di uso frequente: se $A$ ha $n$ autovalori reali \textbf{distinti}, è diagonalizzabile (ogni $m_a = 1$ forza $m_g = 1$); se $A$ è \textbf{simmetrica}, è diagonalizzabile (teorema spettrale, Sezione 8). Se anche per un solo autovalore $m_g < m_a$, $A$ non è diagonalizzabile.
+
+La procedura completa è: calcolare $p_A$ e gli autovalori; per ciascun $\lambda_i$ calcolare $m_g(\lambda_i) = n - \operatorname{rg}(A - \lambda_i I)$ e una base di $E(\lambda_i)$; verificare il criterio; costruire $P$ con le basi degli autospazi in colonna e $D$ con gli autovalori corrispondenti.
+
+\subsection{Esempio svolto: autovalore doppio diagonalizzabile}
+
+Sia
+\[
+A = \begin{pmatrix} 2 & 0 & 1 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}.
+\]
+Essendo triangolare, gli autovalori sono $2$ e $3$, e $p_A(\lambda) = -(\lambda - 2)^2 (\lambda - 3)$: $m_a(2) = 2$, $m_a(3) = 1$. Per $\lambda = 2$:
+\[
+A - 2I = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad \operatorname{rg}(A - 2I) = 1,
+\]
+quindi $m_g(2) = 3 - 1 = 2 = m_a(2)$ e $E(2) = \{(x, y, 0)\} = \operatorname{Span}(e_1, e_2)$. Per $\lambda = 3$: $A - 3I = \begin{pmatrix} -1 & 0 & 1 \\ 0 & -1 & 0 \\ 0 & 0 & 0 \end{pmatrix}$ dà $x = z$, $y = 0$, quindi $E(3) = \operatorname{Span}((1, 0, 1)^T)$. Il criterio è soddisfatto: $A$ è diagonalizzabile con
+\[
+P = \begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad
+D = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}, \qquad
+P^{-1} = \begin{pmatrix} 1 & 0 & -1 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}.
+\]
+
+\subsection{Potenze di una matrice diagonalizzabile}
+
+Da $A = P D P^{-1}$ segue $A^k = P D^k P^{-1}$ per ogni $k \ge 0$, dove $D^k$ si calcola elevando a potenza gli elementi diagonali. Nell'esempio precedente,
+\[
+A^k = P \begin{pmatrix} 2^k & 0 & 0 \\ 0 & 2^k & 0 \\ 0 & 0 & 3^k \end{pmatrix} P^{-1}
+= \begin{pmatrix} 2^k & 0 & 3^k - 2^k \\ 0 & 2^k & 0 \\ 0 & 0 & 3^k \end{pmatrix},
+\]
+come si verifica per $k = 1$: $3^1 - 2^1 = 1$, e si ritrova $A$.
+
+\subsection{Esempi di non diagonalizzabilità}
+
+\textbf{Autovalore difettivo.} $A = \begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}$ ha $p_A(\lambda) = (\lambda - 2)^2$, quindi $m_a(2) = 2$. Ma $A - 2I = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ ha rango $1$, quindi $m_g(2) = 1 < 2$: $E(2) = \operatorname{Span}(e_1)$ è una retta e non esiste una base di autovettori. $A$ non è diagonalizzabile.
+
+\textbf{Autovalori complessi.} La rotazione $A = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ ha $p_A(\lambda) = \lambda^2 + 1$, senza radici reali: nessun autovalore reale, quindi $A$ non è diagonalizzabile su $\mathbb{R}$ (geometricamente, una rotazione di $90^\circ$ non lascia fissa alcuna direzione). Su $\mathbb{C}$ gli autovalori sono $\pm i$ e $A$ diventa diagonalizzabile.
+
+\subsection{Triangolarizzazione (cenno)}
+
+Se $p_A$ si spezza in fattori lineari reali ma $A$ non è diagonalizzabile, $A$ è comunque \textbf{triangolarizzabile}: esiste $P$ invertibile tale che $P^{-1}AP$ è triangolare superiore, con gli autovalori sulla diagonale. Su $\mathbb{C}$ ogni matrice è triangolarizzabile, perché ogni polinomio complesso ha una radice (teorema fondamentale dell'algebra). La forma canonica di Jordan raffina ulteriormente la triangolarizzazione, ma esula da questo corso.
+
+\textbf{Nota per l'esame:} per decidere la diagonalizzabilità non serve trovare tutti gli autovettori: basta confrontare $m_g$ e $m_a$ per gli autovalori con $m_a \ge 2$. Gli autovettori servono solo se poi si chiedono $P$ e $D$.
+
+\section{Prodotto scalare e geometria metrica}
+
+\subsection{Prodotto scalare, norma, angolo}
+
+Il \textbf{prodotto scalare standard} in $\mathbb{R}^n$ è
+\[
+\langle u, v \rangle = u^T v = \sum_{i=1}^{n} u_i v_i.
+\]
+È bilineare, simmetrico e definito positivo: $\langle u, u \rangle \ge 0$ con uguaglianza solo per $u = 0$. La \textbf{norma} di $u$ è $\|u\| = \sqrt{\langle u, u \rangle}$ e la distanza tra due punti è $d(u, v) = \|u - v\|$. Vale la \textbf{disuguaglianza di Cauchy-Schwarz}, $|\langle u, v \rangle| \le \|u\|\,\|v\|$, che permette di definire l'\textbf{angolo} $\theta \in [0, \pi]$ tra due vettori non nulli:
+\[
+\cos\theta = \frac{\langle u, v \rangle}{\|u\|\,\|v\|}.
+\]
+Due vettori sono \textbf{ortogonali} ($u \perp v$) se $\langle u, v \rangle = 0$. Un vettore di norma $1$ si dice \textbf{versore}; ogni vettore non nullo si normalizza con $\hat{u} = u / \|u\|$. Per esempio, con $u = (1,1,0)$ e $v = (1,0,1)$ si ha $\langle u, v \rangle = 1$ e $\|u\| = \|v\| = \sqrt{2}$, quindi $\cos\theta = \frac{1}{2}$ e $\theta = 60^\circ$.
+
+\subsection{Proiezione ortogonale}
+
+La \textbf{proiezione ortogonale} di $v$ sulla retta generata da $u \neq 0$ è
+\[
+\operatorname{proj}_u(v) = \frac{\langle v, u \rangle}{\langle u, u \rangle}\, u,
+\]
+ed è il punto della retta più vicino a $v$: il vettore $v - \operatorname{proj}_u(v)$ è ortogonale a $u$.
+
+Più in generale, dato un sottospazio $W$ con base ortonormale $\{e_1, \dots, e_k\}$, la proiezione di $v$ su $W$ è
+\[
+\operatorname{proj}_W(v) = \sum_{i=1}^{k} \langle v, e_i \rangle\, e_i,
+\]
+e $v - \operatorname{proj}_W(v)$ è ortogonale a tutto $W$; la sua norma è la distanza di $v$ da $W$.
+
+\textbf{Esempio.} Sia $W = \operatorname{Span}((1,1,0), (0,1,1))$ in $\mathbb{R}^3$ e $v = (1,0,0)$. Con la base ortogonale $u_1 = (1,1,0)$, $u_2 = (-1,1,2)$ (ottenuta con Gram-Schmidt, vedi sotto) si ha
+\[
+\operatorname{proj}_W(v) = \frac{\langle v, u_1 \rangle}{\langle u_1, u_1 \rangle} u_1 + \frac{\langle v, u_2 \rangle}{\langle u_2, u_2 \rangle} u_2
+= \frac{1}{2}(1,1,0) - \frac{1}{6}(-1,1,2) = \left(\frac{2}{3}, \frac{1}{3}, -\frac{1}{3}\right).
+\]
+Il residuo $v - \operatorname{proj}_W(v) = (\frac{1}{3}, -\frac{1}{3}, \frac{1}{3})$ è ortogonale a entrambi i generatori, e la distanza di $v$ da $W$ è $\|v - \operatorname{proj}_W(v)\| = \frac{1}{\sqrt{3}}$.
+
+\subsection{Basi ortonormali e Gram-Schmidt}
+
+Una base $\{e_1, \dots, e_n\}$ è \textbf{ortonormale} se $\langle e_i, e_j \rangle = \delta_{ij}$ ($1$ se $i = j$, $0$ altrimenti). In una base ortonormale le coordinate si leggono con i prodotti scalari: $v = \sum_i \langle v, e_i \rangle e_i$, e $\|v\|^2 = \sum_i \langle v, e_i \rangle^2$.
+
+Il \textbf{procedimento di Gram-Schmidt} trasforma una base $\{v_1, \dots, v_k\}$ in una base ortonormale dello stesso span. Prima si ortogonalizza:
+\[
+u_1 = v_1, \qquad
+u_2 = v_2 - \frac{\langle v_2, u_1 \rangle}{\langle u_1, u_1 \rangle} u_1, \qquad
+u_3 = v_3 - \frac{\langle v_3, u_1 \rangle}{\langle u_1, u_1 \rangle} u_1 - \frac{\langle v_3, u_2 \rangle}{\langle u_2, u_2 \rangle} u_2, \qquad \dots
+\]
+poi si normalizza: $e_i = u_i / \|u_i\|$. A ogni passo $\operatorname{Span}(u_1, \dots, u_i) = \operatorname{Span}(v_1, \dots, v_i)$.
+
+\textbf{Esempio svolto.} Ortogonalizziamo $v_1 = (1,1,0)$, $v_2 = (0,1,1)$, $v_3 = (1,0,1)$ in $\mathbb{R}^3$. $u_1 = v_1 = (1,1,0)$. Poi $\langle v_2, u_1 \rangle = 1$ e $\langle u_1, u_1 \rangle = 2$, quindi
+\[
+u_2 = (0,1,1) - \frac{1}{2}(1,1,0) = \left(-\frac{1}{2}, \frac{1}{2}, 1\right),
+\]
+che riscaliamo in $u_2' = (-1, 1, 2)$ (l'ortogonalità non cambia moltiplicando per uno scalare). Infine $\langle v_3, u_1 \rangle = 1$ e $\langle v_3, u_2' \rangle = 1$, con $\langle u_2', u_2' \rangle = 6$:
+\[
+u_3 = (1,0,1) - \frac{1}{2}(1,1,0) - \frac{1}{6}(-1,1,2) = \left(\frac{2}{3}, -\frac{2}{3}, \frac{2}{3}\right),
+\]
+riscalato in $u_3' = (1, -1, 1)$. La base ortonormale è
+\[
+e_1 = \frac{(1,1,0)}{\sqrt{2}}, \qquad e_2 = \frac{(-1,1,2)}{\sqrt{6}}, \qquad e_3 = \frac{(1,-1,1)}{\sqrt{3}}.
+\]
+
+\subsection{Complemento ortogonale}
+
+Il \textbf{complemento ortogonale} di un sottospazio $W \subseteq \mathbb{R}^n$ è
+\[
+W^\perp = \{v \in \mathbb{R}^n : \langle v, w \rangle = 0 \ \text{per ogni } w \in W\}.
+\]
+È un sottospazio, e valgono: $\dim W + \dim W^\perp = n$; $(W^\perp)^\perp = W$; $W \cap W^\perp = \{0\}$; $\mathbb{R}^n = W \oplus W^\perp$. Se $W = \operatorname{Span}(w_1, \dots, w_k)$, una base di $W^\perp$ si ottiene risolvendo il sistema omogeneo $Ax = 0$ dove $A$ ha per righe i $w_i$: basta imporre l'ortogonalità ai generatori.
+
+\textbf{Esempio.} Per $W = \operatorname{Span}((1,2,1), (0,1,1))$ le condizioni sono $x + 2y + z = 0$ e $y + z = 0$. Dalla seconda $z = -y$; sostituendo nella prima, $x = -2y - z = -y$. Dunque $W^\perp = \operatorname{Span}((-1, 1, -1))$, di dimensione $1 = 3 - 2$.
+
+\subsection{Matrici ortogonali}
+
+Una matrice quadrata $Q$ è \textbf{ortogonale} se $Q^T Q = I$, cioè $Q^{-1} = Q^T$. Le colonne (e le righe) di $Q$ formano una base ortonormale di $\mathbb{R}^n$; $Q$ conserva prodotti scalari, norme e angoli: $\langle Qu, Qv \rangle = \langle u, v \rangle$. Inoltre $\det Q = \pm 1$: le matrici ortogonali con $\det = 1$ sono le rotazioni, quelle con $\det = -1$ includono riflessioni. La matrice di passaggio tra due basi ortonormali è ortogonale.
+
+\subsection{Matrici simmetriche e teorema spettrale}
+
+\textbf{Teorema spettrale.} Se $A$ è simmetrica ($A^T = A$), allora: tutti gli autovalori di $A$ sono reali; autospazi relativi ad autovalori distinti sono ortogonali tra loro; $A$ è diagonalizzabile mediante una matrice ortogonale, cioè esiste $Q$ ortogonale con $Q^T A Q = D$ diagonale. In altre parole, $\mathbb{R}^n$ possiede una base ortonormale di autovettori di $A$.
+
+L'ortogonalità degli autospazi si vede in due righe: se $Au = \lambda u$ e $Av = \mu v$ con $\lambda \neq \mu$, allora $\lambda \langle u, v \rangle = \langle Au, v \rangle = \langle u, A^T v \rangle = \langle u, Av \rangle = \mu \langle u, v \rangle$, quindi $(\lambda - \mu)\langle u, v \rangle = 0$ e $\langle u, v \rangle = 0$.
+
+\textbf{Esempio.} $A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ è simmetrica, con $p_A(\lambda) = \lambda^2 - 2\lambda - 3 = (\lambda - 3)(\lambda + 1)$. Per $\lambda = 3$: $A - 3I = \begin{pmatrix} -2 & 2 \\ 2 & -2 \end{pmatrix}$ dà $x = y$, autovettore $(1,1)$. Per $\lambda = -1$: $A + I = \begin{pmatrix} 2 & 2 \\ 2 & 2 \end{pmatrix}$ dà $x = -y$, autovettore $(1,-1)$. I due autovettori sono ortogonali, come prevede il teorema; normalizzando, $Q = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$ è ortogonale e $Q^T A Q = \begin{pmatrix} 3 & 0 \\ 0 & -1 \end{pmatrix}$.
+
+\subsection{Rette e piani in $\mathbb{R}^3$}
+
+Una \textbf{retta} si descrive in forma parametrica $r: P = A + t\,u$, $t \in \mathbb{R}$, dove $A$ è un punto della retta e $u \neq 0$ il \textbf{vettore direttore}; in forma cartesiana è l'intersezione di due piani non paralleli. Un \textbf{piano} si descrive in forma cartesiana
+\[
+ax + by + cz = d,
+\]
+dove $n = (a, b, c) \neq 0$ è un \textbf{vettore normale} al piano; in forma parametrica, $\pi: P = A + s\,u + t\,v$ con $u, v$ L.I. paralleli al piano, e $n = u \times v$ (prodotto vettoriale).
+
+\textbf{Distanze e angoli} (formule fondamentali):
+\begin{itemize}
+\item distanza punto-piano: $d(P, \pi) = \dfrac{|ax_P + by_P + cz_P - d|}{\sqrt{a^2 + b^2 + c^2}}$;
+\item distanza punto-retta: $d(P, r) = \dfrac{\|(P - A) \times u\|}{\|u\|}$;
+\item distanza tra rette sghembe $r: A + t u$, $s: B + t v$: $d(r, s) = \dfrac{|(B - A) \cdot (u \times v)|}{\|u \times v\|}$;
+\item angolo tra piani: $\cos\theta = \dfrac{|\langle n_1, n_2 \rangle|}{\|n_1\|\,\|n_2\|}$; angolo tra retta e piano: $\sin\theta = \dfrac{|\langle u, n \rangle|}{\|u\|\,\|n\|}$.
+\end{itemize}
+
+\textbf{Esempi.} Il piano per $A(1,0,0)$, $B(0,1,0)$, $C(0,0,1)$ ha equazione $x + y + z = 1$. La distanza di $P(2,2,2)$ dal piano è $\frac{|2 + 2 + 2 - 1|}{\sqrt{3}} = \frac{5}{\sqrt{3}}$; l'angolo tra il piano e il piano $z = 0$ ha $\cos\theta = \frac{1}{\sqrt{3}}$. La retta $(t, t, t)$ incontra il piano dove $3t = 1$, cioè nel punto $(\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$. La distanza del punto $P(3,0,0)$ dalla retta per l'origine con direzione $u = (1,2,2)$ è $\frac{\|(3,0,0) \times (1,2,2)\|}{\|(1,2,2)\|} = \frac{\|(0,-6,6)\|}{3} = \frac{6\sqrt{2}}{3} = 2\sqrt{2}$. Le rette $r: (t, 0, 0)$ e $s: (0, t, 2)$ sono sghembe e la loro distanza è $\frac{|(0,0,2) \cdot (0,0,1)|}{1} = 2$.
+
+\textbf{Posizioni reciproche.} Due piani sono paralleli se i normali sono proporzionali, coincidenti se anche i termini noti lo sono con lo stesso rapporto; altrimenti si intersecano in una retta. Una retta è parallela a un piano se $\langle u, n \rangle = 0$ (contenuta se anche un suo punto soddisfa l'equazione del piano); altrimenti lo interseca in un punto. Due rette sono parallele se i direttori sono proporzionali; incidenti se complanari e non parallele; sghembe se non complanari.
+
+\textbf{Nota per l'esame:} negli esercizi di geometria metrica conviene lavorare sempre con vettori direttori e normali: quasi ogni richiesta (distanze, angoli, intersezioni) si riduce a prodotti scalari, prodotti vettoriali e alla risoluzione di un piccolo sistema lineare.
+
+\section{Esercizi svolti}
+
+\subsection{Esercizio 1: discussione di un sistema parametrico}
+
+Discutere al variare di $k \in \mathbb{R}$ il sistema
+\[
+\begin{cases}
+kx + y + z = 1 \\
+x + ky + z = 1 \\
+x + y + kz = 1
+\end{cases}
+\qquad A = \begin{pmatrix} k & 1 & 1 \\ 1 & k & 1 \\ 1 & 1 & k \end{pmatrix}.
+\]
+
+\textit{Svolgimento.} Il determinante di $A$ è
+\[
+\det A = k(k^2 - 1) - 1 \cdot (k - 1) + 1 \cdot (1 - k) = k^3 - 3k + 2 = (k-1)^2 (k+2).
+\]
+
+\textbf{Caso $k \neq 1, -2$.} $\det A \neq 0$: il sistema è determinato. Con Cramer, $\det A_1 = \det \begin{pmatrix} 1 & 1 & 1 \\ 1 & k & 1 \\ 1 & 1 & k \end{pmatrix} = (k-1)^2$, quindi $x = \frac{(k-1)^2}{(k-1)^2(k+2)} = \frac{1}{k+2}$; per simmetria $x = y = z = \frac{1}{k+2}$.
+
+\textbf{Caso $k = 1$.} Le tre equazioni coincidono con $x + y + z = 1$: $\operatorname{rg}(A) = \operatorname{rg}(A \mid b) = 1$, sistema indeterminato con $\infty^2$ soluzioni, che formano il piano $x + y + z = 1$ (soluzione generale: $x = 1 - s - t$, $y = s$, $z = t$).
+
+\textbf{Caso $k = -2$.} Il sistema diventa
+\[
+\begin{cases} -2x + y + z = 1 \\ x - 2y + z = 1 \\ x + y - 2z = 1 \end{cases}
+\]
+Sommando le tre equazioni si ottiene $0 = 3$: il sistema è impossibile. Coerentemente, il minore $\det \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix} = 3 \neq 0$ dà $\operatorname{rg}(A) = 2$, mentre $\operatorname{rg}(A \mid b) = 3$.
+
+\subsection{Esercizio 2: base e dimensione di un sottospazio}
+
+Sia $W = \{(x, y, z, t) \in \mathbb{R}^4 : x + y - z = 0,\ 2x - y + t = 0\}$. Trovare una base e la dimensione di $W$; stabilire se $v = (1,1,2,-1)$ e $w = (2,0,1,0)$ appartengono a $W$; completare la base di $W$ a una base di $\mathbb{R}^4$.
+
+\textit{Svolgimento.} La matrice delle equazioni $A = \begin{pmatrix} 1 & 1 & -1 & 0 \\ 2 & -1 & 0 & 1 \end{pmatrix}$ ha rango $2$ (le righe sono L.I.), quindi $\dim W = 4 - 2 = 2$. Dalle equazioni, $z = x + y$ e $t = y - 2x$; con $x, y$ libere la soluzione generale è
+\[
+(x, y, x + y, y - 2x) = x(1, 0, 1, -2) + y(0, 1, 1, 1),
+\]
+quindi una base di $W$ è $\{(1,0,1,-2), (0,1,1,1)\}$. Per $v$: $1 + 1 - 2 = 0$ e $2 - 1 - 1 = 0$, quindi $v \in W$; le sue coordinate nella base sono $(1, 1)$, poiché $v = (1,0,1,-2) + (0,1,1,1)$. Per $w$: $2 + 0 - 1 = 1 \neq 0$, quindi $w \notin W$. Infine, $\{(1,0,1,-2), (0,1,1,1), e_3, e_4\}$ è una base di $\mathbb{R}^4$ che completa quella di $W$: la matrice con queste colonne è triangolare a blocchi con determinante $1 \cdot 1 = 1 \neq 0$.
+
+\subsection{Esercizio 3: nucleo e immagine di un'applicazione lineare}
+
+Sia $T : \mathbb{R}^4 \to \mathbb{R}^3$ definita da $T(x, y, z, t) = (x + y + z,\ y - z + t,\ x + 2y + t)$. Determinare matrice associata, nucleo, immagine, iniettività e suriettività; trovare la controimmagine di $(1,1,2)$.
+
+\textit{Svolgimento.} La matrice associata è
+\[
+A = \begin{pmatrix} 1 & 1 & 1 & 0 \\ 0 & 1 & -1 & 1 \\ 1 & 2 & 0 & 1 \end{pmatrix}.
+\]
+Poiché la terza riga è somma delle prime due, $\operatorname{rg}(A) = 2$; la forma a scalini ridotta è $\begin{pmatrix} 1 & 0 & 2 & -1 \\ 0 & 1 & -1 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}$, con pivot nelle colonne $1$ e $2$.
+
+\textbf{Immagine.} $\dim \operatorname{Im} T = 2$, con base $\{(1,0,1)^T, (1,1,2)^T\}$ (prime due colonne di $A$). In forma cartesiana, $\operatorname{Im} T = \{(x, y, z) : z = x + y\}$, come si verifica su tutte le colonne di $A$. $T$ non è suriettiva.
+
+\textbf{Nucleo.} Da $x + 2z - t = 0$ e $y - z + t = 0$, con $z, t$ libere: $x = -2z + t$, $y = z - t$. La soluzione generale è $z(-2, 1, 1, 0) + t(1, -1, 0, 1)$, quindi $\ker T = \operatorname{Span}((-2,1,1,0), (1,-1,0,1))$, di dimensione $2$. $T$ non è iniettiva. Controllo: $2 + 2 = 4 = \dim \mathbb{R}^4$, in accordo con il teorema di nullità più rango.
+
+\textbf{Controimmagine di $(1,1,2)$.} Il vettore sta in $\operatorname{Im} T$ (infatti $2 = 1 + 1$). Una controimmagine particolare si ottiene ponendo $z = t = 0$: $y = 1$, $x = 0$, cioè $(0,1,0,0)$, e infatti $T(0,1,0,0) = (1,1,2)$. La controimmagine completa è il sottospazio affine
+\[
+(0,1,0,0) + \ker T = \{( -2z + t,\ 1 + z - t,\ z,\ t) : z, t \in \mathbb{R}\}.
+\]
+
+\subsection{Esercizio 4: diagonalizzazione completa}
+
+Diagonalizzare $A = \begin{pmatrix} 2 & 1 & 0 \\ 1 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}$, determinando $P$ e $D$, e calcolare $A^{10}$.
+
+\textit{Svolgimento.} Il polinomio caratteristico è
+\[
+p_A(\lambda) = (3 - \lambda)\big((2 - \lambda)^2 - 1\big) = -(\lambda - 3)^2 (\lambda - 1),
+\]
+quindi $\lambda = 3$ con $m_a(3) = 2$ e $\lambda = 1$ con $m_a(1) = 1$. Per $\lambda = 3$:
+\[
+A - 3I = \begin{pmatrix} -1 & 1 & 0 \\ 1 & -1 & 0 \\ 0 & 0 & 0 \end{pmatrix}, \qquad \operatorname{rg}(A - 3I) = 1,
+\]
+quindi $m_g(3) = 2 = m_a(3)$ e $E(3) = \{(x, x, z)\} = \operatorname{Span}((1,1,0)^T, (0,0,1)^T)$. Per $\lambda = 1$: $A - I = \begin{pmatrix} 1 & 1 & 0 \\ 1 & 1 & 0 \\ 0 & 0 & 2 \end{pmatrix}$ dà $x = -y$, $z = 0$, quindi $E(1) = \operatorname{Span}((1,-1,0)^T)$. Il criterio è soddisfatto: $A$ è diagonalizzabile con
+\[
+P = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 0 & -1 \\ 0 & 1 & 0 \end{pmatrix}, \qquad
+D = \begin{pmatrix} 3 & 0 & 0 \\ 0 & 3 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad
+P^{-1} = \frac{1}{2} \begin{pmatrix} 1 & 1 & 0 \\ 0 & 0 & 2 \\ 1 & -1 & 0 \end{pmatrix}.
+\]
+Dunque
+\[
+A^{10} = P D^{10} P^{-1} = \begin{pmatrix} 29525 & 29524 & 0 \\ 29524 & 29525 & 0 \\ 0 & 0 & 59049 \end{pmatrix},
+\]
+dove $3^{10} = 59049$ e gli elementi del blocco $2 \times 2$ sono $\frac{3^{10} + 1}{2} = 29525$ e $\frac{3^{10} - 1}{2} = 29524$. Si noti che $A$ è simmetrica: gli autovettori $(1,1,0)$, $(0,0,1)$, $(1,-1,0)$ sono a due a due ortogonali, e normalizzandoli si ottiene una $Q$ ortogonale con $Q^T A Q = D$, come garantisce il teorema spettrale.
+
+\subsection{Esercizio 5: geometria metrica e Gram-Schmidt}
+
+Siano $A(1,1,0)$, $B(2,0,1)$, $C(0,1,2)$ e $P(1,1,1)$. Trovare l'equazione del piano $\pi$ per $A, B, C$, la distanza di $P$ da $\pi$ e il piede della perpendicolare; ortogonalizzare i vettori $\overrightarrow{AB}$ e $\overrightarrow{AC}$; proiettare $\overrightarrow{AP}$ sulla direzione del piano.
+
+\textit{Svolgimento.} $\overrightarrow{AB} = (1, -1, 1)$ e $\overrightarrow{AC} = (-1, 0, 2)$. Un vettore normale è
+\[
+n = \overrightarrow{AB} \times \overrightarrow{AC} = (-2, -3, -1),
+\]
+quindi, usando $n' = (2,3,1)$, il piano ha equazione $2(x - 1) + 3(y - 1) + z = 0$, cioè
+\[
+\pi: \quad 2x + 3y + z = 5.
+\]
+La distanza di $P$ da $\pi$ è $\frac{|2 + 3 + 1 - 5|}{\sqrt{4 + 9 + 1}} = \frac{1}{\sqrt{14}}$. Il piede della perpendicolare è
+\[
+H = P - \frac{2 + 3 + 1 - 5}{14}(2, 3, 1) = (1,1,1) - \frac{1}{14}(2,3,1) = \left(\frac{6}{7}, \frac{11}{14}, \frac{13}{14}\right),
+\]
+e infatti $2 \cdot \frac{6}{7} + 3 \cdot \frac{11}{14} + \frac{13}{14} = 5$.
+
+Per Gram-Schmidt: $u_1 = \overrightarrow{AB} = (1,-1,1)$ e
+\[
+u_2 = \overrightarrow{AC} - \frac{\langle \overrightarrow{AC}, u_1 \rangle}{\langle u_1, u_1 \rangle} u_1
+= (-1,0,2) - \frac{1}{3}(1,-1,1) = \left(-\frac{4}{3}, \frac{1}{3}, \frac{5}{3}\right),
+\]
+riscalato in $(-4, 1, 5)$; verifica: $\langle (1,-1,1), (-4,1,5) \rangle = -4 - 1 + 5 = 0$. La base ortonormale della direzione del piano è $\frac{(1,-1,1)}{\sqrt{3}}$, $\frac{(-4,1,5)}{\sqrt{42}}$.
+
+Infine $\overrightarrow{AP} = (0,0,1)$; la sua proiezione sulla direzione del piano si ottiene sottraendo la componente normale:
+\[
+\operatorname{proj}_{\pi}(\overrightarrow{AP}) = (0,0,1) - \frac{\langle (0,0,1), n' \rangle}{\langle n', n' \rangle} n'
+= (0,0,1) - \frac{1}{14}(2,3,1) = \left(-\frac{1}{7}, -\frac{3}{14}, \frac{13}{14}\right),
+\]
+la cui norma è $\sqrt{1 - \frac{1}{14}} = \sqrt{\frac{13}{14}}$, in accordo con la distanza $\frac{1}{\sqrt{14}}$ trovata sopra (teorema di Pitagora: $\|\overrightarrow{AP}\|^2 = \|\operatorname{proj}\|^2 + d^2$).
+
+\section{Formulario rapido}
+
+\begin{center}
+\begin{tabular}{@{}p{4.4cm}p{10.6cm}@{}}
+\toprule
+\textbf{Sistemi e rango} & \\
+\midrule
+Rouché-Capelli & $Ax = b$ compatibile $\iff \operatorname{rg}(A) = \operatorname{rg}(A \mid b)$ \\
+Numero di parametri liberi & $n - \operatorname{rg}(A)$ \\
+Soluzioni di $Ax = 0$ & sottospazio di dimensione $n - \operatorname{rg}(A)$ \\
+Soluzioni di $Ax = b$ & $x_p + \ker A$ (sottospazio affine) \\
+Cramer ($A$ quadrata, $\det A \neq 0$) & $x_i = \det A_i / \det A$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}p{4.4cm}p{10.6cm}@{}}
+\toprule
+\textbf{Spazi, basi, determinante} & \\
+\midrule
+Grassmann & $\dim(U + W) = \dim U + \dim W - \dim(U \cap W)$ \\
+L.I. in $\mathbb{R}^n$ & $\operatorname{rg}(v_1 | \cdots | v_k) = k$; se $k = n$: $\det \neq 0$ \\
+Base dai generatori & colonne originali dei pivot (Gauss) \\
+$\det$ triangolare & prodotto degli elementi diagonali \\
+$\det(AB)$, $\det(A^T)$, $\det(kA)$ & $\det A \det B$; $\det A$; $k^n \det A$ \\
+Inversa & $A^{-1} = \operatorname{adj}(A) / \det A$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}p{4.4cm}p{10.6cm}@{}}
+\toprule
+\textbf{Applicazioni lineari} & \\
+\midrule
+Matrice associata & colonna $j$ $= T(e_j)$; $\operatorname{Im} T = \operatorname{Span}$ delle colonne \\
+$\dim \operatorname{Im} T$ & $\operatorname{rg}(A)$; base: colonne originali dei pivot \\
+$\dim \ker T$ & $n - \operatorname{rg}(A)$; base: soluzione di $Ax = 0$ \\
+Nullità più rango & $\dim \ker T + \dim \operatorname{Im} T = n$ \\
+Iniettiva / suriettiva & $\operatorname{rg}(A) = n$ / $\operatorname{rg}(A) = m$ \\
+Cambio di base & $M_{BB}(T) = P^{-1} A_E P$, $P = (v_1 | \cdots | v_n)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}p{4.4cm}p{10.6cm}@{}}
+\toprule
+\textbf{Autovalori e diagonalizzazione} & \\
+\midrule
+Polinomio caratteristico & $p_A(\lambda) = \det(A - \lambda I)$ \\
+Autospazio & $E(\lambda) = \ker(A - \lambda I)$ \\
+Molteplicità & $1 \le m_g(\lambda) = n - \operatorname{rg}(A - \lambda I) \le m_a(\lambda)$ \\
+Diagonalizzabile & $p_A$ si spezza su $\mathbb{R}$ e $m_g = m_a$ per ogni $\lambda$ \\
+Costruzione & $A = P D P^{-1}$: $P$ autovettori in colonna, $D$ autovalori \\
+Potenze & $A^k = P D^k P^{-1}$ \\
+Traccia e determinante & $\operatorname{tr} A = \sum \lambda_i$; $\det A = \prod \lambda_i$ \\
+Cayley-Hamilton & $p_A(A) = 0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}p{4.4cm}p{10.6cm}@{}}
+\toprule
+\textbf{Geometria metrica} & \\
+\midrule
+Prodotto scalare, norma & $\langle u, v \rangle = \sum u_i v_i$; $\|u\| = \sqrt{\langle u, u \rangle}$ \\
+Angolo & $\cos\theta = \langle u, v \rangle / (\|u\|\,\|v\|)$ \\
+Proiezione su $u$ & $\operatorname{proj}_u(v) = \frac{\langle v, u \rangle}{\langle u, u \rangle} u$ \\
+Gram-Schmidt & $u_k = v_k - \sum_{i < k} \frac{\langle v_k, u_i \rangle}{\langle u_i, u_i \rangle} u_i$; $e_k = u_k / \|u_k\|$ \\
+Complemento ortogonale & $\dim W + \dim W^\perp = n$; $W^\perp = \ker A$ ($A$: righe $=$ generatori) \\
+Matrice ortogonale & $Q^T Q = I$; $\det Q = \pm 1$; conserva norme e angoli \\
+Teorema spettrale & $A$ simmetrica $\Rightarrow$ base ortonormale di autovettori \\
+Distanza punto-piano & $|ax_P + by_P + cz_P - d| / \sqrt{a^2 + b^2 + c^2}$ \\
+Distanza punto-retta & $\|(P - A) \times u\| / \|u\|$ \\
+Distanza rette sghembe & $|(B - A) \cdot (u \times v)| / \|u \times v\|$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
