@@ -1,0 +1,1036 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage[most]{tcolorbox}
+
+\geometry{margin=2cm}
+\hypersetup{colorlinks=true, linkcolor=NavyBlue, urlcolor=cyan,
+  pdftitle={Guida Completa per il Secondo Parziale di Basi di Dati},
+  pdfauthor={Mirco Negri}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+
+\newtcolorbox{esercizio}[1]{colback=NavyBlue!5, colframe=NavyBlue, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=Red!5, colframe=BrickRed, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=ForestGreen!6, colframe=ForestGreen, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=Goldenrod!8, colframe=Goldenrod!70!black, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+\newcommand{\fd}[2]{#1 \rightarrow #2}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Guida Completa per il Secondo Parziale di Basi di Dati\par}
+\vspace{0.3cm}
+{\large Modello ER e Mapping -- Dipendenze Funzionali -- Normalizzazione -- Indici e Costi delle Query\par}
+\vspace{0.2cm}
+{Versione estesa -- \textit{Learn by Doing}\par}
+\vspace{0.4cm}
+\rule{\textwidth}{0.5pt}
+\end{center}
+
+\textbf{Come usare questa guida.} \'E costruita come quella del primo parziale (che ti ha portato al 29): prima la teoria in forma operativa, poi gli esercizi svolti, poi le regole rapide e una simulazione finale. La differenza: questa è più estesa e ogni sezione è tarata sulle domande \textbf{realmente uscite} negli appelli e nelle provette che hai in repo (quiz 2024-2025, 2nd midterm 2023-2024, appelli 20/01/2023 e 03/02/2023, simulazione d'esame, esercitazioni del tutorato). Se leggi questa guida e sai rifare gli esercizi svolti senza guardare le soluzioni, sai fare tutto ciò che l'esame può chiederti su questo programma.
+
+\tableofcontents
+\newpage
+
+\section{Mappa del Parziale e Strategia d'Esame}
+
+\subsection{Il programma ufficiale}
+Dal materiale del corso (Prof. Bouquet, DISI 2026-27): la \textbf{seconda verifica intermedia} verte su \textbf{ER, normalizzazione, indici e costi delle query}. In termini di lezioni:
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textbf{Argomento} & \textbf{Lezione} & \textbf{Cosa devi saper fare} \\
+\midrule
+05 & Entity Relationship & Disegnare schemi ER dai requisiti \\
+06 & Mapping ER $\to$ relazionale & Tradurre ER in tabelle e CREATE TABLE \\
+07 & Dipendenze funzionali & Chiusure, chiavi candidate, copertura minimale \\
+08 & Normalizzazione & 1NF/2NF/3NF/BCNF, decomposizioni, Bernstein \\
+09 & Modello di costo & Costi su heap file e sorted file \\
+10 & Indici & B+-tree, hash, index matching, costi \\
+11 & Algoritmi di JOIN e costi & NLJ, block NLJ, sort-merge, hash, index NLJ \\
+12 & Piani di esecuzione & Cardinalità, costi dei piani, materializzazione \\
+13 & Pattern per ottimizzare query & Sargabilità, SELECT *, funzioni nel WHERE \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Il primo parziale (modello relazionale, algebra, SQL) resta prerequisito: negli appelli completi compaiono domande di SQL con NULL, vincoli di integrità e algebra anche nella seconda parte. Le transazioni \textbf{non} sono nel programma di Bouquet, ma compaiono negli appelli del corso in inglese: le trovi in Appendice~A, brevi e complete.
+
+\subsection{Come è fatta la prova: cosa dicono gli esami veri}
+Analizzando le prove in repo (16 domande del quiz 2024-2025, 20 del 2nd midterm 2023-2024, appelli 2023):
+\begin{itemize}
+\item \textbf{DF e normalizzazione dominano}: circa metà delle domande. Chiusure di attributi, chiavi candidate, verifica di forme normali, decomposizioni lossless e conservazione delle DF.
+\item \textbf{ER e mapping}: definizioni (aggregazione, entità deboli), semantica dei diagrammi, mapping corretto tra opzioni CREATE TABLE, reverse engineering.
+\item \textbf{Indici e costi}: costi simbolici ($P_R$, $|R|$, lookup), scelta dell'indice per una query, LIKE e prefissi, costo di update con indice, stima di cardinalità.
+\item Lo schema $\langle R(A,B,C,D), \{AB\to C,\ C\to D,\ C\to A\}\rangle$ \textbf{ricicla in almeno 5 domande} tra i vari appelli (chiavi, chiusure, implicazioni, lossless, istanze): lo trovi svolto per intero nella Sezione~10.1. Dominarlo è un quarto dell'esame.
+\item L'esame 2024 (trascrizione in LaTeX aggiunta in repo) mescola alle domande ER anche \textbf{basi di SQL e NULL} (PK contro UNIQUE, confronti con NULL, SUM/GROUP BY, DDL con FK): le trovi riassunte nella Sezione~11.10 e svolte nella Sezione~9.8. Sono punti facili se li ripassi, persi se li dai per scontati dal primo parziale.
+\end{itemize}
+
+\subsection{Punteggi, penalità e strategia}
+Nelle prove Moodle in repo: ogni domanda vale \textbf{2 punti}, risposta errata \textbf{$-0{,}5$}, opzione ``Non so rispondere'' \textbf{0}. Il valore atteso di una risposta con probabilità $p$ di essere giusta è $2p - 0{,}5(1-p)$, positivo se $p > 0{,}2$. Traduzione pratica:
+\begin{itemize}
+\item Se riesci a \textbf{eliminare almeno due opzioni} su 4-5, rispondere conviene quasi sempre.
+\item Se sei tra due opzioni equiprobabili ($p=0{,}5$), rispondere conviene ($+0{,}75$ attesi).
+\item Astieniti solo se non hai idea e non sai eliminare nulla.
+\item Nelle domande di costo, \textbf{prima guarda cosa chiede}: costo o cardinalità? Metà dei distrattori usa i dati dell'altra domanda (pagine e lookup sono superflui se chiede ``quante tuple al massimo'').
+\item Nelle domande su DF, il primo passo è \textbf{sempre} calcolare le chiusure: quasi ogni domanda (chiavi, BCNF, lossless, implicazione) si riduce a una chiusura.
+\end{itemize}
+
+\section{Modello ER -- Sintesi Operativa}
+
+\subsection{Concetti base}
+\begin{itemize}
+\item \textbf{Entità}: oggetto distinguibile del mini-mondo. \textbf{Tipo di entità} (\textit{entity type}): definizione intensionale (rettangolo). \textbf{Insieme di entità} (\textit{entity set}): istanze presenti in un istante.
+\item \textbf{Attributi} (ovali): semplici (atomici), composti (es. Indirizzo $\to$ Via, Città, CAP), multi-valore (es. Certificazioni). Ogni attributo ha un dominio.
+\item \textbf{Attributo chiave}: identifica univocamente ogni entità; in ER è \underline{sottolineato}. Può essere composto; possono esistere più \textbf{chiavi candidate}, una è scelta come \textbf{primaria}.
+\item \textbf{Relazione} (\textit{relationship}, rombo): associazione tra entità; il \textbf{grado} è il numero di tipi di entità partecipanti (binaria, ternaria\ldots). Può avere \textbf{attributi descrittivi} propri (es. \texttt{since} su LAVORA\_PER).
+\end{itemize}
+
+\begin{regola}
+Un'istanza di relazione è identificata \textbf{unicamente dalle entità partecipanti}, non dai suoi attributi descrittivi. Quindi la stessa coppia (impiegato, dipartimento) \textbf{non può comparire due volte} in WORKS\_IN: con attributi \texttt{from}/\texttt{to} puoi registrare \textbf{un solo periodo} per coppia (l'ultimo), mai ``tutti i periodi''. Per registrare una storia multipla serve un nuovo tipo di entità (o un'aggregazione): è una domanda uscita tale e quale (Sezione~9.3).
+\end{regola}
+
+\subsection{Vincoli sulle relazioni}
+Tre famiglie, da saper leggere e scrivere in entrambe le notazioni del corso (Ramakrishnan e (min,max)):
+
+\textbf{1. Vincolo di chiave} (\textit{key constraint}): un'entità partecipa \textbf{al massimo una volta} alla relazione. Notazione: \textbf{freccia} dall'entità vincolata verso la relazione. Esempio: MANAGES, freccia da Departments: ogni dipartimento ha al massimo un manager.
+
+\textbf{2. Cardinalità} (\textit{cardinality ratio}): 1:1, 1:N, N:1, M:N -- il numero \textbf{massimo} di partecipazioni. Il vincolo di chiave è il caso max $=1$.
+
+\textbf{3. Partecipazione} (\textit{participation constraint}): il numero \textbf{minimo} di partecipazioni. \textbf{Parziale} (può non partecipare): linea semplice. \textbf{Totale} (deve partecipare almeno una volta): \textbf{linea in grassetto}.
+
+\textbf{Notazione (min, max)}: ogni entità di $E$ partecipa in almeno \texttt{min} e al massimo \texttt{max} istanze di $R$. Default: min $=0$, max $=N$ (non si scrive). Si usa quando min $>1$ o max è un numero diverso da 1 e N (es. (1,5)).
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{5.8cm} l p{3.6cm} l@{}}
+\toprule
+\textbf{Frase nei requisiti} & \textbf{Vincolo} & \textbf{Notazione} & \textbf{Significato} \\
+\midrule
+``ogni dipartimento ha al massimo un manager'' & chiave & freccia da Dept & max $=1$ \\
+``ogni dipartimento deve avere un manager'' & partecipazione & linea spessa da Dept & min $=1$ \\
+``un cliente può effettuare più ordini'' & cardinalità & nessuna freccia lato Cliente & max $=N$ \\
+``ogni ordine è di un solo cliente'' & chiave & freccia da Ordine & max $=1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Relazioni ricorsive, entità deboli, ISA, aggregazione}
+
+\textbf{Relazioni ricorsive}: stesso tipo di entità in \textbf{ruoli distinti} (es. REPORTS\_TO: Supervisore / Subordinato). I ruoli vanno etichettati sul diagramma e diventano nomi diversi nel mapping.
+
+\textbf{Entità debole}: non ha chiave propria sufficiente; è identificata da \textbf{chiave parziale} (sottolineata tratteggiata) + chiave dell'\textbf{entità identificante}, tramite una \textbf{relazione identificante} (rombo con bordo doppio / freccia spessa). Proprietà fisse: relazione 1:N con l'identificante, vincolo di chiave, partecipazione totale. Esempi: DEPENDENT (pname + ssn dell'impiegato), ORDER\_DETAILS (OrderID + ProductID), CHILD (nome + genitore).
+
+\textbf{Gerarchie ISA}: specializzazione/generalizzazione. Due vincoli da dichiarare sempre:
+\begin{itemize}
+\item \textbf{Overlap}: le sottoclassi possono avere entità in comune? Default: \textbf{no overlap}.
+\item \textbf{Coverage}: le sottoclassi coprono tutta la superclasse? Default: \textbf{coverage non vale} (parziale).
+\end{itemize}
+Si introduce una gerarchia per aggiungere attributi specifici di una sottoclasse o per isolare il sottoinsieme che partecipa a una relazione.
+
+\textbf{Aggregazione}: tratta un \textbf{intero relationship set come un'entità}, per metterlo in relazione con altre entità. Esempio: MONITORS aggrega SPONSORS (PROJECT--DEPARTMENT): un impiegato monitora una \textit{sponsorizzazione}, non un progetto da solo.
+
+\begin{trabocchetto}
+Definizioni che l'esame usa come distrattori reciproci: \textbf{aggregazione} $\neq$ funzioni aggregate SQL (SUM/AVG, attributo derivato) $\neq$ gerarchia ISA (generalizzazione). La risposta giusta per l'aggregazione è sempre quella che dice ``trattare una relazione/gruppo di entità correlate come un'unica entità''.
+\end{trabocchetto}
+
+\subsection{Scelte di progettazione: entità, attributo o relazione?}
+\textbf{Entità vs attributo}: preferisci l'attributo per semplicità, \textbf{salvo} quando (1) devi registrare più valori per la stessa entità (es. più indirizzi), o (2) devi scomporre l'informazione per interrogazioni mirate (via/città/provincia). Stesso test per gli attributi di relazione: \texttt{from}/\texttt{to} su WORKS\_IN registrano un solo periodo per coppia; per più periodi serve un'entità.
+
+\textbf{Entità vs relazione} (il caso MANAGES con budget): se un manager gestisce più dipartimenti con un budget \textbf{complessivo}, mettere DBUDGET sulla relazione MANAGES crea ridondanza (stesso valore ripetuto) e semantica sbagliata (il budget è del manager, non della relazione). Soluzione: sottoclasse MANAGERS con attributi SINCE e DBUDGET -- ma se SINCE varia per dipartimento, SINCE resta sulla relazione.
+
+\textbf{Binarie vs ternarie}: con 3 tipi di entità chiediti se è \textbf{una} relazione a 3 vie o \textbf{due} binarie. Test decisivo: i vincoli. Esempio POLICIES: una polizza è posseduta da un solo impiegato e copre più familiari; una ternaria con vincolo di chiave da POLICIES implicherebbe erroneamente che copre un solo familiare. Due binarie sono corrette. Regola: se un vincolo di chiave su un partecipante deve valere \textbf{indipendentemente} dagli altri, servono relazioni binarie separate.
+
+\textbf{Aggregazione vs ternaria}: l'aggregazione serve quando la relazione interna deve avere attributi propri o vincoli propri (es. ``ogni sponsorizzazione è monitorata da al massimo un impiegato'': vincolo di chiave da MONITORS verso SPONSORS, inesprimibile con una ternaria unica).
+
+\subsection{Dai requisiti al diagramma: metodo in 6 passi}
+\begin{enumerate}
+\item \textbf{Nomi} $\to$ entità candidate; \textbf{verbi} $\to$ relazioni candidate; \textbf{aggettivi/frasi descrittive} $\to$ attributi candidati.
+\item Per ogni entità: individua la \textbf{chiave} (``identificato da\ldots'', ``codice univoco\ldots''). Se non c'è chiave propria, sospetta un'entità debole.
+\item Per ogni relazione: cardinalità da frasi come ``può più\ldots'' / ``un solo\ldots''; partecipazione da ``deve\ldots'' / ``ogni\ldots ha necessariamente''.
+\item Attributi descrittivi: di chi sono? Se descrivono il \textbf{legame} (data del prestito, quantità ordinata, prezzo al momento dell'ordine) vanno sulla relazione; se descrivono un'entità, sull'entità.
+\item Controlla i casi speciali: storia temporale multipla? $\to$ entità/aggregazione. Sottoinsiemi con attributi propri? $\to$ ISA (dichiara overlap/coverage). Relazione che partecipa a un'altra relazione? $\to$ aggregazione.
+\item \textbf{Non inventare} attributi o vincoli non esplicitati: se un dato non è nei requisiti, non aggiungerlo (negli esercizi del corso, aggiungere attributi ``per convenienza'' è segnalato come errore se non richiesto).
+\end{enumerate}
+
+\section{Mapping ER $\to$ Modello Relazionale}
+
+Obiettivi: preservare la conoscenza e i vincoli per quanto possibile, minimizzare i NULL. Limiti noti: cardinalità diverse da 1 e N e partecipazioni di relazioni di grado $>2$ non sono esprimibili nel modello relazionale puro.
+
+\subsection{Regole base}
+\textbf{Tipo di entità} $E$ $\to$ tabella con tutti gli attributi di $E$; la chiave di $E$ diventa chiave primaria.
+
+\textbf{Attributi composti}: si ``appiattiscono'' nelle componenti (Indirizzo $\to$ Via, Città, CAP come colonne separate). \textbf{Attributi multi-valore}: diventano una \textbf{tabella separata} (chiave dell'entità + valore), con PK = coppia e FK verso l'entità.
+
+\textbf{Relazione binaria senza vincoli di chiave} (M:N): nuova tabella con le PK delle due entità (come FK) + attributi descrittivi; PK = coppia delle due PK.
+
+\textbf{Relazione con vincolo di chiave} su $E_2$ (es. MANAGES, chiave su Departments): la coppia $\langle PK_1,PK_2\rangle$ sarebbe solo superchiave. Due soluzioni:
+\begin{itemize}
+\item[\textbf{A.}] Tabella separata per la relazione, PK $=$ solo $PK_2$ (+ attributi descrittivi). Pro: niente NULL. Contro: serve un join per associare.
+\item[\textbf{B.}] FK aggiunta in $E_2$ verso $PK_1$ (+ attributi descrittivi in $E_2$). Pro: niente tabella extra, niente join. Contro: NULL in FK per le entità senza partner.
+\end{itemize}
+La soluzione B è quella che vedi nelle esercitazioni del corso per le 1:N (es. Giocatore con NomeSocieta FK + DataInizioTesseramento). Per le 1:1 si sceglie il lato con partecipazione totale (FK NOT NULL, niente NULL); se entrambe parziali, tabella separata o FK in una delle due.
+
+\textbf{Partecipazione totale}: non è rappresentabile completamente; l'approssimazione standard è \texttt{NOT NULL} sulla FK (cattura ``ogni $E_2$ ha un partner'', non l'intero vincolo). \textbf{Partecipazione parziale}: nessuna specifica particolare, corrisponde all'assenza di vincoli (domanda d'esame: risposta ``Vero'').
+
+\textbf{Relazioni ricorsive}: tabella con due FK verso la stessa tabella, nomi di ruolo diversi (supervisor\_ssn, subordinate\_ssn); PK = coppia (o il solo subordinato se c'è vincolo di chiave: ogni subordinato ha al massimo un supervisore).
+
+\subsection{Entità deboli}
+Tabella con: attributi propri + chiave dell'identificante come FK \texttt{NOT NULL}; \textbf{PK = chiave parziale + chiave dell'identificante}; attributi descrittivi della relazione identificante fusi nella tabella; \texttt{ON DELETE CASCADE} (dipendenza esistenziale: se muore l'identificante, muore la debole).
+
+\begin{verbatim}
+CREATE TABLE Dependents (
+    pname  CHAR(20),
+    age    INTEGER,
+    cost   REAL,
+    ssn    CHAR(11) NOT NULL,
+    PRIMARY KEY (pname, ssn),
+    FOREIGN KEY (ssn) REFERENCES Employees(ssn) ON DELETE CASCADE
+);
+\end{verbatim}
+
+\begin{trabocchetto}
+L'opzione sbagliata tipica mette \texttt{PRIMARY KEY (pname)} da solo: due impiegati diversi possono avere un familiare con lo stesso nome. La chiave parziale identifica solo \textbf{dentro} il proprietario.
+\end{trabocchetto}
+
+\subsection{Gerarchie ISA}
+\textbf{Metodo generale}: una tabella per \textbf{ogni} classe; le sottoclassi hanno PK = chiave ereditata, FK verso la superclasse con \texttt{ON DELETE CASCADE}, più gli attributi specifici. Si applica sempre; query sugli attributi comuni leggono solo la superclasse; query sugli attributi specifici possono richiedere un join.
+
+\textbf{Metodo di riduzione}: solo le sottoclassi, ciascuna con \textbf{tutti} gli attributi ereditati. Richiede \textbf{coverage totale}; con overlap gli attributi ereditati sono duplicati; query su tutta la superclasse devono leggere tutte le sottoclassi (UNION).
+
+\begin{verbatim}
+-- Metodo generale
+CREATE TABLE Employees (ssn CHAR(11), name CHAR(30), lot INTEGER,
+    PRIMARY KEY (ssn));
+CREATE TABLE Hourly_Emps (ssn CHAR(11), hourly_wages REAL, hours_worked INTEGER,
+    PRIMARY KEY (ssn),
+    FOREIGN KEY (ssn) REFERENCES Employees ON DELETE CASCADE);
+CREATE TABLE Contract_Emps (ssn CHAR(11), contract_id INTEGER,
+    PRIMARY KEY (ssn),
+    FOREIGN KEY (ssn) REFERENCES Employees ON DELETE CASCADE);
+\end{verbatim}
+
+\subsection{Aggregazioni}
+Si mappa la relazione interna come normale relazione; per l'aggregazione si crea una tabella con le chiavi delle entità coinvolte + attributi descrittivi, con FK \textbf{composta} verso la tabella della relazione interna:
+\begin{verbatim}
+CREATE TABLE Monitors (
+    ssn CHAR(11), did INTEGER, pid INTEGER, until DATE,
+    PRIMARY KEY (ssn, did, pid),
+    FOREIGN KEY (ssn) REFERENCES Employees,
+    FOREIGN KEY (did, pid) REFERENCES Sponsors(did, pid)
+);
+\end{verbatim}
+\textbf{Semplificazione}: se la relazione interna non ha attributi descrittivi \textbf{e} l'aggregazione ha partecipazione totale, la tabella della relazione interna si può eliminare (le sue istanze si ricavano dalle colonne $\langle pid,did\rangle$ di Monitors).
+
+\subsection{Tabella riassuntiva del mapping}
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Costrutto ER} & \textbf{Mapping} & \textbf{PK della tabella} \\
+\midrule
+Entità forte & tabella & chiave dell'entità \\
+Attributo multi-valore & tabella separata & (chiave entità, valore) \\
+Relazione M:N & tabella & (PK$_1$, PK$_2$) \\
+Relazione 1:N & FK nel lato N (+ attr. descrittivi) & chiave del lato N \\
+Relazione 1:1 & FK nel lato con partec. totale & chiave di quel lato \\
+Entità debole & tabella con FK NOT NULL, CASCADE & (chiave proprietario, chiave parziale) \\
+ISA (generale) & tabella per classe, FK CASCADE & chiave ereditata \\
+ISA (riduzione) & solo sottoclassi con attr. ereditati & chiave ereditata \\
+Aggregazione & tabella con FK composta & chiavi coinvolte \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Reverse engineering: dal relazionale all'ER}
+Domanda tipica: date le CREATE TABLE, ricostruisci l'ER. Procedura decisionale:
+\begin{enumerate}
+\item Tabella \textbf{senza FK} $\to$ tipo di entità forte.
+\item \textbf{PK = FK} verso un'altra tabella $\to$ \textbf{sottoclasse ISA} di quella tabella (stessa chiave, esistenza garantita dalla FK).
+\item \textbf{PK composta da FK} verso due entità $\to$ \textbf{relazione M:N} tra quelle entità (gli altri attributi sono descrittivi).
+\item \textbf{PK = attributo locale + FK} $\to$ \textbf{entità debole} dell'entità referenziata (l'attributo locale è la chiave parziale).
+\item \textbf{FK non in chiave}, singola $\to$ relazione \textbf{N:1} fusa nella tabella (il lato N è questa tabella); se la FK è UNIQUE o è la PK di una tabella-relazione, c'è un vincolo di chiave (1:1 o N:1 con chiave).
+\item \textbf{FK composta verso una tabella-relazione} $\to$ \textbf{aggregazione} (una relazione non può riferirsi a un'altra relazione se non tramite aggregazione).
+\item \texttt{NOT NULL} su FK $\to$ partecipazione totale del lato che la contiene; \texttt{ON DELETE CASCADE} su FK in chiave $\to$ dipendenza esistenziale (debole o ISA).
+\end{enumerate}
+Esempio svolto completo nella Sezione~9.2.
+
+\section{Dipendenze Funzionali e Chiavi}
+
+\subsection{Definizione e prime conseguenze}
+Su $R(X)$, con $Y,Z \subseteq X$ non vuoti: $Y \to Z$ vale se per ogni coppia di tuple $t_1,t_2$: $t_1[Y]=t_2[Y] \Rightarrow t_1[Z]=t_2[Z]$. Una DF è \textbf{banale} se $Z \subseteq Y$ (vale sempre); consideriamo solo DF non banali.
+
+\begin{itemize}
+\item Le DF nascono dalla \textbf{semantica} del dominio, non dai dati: da un'istanza puoi \textbf{confutare} una DF (trovi due tuple violanti) ma \textbf{mai dimostrarla} come vincolo (una violazione potrebbe comparire in un'istanza futura). Domanda d'esame ricorrente: ``è possibile determinare se S \textbf{non} soddisfa una DF analizzando l'istanza?'' $\to$ \textbf{Vero}.
+\item Se in un'istanza un attributo $B$ è \textbf{costante}, allora $X \to B$ è soddisfatta \textbf{in quell'istanza} per ogni $X$ (DF accidentali): ``soddisfatta da questa istanza'' $\neq$ ``implicata da $F$''.
+\item Una chiave $K$ determina tutto: $K \to X$. La DF generalizza il vincolo di chiave: $Y \to Z$ con $Y \cup Z = X$ implica che $Y$ è superchiave.
+\item Le \textbf{anomalie} (ridondanza, aggiornamento, inserimento, cancellazione) nascono dalle DF $Y \to Z$ in cui $Y$ \textbf{non} contiene una chiave: il valore di $Z$ si ripete per ogni tupla con lo stesso $Y$.
+\end{itemize}
+
+\textbf{Verifica di una DF con SQL}: $A \to B$ è violata se e solo se esiste una coppia con stesso $A$ e $B$ diverso:
+\begin{verbatim}
+SELECT COUNT(*) FROM R AS R1, R AS R2
+WHERE R1.A = R2.A AND R1.B <> R2.B;
+-- 0 = nessuna violazione in questa istanza
+\end{verbatim}
+
+\subsection{Assiomi di Armstrong e chiusura}
+$F^+$ è l'insieme di tutte le DF logicamente implicate da $F$. Assiomi (corretti e completi):
+\begin{itemize}
+\item \textbf{Riflessività}: $Y \subseteq X \Rightarrow X \to Y$.
+\item \textbf{Aumento}: $X \to Y \Rightarrow XZ \to YZ$.
+\item \textbf{Transitività}: $X \to Y,\ Y \to Z \Rightarrow X \to Z$.
+\end{itemize}
+Derivate: \textbf{Unione} ($X\to Y, X\to Z \Rightarrow X\to YZ$), \textbf{Scomposizione} ($X\to YZ \Rightarrow X\to Y, X\to Z$), \textbf{Pseudotransitività} ($X\to Y, WY\to Z \Rightarrow WX\to Z$).
+
+\textbf{Chiusura di attributi} $X^+$ (lo strumento unico per tutto l'esame):
+\begin{enumerate}
+\item $X^+ := X$.
+\item Finché esiste $Z \to W \in F$ con $Z \subseteq X^+$: $X^+ := X^+ \cup W$.
+\item $X \to Y$ è implicata da $F$ se e solo se $Y \subseteq X^+$.
+\end{enumerate}
+\textbf{Superchiave}: $X^+ = U$ (tutti gli attributi). \textbf{Chiave candidata}: superchiave \textbf{minimale} (nessun sottoinsieme proprio è superchiave). \textbf{Attributo primo}: appartiene ad almeno una chiave candidata.
+
+\begin{metodo}{Algoritmo per le chiavi candidate}
+\begin{enumerate}
+\item \textbf{Isolati} $I$: attributi né a sinistra né a destra di alcuna DF $\to$ in ogni chiave.
+\item \textbf{Left} $L$: attributi solo a sinistra $\to$ in ogni chiave. (Equivalente: nel grafo delle DF, nodi senza archi entranti.)
+\item \textbf{Right} $R$: attributi solo a destra $\to$ in \textbf{nessuna} chiave (non servono mai: non determinano nulla).
+\item Calcola $(I \cup L)^+$: se è $U$, è l'\textbf{unica} chiave candidata. Fine.
+\item Altrimenti aggiungi, uno alla volta, i sottoinsiemi degli attributi ``misti'' (sia a sinistra sia a destra): ogni combinazione minimale con chiusura $= U$ è una chiave candidata.
+\end{enumerate}
+Verifica sempre la \textbf{minimalità}: per ogni chiave candidata trovata, le chiusure dei suoi sottoinsiemi propri devono essere $\neq U$.
+\end{metodo}
+
+\subsection{Copertura minimale ed equivalenza}
+$F_{min}$ è equivalente a $F$ ($F_{min}^+ = F^+$) e: (1) ogni DF ha \textbf{un solo attributo a destra}; (2) nessuna DF e nessun attributo a sinistra è rimovibile senza perdere equivalenza. Può non essere unica. Calcolo in 3 passi:
+\begin{enumerate}
+\item \textbf{Normalizzazione}: spezza $X \to ABC$ in $X\to A, X\to B, X\to C$.
+\item \textbf{Attributi estranei}: per $XA \to B$, se $B \in X^+$ (calcolata con le DF correnti, senza usare $A$ come ipotesi), $A$ è estraneo: sostituisci con $X \to B$.
+\item \textbf{DF ridondanti}: per ogni $X \to A$, toglila temporaneamente: se $A \in X^+$ con le DF rimaste, è ridondante e resta fuori.
+\end{enumerate}
+Due insiemi sono \textbf{equivalenti} se hanno la \textbf{stessa chiusura}: $F_1^+ = F_2^+$ (non devono essere lo stesso insieme). Nota d'esame: ``chiusura transitiva'' nelle vecchie domande va letta in senso ampio, cioè $F^+$ completo via Armstrong.
+
+\subsection{Tradurre vincoli verbali in DF}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Frase} & \textbf{DF} \\
+\midrule
+``ogni $X$ ha un solo $Y$'' / ``$Y$ dipende da $X$'' & $X \to Y$ \\
+``$X$ è chiave / identifica $R$'' & $X \to$ tutti gli attributi \\
+``ogni supervisor supervisiona un solo food'' & supervisor $\to$ name (supervisor è chiave candidata) \\
+``un fornitore vende prodotti di una sola marca'' & supplier $\to$ brand \\
+``ogni utente ha una sola email'' & user $\to$ email \\
+``$A$ e $B$ si corrispondono 1:1'' & $A \to B$ e $B \to A$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Attenzione alla direzione: ``ogni food vegano è vegetariano'' si traduce vegan $\to$ vegetarian (a parità di vegan, vegetarian è determinato), non il contrario. E ``cook $\to$ name'' è falsa se un cook può cucinare più food: la DF giusta è quella in cui il determinante \textbf{non può ripetersi con valori diversi} del determinato.
+
+\section{Normalizzazione}
+
+\subsection{Decomposizioni: le due proprietà}
+Decomporre $R$ in $R_1,\ldots,R_n$ (proiezioni, unione degli attributi $= U$). Due proprietà desiderabili:
+\begin{itemize}
+\item \textbf{Senza perdita} (\textit{lossless join}): $R_1 \bowtie \cdots \bowtie R_n = R$ \textbf{esattamente} (niente tuple spurie). \textbf{Deve sempre valere.}
+\item \textbf{Conservazione delle DF}: ogni DF di $F$ è implicata dalle DF proiettate sugli schemi decomposti. Può essere sacrificata (vedi BCNF).
+\end{itemize}
+\textbf{Condizione binaria}: $R$ su $X_1 \cup X_2$ con $X_0 = X_1 \cap X_2$ è lossless se e solo se $X_0 \to X_1$ oppure $X_0 \to X_2$ vale in $F^+$ (l'intersezione contiene una superchiave di almeno una delle due). Per $n>2$ si applica ricorsivamente, un join alla volta. Ricorda: ``tutte le tuple di $R$ sono nel join'' è \textbf{sempre} vero per le proiezioni e non basta: servono \textbf{tutte e sole} le tuple.
+
+\textbf{Test di conservazione}: per ogni $X \to A \in F_{min}$, calcola la chiusura di $X$ usando solo le DF proiettate: parti da $Z=X$ e ripeti $Z := Z \cup \big((Z \cap R_i)^+_F \cap R_i\big)$ per ogni $R_i$ finché $Z$ non cresce più. Se $A \in Z$, la DF è conservata. In pratica: se ogni DF di $F_{min}$ ha tutti i suoi attributi dentro un singolo $R_i$, la conservazione è immediata.
+
+\subsection{Le forme normali}
+\begin{center}
+\small
+\begin{tabular}{@{}l p{7.4cm} p{5.4cm}@{}}
+\toprule
+\textbf{Forma} & \textbf{Condizione} & \textbf{Violazione tipica} \\
+\midrule
+1NF & valori atomici, niente tuple ripetute (esiste una chiave) & attributo multi-valore o composto \\
+2NF & 1NF + nessun attributo \textbf{non-primo} dipende da una \textbf{parte} di una chiave & dipendenza parziale (chiave composta) \\
+3NF & per ogni DF non banale $X\to A$: $X$ superchiave \textbf{oppure} $A$ primo & dipendenza transitiva su non-primi \\
+BCNF & per ogni DF non banale $X\to Y$: $X$ superchiave & determinante non superchiave (anche verso primi) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{2NF}: una chiave di un solo attributo non può mai violare la 2NF (niente dipendenze parziali possibili). Per portare in 2NF: estrai ogni dipendenza parziale $Y \to Z$ (con $Y$ parte di chiave) in una tabella $YZ$ insieme a tutto ciò che $Y$ implica a cascata.
+\item \textbf{3NF}: la condizione va verificata su $F^+$; in pratica basta $F_{min}$ (uno schema è in 3NF/BCNF rispetto a $F$ se e solo se lo è rispetto a $F_{min}$). La 3NF lascia ridondanza residua quando $Y \to Z$ con $Y$ non superchiave ma $Z$ \textbf{primo} (es. Località $\to$ Prefisso, con Prefisso parte della chiave).
+\item \textbf{BCNF}: ``ogni attributo descrive un'entità identificata dalla chiave, dall'intera chiave, e da nient'altro che dalla chiave'' (Kent). È più restrittiva della 3NF; \textbf{non sempre} raggiungibile conservando le DF. Senza DF non banali, uno schema è \textbf{in BCNF} (condizione vacuamente vera) e la chiave è l'intero schema.
+\item Conseguenza chiave della BCNF: se $R$ è in BCNF e vale $D \to B$ (non banale), allora $D$ è superchiave, quindi $D \to$ \textbf{tutto} (anche $D \to C$, $D \to A$). Domanda d'esame: risposta \textbf{Sì}.
+\end{itemize}
+
+\subsection{Sintesi 3NF: algoritmo di Bernstein}
+Garantisce 3NF + lossless + conservazione delle DF. Procedura:
+\begin{enumerate}
+\item Calcola $F_{min}$.
+\item Raggruppa le DF per \textbf{parte sinistra}: per ogni gruppo $X \to A_1,\ldots,X \to A_k$ crea lo schema $R_i(X, A_1, \ldots, A_k)$.
+\item Elimina ogni schema contenuto in un altro ($R_i \subseteq R_j$).
+\item Se nessuno schema contiene una chiave candidata di $R$, aggiungi uno schema con una chiave candidata (garantisce il lossless).
+\end{enumerate}
+Il risultato è in 3NF. Poi, se richiesto, prova a spingere in BCNF schema per schema.
+
+\subsection{Decomposizione BCNF}
+Ripeti finché ogni schema è in BCNF: trova una DF $X \to Y$ che viola la BCNF in $R_i$ ($X$ non superchiave di $R_i$, usando le DF \textbf{proiettate} su $R_i$), e decomponi in:
+$$R_{i1} = X^+ \cap R_i \qquad R_{i2} = (R_i - X^+) \cup X$$
+(versione per singolo attributo $X \to A$: $R_{i1} = XA$ esteso con la chiusura, $R_{i2} = R_i - A$). La decomposizione è sempre lossless (l'intersezione è $X$ e $X \to R_{i1}$). Alla fine \textbf{verifica la conservazione}: se una DF di $F_{min}$ non è più implicata, la BCNF ha un costo.
+
+\begin{regola}
+\textbf{Quando la BCNF non è raggiungibile senza perdere DF}: il pattern è sempre lo stesso -- una DF $Y \to Z$ con $Z$ primo (quindi 3NF ok, BCNF no) e una DF $XZ \to Y$ (o simile) che coinvolge tutti gli attributi. Esempio canonico INSEGNA: (STUDENTE, INSEGNAMENTO) $\to$ DOCENTE e DOCENTE $\to$ INSEGNAMENTO. Decomporre su DOCENTE $\to$ INSEGNAMENTO perde la prima DF: nessuna decomposizione BCNF la conserva. Scelta prudente all'esame: \textbf{fermarsi alla 3NF} e dichiarare esplicitamente quale DF si perderebbe e perché è un problema (es. uno studente potrebbe risultare con due docenti per lo stesso insegnamento).
+\end{regola}
+
+\subsection{Metodo completo per gli esercizi di normalizzazione}
+\begin{enumerate}
+\item Scrivi le DF (spezzate a destra). Calcola le \textbf{chiavi candidate} (algoritmo I/L/R) e gli attributi primi/non-primi.
+\item Diagnosi: 1NF? (valori atomici) $\to$ 2NF? (dipendenze parziali di non-primi) $\to$ 3NF? (DF $X\to A$ con $X$ non superchiave e $A$ non-primo) $\to$ BCNF? (DF $X\to Y$ con $X$ non superchiave).
+\item Se il testo chiede \textbf{Bernstein}: copertura minimale $\to$ gruppi $\to$ elimina contenuti $\to$ aggiungi chiave se manca. Poi controlla la BCNF degli schemi ottenuti.
+\item Se il testo chiede \textbf{BCNF diretta}: decomponi sulle violazioni una alla volta, ricalcolando chiavi e DF proiettate a ogni passo (le chiusure vanno calcolate \textbf{dentro} lo schema corrente).
+\item Chiudi sempre con le due verifiche: \textbf{lossless} (intersezione $\to$ una delle due) e \textbf{conservazione} (ogni DF in una tabella, o test di chiusura). Nomina le tabelle con nomi di dominio e indica le chiavi.
+\end{enumerate}
+
+\section{Modello di Costo e Organizzazione dei File}
+
+\subsection{Notazioni e stime di base}
+Il costo è il numero di \textbf{pagine} lette/scritte (I/O su disco); la CPU e la RAM costano 0 nel modello. Notazioni del corso:
+\begin{itemize}
+\item $|R|$: numero di tuple; $t_R$: dimensione di una tupla (byte); $P$: dimensione di una pagina (byte).
+\item Tuple per pagina: $\lfloor P/t_R \rfloor$ (floor: una tupla non si spezza tra pagine, record non estesi). Pagine della relazione: $P_R = \lceil |R| / \lfloor P/t_R \rfloor \rceil$.
+\item $|R.A|$: numero di valori \textbf{distinti} di $A$. \textbf{Selectivity factor} di $A=c$: $f = 1/|R.A|$ (distribuzione uniforme). Tuple qualificate: $|R_{A=c}| \approx \lceil f \cdot |R| \rceil$.
+\item Se una frazione di tuple ha NULL in $A$, la selettività effettiva si riduce: es. 50\% di NULL $\Rightarrow$ le tuple che possono soddisfare $A=c$ sono $|R| \cdot 0{,}5 \cdot f$ (i NULL non soddisfano mai un confronto $=$).
+\end{itemize}
+
+\subsection{Heap file}
+Tuple in ordine di inserimento, nessuna struttura.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Operazione} & \textbf{Costo} \\
+\midrule
+SCAN & $P_R$ \\
+EQUALITY SEARCH ($A=c$) & $P_R$ (bisogna guardare tutto) \\
+INSERT & $2$ (leggi l'ultima pagina, riscrivila) \\
+DELETE ($A=c$) & $P_R + (\text{pagine riscritte}) \approx P_R + |R_{A=c}|$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nota sulla DELETE: le pagine riscritte sono al massimo $\min(P_R, |R_{A=c}|)$ (una per tupla qualificata nel caso peggiore, già lette durante lo scan). Alcune tabelle riassuntive del corso scrivono $P_R + 2|R_{A=c}|$ contando lettura+scrittura per tupla: la derivazione dell'Argomento~9 dà $P_R + |R_{A=c}|$. All'esame, dichiara l'assunzione: scan $P_R$ più riscrittura delle pagine toccate.
+
+\subsection{Sorted file}
+Tuple ordinate sull'attributo di ricerca: si usa la \textbf{ricerca binaria} sulle pagine.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Operazione} & \textbf{Costo} \\
+\midrule
+SCAN & $P_R$ \\
+EQUALITY SEARCH & $\lceil \log_2 P_R \rceil + \left\lceil \dfrac{|R_{A=c}|}{\lfloor P/t_R \rfloor} \right\rceil$ \\
+RANGE SEARCH & $\lceil \log_2 P_R \rceil + (\text{pagine con valori nell'intervallo})$ \\
+INSERT & $\lceil \log_2 P_R \rceil + 1$ (caso peggiore: riscrivi tutto, $2P_R$) \\
+DELETE & $\lceil \log_2 P_R \rceil + 2\left\lceil \dfrac{|R_{A=c}|}{\lfloor P/t_R \rfloor} \right\rceil$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Esempio delle slide: $P_R = 1024$, $t_R = 35$, $P = 16384$ ($\lfloor P/t_R \rfloor = 468$), 10000 tuple con city='Trento': costo $= \log_2 1024 + \lceil 10000/468 \rceil = 10 + 22 = 32$, contro 1024 dell'heap. Se l'attributo ordinato è chiave, $|R_{A=c}| = 1$ e il secondo termine è 1.
+
+\section{Indici}
+
+\subsection{Concetti}
+Un indice è una struttura ausiliaria (index file) sul data file. Tipi: \textbf{primario} (chiave primaria, niente duplicati), \textbf{unico} (chiave candidata), \textbf{secondario} (altri attributi, duplicati possibili: si gestiscono estendendo la chiave con il RID o con liste di puntatori). \textbf{Clustered}: l'ordine fisico delle tuple segue la chiave dell'indice $\Rightarrow$ \textbf{al massimo uno per tabella} (l'ordinamento fisico è uno solo); i non-clustered possono essere molti, anche sullo stesso attributo di un altro indice. Scopo di un indice: velocizzare le ricerche e migliorare le prestazioni delle query, al costo di spazio e di scritture extra a ogni aggiornamento.
+
+\subsection{B+-tree}
+Albero bilanciato: i \textbf{nodi interni} guidano la ricerca, i \textbf{nodi foglia} contengono i puntatori ai dati e sono collegati tra loro (\textit{sequence set}: scansioni ordinate e range). Occupazione $\geq 50\%$ per nodo (tranne la radice); altezza raramente $>3$-$4$.
+
+\textbf{Costo di lookup} $L_b$: pagine da aprire per arrivare alla foglia. Con $B$ = max figli di un nodo interno: $L_b = \lceil \log_B(|R.A|) \rceil$. Se $B$ o $|R.A|$ non sono noti: \textbf{default $L_b = 3$} (negli esercizi spesso $L_b$ è dato, es. 3 o 4).
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Operazione} & \textbf{Unclustered} & \textbf{Clustered} \\
+\midrule
+SCAN & $P_R$ & $P_R$ \\
+EQUALITY $A=c$ & $L_b + |R_{A=c}|$ & $L_b + \left\lceil \dfrac{|R_{A=c}|}{\lfloor P/t_R \rfloor} \right\rceil$ \\
+RANGE & $L_b + (\text{foglie nell'intervallo}) + |R_{range}|$ & $L_b + \left\lceil \dfrac{|R_{range}|}{\lfloor P/t_R \rfloor} \right\rceil$ \\
+INSERT & $L_b + 1 + 1$ & $L_b + 1 + 1$ \\
+DELETE & $L_b + 2|R_{A=c}|$ & $L_b + 2\left\lceil \dfrac{|R_{A=c}|}{\lfloor P/t_R \rfloor} \right\rceil$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+La differenza clustered/unclustered è tutta qui: unclustered $\Rightarrow$ un accesso random \textbf{per tupla}; clustered $\Rightarrow$ le tuple qualificate sono fisicamente vicine, bastano le pagine che le contengono. L'INSERT conta lookup + eventuale nuova pagina + scrittura; il costo di aggiornare l'indice stesso è trascurato nel modello del corso (ma in un UPDATE/INSERT reale l'indice va mantenuto: è il motivo per cui troppi indici rallentano le scritture).
+
+\begin{trabocchetto}
+Nel costo di selezione il lookup si paga \textbf{una volta} ($L_b + |R_{A=c}|$), non per tupla. L'opzione $(3+1)\cdot 0{,}1 \cdot 1000$ è il distrattore classico; quella giusta è $3 + 0{,}1\cdot 1000 = 103$. Nel \textbf{join} invece il lookup si paga per ogni tupla esterna (Sezione~8).
+\end{trabocchetto}
+
+\subsection{Hash index}
+Funzione di hash $h$ (es. $x \bmod N$) $\to$ bucket; overflow con pagine collegate. Costo di lookup $L_h$: calcolo di $h$ gratis (RAM) + lettura del bucket; \textbf{default $L_h = 1{,}2$} (media con overflow).
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Operazione} & \textbf{Costo} \\
+\midrule
+EQUALITY $A=c$ & $L_h + |R_{A=c}|$ (molto efficiente) \\
+RANGE & inefficiente: un lookup per \textbf{ogni} valore dell'intervallo \\
+INSERT & $L_h + 1 + 1$ \\
+DELETE & $L_h + 2|R_{A=c}|$ \\
+SCAN & $P_R$ (l'indice non aiuta, e non dà ordine) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nel tempo i bucket accumulano overflow: serve riorganizzazione (\textbf{extendible hashing}: nuovi bucket, ridistribuzione). Adatto a dati volatili e a sole ricerche di uguaglianza.
+
+\subsection{Index matching}
+Un indice \textbf{matcha} (soddisfa) una selezione se può essere usato per valutarla.
+\begin{itemize}
+\item \textbf{Hash su $(A,B,\ldots)$}: matcha solo se \textbf{tutti} gli attributi della chiave compaiono in predicati di \textbf{uguaglianza}. Hash su $(A,B)$ con \texttt{WHERE A=5} da solo: \textbf{no match} (manca B). Hash su $(B,D)$ per un join su $B$: \textbf{inutile}.
+\item \textbf{B+-tree su $(A,B,\ldots)$}: matcha se gli attributi dei predicati formano un \textbf{prefisso} della chiave (regola del \textit{leftmost prefix}); gli operatori possono essere $=,<,>,\ldots$ ma dopo un range le colonne successive non restringono più. B+-tree su $(X,Y,W)$ per \texttt{WHERE W>10}: \textbf{no match} (W è terza). Su $(W,Y)$: match.
+\item \textbf{AND con più indici}: usa un indice e filtra il resto sulle tuple recuperate, oppure usa entrambi e \textbf{interseca i RID} prima di recuperare le tuple.
+\item \textbf{OR}: se \textbf{ogni} disgiunto ha un indice che lo copre, puoi usare gli indici e fare l'\textbf{unione dei RID}; se anche un solo disgiunto non è coperto, serve lo \textbf{SCAN} completo. Esempio: hash su $A$, hash su $B$, selezione $A=7 \lor B>5$: l'hash su $B$ non copre $>$, quindi SCAN. Con B+-tree su $B$: unione dei RID possibile.
+\end{itemize}
+
+\subsection{Sargabilità: quando l'indice non si può usare}
+Un predicato è \textbf{sargable} se l'indice può delimitare un range di chiavi. Non lo è quando:
+\begin{itemize}
+\item \texttt{LIKE '\%7085\%'}: il \texttt{\%} \textbf{iniziale} impedisce il prefisso $\Rightarrow$ full scan, $T_1 = T_2$ con o senza B+-tree. Con \texttt{LIKE '7085\%'} l'indice serve (range $[\text{'7085'}, \text{'7086'})$).
+\item \textbf{Funzione sulla colonna}: \texttt{YEAR(OrderDate)=2024}, \texttt{LOWER(x)}, \texttt{CAST}, \texttt{SUBSTRING}\ldots $\Rightarrow$ riscrivi come range: \texttt{OrderDate >= '2024-01-01' AND OrderDate < '2025-01-01'}.
+\item \textbf{Conversione implicita di tipo}: \texttt{ProductCode = '12345'} con ProductCode INT $\Rightarrow$ conversione riga per riga; scrivi \texttt{ProductCode = 12345}. Vale anche nelle condizioni di JOIN.
+\item Predicato su colonna \textbf{non prima} in un indice composto, o hash per un range.
+\end{itemize}
+
+\subsection{Scan o indice? La soglia}
+Per una selezione con $N$ tuple qualificate e indice unclustered: costo indice $= L + N$; costo scan $= P_R$. Lo scan conviene quando $N > P_R - L$. Esempio svolto (Sezione~11.4): Writer, $P_R = 200$, $L_b = 4$ $\Rightarrow$ scan più economico per $N > 196$. Con indice clustered la soglia si sposta molto più in alto (costo $\approx L + N/\lfloor P/t_R \rfloor$). \textbf{Beneficio del clustered}: a parità di $N$, conviene rendere clustered l'indice sulla relazione con \textbf{tuple più piccole} (più tuple per pagina $\Rightarrow$ più risparmio rispetto agli accessi random): è la risposta all'esercizio Writer/Paper.
+
+\subsection{Decisioni di progettazione fisica}
+\begin{itemize}
+\item Indicizza attributi usati in selezioni/join frequenti e le chiavi; valuta indici multi-colonna con la regola del prefisso (metti prima la colonna con uguaglianza, poi quella con range; un indice \textbf{covering} che include le colonne del SELECT evita l'accesso ai dati).
+\item Un solo clustered: assegnalo alla colonna di range/scan ordinato più frequente.
+\item Hash solo per uguaglianze; B+-tree per range, ordine, prefissi.
+\item Ogni indice costa su INSERT/UPDATE/DELETE: per una tabella molto aggiornata, meno indici secondari è meglio. Attenzione però: l'inserimento deve anche verificare l'unicità della chiave primaria, e senza indice sulla PK servirebbe uno scan: nell'esercizio di scelta indici (Sezione~11.6), ``inserisci una tupla'' $\to$ vince il design con gli indici sulle sole chiavi (A), non quello senza indici.
+\item Rivedi gli indici nel tempo: query lente senza indice, indici inutilizzati, indici con manutenzione troppo costosa.
+\end{itemize}
+
+\section{Algoritmi di JOIN e Piani di Esecuzione}
+
+\subsection{Stima di cardinalità (serve prima dei costi)}
+\begin{itemize}
+\item \textbf{Selezione} $A=c$: $|R_{A=c}| = f \cdot |R|$ con $f = 1/|R.A|$. \textbf{AND} di predicati indipendenti: $f = f_1 \cdot f_2$ (assunzione di indipendenza; se c'è una DF tra gli attributi, non è indipendente). \textbf{Range} $a \leq A \leq b$: $f \approx (b-a)/(\max-\min)$ con distribuzione uniforme.
+\item \textbf{Join} $R \bowtie_{R.B=S.C} S$: $|R \bowtie S| \approx |R|\cdot|S| \cdot f_{join}$, con $f_{join} = 1/\max(|R.B|,|S.C|)$ in assenza di altre informazioni.
+\item \textbf{Join FK $\to$ PK}: ogni tupla del lato FK matcha al massimo una tupla PK $\Rightarrow$ cardinalità $= |FK|$ (se la FK non è NULL). \textbf{Join chiave-chiave}: al massimo $\min(|R|,|S|)$ tuple, una per valore di chiave; con $\sigma_{B=10}$ sopra, al massimo \textbf{1}.
+\item \textbf{Prodotto cartesiano} (nessun attributo comune): $|R|\cdot|S|$. La cardinalità del join \textbf{non} dipende dall'ordine ($R \bowtie S$ vs $S \bowtie R$): cambia il costo, non il risultato.
+\item Le stime sono \textbf{approssimazioni} bottom-up nell'albero del piano: si moltiplicano i selectivity factor lungo il cammino.
+\end{itemize}
+
+\subsection{Gli algoritmi di join}
+Assunzioni: costo in pagine lette/scritte; l'output è mostrato a video (niente costo di scrittura del risultato, salvo materializzazione esplicita).
+
+\textbf{Nested Loop Join (NLJ, page-oriented)}: per ogni pagina di $R$ (outer), scandisci tutte le pagine di $S$ (inner).
+$$Costo = P_R + P_R \cdot P_S$$
+Conviene come outer la tabella con \textbf{meno pagine}. Esempio: $P_R=100$, $P_S=500$ $\Rightarrow$ $100 + 100\cdot500 = 50\,100$ (con outer invertita: $50\,500$).
+
+\textbf{Block NLJ}: con $M$ pagine di buffer, carichi $M-2$ pagine di $R$ alla volta (1 per $S$, 1 per l'output):
+$$Costo = P_R + \left\lceil \frac{P_R}{M-2} \right\rceil \cdot P_S$$
+$M=3$ $\Rightarrow$ NLJ standard. Se $P_R \leq M-2$ ($R$ sta in RAM): costo $P_R + P_S$.
+
+\textbf{Sort-Merge Join}: $R$ e $S$ ordinate sugli attributi di join $\Rightarrow$ una scansione coordinata, nessuna tupla riletta: costo $P_R + P_S$. Se vanno ordinate: aggiungi il costo di ordinamento. External merge sort con $B$ buffer: $Costo_{Ord} = 2P_R\big(\lceil \log_{B-1} \lceil P_R/B \rceil \rceil + 1\big)$; nel caso comune (un passaggio di merge) $= 4P_R$, quindi totale $5(P_R+P_S)$. Con \textbf{duplicati} su entrambe le relazioni serve mark/restore sul gruppo di valori uguali: se tutte le tuple hanno lo stesso valore, degenera a NLJ. Bonus: l'output è già ordinato (risparmia ORDER BY/DISTINCT successivi).
+
+\textbf{Hash Join}: partiziona $R$ e $S$ in bucket con la stessa $h$ sull'attributo di join (stesso valore $\Rightarrow$ stesso bucket), poi join bucket per bucket in RAM.
+$$Costo = \underbrace{2(P_R+P_S)}_{\text{partizionamento}} + \underbrace{(P_R+P_S)}_{\text{probing}} = 3(P_R+P_S)$$
+Se già partizionate: $P_R+P_S$. Solo per join di \textbf{uguaglianza}.
+
+\textbf{Index Nested Loop Join}: indice sull'attributo di join della \textbf{inner} table $S$; scandisci l'outer $R$ e per ogni tupla fai una equality search su $S$:
+$$Costo = P_R + |R| \cdot Costo_{EqSearch}(S)$$
+con $Costo_{EqSearch} = L + |S_{B=c}|$ (unclustered) o $L + \lceil |S_{B=c}|/\lfloor P/t_S \rfloor \rceil$ (clustered); se l'attributo è chiave in $S$, $|S_{B=c}| \leq 1$. L'outer è la relazione \textbf{senza} indice utile; l'indice sull'outer non aiuta. Se l'unico indice è hash su $(B,D)$ e il join è su $B$: inutilizzabile $\Rightarrow$ ricadi su NLJ, costo $P_R + P_R P_S$.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Costo} & \textbf{Quando conviene} \\
+\midrule
+NLJ & $P_R + P_R P_S$ & inner piccola / sta in RAM \\
+Block NLJ & $P_R + \lceil P_R/(M-2) \rceil P_S$ & buffer disponibili \\
+Sort-Merge & $P_R+P_S$ (ord.) / $5(P_R+P_S)$ & grandi, già ordinate, output ordinato \\
+Hash Join & $3(P_R+P_S)$ & grandi, solo uguaglianza \\
+Index NLJ & $P_R + |R|\cdot EqSearch_S$ & indice sulla inner, outer piccola \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Piani di esecuzione}
+\textbf{Piano logico}: cosa fare (selezioni, proiezioni, join in un certo ordine). \textbf{Piano fisico}: come (scan/indice per ogni foglia, algoritmo per ogni join). L'ottimizzatore genera piani alternativi, ne stima cardinalità intermedie e costi I/O con le statistiche (cardinalità, valori distinti, min/max, indici disponibili, pagine), e sceglie il minimo. In pratica si legge con \texttt{EXPLAIN ANALYZE}.
+
+\textbf{Regole di riscrittura che abbassano il costo} (risultato equivalente, costo diverso):
+\begin{itemize}
+\item \textbf{Selection pushdown}: $\sigma_{A=1}(R \bowtie S) \equiv \sigma_{A=1}(R) \bowtie S$ se $A$ è attributo di $R$: filtrare prima riduce le tuple del join. I costi \textbf{non} sono uguali (domanda d'esame: risposta ``No''). Ma attenzione: spingere \textbf{sempre} le selezioni il prima possibile non è la strategia migliore in assoluto: può impedire l'uso di un indice per il join (l'indice sulla inner richiede di partire dall'outer non filtrata, o il filtro distrugge un ordinamento utile al merge join).
+\item \textbf{Projection pushdown}: proietta presto solo gli attributi che servono dopo (riduce la dimensione delle tuple intermedie, quindi le pagine).
+\item \textbf{Ordine dei join}: parti dalla relazione più selettiva (early filtering): un filtro che lascia 1 tupla rende i join successivi quasi gratis con gli indici.
+\end{itemize}
+
+\textbf{Materializzazione vs pipelining}: il risultato intermedio può essere tenuto in RAM, scritto su disco (\textit{spill}, costo $=$ pagine del risultato intermedio $= \lceil T \cdot t_{intermedio}/P \rceil$ in scrittura, più la rilettura), o passato tupla per tupla all'operatore successivo (\textbf{pipelining/on-the-fly}, costo I/O aggiuntivo 0). Sort e raggruppamenti richiedono l'intero input: niente pipelining completo. Nei piani d'esame: se un operatore è ``on-the-fly'' il suo costo è 0 e l'input è già in memoria; se è materializzato, paghi scrittura + rilettura a ogni uso (nel block NLJ su risultati materializzati, l'inner materializzata viene riletta per ogni blocco dell'outer).
+
+\subsection{Pattern per ottimizzare le query (Argomento 13)}
+\begin{enumerate}
+\item \textbf{SELECT *}: leggi solo le colonne che servono. Con tabelle larghe e milioni di righe, SELECT * carica decine di volte i dati necessari. Soluzione: elenco esplicito delle colonne (e, con un indice covering, niente accesso ai dati).
+\item \textbf{Funzioni nel WHERE}: \texttt{YEAR(d)=2024}, \texttt{LOWER(x)}, \texttt{CAST}, \texttt{SUBSTRING} impediscono l'uso dell'indice. Riscrivi in forma sargable (range, uguaglianza su valore già normalizzato).
+\item \textbf{Conversioni implicite}: tipi diversi tra colonna e costante (o tra le due colonne di un JOIN) $\Rightarrow$ conversione per riga e indice inutilizzabile. Allinea i tipi.
+\item \textbf{DISTINCT come cerotto}: se DISTINCT serve a nascondere duplicati generati da un JOIN inutile, rimuovi il JOIN: DISTINCT richiede ordinamento/hash dell'intero risultato, costoso. DISTINCT è legittimo per valori unici veri (es. \texttt{SELECT DISTINCT Country}) o dopo UNION ALL con sovrapposizioni.
+\end{enumerate}
+
+\section{Esercizi Svolti -- ER e Mapping}
+
+\subsection{Progettazione completa: fidelity card di una catena di supermercati}
+\begin{esercizio}{Esercizio 1 (simulazione d'esame, 5 punti)}
+Clienti con carta fedeltà identificati da CardID, con nome, cognome, data di iscrizione. Clienti Premium: data di registrazione Premium e punti Premium accumulati. Prodotti: ProdID (identificativo), nome, P.IVA del produttore, prezzo. Per ogni cliente si registra la lista dei prodotti acquistati; ogni acquisto è registrato separatamente con data e ora, quantità e prezzo del singolo articolo (il prezzo può variare nel tempo). Un acquisto è identificato da cliente, prodotto, data e ora. Solo i clienti Premium possono comprare a prezzo promozionale: per gli acquisti promozionali si registrano anche sconto percentuale e punti Premium guadagnati (il prezzo originale resta registrato). Fornire: (a) diagramma ER; (b) schema relazionale con le FK.
+\end{esercizio}
+\sol \textbf{Ragionamento.} ``Acquisto identificato da cliente, prodotto, data e ora'' $\Rightarrow$ la terna è una chiave: modello l'acquisto come relazione ternaria, e per farlo servono tre partecipanti: Cliente, Prodotto e un'entità \textbf{Momento} (Data, Ora) con chiave (Data, Ora). ``Solo i Premium comprano in promozione'' va imposto \textbf{strutturalmente}: due relazioni ternarie separate, una per i clienti regolari e una per i Premium, così un acquisto promozionale con un cliente regolare è impossibile da rappresentare. Premium è una sottoclasse ISA di Cliente (attributi propri: DataPremium, Punti); anche Regolare è sottoclasse, con coverage totale e no overlap (ogni cliente è o regolare o Premium).
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9, transform shape, node distance=1.1cm, every node/.style={font=\small},
+  ent/.style={rectangle, draw, minimum width=2.2cm, minimum height=0.7cm},
+  rel/.style={diamond, draw, aspect=2, minimum width=2.4cm, minimum height=0.9cm},
+  att/.style={ellipse, draw, inner sep=2pt}]
+\node[ent] (cli) {Cliente};
+\node[ent, below left=1.6cm and 0.4cm of cli] (reg) {ClienteRegolare};
+\node[ent, below right=1.6cm and 0.4cm of cli] (pre) {ClientePremium};
+\draw (reg) -- (cli) node[midway,left]{ISA};
+\draw (pre) -- (cli) node[midway,right]{ISA};
+\node[rel, below=1.2cm of reg] (ar) {AcquistoReg};
+\node[rel, below=1.2cm of pre] (ap) {AcquistoPromo};
+\node[ent, below=2.6cm of cli] (mom) {Momento};
+\node[ent, below=3.4cm of mom] (prod) {Prodotto};
+\draw (reg) -- (ar); \draw (pre) -- (ap);
+\draw (mom) -- (ar); \draw (mom) -- (ap);
+\draw (prod) -- (ar); \draw (prod) -- (ap);
+\node[att, left=0.7cm of cli] (a1) {\underline{CardID}}; \draw (cli)--(a1);
+\node[att, right=0.7cm of pre] (a2) {Punti}; \draw (pre)--(a2);
+\node[att, below left=0.5cm and 0.6cm of ar] (a3) {Quantità, Prezzo}; \draw (ar)--(a3);
+\node[att, below right=0.5cm and 0.6cm of ap] (a4) {Quantità, Prezzo, Sconto, Punti}; \draw (ap)--(a4);
+\end{tikzpicture}
+\end{center}
+
+Attributi (chiavi sottolineate): Cliente(\underline{CardID}, Nome, Cognome, DataIscrizione); ClientePremium: DataPremium, PuntiPremium; Prodotto(\underline{ProdID}, Nome, PIVA, Prezzo); Momento(\underline{Data}, \underline{Ora}); AcquistoReg: Quantità, PrezzoUnitario; AcquistoPromo: Quantità, PrezzoUnitario, Sconto, PuntiGuadagnati. Partecipazioni: ogni acquisto richiede cliente, prodotto e momento (lati ``1'' verso le tre entità: vincolo di chiave da ciascuna entità? No: la chiave della relazione è la terna, quindi nessun vincolo di chiave singolo; le entità partecipano parzialmente: un prodotto può non essere mai acquistato).
+
+\textbf{Schema relazionale} (ISA con metodo generale; relazioni ternarie $\to$ tabelle con PK = terna delle FK):
+\begin{verbatim}
+Cliente(CardID PK, Nome, Cognome, DataIscrizione)
+ClientePremium(CardID PK FK->Cliente, DataPremium, PuntiPremium)
+Prodotto(ProdID PK, Nome, PIVA, Prezzo)
+AcquistoRegolare(CardID FK->Cliente, ProdID FK->Prodotto, Data, Ora,
+                 Quantita, PrezzoUnitario, PK(CardID,ProdID,Data,Ora))
+AcquistoPromo(CardID FK->ClientePremium, ProdID FK->Prodotto, Data, Ora,
+              Quantita, PrezzoUnitario, Sconto, PuntiGuadagnati,
+              PK(CardID,ProdID,Data,Ora))
+\end{verbatim}
+Nota: Momento non diventa tabella (è solo un artificio per la chiave ternaria: Data e Ora entrano nella PK degli acquisti). La FK di AcquistoPromo verso ClientePremium è ciò che impone ``solo Premium in promozione''. Alternativa accettabile: Acquisto come entità debole con proprietari Cliente e Prodotto e chiave parziale (Data, Ora), più sottoclasse AcquistoPromo; in quel caso il vincolo ``solo Premium'' richiede un controllo aggiuntivo e va dichiarato.
+
+\subsection{Reverse engineering: dalle CREATE TABLE all'ER}
+\begin{esercizio}{Esercizio 2 (simulazione d'esame, 4 punti)}
+\begin{verbatim}
+CREATE TABLE Employee (cf CHAR(14) PRIMARY KEY, first_name VARCHAR(50),
+  last_name VARCHAR(50), hired_on TIMESTAMP, email VARCHAR(150) UNIQUE);
+CREATE TABLE Manager (cf CHAR(14) PRIMARY KEY, promoted DATE NOT NULL,
+  wage REAL, FOREIGN KEY (cf) REFERENCES Employee);
+CREATE TABLE Apprentice (cf CHAR(14) PRIMARY KEY, starts DATE NOT NULL,
+  ends DATE NOT NULL, wage REAL, coach CHAR(14),
+  FOREIGN KEY (cf) REFERENCES Employee,
+  FOREIGN KEY (coach) REFERENCES Manager);
+CREATE TABLE Project (number INT NOT NULL, resp CHAR(14), budget REAL,
+  delivery DATE NOT NULL, PRIMARY KEY (number, resp),
+  FOREIGN KEY (resp) REFERENCES Manager);
+\end{verbatim}
+(a) Disegna lo schema ER che produce queste definizioni. (b) Un Manager può essere anche Apprentice? SÌ / NO / INDECIDIBILE.
+\end{esercizio}
+\sol Applico la procedura della Sezione~3.6:
+\begin{itemize}
+\item \textbf{Employee}: nessuna FK $\to$ entità forte, chiave cf (email è chiave candidata UNIQUE).
+\item \textbf{Manager}: PK = FK verso Employee $\to$ \textbf{sottoclasse ISA} di Employee (attributi propri: promoted, wage).
+\item \textbf{Apprentice}: PK = FK verso Employee $\to$ \textbf{sottoclasse ISA} di Employee (starts, ends, wage); coach è FK non in chiave verso Manager $\to$ relazione N:1 ``ha come coach'' tra Apprentice e Manager (ogni apprendista ha al massimo un coach; coach può essere NULL: partecipazione parziale).
+\item \textbf{Project}: PK = (number locale, resp FK verso Manager) $\to$ \textbf{entità debole} di Manager, chiave parziale number, relazione identificante ``responsabile di''.
+\end{itemize}
+(b) \textbf{SÌ}: Manager e Apprentice sono due sottoclassi ISA \textbf{indipendenti} di Employee; nulla nelle definizioni impone il no-overlap (le due tabelle possono contenere lo stesso cf). Se il diagramma ER dichiarasse ``no overlap'', il mapping relazionale da solo non lo imporrebbe comunque: servirebbe un vincolo aggiuntivo.
+
+\subsection{Semantica ER: i periodi di lavoro}
+\begin{esercizio}{Esercizio 3 (quiz 2024-2025)}
+Diagramma: Employees(ssn, name, lot) -- Works\_In (attributi from, to) -- Departments(did, dname, budget), linee semplici senza frecce. Quale requisito rappresenta? (a) registrare tutti i periodi in cui un impiegato ha lavorato in un dipartimento; (b) registrare che un impiegato deve aver lavorato per almeno un dipartimento; (c) registrare l'ultimo periodo di lavoro per coppia impiegato-dipartimento.
+\end{esercizio}
+\sol (c). Una coppia (impiegato, dipartimento) compare una sola volta nel relationship set e from/to sono a valore singolo: si registra un solo periodo per coppia. (a) richiederebbe un'entità Periodo o un'aggregazione; (b) richiederebbe partecipazione totale di Employees (linea spessa), assente.
+
+\subsection{Biblioteca: prestiti multipli e storia}
+\begin{esercizio}{Esercizio 4 (esercitazione del corso, esteso)}
+Un socio può prendere in prestito più libri; ogni prestito registra data di prestito e data di restituzione prevista. Lo stesso socio può prendere in prestito lo stesso libro più volte in periodi diversi. ER + schema relazionale.
+\end{esercizio}
+\sol Il punto è la storia multipla: una relazione binaria Socio--Libro con attributi DataPrestito/DataRestituzione registrerebbe un solo prestito per coppia. Soluzione: \textbf{Prestito come entità} (o aggregazione della relazione) con chiave propria ID\_Prestito, in relazione N:1 con Socio e N:1 con Libro, partecipazione totale dal lato Prestito:
+\begin{verbatim}
+Socio(ID_Socio PK, Nome, Email)
+Libro(ISBN PK, Titolo, Autore)
+Prestito(ID_Prestito PK, ID_Socio NOT NULL FK->Socio,
+         ISBN NOT NULL FK->Libro, DataPrestito, DataRestituzionePrevista)
+\end{verbatim}
+Alternativa senza surrogato: Prestito come entità debole con PK (ID\_Socio, ISBN, DataPrestito). Entrambe corrette; la prima è quella delle esercitazioni del corso. Confronta con l'Iscrizione universitaria (Studente--Corso con Semestre e Voto): se uno studente può sostenere lo stesso corso una sola volta, la relazione M:N con PK (Studente, Corso) basta; se può ripeterlo in semestri diversi, il Semestre entra nella chiave o serve un'entità Iscrizione.
+
+\subsection{Aggregazione o ternaria: sponsorizzazioni monitorate}
+\begin{esercizio}{Esercizio 5}
+Un impiegato può monitorare un progetto sponsorizzato da uno o più dipartimenti. Ogni sponsorizzazione è monitorata da al massimo un impiegato, e il monitoraggio ha una data di fine (until). ER + mapping.
+\end{esercizio}
+\sol SPONSORS è una relazione M:N tra PROJECT e DEPARTMENT con attributo since. MONITORS mette in relazione EMPLOYEE con l'intera SPONSORS: è un'\textbf{aggregazione}. Il vincolo ``al massimo un impiegato per sponsorizzazione'' è un vincolo di chiave da MONITORS verso SPONSORS (freccia). Una ternaria unica EMPLOYEE--PROJECT--DEPARTMENT non esprimerebbe quel vincolo (il vincolo di chiave su PROJECT varrebbe per dipartimento, non per sponsorizzazione). Mapping: Sponsors(pid, did, since) PK (pid,did); Monitors(ssn, pid, did, until) PK (pid,did) per il vincolo di chiave, FK (pid,did) $\to$ Sponsors. Se Sponsors non avesse since e ogni sponsorizzazione dovesse essere monitorata (partecipazione totale), Sponsors si potrebbe eliminare.
+
+\subsection{Scegliere il diagramma giusto: Teaches}
+\begin{esercizio}{Esercizio 6 (esame 2024)}
+Professori (SSN) e corsi (courseid); relazione Teaches con attributo semester. Requisito: ``i professori possono insegnare lo stesso corso in più semestri, e solo l'offerta più recente deve essere registrata. Ogni professore deve tenere esattamente un corso (non più, non meno)''. Quale diagramma lo rappresenta? (a) linea spessa da Professor; (b) freccia spessa da Professor a Teaches; (c) freccia spessa da Professor e linea spessa da Course; (d) nessuna delle precedenti.
+\end{esercizio}
+\sol (b). ``Esattamente un corso'' = \textbf{al massimo uno} (vincolo di chiave: freccia da Professor) \textbf{e almeno uno} (partecipazione totale: linea spessa): insieme, una \textbf{freccia spessa} da Professor a Teaches. Da Course nessuna freccia e nessuna linea spessa: un corso può non essere tenuto da nessuno e un corso può avere più professori in semestri diversi (ma non due istanze con lo stesso professore: la coppia (professore, corso) compare una sola volta, ed è proprio questo che realizza ``solo l'offerta più recente'': l'attributo semester viene aggiornato, non si aggiunge una seconda istanza). La (a) manca il vincolo di chiave (un professore potrebbe tenere più corsi); la (c) aggiunge una partecipazione totale di Course che il requisito non chiede.
+\begin{center}
+\begin{tikzpicture}[node distance=1.4cm, every node/.style={font=\small},
+  ent/.style={rectangle, draw, minimum width=2.2cm, minimum height=0.7cm},
+  rel/.style={diamond, draw, aspect=2, minimum width=2.2cm, minimum height=0.9cm},
+  att/.style={ellipse, draw, inner sep=2pt}]
+\node[ent] (prof) {Professor};
+\node[rel, right=2.2cm of prof] (teach) {Teaches};
+\node[ent, right=2.2cm of teach] (course) {Course};
+\node[att, above=0.5cm of teach] (sem) {semester}; \draw (teach)--(sem);
+\draw[line width=1.6pt, ->, >=Stealth] (prof) -- (teach);
+\draw (teach) -- (course);
+\end{tikzpicture}
+\end{center}
+Nota: una chiave trascritta di questo esame dice ``nessuna'', sostenendo che il vincolo ``offerta più recente'' non sarebbe rappresentato. Con la notazione del libro (Ramakrishnan) non è così: la semantica del relationship set (coppia unica) più l'attributo semester rappresenta esattamente l'offerta più recente. Se in prova ti trovi l'opzione ``nessuna'', ragiona sulla notazione, non sul vincolo temporale.
+
+\subsection{Valutare un diagramma ER: la galleria d'arte}
+\begin{esercizio}{Esercizio 7 (esame 2024, da Ramakrishnan 2.4)}
+Requisiti: ogni opera ha artista, anno, titolo univoco, tipo e prezzo; le opere sono classificate in gruppi (un'opera in più gruppi), ogni gruppo identificato dal nome; per ogni cliente: nome univoco, indirizzo, totale speso, artisti e gruppi apprezzati. Il diagramma proposto ha entità Customer, Artist (name chiave, style, birthdate, age), Group (gname chiave), Artwork (title chiave, year, type, price) e relazioni Like\_Group, Like\_Artist, Classify, Creates, tutte con linee semplici. Cattura i requisiti?
+\end{esercizio}
+\sol \textbf{No}, per due motivi (il primo è quello che conta):
+\begin{enumerate}
+\item \textbf{Creates non ha vincoli}: con linee semplici un'opera può risultare creata da più artisti o da nessuno. Il requisito ``per ogni opera memorizzare \emph{l'}artista'' richiede \textbf{freccia e linea spessa da Artwork a Creates} (ogni opera esattamente un artista).
+\item \textbf{Attributi derivati}: Artist.age si ricava da birthdate (memorizzarli entrambi crea ridondanza e rischio di incoerenza: tieni birthdate, calcola age); analogamente Customer.total\_spent è derivabile dagli acquisti se gli acquisti fossero modellati (qui non lo sono, quindi conservarlo è accettabile, ma va dichiarato come dato derivato da mantenere).
+\end{enumerate}
+Il resto è corretto: Classify M:N senza frecce (un'opera in più gruppi, un gruppo con più opere), Like\_Artist e Like\_Group M:N, chiavi title/gname/name come da requisiti. Morale generale: quando valuti un diagramma, cerca prima i vincoli ``esattamente uno'' nascosti nel singolare (``l'artista'', ``il manager'') e controlla che freccia e linea spessa ci siano.
+
+\subsection{Dal mapping al DDL: Emp, Works, Dept}
+\begin{esercizio}{Esercizio 8 (esame 2024)}
+Emp(eid, ename, age, salary); Works(eid, did, pcttime); Dept(did, dname, budget, managerid). Scrivi le CREATE TABLE con chiavi primarie ed esterne corrette.
+\end{esercizio}
+\sol Works è una M:N: PK composta (eid, did) e due FK. managerid è FK verso Emp (il manager è un impiegato) e può essere NULL (un dipartimento può non avere ancora un manager). Ordine di creazione: Emp prima di Dept (Dept la referenzia), Works per ultima.
+\begin{verbatim}
+CREATE TABLE Emp (
+  eid INTEGER PRIMARY KEY,
+  ename VARCHAR(50), age INTEGER, salary REAL);
+CREATE TABLE Dept (
+  did INTEGER PRIMARY KEY,
+  dname VARCHAR(50), budget REAL,
+  managerid INTEGER REFERENCES Emp(eid));
+CREATE TABLE Works (
+  eid INTEGER REFERENCES Emp(eid),
+  did INTEGER REFERENCES Dept(did),
+  pcttime INTEGER,
+  PRIMARY KEY (eid, did));
+\end{verbatim}
+Errori tipici nelle opzioni sbagliate: PK di Works solo su eid (impedirebbe a un impiegato di lavorare in più dipartimenti), managerid senza FK o con FK verso Dept, Dept creata prima di Emp senza differire la FK.
+
+\section{Esercizi Svolti -- DF e Normalizzazione}
+
+\subsection{Lo schema riciclato: $R(A,B,C,D)$, $F=\{AB\to C,\ C\to D,\ C\to A\}$}
+\begin{esercizio}{Esercizio 1 (cinque domande in tre appelli)}
+(a) Tutte le chiavi candidate. (b) $(CB)^+$ e $(C)^+$. (c) $F$ implica $AC\to D$? $C\to B$? (d) $R$ è in 3NF? In BCNF? (e) La decomposizione $R_1(A,B,C)$, $R_2(C,D)$ è lossless? È in 3NF? Conserva le DF? (f) Sull'istanza $(1,1,2,1),(1,2,1,2),(1,3,2,3)$ quali DF di $F$ sono soddisfatte?
+\end{esercizio}
+\sol (a) $B$ non compare mai a destra $\Rightarrow$ $B$ in ogni chiave. $(AB)^+$: $AB\to C$ dà $ABC$, $C\to D$ dà $ABCD$ $\Rightarrow$ $AB$ chiave (minimale: $A^+=A$, $B^+=B$). $(BC)^+$: $C\to A,D$ dà $ABCD$ $\Rightarrow$ $BC$ chiave (minimale: $C^+=ACD$). $(BD)^+=BD$: no. \textbf{Chiavi: $AB$, $BC$}. Primi: $A,B,C$; non-primo: $D$.
+(b) $(CB)^+ = ABCD$ (da $C\to A,D$): $CB$ è superchiave (ed è la chiave $BC$). $(C)^+ = ACD$.
+(c) $AC\to D$: sì, $D \in (AC)^+$ (aumento di $C\to D$). $AB\to D$: sì (transitività). $C\to B$: \textbf{no}, $B \notin (C)^+ = ACD$.
+(d) $C\to D$: $C$ non è superchiave e $D$ è non-primo $\Rightarrow$ viola 3NF e BCNF. $C\to A$: viola BCNF ma non 3NF ($A$ primo). Inoltre $D$ (non-primo) dipende da $C$, parte propria della chiave candidata $BC$: è una \textbf{dipendenza parziale}, quindi $R$ \textbf{non è nemmeno in 2NF}: è in 1NF. (In $R_1(A,B,C)$ invece non ci sono attributi non-primi, quindi la 2NF vale.)
+(e) Intersezione $= C$; $C\to D$ $\Rightarrow$ $C$ determina $R_2$ $\Rightarrow$ \textbf{lossless}. In $R_1$: DF proiettate $AB\to C$, $C\to A$; chiave $AB$; $C\to A$ ha $A$ primo $\Rightarrow$ 3NF (non BCNF). In $R_2$: $C\to D$, $C$ chiave $\Rightarrow$ BCNF. Conservazione: tutte le DF stanno in un $R_i$ $\Rightarrow$ \textbf{conserva}. È la decomposizione 3NF corretta (è anche il risultato di Bernstein).
+(f) $AB\to C$: le coppie $AB$ sono $(1,1),(1,2),(1,3)$, tutte distinte $\Rightarrow$ soddisfatta (vacuamente). $C\to A$: $C=2\to A=1$, $C=1\to A=1$ $\Rightarrow$ soddisfatta. $C\to D$: $C=2$ compare con $D=1$ e $D=3$ $\Rightarrow$ \textbf{violata}.
+
+\subsection{Chiusure e chiavi: $R(A,B,C,D,E)$, $F=\{A\to B,\ BC\to E,\ ED\to A\}$}
+\sol Left: $C,D$ (solo a sinistra: $C$ in $BC\to E$ ma $C$ non è a destra; $D$ in $ED\to A$). Isolati: nessuno. $(CD)^+ = CD$: non basta. Aggiungo un attributo misto alla volta: $(CDA)^+$: $A\to B$ dà $ABCD$, $BC\to E$ dà $ABCDE$ $\Rightarrow$ chiave. $(CDB)^+$: $BC\to E$ dà $BCDE$, $ED\to A$ dà $ABCDE$ $\Rightarrow$ chiave. $(CDE)^+$: $ED\to A$ dà $ACDE$, $A\to B$ dà $ABCDE$ $\Rightarrow$ chiave. \textbf{Chiavi: $ACD$, $BCD$, $CDE$}. Ogni attributo è primo $\Rightarrow$ $R$ è in \textbf{3NF}. Non in BCNF: $A\to B$ con $(A)^+ = AB \neq ABCDE$.
+
+\subsection{INSEGNA: BCNF contro conservazione}
+{\sloppy\sol Fatto nella regola della Sezione~5.4. In forma d'esame: chiavi (STUDENTE,\allowbreak INSEGNAMENTO) e (STUDENTE,\allowbreak DOCENTE); DOCENTE $\to$ INSEGNAMENTO viola BCNF ma non 3NF (INSEGNAMENTO primo). Decomposizione INSEGNA$_1$(DOCENTE, INSEGNAMENTO), INSEGNA$_2$(DOCENTE, STUDENTE): entrambe BCNF, lossless (DOCENTE determina INSEGNA$_1$), ma \textbf{non conserva} (STUDENTE,\allowbreak INSEGNAMENTO) $\to$ DOCENTE. Risposta corretta alla domanda a scelta multipla: ``la decomposizione è in BCNF'' (l'opzione ``e preserva tutte le DF'' è falsa; ``non esiste modo di decomporre in BCNF'' è falsa: la decomposizione BCNF esiste, è la conservazione che è impossibile).\par}
+
+\subsection{Da vincoli verbali a BCNF: Product e Review}
+\begin{esercizio}{Esercizio 2 (simulazione d'esame)}
+Product(code, supplier, name\_prod, brand, price, address, discontinued); Review(code, supplier, user, date, name\_prod, email, text, rating, brand, price). Un prodotto è identificato da code+supplier (due fornitori possono usare lo stesso code). Un fornitore vende prodotti di una sola marca e ha un solo indirizzo. Un prodotto ha un solo nome e prezzo. Un utente ha una sola email. (a) Tutte le DF. (b) Decomposizione BCNF.
+\end{esercizio}
+\sol (a) DF: \texttt{code,supplier $\to$ name\_prod, brand, price, address, discontinued} (chiave di Product); \texttt{supplier $\to$ brand, address}; \texttt{user $\to$ email}; per Review la chiave è (code, supplier,\allowbreak user, date) con \texttt{code,supplier,\allowbreak user,date $\to$ text, rating} e le DF di prodotto/utente proiettate.
+(b) In Product, \texttt{supplier $\to$ brand, address} viola BCNF (supplier non è superchiave): estrai \texttt{Supplier(supplier, brand, address)} e lascia \texttt{Product(code, supplier, name\_prod, price, discontinued)}. In Review, \texttt{user $\to$ email} e le DF di prodotto violano BCNF: estrai \texttt{User(user, email)}, rimuovi name\_prod/brand/price (vivono in Product/Supplier), lascia \texttt{Review(code, supplier, user, date, text, rating)}. Tutte le DF sono conservate (ciascuna sta in una tabella); lossless a ogni passo perché il determinante estratto è chiave della tabella estratta.
+
+\subsection{Bernstein completo: esami verbalizzati}
+\begin{esercizio}{Esercizio 3 (tutorato)}
+Esami(Matricola, Insegnamento, Docente, Voto, Aula, Edificio). DF: Matricola,Insegnamento $\to$ Docente,Voto,Aula; Docente $\to$ Insegnamento; Aula $\to$ Edificio. Chiavi e forma normale; Bernstein; poi BCNF?
+\end{esercizio}
+\sol Chiavi: Matricola mai a destra $\Rightarrow$ in ogni chiave. (Matricola,Insegnamento)$^+$ = tutto; (Matricola,Docente)$^+$: Docente $\to$ Insegnamento, poi tutto $\Rightarrow$ chiave. Primi: Matricola, Insegnamento, Docente. 2NF: sì (l'unica dipendenza da sottoinsieme è Docente $\to$ Insegnamento, con Insegnamento primo). 3NF: no (Aula $\to$ Edificio, entrambi non-primi). \textbf{Bernstein}: copertura minimale = le DF date (spezzate). Gruppi: $R_1$(Matricola,Insegnamento,Docente,Voto,Aula), $R_2$(Docente,Insegnamento), $R_3$(Aula,Edificio). $R_2 \subseteq R_1$: elimino $R_2$. $R_1$ contiene una chiave: niente schema aggiuntivo. \textbf{3NF: Esami(Matricola,Insegnamento,Docente,Voto,Aula), Aule(Aula,Edificio)}. BCNF: in Esami, Docente $\to$ Insegnamento viola BCNF; decomporre perde Matricola,Insegnamento $\to$ Docente,Voto,Aula (uno studente potrebbe avere due voti dello stesso insegnamento con docenti diversi) $\Rightarrow$ \textbf{BCNF non raggiungibile senza perdere DF: ci si ferma alla 3NF}.
+
+\subsection{BCNF diretta multi-passo: noleggi sci}
+\begin{esercizio}{Esercizio 4 (tutorato)}
+Noleggi(NoleggioID, ClienteID, Cliente, AttrezzoID, Modello, Misura, TariffaGiorno, DataInizio, Giorni). DF: NoleggioID $\to$ ClienteID,AttrezzoID,DataInizio,Giorni; ClienteID $\to$ Cliente; AttrezzoID $\to$ Modello,Misura; Modello $\to$ TariffaGiorno. Decomposizione BCNF diretta.
+\end{esercizio}
+\sol Chiave: NoleggioID (singolo $\Rightarrow$ 2NF); non 3NF per le transitive. Passo 1: ClienteID $\to$ Cliente viola BCNF; (ClienteID)$^+ = \{$ClienteID, Cliente$\}$ $\Rightarrow$ Clienti(ClienteID, Cliente) + resto. Passo 2: AttrezzoID $\to$ Modello,Misura viola; (AttrezzoID)$^+$ include anche TariffaGiorno (via Modello) $\Rightarrow$ Attrezzi(AttrezzoID, Modello, Misura, TariffaGiorno) + Noleggi(NoleggioID, ClienteID, AttrezzoID, DataInizio, Giorni). Passo 3: in Attrezzi, Modello $\to$ TariffaGiorno viola $\Rightarrow$ Modelli(Modello, TariffaGiorno) + Attrezzi(AttrezzoID, Modello, Misura). Risultato: 4 tabelle BCNF, DF tutte conservate (ognuna in una tabella), lossless a ogni passo.
+
+\subsection{Domande secche di DF (da sapere a memoria)}
+\begin{itemize}
+\item $\langle R(A,B,C,D,E,F), \{AB\to C, BC\to AD, D\to E, CF\to B\}\rangle$: $(DA)^+ = DAE$ (solo $D\to E$ si applica; non invertire $BC\to AD$).
+\item Istanza $(x_1,y_1,z_1),(x_1,y_1,z_2),(x_2,y_1,z_1),(x_2,y_1,z_3)$: $Y$ costante $\Rightarrow$ $X\to Y$, $Z\to Y$, $XZ\to Y$ tutte soddisfatte \textbf{in questa istanza}. Cambiando $z_3$ in $z_2$: stesse DF.
+\item $S(A,B,C)$ con tuple $(1,2,3),(4,2,3),(5,3,3)$: $B\to A$ no ($B=2$ con $A=1,4$); $BC\to A$ no; $B\to C$ sì; $A\to B$ sì (in questa istanza).
+\item $R(A,B,C)$ con $B\to C$ e $A$ chiave candidata: $R$ è in BCNF solo se $B$ è (super)chiave; con $A$ chiave e $B$ non chiave, $B\to C$ viola BCNF.
+\item $A\to B$ e $B\to A$ su una relazione tra due entità con chiavi $A$ e $B$: la relazione è \textbf{1:1}.
+\item Copertura minimale tra opzioni: elimina quelle con attributi estranei a sinistra o DF ridondanti; la forma con $D\to BC$ compatto equivale a $D\to B, D\to C$ ma all'esame di Bouquet scrivi la forma spezzata.
+\item Senza DF: BCNF sì, chiave = tutto lo schema. (Un vecchio file di risposte in repo dice il contrario: è sbagliato, vale la teoria e il 2nd midterm.)
+\end{itemize}
+
+\section{Esercizi Svolti -- Indici, Costi e Piani}
+
+\subsection{Selezione con B+-tree unclustered}
+\begin{esercizio}{Esercizio 1 (quiz 2024-2025 e 2nd midterm)}
+B+-tree unclustered su CITY in PERSON: lookup $=3$, selectivity factor $=0{,}1$, 1000 tuple, tupla 500KB, pagina 600KB. Costo per CITY='Trento'?
+\end{esercizio}
+\sol Tuple qualificate $= 0{,}1 \cdot 1000 = 100$. Lookup una volta: 3. Unclustered: un accesso per tupla: 100. Totale $= 3 + 0{,}1\cdot1000 = 103$. Le dimensioni servono solo a confermare $\lfloor 600/500 \rfloor = 1$ tupla/pagina (se fosse clustered, il costo sarebbe $3 + \lceil 100/1 \rceil$, uguale qui; con tuple da 50 byte in pagine da 1000, clustered costerebbe $3 + \lceil 100/20 \rceil = 8$).
+
+\subsection{Update con hash index (index nested loop)}
+\begin{esercizio}{Esercizio 2}
+$R[A,B]$ ($P_R$ pagine, $|R|$ tuple), $S[B,C]$ ($P_S$, $|S|$), hash index su $S.B$ con lookup $=2$. Costo di \texttt{UPDATE R,S SET R.A=10 WHERE R.A=S.B}?
+\end{esercizio}
+\sol L'indice è su $S.B$, quindi l'outer è $R$: scan di $R$ in lettura ($P_R$), per ogni tupla di $R$ un probe hash su $S.B$ ($2|R|$), riscrittura delle pagine di $R$ aggiornate ($P_R$). Totale: $P_R + P_R + 2|R|$. $P_S$ non compare (S non è scandita); $|S|$ non compare (il moltiplicatore è $|R|$). Leggi letteralmente l'attributo di join: qui è $R.A = S.B$, non $R.B=S.B$.
+
+\subsection{Index nested loop: chi è l'outer?}
+\begin{esercizio}{Esercizio 3 (2nd midterm)}
+$R$ ha $A$ chiave con B+-tree, lookup $=3$; $S$ senza indici. Join $R \bowtie S$ su $A$ con index nested loop: costo?
+\end{esercizio}
+\sol L'inner è la relazione \textbf{con} l'indice ($R$); l'outer è $S$ (scan $P_S$). Per ogni tupla di $S$: lookup $3$ + $1$ pagina dati ($A$ chiave $\Rightarrow$ al più un match). Costo: $P_S + |S|\cdot(3+1)$. ``Impossibile perché $S$ non ha indici'' è falso: l'indice serve solo sull'inner.
+
+\subsection{Scan contro indice e beneficio del clustered}
+\begin{esercizio}{Esercizio 4 (simulazione)}
+Writer: 4000 tuple da 50 byte. Paper: 10000 tuple da 200 byte. Pagina 1000 byte. $L_b = 4$, $L_h = 1{,}2$. (a) Query age=30 su Writer e PubDate=09/06/2002 su Paper, stesso numero $N$ di tuple qualificate: su quale conviene di più un B+-tree clustered (vs unclustered)? (b) Writer con B+-tree unclustered su Age, query age$>$30 con $N$ tuple qualificate: per quali $N$ lo scan è più economico?
+\end{esercizio}
+\sol (a) Writer: $\lfloor 1000/50 \rfloor = 20$ tuple/pagina, $P = 200$ pagine. Paper: $\lfloor 1000/200 \rfloor = 5$ tuple/pagina, $P = 2000$ pagine. Unclustered: costo $4 + N$ per entrambe. Clustered: Writer $4 + \lceil N/20 \rceil$, Paper $4 + \lceil N/5 \rceil$. Il risparmio del clustered è $N - N/20$ contro $N - N/5$: \textbf{conviene di più su Writer} (tuple più piccole, più tuple per pagina, più accessi random evitati).
+(b) Scan $= 200$. Indice unclustered $= 4 + N$. Scan più economico quando $200 < 4 + N$, cioè $N > 196$.
+
+\subsection{Scelta dell'indice per una query}
+\begin{esercizio}{Esercizio 5}
+$R(W,X,Y,Z)$, query \texttt{SELECT R.X FROM R WHERE R.W > 10}. Quale indice aiuta? (a) B+-tree su $(W,Y)$; (b) B+-tree su $X$; (c) hash su $X$; (d) B+-tree su $(X,Y,W)$; (e) hash su $(X,Y,Z)$.
+\end{esercizio}
+\sol (a): $W$ è la prima colonna, il range $W>10$ si delimita sulle foglie (scan sequenziale del sequence set). (b) $X$ non è nella WHERE: inutile. (c),(e) hash: mai per range. (d) $W$ è terza colonna: viola il leftmost prefix. L'ideale assoluto sarebbe un B+-tree \textbf{covering} su $(W,X)$: range su $W$ e $X$ letto dall'indice senza accedere ai dati. Se tra le opzioni non c'è nessun indice con $W$ in prima posizione, la risposta corretta è ``nessuna delle proposte aiuta'' (variante uscita nel 2nd midterm e a giugno 2020).
+
+\subsection{Scelta del design fisico}
+\begin{esercizio}{Esercizio 6 (simulazione)}
+Employee(Eid, EName, Salary, WorksFor), Dept(Did, DName, Budget, Mgr); WorksFor FK $\to$ Did, Mgr FK $\to$ Eid. Design candidati: A) B-tree clustered su Emp[Eid] e Dept[Did]; B) B-tree clustered su Emp[WorksFor] e Dept[Did]; C) hash clustered su Emp[Eid] e Dept[Mgr]; D) B-tree clustered su Emp[Salary] e Dept[Did]; E) B-tree clustered su Emp[Salary] e Dept[Budget]; F) nessun indice. Per ogni operazione scegli il design migliore: (i) Eid degli impiegati con salario maggiore del budget del dipartimento Did=1; (ii) inserisci una tupla Employee; (iii) elimina tutti gli impiegati del dipartimento Did=1.
+\end{esercizio}
+\sol (i) \textbf{D}: Dept[Did] clustered trova il budget di Did=1 con una equality search; Emp[Salary] clustered permette il range Salary $>$ budget con scan ordinato. (ii) \textbf{A}: inserire una tupla richiede di verificare l'unicità della chiave Eid (lookup sull'indice primario, economico in A e C) e di mantenere ogni indice secondario presente. A non ha indici secondari da aggiornare e l'indice clustered su Eid rende il controllo di unicità un lookup; F (nessun indice) costringerebbe a uno scan per il controllo di unicità della PK. (iii) \textbf{B}: Emp[WorksFor] clustered raccoglie fisicamente gli impiegati del dipartimento 1: equality search + pagine contigue da riscrivere, invece di uno scan con delete sparse.
+
+\subsection{Piano completo con cardinalità e costi (Sailors)}
+\begin{esercizio}{Esercizio 7 (Argomento 12)}
+Sailors $S$ ($|S|=12$), Boats $B$ ($|B|=4$), Reserves $R$ ($|R|=10$); $t=25$ byte, $P=50$ byte (2 tuple/pagina): $P_S=6$, $P_B=2$, $P_R=5$. Query: marinai che hanno prenotato la barca 'Clipper'. Indici: covering su Reserves.bid, primario su Sailors.sid. $f(bname)=1/3$, $f(bid)=1/4$, $f(sid)=1/12$.
+\end{esercizio}
+\sol Piano scelto dall'ottimizzatore (early filtering): (1) scan di Boats con filtro bname='Clipper': costo $P_B = 2$, output 1 tupla (stima $4 \cdot 1/3 \approx 1$). (2) Index nested loop con Reserves: 1 lookup sull'indice bid (costo 1) + al più 3 pagine per le 3 prenotazioni: costo 4, output 3 tuple (stima: $1 \cdot 10 \cdot 1/4 = 2{,}5$). (3) Index nested loop con Sailors: 3 lookup su sid, ciascuno 1 (indice) + 1 (pagina): costo $3+3=6$; l'output del passo 2 è già in memoria (pipelining). Totale: $2+4+6 = 12$. Morale: partire dal filtro più selettivo e usare gli indici sulle FK trasforma due join potenzialmente da scan in poche equality search.
+
+Variante senza indici (stesso schema, query con color='red', piano NLJ Reserves outer): primo join $P_R + P_S \cdot P_R = 5 + 30 = 35$; secondo join con Boats già in memoria: $P_B = 2$; selezione in memoria: 0. Totale 37. Con hash index su Sailors.sid ($L_h=1$): primo join diventa INLJ: $5 + 10\cdot(1+1) = 25$. Cardinalità stimata dell'output: $12\cdot10\cdot\frac1{12} = 10$; $4\cdot10\cdot\frac14 = 10$; $10\cdot\frac13 \approx 3{,}4$ tuple.
+
+\subsection{Piano con materializzazione (formule, senza numeri)}
+\begin{esercizio}{Esercizio 8 (simulazione, stile esame)}
+$R$: 10000 tuple da 50 byte; $S$: 500 tuple da 350 byte; $T$: 100000 tuple da 1000 byte; pagina 750 byte. $a$ chiave di $R$, $b$ FK di $S$ verso $R.a$; B+-tree su $R.a$ ($L_b=4$). Piano: $C_1$ = INLJ $S \bowtie R$ (outer $S$); $C_2$ = selezione su $T$ con $f(c)=25\%$ (scan); $C_3$ = block NLJ tra i due risultati \textbf{materializzati} su disco (nessun attributo comune); $C_4$ = proiezione on-the-fly. Scrivi costi e cardinalità come formule.
+\end{esercizio}
+\sol Pagine: $P_R = \lceil 10000/15 \rceil = 667$, $P_S = \lceil 500/2 \rceil = 250$, $P_T = 100000/0{,}5 = 200000$ (tupla da 1000 byte in pagine da 750: occupa 2 pagine). $C_1 = P_S + |S|\cdot(4+1) = 250 + 2500 = 2750$; $T_1 = 500$ (join FK$\to$PK: una tupla per tupla di $S$). $C_2 = P_T = 200000$; $T_2 = 100000 \cdot 0{,}25 = 25000$. Materializzazione: le tuple di $T_1$ sono larghe $350+50=400$ byte $\Rightarrow$ 1/pagina $\Rightarrow$ 500 pagine; $T_2$: 2 pagine/tupla $\Rightarrow$ 50000 pagine. $C_3 = \underbrace{500 + 50000}_{\text{scrittura materializzazioni}} + \underbrace{500 + 500 \cdot 50000}_{\text{block NLJ: outer } T_1, \text{ inner riletta per blocco}}$ (con $M$ buffer: $500 + \lceil 500/(M-2)\rceil \cdot 50000$). $T_3 = T_1 \cdot T_2 = 12\,500\,000$ (prodotto cartesiano). $C_4 = 0$ (on-the-fly), $T_4 = T_3$. Morale: la materializzazione si paga in scrittura + riletture; il prodotto cartesiano esplode la cardinalità: un piano così va evitato se esiste una condizione di join.
+
+\subsection{Domande secche di costi e ottimizzazione}
+\begin{itemize}
+\item $\sigma_{A>4}(R)$ con hash index su $A$ (R clustered): meglio lo scan. \textbf{Vero}: l'hash non supporta range; il clustered è su $A$? Se R è clustered su un altro attributo, l'hash resta inutile per $>$: scan.
+\item Due indici clustered su attributi diversi: \textbf{impossibile} (un solo ordinamento fisico). Due indici sullo stesso attributo: possibile (uno clustered + non-clustered, o due non-clustered).
+\item ``Spingere le selezioni il prima possibile è sempre la strategia migliore'': \textbf{Falso} (può impedire l'uso di indici di join o distruggere ordinamenti utili).
+\item $R.B > 10$ esiste in $R$ $\Rightarrow$ \texttt{SELECT * FROM R,S WHERE R.B=S.B AND R.B>10} ritorna almeno una tupla: \textbf{Falso} (quella tupla potrebbe non avere match in $S$).
+\item Fattori di riduzione $0{,}2$ e $0{,}5$ per $A=6$ e $B=4$, nessuna DF tra $A$ e $B$: fattore congiunto $0{,}1$. \textbf{Vero} (indipendenza).
+\item \texttt{WHERE A>5 OR A<=5} $\equiv$ \texttt{SELECT * FROM R}: \textbf{Falso} se $A$ può essere NULL (con NULL entrambi i confronti sono UNKNOWN e la tupla è esclusa).
+\item Hash su $(B,D)$ in $S$, join su $B$ con $B$ chiave di $S$: indice inutilizzabile $\Rightarrow$ NLJ $P_R + P_R P_S$ (o $P_S + P_S P_R$ con outer più piccola).
+\item $R,S$ ordinate sugli attributi di join, nessun indice: sort-merge $= P_R + P_S$ (es. $667 + 250 = 917$ pagine con i numeri dell'Esercizio 8; la simulazione approssima 916 senza ceil).
+\end{itemize}
+
+\subsection{Domande secche SQL e NULL (esame 2024)}
+L'esame 2024 mescola alle domande ER alcune basi di SQL e vincoli: sono domande da 2 punti che si perdono solo per distrazione. Le trappole, con le risposte:
+\begin{itemize}
+\item \textbf{PK contro UNIQUE}: $R(A,B)$ con PRIMARY KEY(A) e UNIQUE(B): $A$ non può essere NULL (la PK implica NOT NULL), $B$ sì (UNIQUE vieta duplicati tra valori non NULL, ma ammette più NULL).
+\item \textbf{Confronti con NULL}: \texttt{SELECT C FROM R WHERE A=B} su tuple $(1,2,6)$, $(NULL,NULL,4)$, $(NULL,NULL,5)$, $(6,NULL,NULL)$: risultato \textbf{vuoto}. $NULL = NULL$ è UNKNOWN, non TRUE; il WHERE tiene solo i TRUE. Per cercare i NULL serve \texttt{IS NULL}, mai \texttt{= NULL}.
+\item \textbf{INSERT e vincoli}: un INSERT può violare \textbf{tutti} i vincoli: dominio (tipo/range), chiave (duplicato PK/UNIQUE), integrità referenziale (FK inesistente), integrità delle entità (NULL in PK). Risposta: ``tutte''.
+\item \textbf{SUM con GROUP BY e NULL}: \texttt{SELECT SUM(B), C FROM R GROUP BY C} su $(1,NULL,2)$, $(1,NULL,3)$, $(NULL,NULL,NULL)$, $(NULL,1,2)$, $(3,4,5)$, $(1,2,NULL)$: i NULL di $C$ formano \textbf{un unico gruppo}; SUM ignora i NULL di $B$ ma su un gruppo di soli NULL restituisce NULL. Risultato: $(1,2)$, $(NULL,3)$, $(2,NULL)$, $(4,5)$.
+\item \textbf{FK e chiavi candidate}: se $R.B$ è FK verso $S(B)$, allora $B$ è \textbf{chiave primaria o candidata} di $S$ (una FK può referenziare solo colonne UNIQUE/PK). E la FK sta nella dichiarazione di $R$, non di $S$.
+\item \textbf{Partecipazione parziale nel mapping}: vero, non richiede nulla (niente NOT NULL): è la totale a richiedere NOT NULL sulla FK (Sezione~9.8 per il DDL completo).
+\end{itemize}
+
+\section{Cheat Sheet -- Regole Rapide}
+
+\subsection{Formule di costo in una pagina}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Struttura} & \textbf{EqSearch $A=c$} & \textbf{Insert / Delete} \\
+\midrule
+Heap & $P_R$ & $2$ / $P_R + |R_{A=c}|$ \\
+Sorted & $\lceil\log_2 P_R\rceil + \lceil |R_{A=c}|/\lfloor P/t_R\rfloor \rceil$ & $\lceil\log_2 P_R\rceil+1$ / $\lceil\log_2 P_R\rceil + 2\lceil |R_{A=c}|/\lfloor P/t_R\rfloor \rceil$ \\
+B+-tree uncl. & $L_b + |R_{A=c}|$ & $L_b+2$ / $L_b + 2|R_{A=c}|$ \\
+B+-tree clust. & $L_b + \lceil |R_{A=c}|/\lfloor P/t_R\rfloor \rceil$ & $L_b+2$ / $L_b + 2\lceil |R_{A=c}|/\lfloor P/t_R\rfloor \rceil$ \\
+Hash & $L_h + |R_{A=c}|$ & $L_h+2$ / $L_h + 2|R_{A=c}|$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Scan $= P_R$ sempre. $L_b$ default 3 (o dato), $L_h$ default 1,2. $|R_{A=c}| \approx \lceil |R|/|R.A| \rceil$. Tuple/pagina $= \lfloor P/t_R \rfloor$; $P_R = \lceil |R|/\lfloor P/t_R \rfloor \rceil$.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Join} & \textbf{Costo} \\
+\midrule
+NLJ & $P_R + P_R P_S$ (outer = meno pagine) \\
+Block NLJ ($M$ buffer) & $P_R + \lceil P_R/(M-2) \rceil P_S$ \\
+Sort-Merge & $P_R+P_S$ se ordinate; $5(P_R+P_S)$ se da ordinare \\
+Hash Join & $3(P_R+P_S)$; $P_R+P_S$ se già partizionate \\
+Index NLJ & $P_R + |R| \cdot EqSearch_S$ (indice sulla inner) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Checklist DF e normalizzazione}
+\begin{enumerate}
+\item Chiavi: attributi mai a destra $\in$ ogni chiave; solo a destra $\notin$ nessuna chiave; chiusure per il resto; verifica minimalità.
+\item $X \to Y$ implicata $\iff Y \subseteq X^+$. $X$ superchiave $\iff X^+ = U$.
+\item Primi = attributi in almeno una chiave candidata. 2NF: nessun non-primo dipende da parte di chiave. 3NF: ogni $X\to A$ ha $X$ superchiave o $A$ primo. BCNF: ogni $X\to Y$ ha $X$ superchiave.
+\item Lossless binaria: intersezione $\to$ una delle due. Conservazione: ogni DF di $F_{min}$ dentro una tabella (o test di chiusura proiettata).
+\item Bernstein: $F_{min}$ $\to$ gruppi per LHS $\to$ elimina contenuti $\to$ aggiungi schema-chiave se manca.
+\item BCNF: decomponi su $X\to Y$ violante in $X^+$ e $(R-X^+)\cup X$; ripeti; verifica conservazione; se si perde una DF $XZ\to Y$ con $Y\to Z$ primo: fermati alla 3NF e dillo.
+\item Istanza: confuta, non dimostra. Attributo costante $\Rightarrow$ ogni $X\to$ quell'attributo vale in quell'istanza.
+\end{enumerate}
+
+\subsection{Checklist ER e mapping}
+\begin{enumerate}
+\item Chiave di ogni entità; se manca $\Rightarrow$ debole (PK = proprietario + parziale, CASCADE, NOT NULL).
+\item M:N $\to$ tabella con PK coppia. 1:N $\to$ FK nel lato N. 1:1 $\to$ FK nel lato totale. Vincolo di chiave $\to$ PK singola nella tabella-relazione o FK fusa.
+\item Partecipazione totale $\to$ NOT NULL sulla FK (approssimazione). Parziale $\to$ niente.
+\item ISA: generale sempre ok; riduzione solo con coverage totale. Dichiara overlap/coverage.
+\item Storia multipla (stessa coppia più volte) $\Rightarrow$ entità/aggregazione, mai attributi su relazione binaria.
+\item Reverse: PK=FK $\Rightarrow$ ISA; PK=FK+locale $\Rightarrow$ debole; PK=due FK $\Rightarrow$ M:N; FK composta verso relazione $\Rightarrow$ aggregazione.
+\end{enumerate}
+
+\subsection{Errori comuni da evitare}
+\begin{itemize}
+\item Moltiplicare il lookup per le tuple in una selezione ($L_b$ si paga una volta); dimenticare la riscrittura in un UPDATE ($+P_R$).
+\item Usare un hash per un range, un B+-tree con la colonna filtrata non in prima posizione, o un indice con \texttt{LIKE '\%...'}.
+\item Dire che due indici clustered possono coesistere, o che un indice rende ``impossibile'' un join senza indice sull'outer.
+\item Confondere superchiave, chiave candidata e ``parte di una chiave'' nella definizione di BCNF; dimenticare che BCNF/3NF si verificano su $F^+$ (in pratica $F_{min}$), non solo sulle DF elencate.
+\item Dichiarare lossless perché ``tutte le tuple di R sono nel join'': serve l'uguaglianza esatta, niente tuple spurie.
+\item Decomporre in BCNF senza verificare la conservazione, o fermarsi alla 3NF senza dire quale DF si perderebbe.
+\item Mettere la PK di un'entità debole = sola chiave parziale; dimenticare ON DELETE CASCADE.
+\item Registrare ``tutti i periodi'' con from/to su una relazione binaria.
+\item Stimare la cardinalità di un join FK$\to$PK come $|R|\cdot|S|\cdot f$ generico: è $|FK|$. E con $\sigma_{B=10}$ su chiave-chiave: al massimo 1.
+\item Dimenticare i NULL: confronti con NULL danno UNKNOWN (selezioni e join li escludono; GROUP BY li raggruppa insieme; \texttt{A>5 OR A<=5} non è una tautologia).
+\item Usare SELECT * o DISTINCT come cerotto, funzioni sulla colonna nel WHERE, tipi diversi tra colonna e costante.
+\end{itemize}
+
+\section{Piano di Studio di 7 Giorni}
+\begin{itemize}
+\item \textbf{Giorno 1 -- ER}: Sezioni 2 e 9 (inclusi Teaches, galleria d'arte e il DDL Emp/Works/Dept, Esercizi 6-8). Rifai gli esercizi 1-5 di ER-SQL (giocatore, biblioteca, università, e-commerce, hotel, palestra) disegnando il diagramma prima di guardare la soluzione.
+\item \textbf{Giorno 2 -- Mapping e reverse engineering}: Sezione 3. Rifai l'Esercizio 2 della Sezione 9 e il mapping di Dependents e Manages (soluzioni A e B) a memoria.
+\item \textbf{Giorno 3 -- DF}: Sezioni 4 e 10.1-10.2. Allenati sulle chiusure a tempo: schema riciclato, $R(A,B,C,D,E)$, $(DA)^+$, copertura minimale.
+\item \textbf{Giorno 4 -- Normalizzazione}: Sezioni 5, 10.3-10.6. Bernstein su Esami e Turni; BCNF diretta su Noleggi e Conferimenti; INSEGNA spiegato a voce alta in 2 minuti.
+\item \textbf{Giorno 5 -- Costi e indici}: Sezioni 6-7 e 11.1-11.6. Rifai i conti PERSON, update hash, soglia scan/indice, scelta indice (W,X,Y,Z) e design Emp/Dept.
+\item \textbf{Giorno 6 -- Join e piani}: Sezioni 8 e 11.7-11.9. Piano Sailors completo, piano con materializzazione, tabella di scelta algoritmo ripassata con esempi numerici tuoi.
+\item \textbf{Giorno 7 -- Simulazione}: Sezione 14 in condizioni d'esame (penalità inclusa: segna ``non so'' dove non sai eliminare almeno due opzioni). Correzione con le soluzioni, poi ripasso leggero solo delle Regole Rapide (Sezione 12).
+\end{itemize}
+
+\section{Simulazione d'Esame}
+Stile Moodle: 2 punti a risposta corretta, $-0{,}5$ errata, 0 ``non so''. Poi due esercizi aperti. Soluzioni nella sezione successiva: non sbirciare.
+
+\textbf{1.} In ER, un'aggregazione è: (a) un attributo calcolato con SUM/AVG; (b) una gerarchia ISA; (c) un costrutto per trattare una relazione come un'entità e metterla in relazione con altre entità; (d) una relazione M:N con attributi.
+
+\textbf{2.} ORDER\_DETAILS è entità debole di ORDER (chiave parziale ProductID, relazione identificante INCLUDE con attributo Quantity). Mapping corretto? (a) PK(ProductID), FK ProductID $\to$ ORDER; (b) PK(OrderID, ProductID), FK OrderID $\to$ ORDER ON DELETE CASCADE, Quantity nella tabella; (c) PK(OrderID), ProductID FK; (d) tabella separata per INCLUDE con PK(ProductID).
+
+\textbf{3.} Tabelle: Person(cf PK, name); Student(mat PK, pers FK $\to$ Person, corso). Lo schema ER è: (a) Student ISA Person; (b) Student entità debole di Person; (c) due entità con relazione N:1 da Student a Person; (d) relazione M:N.
+
+\textbf{4.} $R(A,B,C,D,E)$, $F=\{A\to BC,\ CD\to E,\ B\to D,\ E\to A\}$. Chiavi candidate e forma normale? (a) chiavi $A,E,BC,CD$; 3NF non BCNF; (b) chiave $A$; BCNF; (c) chiavi $A,CD$; 2NF; (d) chiavi $A,E$; BCNF.
+
+\textbf{5.} $R(A,B,C,D)$, $F=\{A\to B,\ B\to C\}$. Decomposizione $R_1(A,B)$, $R_2(B,C,D)$: (a) lossless; (b) non lossless; (c) lossless solo se $D$ è chiave; (d) indecidibile.
+
+\textbf{6.} $\langle R(A,B,C,D), \{AB\to C,\ C\to D,\ C\to A\}\rangle$ è in: (a) BCNF; (b) 3NF; (c) 2NF; (d) 1NF ma non 2NF.
+
+\textbf{7.} $R(A,B,C)$, $F=\{A\to B,\ B\to C\}$: decomposizione BCNF? (a) $(A,B),(B,C)$; (b) $(A,C),(B,C)$; (c) è già in BCNF; (d) $(A,B,C)$ con $B$ chiave.
+
+\textbf{8.} Istanza di $R(A,B,C)$: $(1,2,3),(2,2,4),(3,5,6)$. Quale DF è violata? (a) $A\to B$; (b) $B\to C$; (c) $A\to C$; (d) nessuna.
+
+\textbf{9.} Copertura minimale di $F=\{A\to B,\ B\to C,\ A\to C,\ AC\to D\}$: (a) $\{A\to B, B\to C, A\to D\}$; (b) $\{A\to B, B\to C, AC\to D\}$; (c) $\{A\to C, C\to D\}$; (d) $\{A\to B, A\to C, AC\to D\}$.
+
+\textbf{10.} B+-tree unclustered su $A$, $L_b=3$, $|R|=5000$, $f=0{,}02$. Costo di $A=c$? (a) $3\cdot100$; (b) $103$; (c) $5000$; (d) $3+0{,}02$.
+
+\textbf{11.} Query \texttt{WHERE code LIKE '7085\%'} con B+-tree su code: (a) indice inutile; (b) indice utile (range sul prefisso); (c) serve hash; (d) utile solo se clustered.
+
+\textbf{12.} INLJ: outer $R$ con $P_R=100$, $|R|=2000$; inner $S$ con B+-tree clustered su $B$, $L_b=3$, $|S_{B=c}|=5$ in media, 10 tuple/pagina. Costo? (a) $100+2000\cdot8$; (b) $100+2000\cdot4$; (c) $100+2000\cdot3$; (d) $100\cdot1250$.
+
+\textbf{13.} Hash su $A$, B+-tree su $B$, selezione $A=7 \lor B>5$: (a) solo scan; (b) unione dei RID dai due indici possibile; (c) intersezione dei RID; (d) hash su $B$ per il range.
+
+\textbf{14.} $R[\underline{A},B]$, $S[\underline{B},C]$ ($B$ chiave in entrambe). Piano $\sigma_{B=10}(\pi_{BC}(R \bowtie S))$: numero massimo di tuple? (a) $|R|\cdot|S|$; (b) $|R|$; (c) $1$; (d) $|S|$.
+
+\textbf{15.} Il costo di $\sigma_{A=1}(R\bowtie S)$ è sempre uguale a quello di $\sigma_{A=1}(R)\bowtie S$? (a) Sì; (b) No; (c) solo se $A$ è chiave; (d) solo con indice su $A$.
+
+\textbf{16.} Block NLJ: $P_R=90$, $P_S=400$, $M=12$ buffer. Costo? (a) $90+90\cdot400$; (b) $90+9\cdot400$; (c) $490$; (d) $90+8\cdot400$.
+
+\textbf{17.} $P_R=P_S=1000$, relazioni non ordinate, nessun indice, join di uguaglianza. Algoritmo più economico tra: (a) NLJ; (b) sort-merge; (c) hash join; (d) uguali.
+
+\textbf{18.} Teaches(Professor, Course, semester): ``ogni professore tiene esattamente un corso; dei semestri passati si tiene solo l'offerta più recente''. Il diagramma giusto ha: (a) linea spessa da Professor; (b) freccia spessa da Professor a Teaches; (c) freccia spessa da Professor e linea spessa da Course; (d) freccia da Course.
+
+\textbf{19.} Galleria d'arte: la relazione Creates(Artist, Artwork) è disegnata con linee semplici, ma il requisito dice che ogni opera ha esattamente un artista. Manca: (a) niente, è corretta; (b) freccia e linea spessa da Artwork a Creates; (c) una chiave parziale su Artwork; (d) un'aggregazione.
+
+\textbf{20.} $R(B,C)$: $(NULL,2)$, $(1,2)$, $(NULL,3)$, $(2,NULL)$. Risultato di \texttt{SELECT SUM(B), C FROM R GROUP BY C}? (a) $(1,2),(0,3),(2,NULL)$; (b) $(1,2),(NULL,3),(2,NULL)$; (c) $(1,2),(NULL,3)$; (d) errore: SUM su NULL.
+
+\textbf{21.} $R(A,B)$ con PRIMARY KEY(A) e UNIQUE(B): (a) $A$ e $B$ non possono essere NULL; (b) $A$ non può essere NULL, $B$ sì; (c) $B$ non può essere NULL, $A$ sì; (d) entrambi possono essere NULL.
+
+\textbf{Esercizio aperto A (ER + mapping).} Sistema di prenotazione aule studio: studenti (matricola, nome, corso di laurea); aule (codice, edificio, posti); ogni prenotazione riguarda uno studente e un'aula, con data, ora di inizio e ora di fine; uno studente può avere al massimo 2 prenotazioni attive; un'aula può essere prenotata da più studenti in orari diversi; la stessa aula può essere prenotata dallo stesso studente in giorni diversi. Disegna l'ER (con notazione (min,max) dove serve) e dai lo schema relazionale.
+
+\textbf{Esercizio aperto B (piano e costi).} $R(A,B)$: $|R|=5000$, $t_R=40$; $S(B,C)$: $|S|=20000$, $t_S=60$; pagina 1000 byte. B+-tree unclustered su $S.B$, $L_b=3$, $|S.B|=500$ valori distinti, $|R.B|=500$. Join $R \bowtie_{R.B=S.B} S$: calcola cardinalità stimata e costo di NLJ, hash join, sort-merge (non ordinate) e INLJ; scegli il piano migliore.
+
+\section{Soluzioni della Simulazione}
+\textbf{1.} (c). \textbf{2.} (b): PK = chiave proprietario + parziale; Quantity (attributo della relazione identificante) nella tabella; CASCADE. \textbf{3.} (c): FK non in chiave $\Rightarrow$ N:1 fusa; non ISA (PK diversa) né debole (PK senza FK). \textbf{4.} (a): $A^+ = ABCDE$ ($A\to BC$, $B\to D$, $CD\to E$); $E^+ = ABCDE$ (via $E\to A$); $(BC)^+ = ABCDE$ ($B\to D$, $CD\to E$, $E\to A$); $(CD)^+ = ABCDE$; chiavi $A,E,BC,CD$; ogni attributo è primo $\Rightarrow$ 3NF; $B\to D$ viola BCNF ($B$ non è superchiave). \textbf{5.} (b): intersezione $B$; $B^+ = BC$: $B$ non determina $R_2$ (manca $D$) né $R_1$ (manca $A$) $\Rightarrow$ non lossless. \textbf{6.} (d): chiavi $AB,BC$; $D$ non-primo dipende da $C$, parte propria della chiave $BC$ $\Rightarrow$ dipendenza parziale $\Rightarrow$ non 2NF. \textbf{7.} (a): chiave $A$; $B\to C$ viola BCNF; decomponi in $(B,C)$ e $(A,B)$, entrambe BCNF, DF conservate. \textbf{8.} (b): $B=2$ compare con $C=3$ e $C=4$ $\Rightarrow$ $B\to C$ violata; $A\to B$ vale ($1\to2,2\to2,3\to5$) e $A\to C$ vale ($1\to3,2\to4,3\to6$). \textbf{9.} (a): $A\to C$ ridondante (via $B$); in $AC\to D$, $C$ è estraneo ($A^+ \ni C$ via $A\to B\to C$) $\Rightarrow$ $A\to D$. \textbf{10.} (b): $3 + 0{,}02\cdot5000 = 103$. \textbf{11.} (b): prefisso fisso $\Rightarrow$ range $[\text{'7085'},\text{'7086'})$. \textbf{12.} (b): EqSearch $= 3 + \lceil 5/10 \rceil = 4$; costo $100 + 2000\cdot4 = 8100$. \textbf{13.} (b): ogni disgiunto ha un indice che lo copre $\Rightarrow$ unione dei RID. \textbf{14.} (c): chiave-chiave + selezione su un valore $\Rightarrow$ al massimo 1. \textbf{15.} (b): risultati equivalenti, costi diversi (pushdown). \textbf{16.} (b): $90 + \lceil 90/10 \rceil \cdot 400 = 3690$. \textbf{17.} (c): hash $3\cdot2000=6000$; sort-merge $5\cdot2000=10000$; NLJ $1000+10^6$.
+
+\textbf{18.} (b): ``esattamente uno'' = freccia (al massimo uno) + linea spessa (almeno uno) da Professor; la coppia unica del relationship set tiene solo l'offerta più recente. \textbf{19.} (b): senza freccia e linea spessa da Artwork, un'opera potrebbe avere più artisti o nessuno. \textbf{20.} (b): i NULL di $C$ formano un gruppo; SUM su soli NULL dà NULL, non 0. \textbf{21.} (b): la PK implica NOT NULL; UNIQUE ammette NULL.
+
+\textbf{Aperto A.} Entità: Studente(\underline{Matricola}, Nome, CorsoLaurea), Aula(\underline{Codice}, Edificio, Posti). Prenotazione: storia multipla (stesso studente, stessa aula, giorni diversi) $\Rightarrow$ entità Prenotazione (debole con chiave parziale (Data, OraInizio) e proprietari Studente e Aula, oppure entità con ID proprio). Vincolo ``max 2 prenotazioni attive'': notazione (min,max) sul lato Studente: (0,2). Relazionale: Prenotazione(Matricola FK, Codice FK, Data, OraInizio, OraFine, PK(Matricola,Codice,Data,OraInizio)) -- il vincolo max 2 non è esprimibile con PK/FK: richiede un controllo applicativo o un'asserzione, va dichiarato. Anche il divieto di sovrapposizione oraria sulla stessa aula non è esprimibile in ER/relazionale puro: dichiararlo.
+
+\textbf{Aperto B.} $P_R = \lceil 5000/25 \rceil = 200$; $P_S = \lceil 20000/16 \rceil = 1250$. Cardinalità: $|R|\cdot|S|/\max(|R.B|,|S.B|) = 5000\cdot20000/500 = 200\,000$. NLJ (outer $R$): $200 + 200\cdot1250 = 250\,200$. Hash join: $3(200+1250) = 4350$. Sort-merge non ordinate: $5(1450) = 7250$. INLJ: $|S_{B=c}| = 20000/500 = 40$; EqSearch $= 3+40 = 43$; costo $200 + 5000\cdot43 = 215\,200$. Migliore: \textbf{hash join} (4350). L'INLJ perde perché ogni probe recupera 40 tuple sparse (unclustered): con indice clustered costerebbe $200 + 5000\cdot(3+\lceil40/16\rceil) = 200+5000\cdot6 = 30\,200$, ancora peggio dell'hash.
+
+\appendix
+\section{Transazioni (Appendice)}
+\textit{Fuori dal programma ufficiale di Bouquet, ma presente negli appelli del corso in inglese e nelle esercitazioni in repo: qui c'è l'essenziale per rispondere a quelle domande.}
+
+Una \textbf{transazione} è una sequenza di letture/scritture che deve eseguire in modo atomico (proprietà ACID: Atomicità, Consistenza, Isolamento, Durabilità). Due operazioni di transazioni diverse \textbf{confliggono} se accedono allo stesso dato e almeno una è una scrittura. Uno schedule è \textbf{conflict-serializable} se è equivalente (per scambi di operazioni non in conflitto) a uno schedule seriale. Test: costruisci il \textbf{grafo di precedenza} (nodo per transazione; arco $T_i \to T_j$ se un'operazione di $T_i$ precede e confligge con una di $T_j$). Lo schedule è conflict-serializable \textbf{se e solo se il grafo è aciclico}; gli ordini seriali equivalenti sono gli \textbf{ordinamenti topologici} del grafo.
+
+\textbf{Esempi.} (1) $r_1(A); r_2(A); r_3(B); w_1(A); r_2(C); r_2(B); w_2(B); w_1(C)$: archi $2\to1$ ($r_2(A)$ prima di $w_1(A)$; $r_2(C)$ prima di $w_1(C)$), $3\to2$ ($r_3(B)$ prima di $w_2(B)$) $\Rightarrow$ aciclico, seriale equivalente: $T_3,T_2,T_1$. (2) $w_3(A); r_1(A); w_1(B); r_2(B); w_2(C); r_3(C)$: archi $3\to1$, $1\to2$, $2\to3$ $\Rightarrow$ ciclo $\Rightarrow$ \textbf{non} serializzabile. (3) $r_1(A); w_1(A); r_2(A); w_2(B); r_3(C); w_3(A)$: $1\to2$, $1\to3$, $2\to3$ $\Rightarrow$ $T_1,T_2,T_3$.
+
+\textbf{Locking a due fasi (2PL)}: ogni transazione acquisisce lock (condivisi S per leggere, esclusivi X per scrivere; S+S compatibili, X incompatibile con tutto) in una fase di crescita, poi li rilascia in una fase di rilascio, senza acquisirne di nuovi dopo il primo rilascio: garantisce conflict-serializzabilità. Lo \textbf{strict 2PL} rilascia i lock X solo a commit/abort: evita letture sporche e rollback a cascata. Costo: possibili \textbf{deadlock} (cicli di attesa), risolti con timeout o rilevamento sul grafo di attesa.
+
+\section{Fonti e Note sulle Discrepanze}
+Materiale usato (repo University, cartella basi\_di\_dati): lezioni Argomento05-13 (incluse le versioni aggiornate di Argomento11-12 e la nuova Argomento13 dell'ultimo commit), schemi LaTeX del corso, Esercitazione ER ed ER-SQL, forma normale-soluzioni (tutorato, esercizi 1-19 con Bernstein), BCNF-exercises 1-2, Cost Estimation Exercise, Exam Simulation (Sample Exercises + Solutions), esami 2024-2025 (Domanda 0-15), Midterm-EnglishCourse (1st e 2nd midterm), appelli 2022-2023 (blank, solution, explanation), provetta 11-23, June 2020, transactions-exercises, Reverse Engineering, ER Exercises (Ramakrishnan cap. 2), più le trascrizioni LaTeX degli esami 2024 (2nd parziale e appello completo) e 2025 fornite da Mirco il 15/12/2026.
+
+Discrepanze trovate nelle fonti, risolte a favore della teoria corretta:
+\begin{itemize}
+\item \textbf{DELETE su heap file}: la derivazione (Argomento 9) dà $P_R + |R_{A=c}|$ (scan + riscrittura delle pagine toccate); la tabella riassuntiva (Argomento 10) scrive $P_R + 2|R_{A=c}|$. In questa guida: scan più pagine riscritte, con l'assunzione dichiarata.
+\item \textbf{Schema senza DF}: una vecchia risposta in repo (June 2020, Q8) dice ``non in BCNF''; è sbagliata: senza DF non banali la condizione BCNF è vacuamente vera e la chiave è tutto lo schema (confermato dal 2nd midterm, Q3).
+\item \textbf{Hash join}: le slide aggiornate (Argomento 11) danno $3(P_R+P_S)$ (partizionamento $2(P_R+P_S)$ + probing $P_R+P_S$); una vecchia tabella negli schemi riportava un'espressione diversa con $|R|,|S|$: qui si usa la versione aggiornata.
+\item \textbf{Lookup B+-tree}: le slide lo esprimono con il numero di nodi foglia, gli schemi con $|R.A|$ valori distinti; entrambi danno la stessa stima d'ordine $\log_B(\cdot)$ e il default operativo resta $L_b=3$ quando i dati mancano.
+\item Una slide dell'Argomento 12 usa \texttt{R.rname} per Reserves, che nello schema Sailors non esiste: imprecisione della slide, irrilevante per i costi.
+\item \textbf{Chiavi trascritte dell'esame 2024}: due risposte commentate non reggono alla verifica con il libro di testo. Per Teaches la chiave dice ``nessuna'' (vincolo temporale non rappresentato): con la notazione Ramakrishnan la risposta è la freccia spessa da Professor (Sezione~9.6). Per la galleria d'arte la chiave dice ``Sì, il diagramma cattura i requisiti'': mancano freccia e linea spessa su Creates, quindi la risposta corretta è No (Sezione~9.7). Le altre risposte dell'esame 2024 sono state verificate e sono corrette.
+\end{itemize}
+
+\vspace{1cm}
+\begin{center}
+\textit{Buono studio, Mirco. Il 29 del primo parziale non è stato un caso: stessa ricetta, secondo giro.}
+\end{center}
+
+\end{document}
