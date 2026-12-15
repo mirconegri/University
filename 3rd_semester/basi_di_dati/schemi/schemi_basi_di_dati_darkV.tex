@@ -34,6 +34,7 @@
     \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su GitHub.}
     \pagecolor{black}
     \color{white}
+    \tcbset{coltitle=black}
 \else
     \definecolor{lightergray}{gray}{0.35}
     \definecolor{tocsec}{gray}{0.35}
@@ -1911,6 +1912,11 @@ $$Costo_{NestedLoopJoin} = P_R + P_R \cdot P_S$$
 
 \textbf{L'ordine delle tabelle conta}: conviene sempre usare come \textit{outer table} quella con \textbf{cardinalità (in pagine) minore}. Il costo del NLJ ingenuo è molto elevato: con $P_R=P_S=1000$, il costo è $1.001.000$ operazioni di I/O.
 
+\subsection{Block Nested Loop Join}
+Variante del NLJ che sfrutta i \textbf{buffer} disponibili: con $M$ pagine di buffer, si caricano $M-2$ pagine della outer table alla volta (una pagina per la inner, una per l'output) e per ciascun blocco si scandisce l'intera inner table:
+$$Costo_{BlockNLJ} = P_R + \left\lceil \frac{P_R}{M-2} \right\rceil \cdot P_S$$
+Con $M=3$ si ricade nel NLJ standard ($P_R + P_R \cdot P_S$); se $P_R \leq M-2$ (tutta $R$ sta in RAM) il costo scende a $P_R + P_S$. Esempio: $P_R=100$, $P_S=500$, $M=10$: $100 + \lceil 100/8 \rceil \cdot 500 = 100 + 13 \cdot 500 = 6600$ (contro $50100$ del NLJ ingenuo).
+
 \subsection{(Sort-)Merge Join}
 Assume che $R$ e $S$ siano già \textbf{ordinate} rispetto agli attributi di join ($B$ e $C$):
 \begin{enumerate}
@@ -1922,6 +1928,8 @@ Assume che $R$ e $S$ siano già \textbf{ordinate} rispetto agli attributi di joi
 \subsubsection{Costo, se R e S \emph{non} sono già ordinate}
 Bisogna aggiungere il costo di ordinarle:
 $$Costo_{SortMergeJoin} = Costo_{OrdR} + Costo_{OrdS} + P_R + P_S$$
+Nel caso comune di ordinamento in due passate ($Costo_{Ord} \approx 4P$ per relazione), il totale si semplifica in $5(P_R + P_S)$. Con \textbf{duplicati} su entrambe le relazioni serve mark/restore sul gruppo di valori uguali: nel caso peggiore degenera a NLJ. Bonus: l'output è già ordinato (risparmia ORDER BY/DISTINCT successivi).
+
 \textbf{Nota}: in alcuni casi il NLJ resta preferibile — se $S$ è abbastanza piccola da stare tutta in RAM, il DBMS la mantiene in memoria e il costo del NLJ scende a $P_R + P_S$ (uguale al merge join, ma senza il costo di ordinamento).
 
 \subsubsection{Algoritmi di External Merge Sort}
@@ -1933,8 +1941,8 @@ Usa tabelle hash per velocizzare il JOIN: una funzione di hash (es. $h(x)=x \bmo
 
 \textbf{Algoritmo}: il DBMS crea una copia di $R$ e $S$ con le tuple riorganizzate per bucket; poi, bucket per bucket: legge e carica in memoria il bucket $i$ di $R$ e di $S$, calcola in memoria il join tra i due, passa al bucket successivo. Le tuple in un bucket di $R$ possono fare match \textbf{solo} con tuple nel bucket corrispondente di $S$.
 
-$$Costo_{HashJoin} = (P_R + 2|R|) + (P_S + 2|S|) + (P_R + P_S)$$
-(costo di creare le due copie ripartizionate, più il costo di leggere i bucket per calcolare il join). Se le tuple sono \textbf{già} distribuite per bucket secondo la funzione di hash scelta, il costo si riduce a $P_R+P_S$. La scelta tra NLJ, merge join e hash join (in base a $P_R,P_S,|R|,|S|$) è compito dell'ottimizzatore del DBMS.
+$$Costo_{HashJoin} = \underbrace{2(P_R + P_S)}_{\text{partizionamento}} + \underbrace{(P_R + P_S)}_{\text{probing}} = 3(P_R + P_S)$$
+(il partizionamento legge e riscrive entrambe le relazioni, $2(P_R+P_S)$; il probing rilegge i bucket coppia per coppia, $P_R+P_S$). Se le tuple sono \textbf{già} distribuite per bucket secondo la funzione di hash scelta, il costo si riduce a $P_R+P_S$. L'hash join vale solo per join di \textbf{uguaglianza}. La scelta tra NLJ, merge join e hash join (in base a $P_R,P_S,|R|,|S|$) è compito dell'ottimizzatore del DBMS.
 
 \subsection{Index Nested Loop Join}
 Variante del NLJ che assume un \textbf{indice sulla inner table}: si leggono tutte le pagine della outer table ($R$) e, per ciascuna tupla, si cercano tramite indice le tuple di $S$ che soddisfano la condizione di join:
@@ -2002,6 +2010,28 @@ Rappresentazione tipica dei passi di esecuzione:
     \end{itemize}
 \end{itemize}
 
+\subsection{Stima di Cardinalità: Formule}
+Le stime si calcolano \textbf{bottom-up} nell'albero del piano, moltiplicando i \textit{selectivity factor} lungo il cammino (distribuzione uniforme, condizioni indipendenti):
+\begin{itemize}
+    \item \textbf{Selezione di uguaglianza} $A=c$: $f = 1/|R.A|$, tuple qualificate $|R_{A=c}| \approx \lceil f \cdot |R| \rceil$.
+    \item \textbf{Selezione di range} $A > c$ (o $<$): $f \approx \frac{max - c}{max - min}$ usando le statistiche min/max.
+    \item \textbf{AND} di condizioni: $f = f_1 \cdot f_2$ (indipendenza); \textbf{OR}: $f = f_1 + f_2 - f_1 f_2$.
+    \item \textbf{Join di uguaglianza} $R.A = S.B$: $|R \bowtie S| \approx \frac{|R| \cdot |S|}{\max(|R.A|, |S.B|)}$. Casi speciali: FK $\to$ PK: ogni tupla del lato FK matcha al massimo una tupla PK, cardinalità $= |FK|$ (se la FK non è NULL); join chiave-chiave: al massimo $\min(|R|,|S|)$ tuple.
+    \item \textbf{Prodotto cartesiano} (nessun attributo comune): $|R| \cdot |S|$; la cardinalità del join \textbf{non} dipende dall'ordine ($R \bowtie S$ vs $S \bowtie R$): cambia il costo, non il risultato.
+    \item \textbf{Proiezione} $\pi_A$: al massimo $|R|$ tuple, esattamente $|R.A|$ valori distinti con DISTINCT.
+\end{itemize}
+Le stime sono approssimazioni: servono all'ottimizzatore per confrontare piani alternativi, non a prevedere il risultato esatto.
+
+\subsection{Materializzazione e Pipelining}
+Il risultato intermedio di un operatore può essere \textbf{materializzato} (scritto su disco e riletto dall'operatore successivo: costo aggiuntivo $= 2 \cdot P_{intermedio}$, scrittura più rilettura) oppure passato \textbf{tupla per tupla} all'operatore successivo (\textbf{pipelining} / on-the-fly: costo I/O aggiuntivo nullo). Sort e raggruppamenti richiedono l'intero input: niente pipelining completo. Nei piani d'esame: se un operatore è ``on-the-fly'' il suo output è già in memoria; se è materializzato, vanno pagate scrittura e rilettura per ogni riuso (nel block NLJ su risultati materializzati, l'inner materializzata viene riletta per ogni blocco dell'outer).
+
+Regole di riscrittura che abbassano il costo (risultato equivalente, costo diverso):
+\begin{itemize}
+    \item \textbf{Selection pushdown}: $\sigma_{A=1}(R \bowtie S) \equiv \sigma_{A=1}(R) \bowtie S$ se $A$ è attributo di $R$: filtrare prima riduce le tuple del join. I costi \textbf{non} sono uguali. Attenzione: spingere \textbf{sempre} le selezioni il prima possibile non è la strategia migliore in assoluto (l'indice sulla inner richiede di partire dall'outer non filtrata, o il filtro distrugge un ordinamento utile al merge join).
+    \item \textbf{Projection pushdown}: proiettare presto solo gli attributi che servono dopo (riduce la dimensione delle tuple intermedie, quindi le pagine).
+    \item \textbf{Ordine dei join}: partire dalla relazione più selettiva (\textit{early filtering}): un filtro che lascia 1 tupla rende i join successivi quasi gratuiti con gli indici.
+\end{itemize}
+
 \subsection{Esempio Completo: Cardinalità e Costo}
 
 \textbf{Query}: \texttt{SELECT S.sid, R.rname FROM Sailors S, Boats B, Reserves R WHERE S.sid=R.sid AND B.bid=R.bid AND B.color=red}
@@ -2038,6 +2068,20 @@ $$Costo = P_R + |R|\cdot(L_h + |S_{S.sid=R.sid}|) = 5+10\cdot(1+1) = 25$$
 Relazioni $R(\underline{A},B)$, $S(\underline{B},C)$, $U(\underline{G},H)$ (chiavi primarie sottolineate). Su $S.B$ esiste un B+-tree con costo di lookup $L_b=3$. Calcolare il costo di esecuzione della query secondo il piano fisico raffigurato nella slide (foglie $R(A,B)$ e $S(B,C)$ unite con un \textbf{Index Nested Loop Join} sfruttando l'indice su $S.B$; il risultato combinato ulteriormente con $U(G,H)$ e con una selezione intermedia).
 \end{tcolorbox}
 \textbf{Nota mia}: l'albero esatto (quali attributi nella selezione intermedia, come esattamente si combina con $U(G,H)$) è disegnato a mano nella slide originale e non sono riuscito a trascriverlo con sicurezza sufficiente da qui — piuttosto che inventare condizioni plausibili, ti rimando alla slide stessa per completare l'esercizio. Lo schema generale però è chiaro: il join $R \bowtie S$ va calcolato come Index Nested Loop ($Costo = P_R + |R|\cdot(L_b + |S_{B=c}|)$, con $R$ come outer table e l'indice su $S.B$ usato per l'inner), esattamente come nella variante indicizzata appena vista sopra.
+
+\section{Pattern per Ottimizzare le Query}
+Errori ricorrenti nelle query SQL e loro correzioni (Argomento 13). Il filo conduttore è la \textbf{sargabilità}: un predicato è sargable se l'indice può essere usato per restringere la ricerca (uguaglianza o range su prefisso della chiave).
+\begin{enumerate}
+    \item \textbf{SELECT *}: leggere solo le colonne che servono. Con tabelle larghe e milioni di righe, SELECT * carica decine di volte i dati necessari. Soluzione: elenco esplicito delle colonne (e, con un indice covering, niente accesso ai dati).
+    \item \textbf{Funzioni nel WHERE}: \texttt{YEAR(d)=2024}, \texttt{LOWER(x)}, \texttt{CAST}, \texttt{SUBSTRING} impediscono l'uso dell'indice. Riscrivere in forma sargable (range, uguaglianza su valore già normalizzato).
+    \item \textbf{Conversioni implicite}: tipi diversi tra colonna e costante (o tra le due colonne di un JOIN) $\Rightarrow$ conversione per riga e indice inutilizzabile. Allineare i tipi.
+    \item \textbf{LIKE con wildcard iniziale}: \texttt{LIKE '\%abc\%'} non fissa alcun prefisso: B+-tree inutilizzabile, scan completo (vedi Esercizio Train in Argomento 10). Solo \texttt{LIKE 'abc\%'} è un range sul prefisso.
+    \item \textbf{DISTINCT abusato}: DISTINCT maschera join che duplicano le righe e costa un ordinamento/hash. Prima correggere il join (condizioni complete, chiavi), poi valutare se DISTINCT serve davvero.
+    \item \textbf{OR su colonne diverse}: un OR impedisce spesso l'uso di un singolo indice; valutare l'intersezione/unione di RID da più indici o la riscrittura come UNION di due query indicizzate.
+    \item \textbf{Subquery correlate riga per riga}: una subquery scalare nel SELECT viene rieseguita per ogni riga; preferire JOIN o aggregazioni con GROUP BY.
+    \item \textbf{Indici sulle FK}: ogni FK usata in join o DELETE/UPDATE sulla tabella referenziata beneficia di un indice; senza, ogni controllo referenziale è uno scan.
+    \item \textbf{Verifica con EXPLAIN ANALYZE}: il piano scelto dall'ottimizzatore si legge con \texttt{EXPLAIN ANALYZE}: confrontare cardinalità stimate e reali per capire dove le statistiche (o gli indici) mancano.
+\end{enumerate}
 
 \section{Esercizi Supplementari da Appelli Precedenti}
 \textit{Provenienza: appelli del 20/01/2023, in lingua originale inglese, di un'edizione del corso con un docente diverso da quello attuale. Tradotti qui in italiano; usare con cautela dove la terminologia o le convenzioni differiscono da quelle di Bouquet (segnalato caso per caso).}
@@ -2295,6 +2339,77 @@ $R[A,B]$, $S[B,C]$ entrambe non vuote. \texttt{SELECT DISTINCT A FROM R} e \text
 \end{tcolorbox}
 \textbf{Soluzione:} Sì, sempre — il prodotto cartesiano con $S$ (non vuota) associa a ogni valore di $A$ almeno una (e potenzialmente più) combinazione con $S$, ma \textbf{non introduce mai nuovi valori di $A$}; il \texttt{DISTINCT} finale collassa tutte le combinazioni allo stesso insieme di valori distinti di $A$ già presente in $R$ da sola.
 
+
+\subsection{Esercizi da Appelli Recenti (2024-2025)}
+\textit{Provenienza: trascrizioni degli appelli 2024 (secondo parziale e appello completo) e del quiz 2024-2025.}
+
+% Fonte: appello 2024, Teaches
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 34}]
+Teaches(Professor, Course, semester): ``ogni professore tiene esattamente un corso; dei semestri passati si tiene solo l'offerta più recente''. Quale diagramma ER lo rappresenta? (linea spessa da Professor / freccia spessa da Professor a Teaches / freccia spessa da Professor e linea spessa da Course / nessuna delle precedenti)
+\end{tcolorbox}
+\textbf{Soluzione:} freccia spessa da Professor a Teaches — ``esattamente uno'' = vincolo di chiave (freccia, al massimo uno) + partecipazione totale (linea spessa, almeno uno). La coppia (professore, corso) compare una sola volta nel relationship set: è questo, con l'attributo semester aggiornato, a realizzare ``solo l'offerta più recente''. La linea spessa da Course aggiungerebbe una partecipazione totale non richiesta.
+
+% Fonte: appello 2024, galleria d'arte (Ramakrishnan 2.4)
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 35}]
+Galleria d'arte: ogni opera ha esattamente un artista. Nel diagramma proposto la relazione Creates(Artist, Artwork) è disegnata con linee semplici. Il diagramma cattura il requisito? (Sì / No)
+\end{tcolorbox}
+\textbf{Soluzione:} No — con linee semplici un'opera può risultare creata da più artisti o da nessuno. Servono \textbf{freccia e linea spessa da Artwork a Creates}. Regola generale: nella valutazione di un diagramma, i vincoli ``esattamente uno'' nascosti nel singolare (``l'artista'', ``il manager'') sono i primi da controllare.
+
+% Fonte: appello 2024, DDL
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 36}]
+Emp(eid, ename, age, salary); Works(eid, did, pcttime); Dept(did, dname, budget, managerid). Scrivere le CREATE TABLE con chiavi primarie ed esterne corrette.
+\end{tcolorbox}
+\textbf{Soluzione:} Works è una M:N: PK composta (eid, did) e due FK. managerid è FK verso Emp e può essere NULL. Ordine di creazione: Emp, Dept, Works.
+\begin{verbatim}
+CREATE TABLE Emp (
+  eid INTEGER PRIMARY KEY,
+  ename VARCHAR(50), age INTEGER, salary REAL);
+CREATE TABLE Dept (
+  did INTEGER PRIMARY KEY,
+  dname VARCHAR(50), budget REAL,
+  managerid INTEGER REFERENCES Emp(eid));
+CREATE TABLE Works (
+  eid INTEGER REFERENCES Emp(eid),
+  did INTEGER REFERENCES Dept(did),
+  pcttime INTEGER,
+  PRIMARY KEY (eid, did));
+\end{verbatim}
+
+% Fonte: appello 2024, SQL e NULL
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 37}]
+$R(A,B)$ con PRIMARY KEY(A) e UNIQUE(B): quali attributi possono essere NULL? (entrambi / solo $A$ / solo $B$ / nessuno)
+\end{tcolorbox}
+\textbf{Soluzione:} solo $B$ — la PK implica NOT NULL; UNIQUE vieta duplicati tra valori non NULL ma ammette più NULL.
+
+% Fonte: appello 2024, SQL e NULL
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 38}]
+$R(A,B,C)$: $(1,2,6)$, $(NULL,NULL,4)$, $(NULL,NULL,5)$, $(6,NULL,NULL)$. Risultato di \texttt{SELECT C FROM R WHERE A=B}?
+\end{tcolorbox}
+\textbf{Soluzione:} insieme vuoto — $NULL = NULL$ è UNKNOWN, non TRUE; il WHERE tiene solo i TRUE. Per cercare i NULL serve \texttt{IS NULL}, mai \texttt{= NULL}.
+
+% Fonte: appello 2024, SQL e NULL
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 39}]
+$R(B,C)$: $(NULL,2)$, $(1,2)$, $(NULL,3)$, $(2,NULL)$. Risultato di \texttt{SELECT SUM(B), C FROM R GROUP BY C}?
+\end{tcolorbox}
+\textbf{Soluzione:} $(1,2)$, $(NULL,3)$, $(2,NULL)$ — i NULL di $C$ formano un unico gruppo; SUM ignora i NULL di $B$ ma su un gruppo di soli NULL restituisce NULL (non 0).
+
+% Fonte: 2nd midterm 2023-2024 / quiz 2024-2025
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 40}]
+Index Nested Loop Join: outer $S$, inner $R$ con B+-tree clustered (lookup $=3$), $|S_{B=c}|=1$ per ogni tupla di $S$. Costo?
+\end{tcolorbox}
+\textbf{Soluzione:} $P_S + |S| \cdot (3+1)$ — scan dell'outer più, per ogni tupla, lookup (3) e accesso alla tupla trovata (1, clustered: la tupla è nella foglia/pagina raggiunta). Se l'indice fosse unclustered, ogni tupla trovata costerebbe un accesso in più.
+
+% Fonte: 2nd midterm 2023-2024
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 41}]
+Query con predicato $W > 10$ su tabella con indici: B+-tree clustered su $W$ (già esistente), proposte: B+-tree unclustered su $W$, hash su $W$, B+-tree su $(W,X)$. Quale proposta aiuta?
+\end{tcolorbox}
+\textbf{Soluzione:} nessuna — il clustered su $W$ già supporta il range con accesso sequenziale alle pagine qualificate; un secondo indice su $W$ non migliora, l'hash non supporta i range, $(W,X)$ non aggiunge nulla per il solo $W$.
+
+% Fonte: quiz 2024-2025
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio 42}]
+$R(A,B)$ chiave $A$, $S(B,C)$ chiave $B$. Cardinalità massima di $R \bowtie_{R.B=S.B} S$?
+\end{tcolorbox}
+\textbf{Soluzione:} $|R|$ — $B$ è chiave di $S$: ogni tupla di $R$ matcha al massimo una tupla di $S$ (join FK $\to$ PK). Pagine e lookup sono irrilevanti: la domanda chiede la cardinalità, non il costo.
 
 \subsection{Note e Chiarimenti da Spiegazioni Tutor (2023)}
 
