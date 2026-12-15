@@ -38,9 +38,9 @@ First page of the Calcolatori schemi, in the light and dark (`_darkV`) versions.
 - Lecture slides, past exams, exercises, and lab material alongside the cheat sheets
 - Covers coursework from the 1st through the 5th semester, including:
   - **1st Semester (1st Year):**
-    - **Analisi 1** — notes, cheat sheet, and past exams
-    - **Programmazione 1** — C code, exercises, tutoring material, and past exams
-    - **Geometria e Algebra Lineare (GAL)** — notes, cheat sheet, and past exams
+    - **Analisi 1** — lecture notes, cheat sheets, and past exams
+    - **Programmazione 1** — C++ code, exercises, tutoring material, and past exams
+    - **Geometria e Algebra Lineare (GAL)** — lecture notes, cheat sheet, and past exams
   - **2nd Semester (1st Year):**
     - **Fondamenti Matematici** — set theory, induction, modular arithmetic, Euclidean division, proof techniques
     - **Calcolatori (Computer Architecture)** — binary arithmetic, RISC-V/x86-64/ARM assembly, pipelining, memory hierarchy, I/O
@@ -63,9 +63,9 @@ First page of the Calcolatori schemi, in the light and dark (`_darkV`) versions.
 
 | Semester | Course | Folder | Contents |
 | --- | --- | --- | --- |
-| 1st | Analisi 1 | `1st_semester/analisi_1` | appunti, esami, schemi |
-| 1st | Programmazione 1 | `1st_semester/prog_1` | C code, exercises, tutoring, esami, schemi |
-| 1st | Geometria e Algebra Lineare | `1st_semester/GAL` | appunti, esami, schemi |
+| 1st | Analisi 1 | `1st_semester/analisi_1` | lezioni, esami, schemi |
+| 1st | Programmazione 1 | `1st_semester/prog_1` | lezioni, esami, schemi, esercizi |
+| 1st | Geometria e Algebra Lineare | `1st_semester/GAL` | lezioni, esami, schemi |
 | 2nd | Programmazione 2 | `2nd_semester/P2` | dispense, lezioni, schemi, tutor |
 | 2nd | Calcolatori | `2nd_semester/calcolatori` | dispense, esami, schemi, tutor |
 | 2nd | Fondamenti Matematici | `2nd_semester/fondamenti` | esami, schemi |
@@ -114,9 +114,9 @@ Jump straight to the LaTeX cheat sheets and compiled PDFs for each course. 14 of
 
 - **Languages covered in coursework:** Java, C, C++, PolyML (Standard ML)
 - **Documentation format:** LaTeX — compiled to PDF using `pdflatex`
-- **Index format:** Markdown README files with page-anchored PDF links, where present (Calcolatori, Fondamenti Matematici, Programmazione Funzionale, Probabilità e Statistica, and the Ingegneria del Software deliverables)
+- **Index format:** Markdown README files with page-anchored PDF links, where present (Analisi 1, Geometria e Algebra Lineare, Programmazione 1, Calcolatori, Fondamenti Matematici, Programmazione Funzionale, Probabilità e Statistica, and the Ingegneria del Software deliverables)
 - **LaTeX packages used:** `geometry`, `hyperref`, `booktabs`, `tocloft`, `xcolor`, `microtype`
-- **Content:** 17 LaTeX sources and over 1,000 PDFs (lecture slides, past exams, exercises, and compiled cheat sheets)
+- **Content:** 20 LaTeX cheat-sheet sources and over 1,000 PDFs (lecture slides, past exams, exercises, and compiled cheat sheets)
 
 ## Project Structure
 
