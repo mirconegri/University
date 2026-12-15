@@ -1,0 +1,1584 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{listings}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/1st_semester/prog_1/schemi/}{GitHub}.}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/1st_semester/prog_1/schemi/}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\color{tocsubsec},
+    keywordstyle=\bfseries,
+    commentstyle=\itshape\color{tocsubsec},
+    columns=flexible,
+    keepspaces=true
+}
+
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Appunti di Programmazione 1},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://www.unitn.it/}{%
+        \begin{tabular}{@{}c@{}}
+            {\includegraphics[width=0.25\textwidth]{\myicon}} \\[1cm]
+            {\scshape\LARGE Università degli Studi di Trento} \\[0.4cm]
+            {\large Dipartimento di Ingegneria e Scienza dell'Informazione}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Appunti di Programmazione 1} \\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+Questi appunti raccolgono i contenuti del corso di Programmazione 1: dal primo programma in C++ alle strutture dati (liste, pile e code) e agli algoritmi di ricerca e ordinamento, con definizioni, esempi commentati, costi in notazione $O$ grande e note d'esame. Lo stile segue lezione e tutorati: \texttt{iostream}, moduli \texttt{.h}/\texttt{.cpp}, \texttt{struct}, puntatori, \texttt{new}/\texttt{delete}. I frammenti assumono \texttt{\#include <iostream>} e \texttt{using namespace std;}; i programmi completi riportano tutte le direttive.
+
+\section{Struttura di un programma C++ e compilazione}
+
+Un programma C++ è composto da funzioni; l'esecuzione inizia dalla funzione \texttt{main}, che restituisce un intero: \texttt{0} indica terminazione corretta, un valore diverso segnala un errore. La libreria \texttt{iostream} fornisce \texttt{cout} (output), \texttt{cin} (input) e \texttt{cerr} (errori); \texttt{using namespace std;} evita di scrivere il prefisso \texttt{std::} davanti a ogni nome. Ogni istruzione termina con il punto e virgola; i commenti si scrivono con \texttt{//} (fino a fine riga) o \texttt{/* ... */} (blocco).
+
+\begin{lstlisting}[language=C++]
+#include <iostream>
+using namespace std;
+int main() {
+    int eta;
+    cout << "Quanti anni hai? ";
+    cin >> eta;
+    cout << "Hai " << eta << " anni" << endl;
+    return 0;
+}
+\end{lstlisting}
+
+L'operatore \texttt{\textless\textless} inserisce valori nello stream di output (\texttt{endl} va a capo); \texttt{\textgreater\textgreater} legge un valore convertendolo nel tipo della variabile e saltando gli spazi.
+
+\subsection{Dalla sorgente all'eseguibile}
+
+La traduzione avviene in tre fasi: il \textbf{preprocessore} esegue le direttive \texttt{\#} (\texttt{\#include}, \texttt{\#define}, \texttt{\#ifndef}); il \textbf{compilatore} traduce ogni \texttt{.cpp} in un file oggetto controllando sintassi e tipi; il \textbf{linker} collega file oggetto e librerie producendo l'eseguibile. Una funzione dichiarata ma mai definita causa un errore del linker (\texttt{undefined reference}).
+
+\begin{lstlisting}[language=bash]
+g++ -Wall -Wextra -std=c++17 -o programma main.cpp
+./programma
+\end{lstlisting}
+
+\texttt{-o} indica il nome dell'eseguibile; \texttt{-Wall -Wextra} attiva gli avvisi (warning), che vanno sempre letti: spesso segnalano variabili non inizializzate o confronti sospetti.
+
+\textbf{Nota per l'esame:} distinguere gli \textbf{errori di compilazione} (il programma non viene prodotto) dagli \textbf{errori di esecuzione} (divisione per zero, accesso fuori dai limiti di un array, dereferenziazione di un puntatore nullo): i secondi non vengono segnalati dal compilatore.
+
+\subsection{Programmi su più file}
+
+Il codice si organizza in \textbf{moduli}: il file \texttt{.h} contiene dichiarazioni (tipi e prototipi), il file \texttt{.cpp} le definizioni. Il \texttt{main} include l'header e usa le funzioni senza conoscerne l'implementazione (incapsulamento, alla base dei tipi di dato astratti della Sezione 10). La \textbf{header guard} (\texttt{\#ifndef}/\texttt{\#define}/\texttt{\#endif}) impedisce inclusioni doppie; le virgolette in \texttt{\#include "Pila.h"} cercano il file nella cartella corrente, le parentesi angolari nelle librerie di sistema.
+
+\begin{lstlisting}[language=C++]
+// Pila.h
+#ifndef PILA_H
+#define PILA_H
+void pila_init();
+bool pila_push(char c);
+bool pila_top(char &c);
+bool pila_pop();
+void pila_deinit();
+#endif
+\end{lstlisting}
+
+La compilazione separata elenca tutti i file \texttt{.cpp} (mai i \texttt{.h}): \texttt{g++ -Wall -o programma Main.cpp Pila.cpp}.
+
+\subsection{Argomenti da riga di comando}
+
+Il \texttt{main} può ricevere argomenti: \texttt{argc} è il loro numero (incluso il nome del programma), \texttt{argv} un array di stringhe C-style con \texttt{argv[0]} nome del programma. Gli argomenti sono sempre stringhe: \texttt{atoi} e \texttt{atof} (\texttt{cstdlib}) li convertono in \texttt{int} e \texttt{double}. Controllare sempre \texttt{argc} prima di accedere ad \texttt{argv[i]}.
+
+\begin{lstlisting}[language=C++]
+#include <iostream>
+#include <cstdlib>
+using namespace std;
+int main(int argc, char* argv[]) {
+    if (argc < 2) {
+        cerr << "Uso: " << argv[0] << " <numero>" << endl;
+        return 1;
+    }
+    int n = atoi(argv[1]);
+    cout << "Il doppio di " << n << " e' " << 2 * n << endl;
+    return 0;
+}
+\end{lstlisting}
+
+\section{Variabili, tipi, operatori, conversioni}
+
+Una \textbf{variabile} è un nome associato a una zona di memoria con un \textbf{tipo}; la dichiarazione è \texttt{tipo nome;} con eventuale inizializzazione. Una variabile non inizializzata contiene un valore indeterminato: leggerla è un errore logico frequente. \texttt{const} dichiara una costante non modificabile, utile per le dimensioni degli array.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Tipo} & \textbf{Dimensione} & \textbf{Intervallo tipico} & \textbf{Uso} \\
+\midrule
+\texttt{char} & 1 byte & $-128 \ldots 127$ & caratteri, piccoli interi \\
+\texttt{short} & 2 byte & $-32768 \ldots 32767$ & interi piccoli \\
+\texttt{int} & 4 byte & $-2147483648 \ldots 2147483647$ & interi (scelta usuale) \\
+\texttt{unsigned int} & 4 byte & $0 \ldots 4294967295$ & interi non negativi \\
+\texttt{long long} & 8 byte & $\approx \pm 9{,}22 \times 10^{18}$ & interi grandi \\
+\texttt{float} & 4 byte & $\approx \pm 3{,}4 \times 10^{38}$ & reali, precisione singola \\
+\texttt{double} & 8 byte & $\approx \pm 1{,}8 \times 10^{308}$ & reali (scelta usuale) \\
+\texttt{bool} & 1 byte & \texttt{false}, \texttt{true} & valori logici \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Le dimensioni dipendono dalla piattaforma: \texttt{sizeof} restituisce la dimensione in byte di un tipo o di una variabile. Un \texttt{bool} vale \texttt{false} se è $0$, \texttt{true} altrimenti. Se un'operazione intera supera l'intervallo del tipo si ha \textbf{overflow} (per gli interi con segno, comportamento indefinito): $2000000000 + 2000000000$ richiede un \texttt{long long}.
+
+\subsection{Operatori e precedenza}
+
+Operatori \textbf{aritmetici}: \texttt{+ - * / \%} (\texttt{\%} resto intero). \textbf{Relazionali}: \texttt{== != \textless\ \textless=\ \textgreater\ \textgreater=}. \textbf{Logici}: \texttt{\&\&}, \texttt{||}, \texttt{!}, con \textbf{valutazione cortocircuitata} (in \texttt{a \&\& b}, se \texttt{a} è falso \texttt{b} non è valutato). \textbf{Assegnamento composto}: \texttt{+= -= *= /= \%=}. \texttt{++i} restituisce il nuovo valore, \texttt{i++} il vecchio.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Operatori (precedenza decrescente)} & \textbf{Significato} \\
+\midrule
+\texttt{() [] . -\textgreater} & parentesi, indice, accesso a campi \\
+\texttt{! ++ -- - * \&} (unari) & negazione, incremento, dereferenziazione, indirizzo \\
+\texttt{* / \%} & moltiplicazione, divisione, resto \\
+\texttt{+ -} & addizione, sottrazione \\
+\texttt{\textless\ \textless=\ \textgreater\ \textgreater=} & confronti di ordine \\
+\texttt{== !=} & uguaglianza, disuguaglianza \\
+\texttt{\&\&} & AND logico \\
+\texttt{||} & OR logico \\
+\texttt{?:} & operatore ternario \\
+\texttt{= += -= *= /= \%=} & assegnamenti \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Trappole classiche: \texttt{=} assegna, \texttt{==} confronta (\texttt{if (x = 5)} assegna $5$ e risulta sempre vera); in caso di dubbio sulle precedenze si usano le parentesi. Le leggi di De Morgan, $\neg(A \land B) \equiv \neg A \lor \neg B$ e $\neg(A \lor B) \equiv \neg A \land \neg B$, semplificano le condizioni complesse: la negazione di \texttt{voto >= 18 \&\& voto <= 30} è \texttt{voto < 18 || voto > 30}.
+
+\subsection{Divisione intera, modulo, conversioni}
+
+Con operandi interi, \texttt{/} è la \textbf{divisione intera} (troncata) e \texttt{\%} il resto: $17 / 5 = 3$, $17 \% 5 = 2$. Il modulo estrae le cifre (\texttt{n \% 10} ultima cifra, \texttt{n / 10} la rimuove) e verifica la parità (\texttt{n \% 2 == 0}). \texttt{7 / 2} vale $3$, \texttt{7.0 / 2} vale $3{,}5$: basta un operando reale perché l'operazione sia reale.
+
+Quando un'espressione mescola tipi avvengono \textbf{conversioni implicite} (il tipo più piccolo è promosso al più grande); l'assegnamento a un tipo diverso converte con possibile perdita ($3{,}9$ in un \texttt{int} diventa $3$). La \textbf{conversione esplicita} è \texttt{static\_cast\textless tipo\textgreater(valore)}: con \texttt{int somma = 139;}, \texttt{somma / 5} vale $27$ (divisione intera, l'errore classico dell'esercizio sulla media dei tutorati), mentre \texttt{static\_cast\textless double\textgreater(somma) / 5} vale $27{,}8$. Per arrotondare si usa \texttt{round} (\texttt{cmath}: anche \texttt{sqrt}, \texttt{pow}, \texttt{fabs}). Confrontare due \texttt{double} con \texttt{==} è rischioso: si usa una tolleranza, ad esempio \texttt{fabs(a - b) < 1e-9}.
+
+\subsection{Il tipo char}
+
+Un \texttt{char} è un intero di 1 byte secondo la codifica ASCII: \texttt{'A'} vale $65$, \texttt{'a'} $97$, \texttt{'0'} $48$. Lettere e cifre occupano intervalli contigui, quindi valgono conversioni aritmetiche come \texttt{c - '0'} (valore numerico di una cifra) e i test \texttt{c >= '0' \&\& c <= '9'}. Sequenze di escape: \texttt{'$\backslash$n'} (a capo), \texttt{'$\backslash$t'} (tabulazione), \texttt{'$\backslash$0'} (fine stringa), \texttt{'$\backslash\backslash$'} (barra rovesciata). La libreria \texttt{cctype} offre \texttt{isdigit}, \texttt{isalpha}, \texttt{isupper}, \texttt{islower}, \texttt{toupper}, \texttt{tolower}.
+
+\textbf{Esempio (equazione di secondo grado).} Per $ax^2 + bx + c = 0$: se $a = 0$ l'equazione è lineare; altrimenti $\Delta = b^2 - 4ac$ distingue $\Delta < 0$ (nessuna soluzione reale), $\Delta = 0$ (una soluzione) e $\Delta > 0$ (due soluzioni $x = \frac{-b \pm \sqrt{\Delta}}{2a}$). Con $a=1$, $b=-5$, $c=6$: $\Delta = 1$, $x_1 = 2$, $x_2 = 3$.
+\begin{lstlisting}[language=C++]
+// Nucleo del programma (a, b, c letti da tastiera; richiede <cmath>)
+if (a == 0) {
+    if (b == 0) cout << "Equazione degenere" << endl;
+    else cout << "x = " << -c / b << endl;
+} else {
+    double delta = b * b - 4 * a * c;
+    if (delta < 0) cout << "Nessuna soluzione reale" << endl;
+    else if (delta == 0) cout << "x = " << -b / (2 * a) << endl;
+    else {
+        double rad = sqrt(delta);
+        cout << "x1 = " << (-b - rad) / (2 * a) << endl;
+        cout << "x2 = " << (-b + rad) / (2 * a) << endl;
+    }
+}
+\end{lstlisting}
+
+\textbf{Nota per l'esame:} divisione intera e confronto \texttt{==} su reali sono tra gli errori più frequenti. Prima di scrivere \texttt{a / b} chiedersi: "quoziente intero o valore reale?".
+
+\section{Controllo di flusso}
+
+\subsection{Selezione}
+
+\texttt{if}/\texttt{else if}/\texttt{else} seleziona tra alternative (graffe sempre consigliate). L'\textbf{operatore ternario} \texttt{condizione ? valore\_vero : valore\_falso} restituisce uno dei due valori: \texttt{int max = (a > b) ? a : b;}. Per più costanti si usa \texttt{switch}: ogni \texttt{case} termina con \texttt{break}, altrimenti prosegue nel caso successivo (\textbf{fallthrough}, talvolta voluto); \texttt{default} copre i valori non elencati.
+\begin{lstlisting}[language=C++]
+switch (op) {
+    case '+': cout << a + b << endl; break;
+    case '-': cout << a - b << endl; break;
+    case '*': cout << a * b << endl; break;
+    case '/':
+        if (b != 0) cout << a / b << endl;
+        else cout << "Divisione per zero" << endl;
+        break;
+    default: cout << "Operatore non valido" << endl;
+}
+\end{lstlisting}
+
+\subsection{Cicli}
+
+\texttt{while} controlla la condizione prima di ogni iterazione (il corpo può non eseguirsi mai); \texttt{do-while} esegue il corpo almeno una volta (adatto alla validazione dell'input); \texttt{for (init; condizione; aggiornamento)} raccoglie i tre elementi in una riga ed è naturale quando si conosce il numero di iterazioni. Le tre forme sono equivalenti: il \texttt{for} seguente e il \texttt{while} calcolano entrambi $0 + 1 + \cdots + 9 = 45$. La variabile dichiarata nell'inizializzazione del \texttt{for} esiste solo dentro il ciclo.
+\begin{lstlisting}[language=C++]
+int sum = 0;
+for (int i = 0; i < 10; i++) sum += i;
+cout << sum << endl;   // 45
+int n;
+do {
+    cout << "Inserisci un numero positivo: ";
+    cin >> n;
+} while (n <= 0);
+\end{lstlisting}
+
+\textbf{Nota per l'esame:} il punto e virgola dopo \texttt{while (condizione)} nel \texttt{do-while} è obbligatorio. Un punto e virgola subito dopo \texttt{if (condizione)} o dopo l'intestazione di un \texttt{for} crea invece un corpo vuoto: \texttt{for (int i = 0; i < 10; i++);} non esegue nulla.
+
+\texttt{break} interrompe il ciclo più interno; \texttt{continue} salta all'iterazione successiva (nel \texttt{for} eseguendo prima l'aggiornamento). I \textbf{cicli annidati} scandiscono matrici e disegnano figure: ciclo esterno sulle righe \texttt{i}, interno sulle colonne \texttt{j}, con un \texttt{if} sugli indici per decidere il carattere. Per il quadrato vuoto di lato $L$ (tutorato, Lezione 02) si stampa \texttt{X} quando \texttt{i == 0 || i == L - 1 || j == 0 || j == L - 1} (celle sul bordo) e uno spazio altrimenti, andando a capo a fine riga.
+
+\subsection{Pattern ricorrenti}
+
+\textbf{Accumulatore} (\texttt{sum += valore}, inizializzato a $0$, o a $1$ per i prodotti); \textbf{contatore} (\texttt{count++} a una condizione); \textbf{minimo/massimo} (inizializzato con il primo elemento, aggiornato quando si trova di meglio); \textbf{sentinella} (il ciclo continua fino a un valore speciale, ad esempio $-1$); \textbf{flag booleano} (\texttt{bool trovato = false;}, spesso con \texttt{break} per uscire appena possibile).
+
+\textbf{Esempio (Fibonacci iterativo).} Con $F_0 = 0$, $F_1 = 1$, $F_n = F_{n-1} + F_{n-2}$, bastano gli ultimi due valori, aggiornati a ogni passo con \texttt{prossimo = a + b; a = b; b = prossimo;} dopo aver stampato \texttt{a}: con $N = 8$ si ottiene \texttt{0 1 1 2 3 5 8 13}. Costo $O(N)$, memoria $O(1)$ (la versione ricorsiva ingenua, Sezione 8, è esponenziale).
+
+\section{Funzioni}
+
+Una \textbf{funzione} è un blocco con un nome, che riceve parametri e restituisce un valore (o nessuno, se il tipo è \texttt{void}). La \textbf{definizione} comprende intestazione e corpo; il \textbf{prototipo} è la sola intestazione con punto e virgola e permette di chiamare la funzione prima della definizione. \texttt{return} termina la funzione restituendo il valore: in una funzione non \texttt{void} ogni percorso deve terminare con un \texttt{return} del tipo corretto. I \textbf{parametri formali} sono le variabili dell'intestazione, gli \textbf{argomenti} i valori passati alla chiamata.
+\begin{lstlisting}[language=C++]
+int quadrato(int x);          // prototipo
+int quadrato(int x) {         // definizione
+    return x * x;
+}
+// nel main: cout << quadrato(5) << endl;   // 25
+\end{lstlisting}
+
+\subsection{Passaggio dei parametri}
+
+\begin{itemize}
+\item \textbf{Per valore} (\texttt{int x}): la funzione riceve una copia; modificare il parametro non modifica la variabile del chiamante.
+\item \textbf{Per riferimento} (\texttt{int \&x}): il parametro è un alias della variabile del chiamante; la chiamata è identica a quella per valore. Serve anche per "restituire" più valori scrivendoli nei parametri.
+\item \textbf{Per puntatore} (\texttt{int* x}): la funzione riceve l'indirizzo, accede con \texttt{*x}, la chiamata passa \texttt{\&variabile}. È la modalità del C, comune nel codice del corso.
+\end{itemize}
+
+Per i parametri di sola lettura di tipo complesso si usa il \textbf{riferimento costante} \texttt{const T \&}: evita la copia e impedisce modifiche. Lo scambio di due variabili (\texttt{mySwap} dei tutorati) per valore sarebbe inutile, perché agirebbe solo sulle copie:
+\begin{lstlisting}[language=C++]
+void mySwap(int* a, int* b) {      // per puntatore
+    int tmp = *a; *a = *b; *b = tmp;
+}
+void mySwapRef(int &a, int &b) {   // per riferimento
+    int tmp = a; a = b; b = tmp;
+}
+int main() {
+    int x = 3, y = 7;
+    mySwap(&x, &y);       // x = 7, y = 3
+    mySwapRef(x, y);      // x = 3, y = 7
+    return 0;
+}
+\end{lstlisting}
+
+L'esercizio \texttt{sconta} dei tutorati (prezzo scontato, sconto intero in percentuale) nelle tre versioni: per valore restituisce il risultato, per riferimento e per puntatore lo scrive nella variabile del chiamante. Con prezzo $80$ e sconto $25$ il risultato è $80 \cdot 75 / 100 = 60$.
+\begin{lstlisting}[language=C++]
+double sconta(double p, int s) { return p * (100 - s) / 100.0; } // valore
+void scontaRef(double &p, int s) { p = p * (100 - s) / 100.0; }   // riferimento
+void scontaPtr(double* p, int s) { *p = *p * (100 - s) / 100.0; } // puntatore
+\end{lstlisting}
+
+\subsection{Scope, overloading, decomposizione}
+
+Lo \textbf{scope} di una variabile è dove il nome è utilizzabile: una locale è visibile dalla dichiarazione alla fine del blocco; nomi uguali in blocchi annidati si \textbf{mascherano} (vale la dichiarazione più interna). Le locali vivono sullo \textbf{stack} delle chiamate; le \textbf{globali} per tutta l'esecuzione (usarle con parsimonia: nel corso sono lo stato \texttt{static} dei moduli pila/coda). Più funzioni possono avere lo stesso nome se differiscono per numero o tipo dei parametri (\textbf{overloading}; il solo ritorno non basta): \texttt{scambia(int\&, int\&)} e \texttt{scambia(double\&, double\&)}. I \textbf{parametri di default} (\texttt{void stampa(int n, int base = 10);}, nel prototipo) permettono di omettere gli ultimi argomenti.
+
+Un programma ben strutturato delega ogni compito a una funzione con una sola responsabilità. Un numero è \textbf{abbondante} se la somma dei divisori propri lo supera ($12$: $1+2+3+4+6 = 16 > 12$); l'esercizio si decompone in un test e in una scansione dell'intervallo:
+\begin{lstlisting}[language=C++]
+bool abbondante(int n) {
+    int somma = 0;
+    for (int d = 1; d < n; d++) if (n % d == 0) somma += d;
+    return somma > n;
+}
+void stampaAbbondanti(int A, int B) {
+    for (int n = A; n <= B; n++) {
+        if (abbondante(n)) cout << n << " ";
+    }
+    cout << endl;
+}
+// stampaAbbondanti(5, 37) -> 12 18 20 24 30 36
+\end{lstlisting}
+
+\textbf{Nota per l'esame:} dimenticare il prototipo quando la definizione segue il \texttt{main} causa "not declared in this scope". Davanti a una firma chiedersi: "la funzione deve modificare qualcosa del chiamante? Se sì, serve riferimento o puntatore".
+
+\section{Array e stringhe}
+
+Un \textbf{array} è una sequenza di elementi dello stesso tipo in posizioni contigue; la dimensione deve essere una costante nota in compilazione. Gli indici vanno da $0$ a $\text{dimensione} - 1$: accedere a \texttt{a[DIM]} è fuori dai limiti e il compilatore non lo segnala (errore \textbf{off-by-one}).
+\begin{lstlisting}[language=C++]
+const int DIM = 10;
+int a[DIM];                 // 10 interi, valori indeterminati
+int b[5] = {4, 9, 2, 9, 7}; // inizializzazione esplicita
+int c[] = {1, 2, 3};        // dimensione dedotta: 3
+\end{lstlisting}
+
+Minimo e massimo si inizializzano con \texttt{a[0]} e il ciclo parte da $1$: inizializzarli a $0$ sbaglia per array di soli negativi (massimo) o soli positivi (minimo). Le funzioni assumono $n \ge 1$.
+\begin{lstlisting}[language=C++]
+int minimo(const int a[], int n) {
+    int m = a[0];
+    for (int i = 1; i < n; i++) if (a[i] < m) m = a[i];
+    return m;
+}
+// somma: accumulatore s = 0; for (i...) s += a[i]; return s;
+\end{lstlisting}
+
+\subsection{Passaggio di array a funzioni}
+
+Un array passato a una funzione decade in un \textbf{puntatore al primo elemento}: la funzione riceve l'indirizzo (può modificare gli elementi) e la dimensione va passata separatamente. Le scritture \texttt{int a[]}, \texttt{int a[DIM]} e \texttt{int* a} come parametro sono equivalenti. \texttt{const int a[]} dichiara sola lettura. Dentro la funzione \texttt{sizeof(a)} dà la dimensione del puntatore, non dell'array.
+\begin{lstlisting}[language=C++]
+void raddoppia(int a[], int n) {
+    for (int i = 0; i < n; i++) a[i] *= 2;
+}
+// int v[4] = {1, 2, 3, 4};  raddoppia(v, 4);  // v diventa {2, 4, 6, 8}
+\end{lstlisting}
+
+\subsection{Operazioni tipiche}
+
+\textbf{Ricerca della prima occorrenza}: restituisce l'indice del primo elemento uguale al target, o $-1$; l'uscita anticipata evita scansioni inutili. \textbf{Inversione}: scambia gli elementi simmetrici fino a metà array (con \texttt{\{1, 2, 3, 4, 5\}}: scambia $1$/$5$ e $2$/$4$, il centrale resta: \texttt{\{5, 4, 3, 2, 1\}}). \textbf{Valori casuali}: \texttt{rand() \% 101} dà valori tra $0$ e $100$; il seme si imposta una sola volta con \texttt{srand(time(nullptr))} (\texttt{ctime}), altrimenti la sequenza si ripete a ogni esecuzione.
+\begin{lstlisting}[language=C++]
+int cerca(const int a[], int n, int target) {
+    for (int i = 0; i < n; i++) {
+        if (a[i] == target) return i;
+    }
+    return -1;
+}
+void inverti(int a[], int n) {
+    for (int i = 0; i < n / 2; i++) {
+        int tmp = a[i];
+        a[i] = a[n - 1 - i];
+        a[n - 1 - i] = tmp;
+    }
+}
+\end{lstlisting}
+
+\subsection{Matrici}
+
+\texttt{int m[R][C]} dichiara $R$ righe e $C$ colonne (memorizzate riga per riga); l'accesso è \texttt{m[i][j]}. Nel passaggio a una funzione il numero di colonne deve essere noto in compilazione, le righe possono essere un parametro. La scansione per colonne inverte l'ordine dei due cicli.
+\begin{lstlisting}[language=C++]
+const int COL = 5;
+void sommaRighe(const int m[][COL], int righe, int somme[]) {
+    for (int i = 0; i < righe; i++) {
+        somme[i] = 0;
+        for (int j = 0; j < COL; j++) somme[i] += m[i][j];
+    }
+}
+double determinante3(const double m[3][3]) {
+    return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+         - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+         + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+}
+\end{lstlisting}
+Il determinante vale $a(ei - fh) - b(di - fg) + c(dh - eg)$ per la matrice con righe $a,b,c$ / $d,e,f$ / $g,h,i$; è $1$ per l'identità e $0$ se la matrice non è invertibile. La \textbf{normalizzazione} in $[0,1]$, $x' = \frac{x - \min}{\max - \min}$, richiede due passate (minimo e massimo globali, poi trasformazione) e la gestione del caso $\max = \min$.
+
+\subsection{Stringhe C-style}
+
+Le stringhe del corso sono \textbf{array di char terminati da \texttt{'$\backslash$0'}} (\texttt{"ciao"}: 5 byte; un buffer \texttt{char s[256]} contiene al massimo 255 caratteri utili). \texttt{char s[] = "ciao"} è modificabile; \texttt{const char* t = "ciao"} punta a un letterale da non modificare.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Funzione (\texttt{cstring})} & \textbf{Effetto} \\
+\midrule
+\texttt{strlen(s)} & lunghezza (escluso il \texttt{'$\backslash$0'}) \\
+\texttt{strcpy(dst, src)} & copia \texttt{src} in \texttt{dst} (incluso il terminatore) \\
+\texttt{strcat(dst, src)} & aggiunge \texttt{src} in coda a \texttt{dst} \\
+\texttt{strcmp(a, b)} & $0$ se uguali, negativo se \texttt{a} precede \texttt{b}, positivo altrimenti \\
+\texttt{strstr(s, sub)} & puntatore alla prima occorrenza di \texttt{sub} in \texttt{s}, o \texttt{nullptr} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Nessuna funzione controlla la dimensione del buffer di destinazione (\textbf{buffer overflow} se la sorgente è troppo lunga). Confrontare stringhe con \texttt{==} confronta gli indirizzi: serve \texttt{strcmp(a, b) == 0}. Le conversioni stringa-numero usano \texttt{atoi}/\texttt{atof}; manualmente si accumula cifra per cifra con \texttt{c - '0'} (la stessa idea converte da binario: \texttt{dec = dec * 2 + (s[i] - '0')}).
+\begin{lstlisting}[language=C++]
+int my_strlen(const char s[]) {
+    int i = 0;
+    while (s[i] != '\0') i++;
+    return i;
+}
+int my_strcmp(const char a[], const char b[]) {
+    int i = 0;
+    while (a[i] != '\0' && a[i] == b[i]) i++;
+    return a[i] - b[i];   // 0 se le stringhe sono uguali
+}
+int my_atoi(const char s[]) {
+    int risultato = 0;
+    int segno = 1;
+    int i = 0;
+    if (s[0] == '-') { segno = -1; i = 1; }
+    for (; s[i] != '\0'; i++) risultato = risultato * 10 + (s[i] - '0');
+    return segno * risultato;
+}
+// my_atoi("-42"): 4, poi 4*10+2 = 42, con segno -> -42
+\end{lstlisting}
+
+\texttt{cin >> s} legge una parola (si ferma agli spazi); \texttt{cin.getline(s, 256)} legge un'intera riga. Dopo \texttt{cin >> n} l'a capo resta nel buffer e la \texttt{getline} successiva legge una riga vuota: si risolve con \texttt{cin.ignore()} prima della \texttt{getline}.
+
+\textbf{Nota per l'esame:} dimenticare il \texttt{'$\backslash$0'} costruendo una stringa carattere per carattere, confrontare stringhe con \texttt{==}, buffer senza spazio per il terminatore. Quando si scrive in \texttt{s[i]} chiedersi: "dove metto il \texttt{'$\backslash$0'}?".
+
+\section{Puntatori e memoria dinamica}
+
+Ogni variabile ha un \textbf{indirizzo}; \texttt{\&} lo restituisce, un \textbf{puntatore} lo contiene, \texttt{*} (\textbf{dereferenziazione}) accede al valore puntato. \texttt{nullptr} (nel codice del corso anche \texttt{NULL}) indica un puntatore che non punta a nulla: dereferenziarlo è un errore. Un puntatore va sempre inizializzato, al più a \texttt{nullptr}. Assegnare \texttt{q = p} copia l'indirizzo: \texttt{p} e \texttt{q} puntano alla stessa variabile (\textbf{aliasing}).
+\begin{lstlisting}[language=C++]
+int x = 42;
+int* p = &x;      // p contiene l'indirizzo di x
+cout << *p << endl;   // 42
+*p = 7;               // x diventa 7
+\end{lstlisting}
+
+\subsection{Puntatori e array}
+
+Il nome di un array equivale all'indirizzo del primo elemento e vale $\text{\texttt{a[i]}} \equiv \text{\texttt{*(a + i)}}$: l'\textbf{aritmetica dei puntatori} avanza di $i$ elementi, non di $i$ byte (scansione: \texttt{for (int* p = a; p < a + 5; p++) cout << *p;}). La differenza tra due puntatori allo stesso array è il numero di elementi tra i due. \texttt{int**} (puntatore a puntatore) serve per le matrici dinamiche e per modificare il puntatore del chiamante; \texttt{void*} è un puntatore generico, da convertire prima dell'uso (la \texttt{genericSwap} dei tutorati decide con un flag se trattare gli indirizzi come \texttt{int*} o \texttt{char*}).
+
+\subsection{Allocazione dinamica}
+
+Quando la dimensione è nota solo a tempo di esecuzione si alloca sullo \textbf{heap} con \texttt{new}:
+\begin{lstlisting}[language=C++]
+int n;
+cin >> n;
+int* a = new int[n];
+for (int i = 0; i < n; i++) a[i] = i * i;
+cout << a[n - 1] << endl;
+delete[] a;
+a = nullptr;
+\end{lstlisting}
+Regole rigide: \texttt{new T} si libera con \texttt{delete p}, \texttt{new T[n]} con \texttt{delete[] p}; ogni \texttt{new} deve avere esattamente un \texttt{delete} (dimenticarlo è un \textbf{memory leak}, liberare due volte corrompe l'heap); dopo \texttt{delete p}, \texttt{p} è \textbf{dangling} e va posto a \texttt{nullptr}. \texttt{new (nothrow)} restituisce \texttt{nullptr} in caso di fallimento: è la forma dei moduli pila/coda del corso.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{Stack} & \textbf{Heap} \\
+\midrule
+Contiene & variabili locali, parametri & memoria allocata con \texttt{new} \\
+Gestione & automatica (ingresso/uscita funzione) & manuale (\texttt{new}/\texttt{delete}) \\
+Durata & fino alla fine del blocco & fino al \texttt{delete} \\
+Dimensione & limitata (pochi MB) & ampia (memoria disponibile) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Restituire l'indirizzo di una variabile locale (\texttt{return \&x;}) produce un puntatore dangling: per restituire dati creati in una funzione si usa l'heap. Allocare array enormi come locali può esaurire lo stack (\textbf{stack overflow}).
+
+Una \textbf{matrice dinamica} è un array di puntatori, uno per riga; la deallocazione avviene in ordine inverso (prima le righe, poi l'array di puntatori, altrimenti le righe diventano irraggiungibili):
+\begin{lstlisting}[language=C++]
+int** m = new int*[R];
+for (int i = 0; i < R; i++) m[i] = new int[C];
+// ... uso: m[i][j] ...
+for (int i = 0; i < R; i++) delete[] m[i];
+delete[] m;
+\end{lstlisting}
+
+\textbf{Esempio (array dinamico da riga di comando).} Il programma riceve \texttt{N} seguito da \texttt{N} valori decimali, li ordina e li stampa (tutorato, Lezione 08):
+\begin{lstlisting}[language=C++]
+#include <iostream>
+#include <cstdlib>
+using namespace std;
+void bubbleSort(double a[], int n) {   // Sezione 12
+    bool scambiato = true;
+    while (scambiato) {
+        scambiato = false;
+        for (int i = 0; i < n - 1; i++) {
+            if (a[i] > a[i + 1]) {
+                double tmp = a[i]; a[i] = a[i + 1]; a[i + 1] = tmp;
+                scambiato = true;
+            }
+        }
+    }
+}
+int main(int argc, char* argv[]) {
+    if (argc < 2) return 1;
+    int N = atoi(argv[1]);
+    if (argc < N + 2) return 1;
+    double* a = new double[N];
+    for (int i = 0; i < N; i++) a[i] = atof(argv[i + 2]);
+    bubbleSort(a, N);
+    for (int i = 0; i < N; i++) cout << a[i] << " ";
+    cout << endl;
+    delete[] a;
+    return 0;
+}
+\end{lstlisting}
+
+\textbf{Nota per l'esame:} davanti a ogni \texttt{new} chiedersi "chi fa il \texttt{delete}, e quando?": chi alloca, appena la memoria non serve più, una sola volta, con la forma giusta. La deallocazione completa delle strutture dinamiche è parte della valutazione.
+
+\section{Struct e tipi definiti dall'utente}
+
+Una \textbf{struct} raggruppa dati di tipo diverso (i \textbf{campi}) in un nuovo tipo; i campi si accedono con l'operatore punto. L'assegnamento tra struct copia tutti i campi; non esistono \texttt{==} e \texttt{<} predefiniti (si confrontano i campi con una funzione). \texttt{typedef} crea un alias di tipo (nel corso: \texttt{typedef nodoPila* listaPila;}). Una struct può contenere array e altre struct; gli \textbf{array di struct} si scandiscono con \texttt{a[i].campo}.
+\begin{lstlisting}[language=C++]
+struct Punto {
+    double x;
+    double y;
+};
+Punto p;
+p.x = 3.0;
+p.y = 4.0;
+Punto q = {1.0, 2.0};   // inizializzazione con i valori dei campi
+q = p;                  // copia campo per campo: q vale (3, 4)
+\end{lstlisting}
+
+L'esempio dei tutorati (Lezione 09) modella un prodotto con il prezzo in ciascun giorno della settimana. \texttt{prezzo\_medio} riceve un riferimento costante (sola lettura, nessuna copia), \texttt{sconto} un riferimento semplice perché modifica i prezzi. Una funzione \texttt{compare} che restituisce per ciascun giorno se il primo prodotto costa meno del secondo scrive i risultati in un array \texttt{bool} del chiamante: un array non può essere restituito per valore.
+\begin{lstlisting}[language=C++]
+struct Prodotto {
+    char nome[50];
+    float prezzo[7];    // prezzo[0] = lunedi', ..., prezzo[6] = domenica
+};
+double prezzo_medio(const Prodotto &p) {
+    double somma = 0;
+    for (int i = 0; i < 7; i++) somma += p.prezzo[i];
+    return somma / 7;
+}
+void sconto(Prodotto &p, int s) {
+    for (int i = 0; i < 7; i++) {
+        p.prezzo[i] = p.prezzo[i] * (100 - s) / 100.0f;
+    }
+}
+\end{lstlisting}
+
+Se \texttt{p} è un puntatore a struct, l'accesso usa la freccia \texttt{-\textgreater}, equivalente a \texttt{(*p).campo} (le parentesi sono necessarie: il punto ha precedenza più alta della dereferenziazione). Ad esempio, con \texttt{struct Cerchio \{ double x, y, r; \};} e \texttt{Cerchio* c = new Cerchio;}, si scrive \texttt{c->r = 2.5;} e alla fine \texttt{delete c;}. Le struct sono i mattoni delle strutture dinamiche: il nodo di una lista (Sezione 9) è una struct con un dato e un puntatore alla struct stessa.
+
+Un \textbf{enum} definisce un tipo con valori costanti con nome (interi consecutivi da $0$), utile per stati e categorie e usabile negli \texttt{switch}: \texttt{enum Giorno \{ LUN, MAR, MER, GIO, VEN, SAB, DOM \};}.
+
+\textbf{Nota per l'esame:} la definizione di una struct termina con \texttt{\};}: dimenticare il punto e virgola produce errori apparentemente lontani dalla causa. Passare una struct per valore ne copia tutti i campi, array interni compresi: per struct grandi si passa per riferimento (costante se non si modifica).
+
+\section{Ricorsione}
+
+Una funzione è \textbf{ricorsiva} se chiama se stessa. Ogni definizione corretta ha un \textbf{caso base} (risultato senza chiamate) e un \textbf{passo ricorsivo} che riduce il problema a un'istanza più piccola, fino al caso base. Ogni chiamata crea un \textbf{frame} sullo stack con i propri parametri: le chiamate si accumulano fino al caso base, poi i risultati risalgono. Senza caso base raggiungibile lo stack si esaurisce (\textbf{stack overflow}).
+\begin{lstlisting}[language=C++]
+long long fattoriale(int n) {
+    if (n == 0) return 1;              // caso base: 0! = 1
+    return n * fattoriale(n - 1);      // passo ricorsivo
+}
+int potenza(int base, int esponente) {
+    if (esponente == 0) return 1;
+    return base * potenza(base, esponente - 1);
+}
+int mcd(int a, int b) {                // algoritmo di Euclide
+    if (b == 0) return a;
+    return mcd(b, a % b);
+}
+int modulo(int a, int b) {             // a % b senza % (a >= 0, b > 0)
+    if (a < b) return a;
+    return modulo(a - b, b);
+}
+\end{lstlisting}
+
+\texttt{fattoriale(4)} si espande in $4 \cdot 3 \cdot 2 \cdot 1 \cdot \text{fattoriale}(0) = 24$: costo $O(n)$ in tempo e $O(n)$ in memoria (la versione iterativa con accumulatore ha memoria $O(1)$). \texttt{mcd(48, 18)} si riduce a \texttt{mcd(18, 12)}, \texttt{mcd(12, 6)}, \texttt{mcd(6, 0)} $= 6$, con $O(\log(\min(a,b)))$ passi. \texttt{modulo(17, 5)} diventa \texttt{modulo(12, 5)}, \texttt{modulo(7, 5)}, \texttt{modulo(2, 5)} $= 2$, con $O(a/b)$ chiamate.
+
+\textbf{Fibonacci ricorsivo} è l'esempio di ricorsione inefficiente: ogni chiamata ne genera due e i sottoproblemi sono ricalcolati moltissime volte, con costo esponenziale $O(1{,}618^n)$. \texttt{fib(40)} richiede centinaia di milioni di chiamate; la versione iterativa (Sezione 3) impiega 40 passi. La ricorsione conviene con sottoproblemi disgiunti o strutture ricorsive (liste, alberi).
+\begin{lstlisting}[language=C++]
+int fib(int n) {
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+\end{lstlisting}
+
+\subsection{L'ordine delle operazioni conta}
+
+Ciò che si fa \textbf{prima} della chiamata ricorsiva avviene in discesa, ciò che si fa \textbf{dopo} in risalita. L'esercizio dei tutorati stampa i pari in ordine crescente e i dispari in ordine decrescente sfruttando i due momenti:
+\begin{lstlisting}[language=C++]
+void stampa(int n, int N) {
+    if (n > N) return;               // caso base
+    if (n % 2 == 0) cout << n << " ";  // pari: stampa in discesa
+    stampa(n + 1, N);
+    if (n % 2 == 1) cout << n << " ";  // dispari: stampa in risalita
+}
+// stampa(0, 10) -> 0 2 4 6 8 10 9 7 5 3 1
+\end{lstlisting}
+
+\subsection{Ricorsione su array e stringhe}
+
+Su array e stringhe la ricorsione avanza con un indice; il caso base è l'indice oltre l'ultimo elemento o il terminatore. Spesso una funzione \textbf{ausiliaria} riceve parametri extra (indice, accumulatore) e una funzione pubblica la chiama con i valori iniziali (ad esempio \texttt{invertiStringa(s, 0, my\_strlen(s) - 1)}); lo stesso schema compare nella ricerca binaria ricorsiva e nelle liste.
+\begin{lstlisting}[language=C++]
+int sommaRec(const int a[], int n, int i) {
+    if (i == n) return 0;
+    return a[i] + sommaRec(a, n, i + 1);
+}
+void invertiStringa(char s[], int i, int j) {
+    if (i >= j) return;
+    char tmp = s[i];
+    s[i] = s[j];
+    s[j] = tmp;
+    invertiStringa(s, i + 1, j - 1);
+}
+\end{lstlisting}
+
+Il costo si ricava contando le chiamate: una per passo con lavoro costante dà $O(n)$; dimezzare il problema dà $O(\log n)$; due su sottoproblemi sovrapposti danno costo esponenziale. La memoria è proporzionale alla profondità massima; la ricorsione in coda (chiamata come ultima operazione, come in \texttt{mcd}) si trasforma facilmente in ciclo.
+
+\textbf{Nota per l'esame:} verificare tre cose: il caso base esiste; ogni chiamata si avvicina al caso base; il risultato del caso base è corretto. Provare sempre input minimi: $n = 0$, array vuoto, stringa vuota, lista vuota.
+
+\section{Liste concatenate}
+
+Una \textbf{lista concatenata} è una sequenza di \textbf{nodi} allocati dinamicamente e collegati da puntatori: ogni nodo contiene un dato e il puntatore al successivo, l'ultimo punta a \texttt{nullptr}. La lista è identificata dal puntatore alla \textbf{testa} (lista vuota: testa \texttt{nullptr}). Non c'è dimensione fissa né contiguità: un elemento si raggiunge solo seguendo i puntatori, ma inserimento e rimozione in testa costano $O(1)$.
+\begin{lstlisting}[language=C++]
+struct node {
+    int dato;
+    node* next;
+};
+typedef node* lista;
+\end{lstlisting}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Operazione} & \textbf{Array} & \textbf{Lista} \\
+\midrule
+Accesso all'elemento $i$-esimo & $O(1)$ & $O(n)$ \\
+Ricerca di un valore & $O(n)$ ($O(\log n)$ se ordinato) & $O(n)$ \\
+Inserimento in testa & $O(n)$ (traslazione) & $O(1)$ \\
+Inserimento in coda & $O(1)$ se c'è spazio & $O(n)$ senza puntatore alla coda \\
+Rimozione in testa & $O(n)$ (traslazione) & $O(1)$ \\
+Dimensione & fissa (o riallocazione) & dinamica, nodo per nodo \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Poiché la testa può cambiare, le funzioni che modificano la lista la ricevono \textbf{per riferimento} (\texttt{node* \&}) o restituiscono la nuova testa. Perdere la testa significa perdere l'intera lista (nodi allocati ma irraggiungibili: memory leak). La scansione usa un puntatore ausiliario: la testa non va mai spostata.
+\begin{lstlisting}[language=C++]
+void stampa(const node* s) {
+    for (const node* q = s; q != nullptr; q = q->next) cout << q->dato << " ";
+    cout << endl;
+}
+int lunghezza(const node* s) {
+    int l = 0;
+    for (; s != nullptr; s = s->next) l++;
+    return l;
+}
+int lunghezzaRec(const node* s) {
+    if (s == nullptr) return 0;
+    return 1 + lunghezzaRec(s->next);
+}
+node* cerca(node* s, int val) {
+    for (node* q = s; q != nullptr; q = q->next) if (q->dato == val) return q;
+    return nullptr;
+}
+\end{lstlisting}
+In \texttt{lunghezza} il parametro è una copia del puntatore: avanzarlo non modifica la testa del chiamante. La versione ricorsiva sfrutta la struttura ricorsiva della lista (vuota, oppure un nodo seguito da una lista).
+
+\subsection{Inserimento}
+
+\textbf{In testa} ($O(1)$): il nuovo nodo punta alla vecchia testa e diventa la nuova testa (prima il collegamento, poi l'aggiornamento della testa). \textbf{In coda} ($O(n)$): si raggiunge l'ultimo nodo e lo si collega; la versione ricorsiva sfrutta il riferimento, assegnando direttamente al \texttt{next} del predecessore. Costruire una lista inserendo sempre in testa produce gli elementi in ordine inverso.
+\begin{lstlisting}[language=C++]
+void insert_first(node* &s, int v) {
+    node* n = new node;
+    n->dato = v;
+    n->next = s;
+    s = n;
+}
+void insert_last(node* &s, int v) {
+    node* n = new node;
+    n->dato = v;
+    n->next = nullptr;
+    if (s == nullptr) { s = n; return; }
+    node* q = s;
+    while (q->next != nullptr) q = q->next;
+    q->next = n;
+}
+void insert_last_rec(node* &s, int v) {
+    if (s == nullptr) {
+        s = new node;
+        s->dato = v;
+        s->next = nullptr;
+        return;
+    }
+    insert_last_rec(s->next, v);
+}
+\end{lstlisting}
+
+\textbf{In lista ordinata}: si gestisce a parte l'inserimento in testa, poi si avanza finché il nodo successivo è minore o uguale al valore. La condizione controlla \texttt{q->next} prima di dereferenziarlo: è lo schema "guarda il nodo successivo", ricorrente in tutte le operazioni che modificano il collegamento precedente al punto di intervento.
+\begin{lstlisting}[language=C++]
+void insert_order(node* &s, int v) {
+    if (s == nullptr || s->dato >= v) {
+        insert_first(s, v);
+        return;
+    }
+    node* q = s;
+    while (q->next != nullptr && q->next->dato <= v) {
+        q = q->next;
+    }
+    node* n = new node;
+    n->dato = v;
+    n->next = q->next;
+    q->next = n;
+}
+\end{lstlisting}
+
+\subsection{Rimozione e deallocazione}
+
+Lo schema è sempre \textbf{salva, scollega, libera}: liberare un nodo prima di salvare il suo \texttt{next} rende irraggiungibile il resto della lista; scollegare senza liberare crea un leak. La rimozione di un valore distingue il caso in testa; la deallocazione completa rimuove la testa finché la lista non è vuota, e ogni programma che costruisce una lista deve eseguirla prima di terminare.
+\begin{lstlisting}[language=C++]
+void remove_first(node* &s) {
+    if (s != nullptr) {
+        node* n = s;
+        s = s->next;
+        delete n;
+    }
+}
+void search_remove(node* &s, int val) {
+    if (s == nullptr) return;
+    if (s->dato == val) { remove_first(s); return; }
+    node* q = s;
+    while (q->next != nullptr) {
+        if (q->next->dato == val) {
+            node* r = q->next;
+            q->next = r->next;
+            delete r;
+            return;
+        }
+        q = q->next;
+    }
+}
+void dealloca(node* &s) {
+    while (s != nullptr) { node* n = s; s = s->next; delete n; }
+}
+\end{lstlisting}
+
+\subsection{Rovesciamento e concatenazione}
+
+Il \textbf{rovesciamento} inverte la direzione dei puntatori mantenendo il nodo precedente: con $1 \to 2 \to 3$ si ottiene $3 \to 2 \to 1$ in $O(n)$ tempo e $O(1)$ memoria (nessun nodo allocato o liberato). La \textbf{concatenazione} (append) collega la coda della prima lista alla testa della seconda; dopo l'append la seconda testa non va usata né deallocata separatamente.
+\begin{lstlisting}[language=C++]
+node* reverse(node* s) {
+    node* r = nullptr;      // testa della lista rovesciata
+    node* y = s;
+    while (y != nullptr) {
+        node* t = y->next;  // salva il successivo
+        y->next = r;        // inverte il collegamento
+        r = y;
+        y = t;
+    }
+    return r;
+}
+void append(node* &lista1, node* lista2) {
+    if (lista1 == nullptr) { lista1 = lista2; return; }
+    node* q = lista1;
+    while (q->next != nullptr) q = q->next;
+    q->next = lista2;
+}
+\end{lstlisting}
+
+\textbf{Varianti.} Un \textbf{puntatore alla coda} (come nella coda, Sezione 10) rende l'inserimento in coda $O(1)$, da aggiornare a ogni modifica. Le \textbf{liste doppiamente concatenate} puntano anche al precedente (scansione all'indietro, rimozione di un nodo noto in $O(1)$); nelle \textbf{liste circolari} l'ultimo nodo punta al primo e la scansione termina tornando al nodo di partenza.
+
+\textbf{Nota per l'esame:} gli errori tipici sono perdere la testa (usarla come puntatore di scansione in una funzione che la riceve per riferimento), dereferenziare \texttt{nullptr} (\texttt{q->next->dato} senza controllare \texttt{q->next}), dimenticare il \texttt{delete} o farlo prima di salvare \texttt{next}. Disegnare nodi e frecce su carta, aggiornando il disegno a ogni istruzione, è il modo più affidabile per verificare il codice.
+
+\section{Pile e code}
+
+\subsection{La pila: politica LIFO}
+
+Una \textbf{pila} (stack) è un tipo di dato astratto con politica \textbf{LIFO} (Last In, First Out): l'ultimo elemento inserito è il primo rimosso. Operazioni, tutte $O(1)$: \texttt{push(x)} inserisce in cima, \texttt{pop()} rimuove la cima, \texttt{top()} la legge senza rimuoverla, \texttt{isEmpty()} verifica se è vuota. \texttt{pop} e \texttt{top} su pila vuota sono errori: le implementazioni del corso restituiscono un \texttt{bool} di successo e scrivono il valore in un parametro per riferimento.
+
+Con un \textbf{array} di dimensione fissa la cima è un indice (\texttt{cima == -1}: vuota) e \texttt{push} controlla l'overflow. Con una \textbf{lista} la cima è la testa: \texttt{push} è l'inserimento in testa, \texttt{pop} la rimozione in testa, e la capacità è limitata solo dalla memoria.
+\begin{lstlisting}[language=C++]
+// Pila con array
+const int MAXPILA = 100;
+int pila[MAXPILA];
+int cima = -1;
+bool push(int v) {
+    if (cima == MAXPILA - 1) return false;   // pila piena
+    pila[++cima] = v;
+    return true;
+}
+bool pop(int &v) {
+    if (cima == -1) return false;            // pila vuota
+    v = pila[cima--];
+    return true;
+}
+// top: come pop, ma senza decrementare cima (v = pila[cima])
+\end{lstlisting}
+
+Il modulo del corso (\texttt{Pila.h}/\texttt{Pila.cpp}, prototipi nella Sezione 1) nasconde la lista in una variabile \texttt{static} del file \texttt{.cpp}: chi usa la pila vede solo le operazioni \texttt{pila\_init}, \texttt{pila\_push}, \texttt{pila\_top}, \texttt{pila\_pop}, \texttt{pila\_deinit}, \texttt{pila\_print}. Lo stesso schema con tipo \texttt{int} e pila passata per riferimento (\texttt{Stack \&}) è il modulo \texttt{stack\_int}, che permette più pile contemporaneamente.
+\begin{lstlisting}[language=C++]
+// Pila.cpp (estratto)
+#include <new>
+#include "Pila.h"
+struct nodoPila { char value; nodoPila* next; };
+typedef nodoPila* listaPila;
+static listaPila pila;   // stato interno, invisibile fuori dal file
+void pila_init() { pila = nullptr; }
+bool pila_push(char c) {
+    listaPila n = new (nothrow) nodoPila;
+    if (n == nullptr) return false;
+    n->value = c;
+    n->next = pila;
+    pila = n;
+    return true;
+}
+bool pila_top(char &c) {
+    if (pila == nullptr) return false;
+    c = pila->value;
+    return true;
+}
+bool pila_pop() {
+    if (pila == nullptr) return false;
+    listaPila primo = pila;
+    pila = pila->next;
+    delete primo;
+    return true;
+}
+void pila_deinit() { char tmp; while (pila_top(tmp)) pila_pop(); }
+// pila_print: scandisce la lista stampando i valori dalla cima
+\end{lstlisting}
+
+\subsection{La coda: politica FIFO}
+
+Una \textbf{coda} (queue) segue la politica \textbf{FIFO} (First In, First Out): il primo inserito è il primo a uscire. Operazioni $O(1)$: \texttt{enqueue(x)} in fondo, \texttt{dequeue()} dal fronte, \texttt{front()}/\texttt{first()} legge il fronte, \texttt{isEmpty()}. Con un array si usa una \textbf{coda circolare} (indici che avanzano modulo la dimensione, più un contatore), perché rimuovere dal fronte traslando costerebbe $O(n)$. Con una lista si mantengono \texttt{head} e \texttt{tail} (inserimento tramite \texttt{tail}, rimozione tramite \texttt{head}); il modulo del corso espone le operazioni corrispondenti (\texttt{init}, \texttt{enqueue}, \texttt{first}, \texttt{dequeue}, \texttt{deinit}, \texttt{print}).
+\begin{lstlisting}[language=C++]
+// Coda.cpp (estratto)
+#include <new>
+#include "Coda.h"
+struct nodoCoda { char value; nodoCoda* next; };
+struct coda { nodoCoda* head; nodoCoda* tail; };
+static coda Q;
+void coda_init() { Q.head = nullptr; Q.tail = nullptr; }
+bool coda_enqueue(char c) {
+    nodoCoda* n = new (nothrow) nodoCoda;
+    if (n == nullptr) return false;
+    n->value = c;
+    n->next = nullptr;
+    if (Q.head == nullptr) Q.head = n;   // coda vuota: testa e coda
+    else Q.tail->next = n;
+    Q.tail = n;
+    return true;
+}
+bool coda_first(char &c) {
+    if (Q.head == nullptr) return false;
+    c = Q.head->value;
+    return true;
+}
+bool coda_dequeue() {
+    if (Q.head == nullptr) return false;
+    nodoCoda* primo = Q.head;
+    Q.head = Q.head->next;
+    if (Q.head == nullptr) Q.tail = nullptr;  // coda svuotata
+    delete primo;
+    return true;
+}
+void coda_deinit() { char tmp; while (coda_first(tmp)) coda_dequeue(); }
+// coda_print: scandisce la lista da head stampando i valori
+\end{lstlisting}
+Il dettaglio critico è azzerare \texttt{tail} quando la coda si svuota: altrimenti resterebbe dangling e il successivo \texttt{enqueue} scriverebbe in memoria liberata.
+
+\subsection{Applicazioni}
+
+\textbf{Palindromi e inversioni.} La pila rovescia una sequenza: una parola è \textbf{palindroma} se coincide con la sua inversa (tutorato, Lezione 12). \texttt{palindroma("anna")} inserisce \texttt{a n n a} ed estrae \texttt{a}, \texttt{n}, \texttt{n}, \texttt{a} confrontandoli con la parola da sinistra: \texttt{true}. Costo $O(n)$ in tempo e memoria; due indici (da sinistra e da destra) danno lo stesso risultato con $O(1)$ memoria. La stessa idea inverte le cifre di un numero (inserire con \texttt{n \% 10}, estrarre ricostruendo; gli zeri in testa al risultato si eliminano da soli: $1110 \to 111$).
+\begin{lstlisting}[language=C++]
+bool palindroma(const char s[]) {
+    pila_init();
+    for (int i = 0; s[i] != '\0'; i++) pila_push(s[i]);
+    bool ok = true;
+    for (int i = 0; s[i] != '\0' && ok; i++) {
+        char c;
+        pila_top(c);
+        pila_pop();
+        if (c != s[i]) ok = false;
+    }
+    pila_deinit();
+    return ok;
+}
+\end{lstlisting}
+
+\textbf{Parentesi bilanciate} (tutorato, Lezione 11): si inserisce ogni aperta; a ogni chiusa la cima deve essere l'aperta corrispondente (e viene rimossa); alla fine la pila deve essere vuota (\texttt{[(])} è invalida: alla \texttt{]} la cima è \texttt{(}). Esercizio svolto nella Sezione 14. \textbf{Coda con due pile}: \texttt{enqueue} sulla prima, \texttt{dequeue} dalla seconda, travasando la prima nella seconda quando è vuota (il rovesciamento ripristina l'ordine FIFO): $O(1)$ ammortizzato. \textbf{Simulazioni}: la reception dei tutorati mantiene tre code (cliente alla più corta, a parità alla prima; servire estrae da ciascuna coda non vuota), con un contatore di lunghezza per coda.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Operazione} & \textbf{Pila} & \textbf{Coda} \\
+\midrule
+Inserimento & \texttt{push} in cima, $O(1)$ & \texttt{enqueue} in fondo, $O(1)$ \\
+Rimozione & \texttt{pop} dalla cima, $O(1)$ & \texttt{dequeue} dal fronte, $O(1)$ \\
+Lettura & \texttt{top}, $O(1)$ & \texttt{front}/\texttt{first}, $O(1)$ \\
+Ordine di uscita & inverso all'ingresso (LIFO) & uguale all'ingresso (FIFO) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Nota per l'esame:} pila e coda vanno usate solo tramite le loro operazioni, senza accedere ai nodi o all'array interno: con un header fornito (\texttt{stack.h}, \texttt{queue.h}) l'implementazione è nascosta e il codice che vi "sbircia" non compila. Ricordare \texttt{init} prima dell'uso e \texttt{deinit} alla fine.
+
+\section{Ricerca}
+
+La \textbf{ricerca} determina se un \texttt{target} è presente in una sequenza e in quale posizione; per convenzione si restituisce l'indice trovato o $-1$. Il costo si misura in \textbf{confronti} con gli elementi.
+
+La \textbf{ricerca lineare} scandisce in ordine e si ferma al primo elemento uguale (è la funzione \texttt{cerca} della Sezione 5): caso migliore $1$ confronto, peggiore $n$, medio circa $n/2$ per un target presente. Costo $O(n)$, nessuna ipotesi sull'ordine: è l'unica scelta per dati non ordinati e liste concatenate.
+
+Se l'array è \textbf{ordinato}, la \textbf{ricerca binaria} dimezza a ogni passo l'intervallo dei candidati confrontando il target con l'elemento centrale. L'\textbf{invariante} è che il target, se presente, sta tra \texttt{left} e \texttt{right} inclusi; il ciclo termina quando l'intervallo è vuoto.
+\begin{lstlisting}[language=C++]
+int binarySearch(const int a[], int n, int target) {
+    int left = 0;
+    int right = n - 1;
+    while (left <= right) {
+        int mid = (left + right) / 2;
+        if (a[mid] == target) return mid;
+        else if (a[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}
+\end{lstlisting}
+
+\textbf{Esempio svolto.} Array \texttt{\{2, 5, 8, 12, 16, 23, 38, 56, 72, 91\}}, target $23$:
+\begin{center}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Passo} & \textbf{left} & \textbf{right} & \textbf{mid} & \textbf{Confronto} \\
+\midrule
+1 & 0 & 9 & 4 & \texttt{a[4] = 16 < 23}: \texttt{left = 5} \\
+2 & 5 & 9 & 7 & \texttt{a[7] = 56 > 23}: \texttt{right = 6} \\
+3 & 5 & 6 & 5 & \texttt{a[5] = 23}: trovato, indice 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tre confronti invece dei sei della lineare. Target assente $20$: \texttt{mid = 4} ($16 < 20$), \texttt{mid = 7} ($56 > 20$), \texttt{mid = 5} ($23 > 20$, \texttt{right = 4}): \texttt{left > right}, restituisce $-1$. Nel caso peggiore i confronti sono $\lfloor \log_2 n \rfloor + 1$ ($n = 1000$: $10$; $n = 10^6$: $20$): costo $O(\log n)$.
+
+La versione \textbf{ricorsiva} ha come caso base l'intervallo vuoto e prosegue in una sola metà (profondità $O(\log n)$):
+\begin{lstlisting}[language=C++]
+int binarySearchRec(const int a[], int left, int right, int target) {
+    if (left > right) return -1;                 // caso base
+    int mid = (left + right) / 2;
+    if (a[mid] == target) return mid;
+    if (target < a[mid]) return binarySearchRec(a, left, mid - 1, target);
+    return binarySearchRec(a, mid + 1, right, target);
+}
+int binarySearch2(const int a[], int n, int target) {
+    return binarySearchRec(a, 0, n - 1, target);
+}
+\end{lstlisting}
+
+Ordinare costa $O(n \log n)$ (Sezione 12): conviene se le ricerche sono molte; per una sola ricerca su dati non ordinati la lineare è più economica. La binaria richiede accesso diretto all'elemento centrale: non è applicabile alle liste concatenate.
+
+\textbf{Nota per l'esame:} usare \texttt{left <= right} (con \texttt{<} si perde l'ultimo candidato); aggiornare con \texttt{mid + 1}/\texttt{mid - 1} (con \texttt{left = mid} il ciclo non termina); applicarla solo ad array ordinati. Per array enormi, \texttt{left + (right - left) / 2} evita l'overflow di \texttt{(left + right) / 2}.
+
+\section{Ordinamento}
+
+Ordinare significa permutare gli elementi in ordine non decrescente. Gli algoritmi si confrontano per confronti e scambi, memoria aggiuntiva e \textbf{stabilità} (elementi uguali mantengono l'ordine relativo). Lo strumento di base è lo \textbf{scambio}: \texttt{void scambia(int \&a, int \&b) \{ int tmp = a; a = b; b = tmp; \}} (la libreria standard fornisce \texttt{std::swap}).
+
+\subsection{Bubble, selection e insertion sort}
+
+Il \textbf{bubble sort} confronta coppie adiacenti e le scambia se fuori ordine: a ogni passata il massimo "sale" in fondo; una passata senza scambi segnala l'array ordinato. Su \texttt{\{5, 2, 9, 1, 7\}}: \texttt{\{2, 5, 1, 7, 9\}}, \texttt{\{2, 1, 5, 7, 9\}}, \texttt{\{1, 2, 5, 7, 9\}}, poi nessuna modifica. Caso peggiore $O(n^2)$; già ordinato $O(n)$ grazie alla flag.
+\begin{lstlisting}[language=C++]
+void bubbleSort(int a[], int n) {
+    bool scambiato = true;
+    while (scambiato) {
+        scambiato = false;
+        for (int i = 0; i < n - 1; i++) {
+            if (a[i] > a[i + 1]) { scambia(a[i], a[i + 1]); scambiato = true; }
+        }
+    }
+}
+\end{lstlisting}
+
+Il \textbf{selection sort} seleziona a ogni passo il minimo della parte non ordinata e lo scambia con il suo primo elemento: dopo il passo $i$ i primi $i$ elementi sono definitivi. Su \texttt{\{5, 2, 9, 1, 7\}}: \texttt{\{1, 2, 9, 5, 7\}}, \texttt{\{1, 2, 5, 9, 7\}}, \texttt{\{1, 2, 5, 7, 9\}}. Confronti sempre $\frac{n(n-1)}{2}$ ($O(n^2)$), ma al massimo $n - 1$ scambi.
+\begin{lstlisting}[language=C++]
+void selectionSort(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int min = i;
+        for (int j = i + 1; j < n; j++) if (a[j] < a[min]) min = j;
+        scambia(a[i], a[min]);
+    }
+}
+\end{lstlisting}
+
+L'\textbf{insertion sort} mantiene ordinata una parte iniziale e vi inserisce un elemento alla volta traslando a destra i maggiori, come una mano di carte. Su \texttt{\{5, 2, 9, 1, 7\}}: \texttt{\{2, 5, 9, 1, 7\}}, \texttt{\{1, 2, 5, 9, 7\}}, \texttt{\{1, 2, 5, 7, 9\}}. Caso peggiore $O(n^2)$, quasi lineare su array quasi ordinati; è stabile (\texttt{a[j] > v} non trasla gli uguali a \texttt{v}).
+\begin{lstlisting}[language=C++]
+void insertionSort(int a[], int n) {
+    for (int i = 1; i < n; i++) {
+        int v = a[i];
+        int j = i - 1;
+        while (j >= 0 && a[j] > v) { a[j + 1] = a[j]; j--; }
+        a[j + 1] = v;
+    }
+}
+\end{lstlisting}
+
+\subsection{Merge sort}
+
+Il \textbf{merge sort} applica il \textbf{divide et impera}: divide in due metà, le ordina ricorsivamente e le fonde (\textbf{merge}) confrontando le teste e copiando la più piccola in un array temporaneo (fusione di \texttt{\{1, 4, 7\}} e \texttt{\{2, 3, 9\}}: $1, 2, 3, 4, 7, 9$; \texttt{a[i] <= a[j]} lo rende stabile). Le fusioni costano $O(n)$ per livello e i livelli sono $\log_2 n$: $O(n \log n)$ in ogni caso, con $O(n)$ memoria aggiuntiva (per $n = 10^6$: $10^{12}$ operazioni quadratiche contro circa $2 \cdot 10^7$). Il \textbf{quicksort} (partizione attorno a un pivot) ha lo stesso costo medio senza memoria aggiuntiva, ma degenera a $O(n^2)$ nel caso peggiore.
+\begin{lstlisting}[language=C++]
+void merge(int a[], int left, int mid, int right, int tmp[]) {
+    int i = left, j = mid + 1, k = left;
+    while (i <= mid && j <= right) {
+        if (a[i] <= a[j]) tmp[k++] = a[i++];
+        else tmp[k++] = a[j++];
+    }
+    while (i <= mid) tmp[k++] = a[i++];
+    while (j <= right) tmp[k++] = a[j++];
+    for (int t = left; t <= right; t++) a[t] = tmp[t];
+}
+void mergeSortRec(int a[], int left, int right, int tmp[]) {
+    if (left >= right) return;              // 0 o 1 elemento: ordinato
+    int mid = (left + right) / 2;
+    mergeSortRec(a, left, mid, tmp);
+    mergeSortRec(a, mid + 1, right, tmp);
+    merge(a, left, mid, right, tmp);
+}
+void mergeSort(int a[], int n) {
+    int* tmp = new int[n];
+    mergeSortRec(a, 0, n - 1, tmp);
+    delete[] tmp;
+}
+\end{lstlisting}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Migliore} & \textbf{Medio} & \textbf{Peggiore} & \textbf{Memoria} \\
+\midrule
+Bubble sort & $O(n)$ & $O(n^2)$ & $O(n^2)$ & $O(1)$ \\
+Selection sort & $O(n^2)$ & $O(n^2)$ & $O(n^2)$ & $O(1)$ \\
+Insertion sort & $O(n)$ & $O(n^2)$ & $O(n^2)$ & $O(1)$ \\
+Merge sort & $O(n \log n)$ & $O(n \log n)$ & $O(n \log n)$ & $O(n)$ \\
+Quicksort & $O(n \log n)$ & $O(n \log n)$ & $O(n^2)$ & $O(\log n)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Nota per l'esame:} gli errori sono sugli indici: il ciclo interno del bubble sort usa \texttt{i < n - 1} perché confronta \texttt{a[i]} con \texttt{a[i + 1]}; il selection sort si ferma a \texttt{i < n - 1}; nell'insertion sort il \texttt{while} controlla \texttt{j >= 0} \textbf{prima} di \texttt{a[j]} (la valutazione cortocircuitata di \texttt{\&\&} lo garantisce solo in quest'ordine). Verificare ogni algoritmo su array di 0, 1, 2 elementi, già ordinati e in ordine inverso.
+
+\section{File e input/output}
+
+La libreria \texttt{fstream} estende a file gli operatori della console: \texttt{ifstream} per leggere, \texttt{ofstream} per scrivere, \texttt{fstream} per entrambi. Un file si \textbf{apre} associandolo a uno stream, si usa con \texttt{\textgreater\textgreater} e \texttt{\textless\textless}, si \textbf{chiude} con \texttt{close()}. Modalità: \texttt{ios::in} (lettura), \texttt{ios::out} (scrittura, tronca se esiste), \texttt{ios::app} (in coda, senza cancellare). Le regole dei tutorati (Lezione 08): verificare che il file si apra (\texttt{if (!fin)} o \texttt{fin.fail()}), chiudere sempre gli stream, assumere stringhe in buffer di 256 caratteri quando il testo lo garantisce.
+\begin{lstlisting}[language=C++]
+#include <iostream>
+#include <fstream>
+using namespace std;
+int main() {
+    ofstream fout("dati.txt");
+    if (!fout) return 1;
+    fout << 10 << " " << 20 << " " << 30 << endl;
+    fout.close();
+    ifstream fin("dati.txt");
+    if (!fin) return 1;
+    int x;
+    while (fin >> x) cout << x << endl;
+    fin.close();
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{Leggere fino alla fine del file}
+
+Il pattern corretto usa la lettura come condizione: \texttt{while (fin >> x)} è vero finché la lettura riesce. Il pattern \texttt{while (!fin.eof())} è sbagliato: \texttt{eof()} diventa vero solo dopo una lettura oltre la fine, e l'ultimo valore viene elaborato due volte. Per le righe intere: \texttt{fin.getline(buffer, 256)}; per le parole: \texttt{fin >> parola}.
+\begin{lstlisting}[language=C++]
+// Nel main (richiede <fstream> e <iostream>):
+// somma e media di numeri separati da virgola (numero ignoto, < 100)
+ifstream fin("numeri.txt");
+if (!fin) return 1;
+double x, somma = 0;
+int count = 0;
+char sep;
+while (fin >> x) {
+    somma += x;
+    count++;
+    fin >> sep;    // consuma la virgola; all'ultimo numero fallisce
+}
+fin.close();
+if (count > 0) {
+    cout << "Somma: " << somma << endl;
+    cout << "Media: " << somma / count << endl;
+}
+\end{lstlisting}
+La lettura del separatore dopo l'ultimo numero fallisce, ma il ciclo si chiude correttamente perché il controllo successivo \texttt{fin >> x} fallisce a sua volta.
+
+\subsection{Scrivere e modificare file}
+
+La copia in append apre la destinazione con \texttt{ios::app} e riversa il contenuto. Per modificare un file sul posto (sostituire ogni occorrenza di una parola) si carica tutto in memoria, si opera e si riscrive: il file va chiuso in lettura prima di riaprirlo in scrittura, perché \texttt{ios::out} lo tronca.
+\begin{lstlisting}[language=C++]
+#include <iostream>
+#include <fstream>
+#include <cstring>
+using namespace std;
+// Sostituisce ogni occorrenza di argv[2] con argv[3] nel file argv[1]
+int main(int argc, char* argv[]) {
+    if (argc < 4) return 1;
+    char righe[256][256];
+    int n = 0;
+    ifstream fin(argv[1]);
+    if (!fin) return 1;
+    while (n < 256 && fin.getline(righe[n], 256)) n++;
+    fin.close();
+    ofstream fout(argv[1]);
+    if (!fout) return 1;
+    for (int i = 0; i < n; i++) {
+        char* p = righe[i];
+        char* occ;
+        while ((occ = strstr(p, argv[2])) != nullptr) {
+            for (char* q = p; q < occ; q++) fout << *q;
+            fout << argv[3];
+            p = occ + strlen(argv[2]);
+        }
+        fout << p << endl;
+    }
+    fout.close();
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{Dati strutturati da file}
+
+Con record a formato fisso si leggono i campi con \texttt{\textgreater\textgreater} e si salvano in struct (tutorato, Lezione 10). Il file \texttt{cerchi.txt} contiene una riga \texttt{x y r} per cerchio (numero ignoto, meno di 128); due cerchi si intersecano se la distanza tra i centri è minore della somma dei raggi (confronto sui quadrati, senza radice). Il controllo \texttt{n < 128} impedisce di scrivere oltre l'array.
+\begin{lstlisting}[language=C++]
+struct Cerchio {
+    double x, y, r;
+};
+int main() {
+    Cerchio cerchi[128];
+    int n = 0;
+    ifstream fin("cerchi.txt");
+    if (!fin) return 1;
+    while (n < 128 && fin >> cerchi[n].x >> cerchi[n].y >> cerchi[n].r) n++;
+    fin.close();
+    int intersecanti = 0;
+    for (int i = 0; i < n; i++) {
+        bool interseca = false;
+        for (int j = 0; j < n && !interseca; j++) {
+            if (j == i) continue;
+            double dx = cerchi[i].x - cerchi[j].x;
+            double dy = cerchi[i].y - cerchi[j].y;
+            double sommaR = cerchi[i].r + cerchi[j].r;
+            if (dx * dx + dy * dy < sommaR * sommaR) interseca = true;
+        }
+        if (interseca) intersecanti++;
+    }
+    cout << "Cerchi che si intersecano: " << intersecanti << endl;
+    return 0;
+}
+\end{lstlisting}
+Lo stesso schema (leggi in un array di struct, poi elabora) si applica ai rettangoli e al parser di URL dei tutorati: cambia solo l'elaborazione.
+
+\textbf{Nota per l'esame:} non controllare l'apertura (risultati vuoti senza segnalazioni), il ciclo con \texttt{eof()} che elabora l'ultimo dato due volte, dimenticare \texttt{close()} prima di riaprire lo stesso file in scrittura. I nomi dei file arrivano spesso da riga di comando: controllare \texttt{argc} e usare \texttt{argv[1]}, \texttt{argv[2]}, senza valori cablati.
+
+\section{Esercizi svolti}
+
+\subsection{Esercizio 1: massimo, occorrenze e media di un array}
+
+\textbf{Testo.} Leggere un intero $n$ ($1 \le n \le 100$) e $n$ interi; stampare il valore massimo, l'indice della sua prima occorrenza, quante volte il massimo compare e la media. Il calcolo deve stare in funzioni separate dal \texttt{main}.
+
+\textbf{Soluzione.} Una prima scansione trova il massimo e il suo primo indice (aggiornando solo con \texttt{>} stretto); una seconda conta le occorrenze e accumula la somma; la media si calcola in \texttt{double}.
+\begin{lstlisting}[language=C++]
+#include <iostream>
+using namespace std;
+const int MAXN = 100;
+int indiceMassimo(const int a[], int n) {
+    int idx = 0;
+    for (int i = 1; i < n; i++) {
+        if (a[i] > a[idx]) idx = i;
+    }
+    return idx;
+}
+int contaOccorrenze(const int a[], int n, int val) {
+    int c = 0;
+    for (int i = 0; i < n; i++) if (a[i] == val) c++;
+    return c;
+}
+double media(const int a[], int n) {
+    double somma = 0;
+    for (int i = 0; i < n; i++) somma += a[i];
+    return somma / n;
+}
+int main() {
+    int n;
+    cout << "Quanti elementi? ";
+    cin >> n;
+    if (n < 1 || n > MAXN) return 1;
+    int a[MAXN];
+    cout << "Valori: ";
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int idx = indiceMassimo(a, n);
+    cout << "Massimo: " << a[idx] << " (indice " << idx << ")" << endl;
+    cout << "Occorrenze del massimo: "
+         << contaOccorrenze(a, n, a[idx]) << endl;
+    cout << "Media: " << media(a, n) << endl;
+    return 0;
+}
+\end{lstlisting}
+\textbf{Verifica.} Con $n = 6$ e valori $4, 9, 2, 9, 7, 9$: massimo $9$, prima occorrenza all'indice $1$, occorrenze $3$, somma $40$, media $40/6 \approx 6{,}67$. Costo $O(n)$ per scansione, memoria $O(1)$ oltre all'array.
+
+\subsection{Esercizio 2: stringa palindroma ricorsiva}
+
+\textbf{Testo.} Scrivere una funzione ricorsiva che restituisce \texttt{true} se una stringa C-style è palindroma, con un \texttt{main} che legge una parola e stampa l'esito.
+
+\textbf{Soluzione.} Una stringa è palindroma se primo e ultimo carattere sono uguali e la sottostringa interna è palindroma. Due indici si avvicinano; il caso base è il loro incrocio. Una funzione pubblica prepara gli indici iniziali.
+\begin{lstlisting}[language=C++]
+#include <iostream>
+#include <cstring>
+using namespace std;
+bool palindromaRec(const char s[], int i, int j) {
+    if (i >= j) return true;               // caso base
+    if (s[i] != s[j]) return false;
+    return palindromaRec(s, i + 1, j - 1);
+}
+bool palindroma(const char s[]) {
+    return palindromaRec(s, 0, (int)strlen(s) - 1);
+}
+int main() {
+    char parola[256];
+    cout << "Parola: ";
+    cin >> parola;
+    if (palindroma(parola)) cout << "Palindroma" << endl;
+    else cout << "Non palindroma" << endl;
+    return 0;
+}
+\end{lstlisting}
+\textbf{Verifica.} \texttt{"anna"}: confronti \texttt{a}/\texttt{a}, \texttt{n}/\texttt{n}, poi caso base: \texttt{true}. \texttt{"radar"}: \texttt{true} (il centrale cade nel caso base). \texttt{"ciao"}: \texttt{false} al primo confronto. Stringa vuota: caso base immediato. Costo $O(n)$ in tempo e memoria.
+
+\subsection{Esercizio 3: eliminazione dei nodi pari da una lista}
+
+\textbf{Testo.} Scrivere una funzione che elimina da una lista tutti i nodi con valore pari, liberando la memoria. Il \texttt{main} costruisce la lista $5, 2, 8, 3, 10, 7$ in quest'ordine, la stampa, elimina i pari, stampa di nuovo e dealloca.
+
+\textbf{Soluzione.} La scansione mantiene il nodo precedente: se il corrente è pari lo si scollega (tramite il precedente, o aggiornando la testa) e lo si libera senza avanzare il precedente; altrimenti si avanza.
+\begin{lstlisting}[language=C++]
+#include <iostream>
+using namespace std;
+struct node {
+    int dato;
+    node* next;
+};
+void insert_last(node* &s, int v) {
+    node* n = new node;
+    n->dato = v;
+    n->next = nullptr;
+    if (s == nullptr) { s = n; return; }
+    node* q = s;
+    while (q->next != nullptr) q = q->next;
+    q->next = n;
+}
+void stampa(const node* s) {
+    for (const node* q = s; q != nullptr; q = q->next) cout << q->dato << " ";
+    cout << endl;
+}
+void eliminaPari(node* &s) {
+    node* prec = nullptr;
+    node* q = s;
+    while (q != nullptr) {
+        if (q->dato % 2 == 0) {
+            node* daEliminare = q;
+            q = q->next;
+            if (prec == nullptr) s = q;        // eliminato in testa
+            else prec->next = q;               // scollega dal precedente
+            delete daEliminare;
+        } else {
+            prec = q;
+            q = q->next;
+        }
+    }
+}
+void dealloca(node* &s) {
+    while (s != nullptr) { node* n = s; s = s->next; delete n; }
+}
+int main() {
+    node* lista = nullptr;
+    int valori[] = {5, 2, 8, 3, 10, 7};
+    for (int i = 0; i < 6; i++) insert_last(lista, valori[i]);
+    stampa(lista);          // 5 2 8 3 10 7
+    eliminaPari(lista);
+    stampa(lista);          // 5 3 7
+    dealloca(lista);
+    return 0;
+}
+\end{lstlisting}
+\textbf{Verifica.} Mantiene $5$, elimina $2$ e $8$ scollegandoli da $5$, mantiene $3$, elimina $10$ da $3$, mantiene $7$: risultato $5, 3, 7$. Se la lista iniziasse con un pari, il ramo \texttt{prec == nullptr} aggiornerebbe la testa. Costo $O(n)$, memoria aggiuntiva $O(1)$; ogni nodo eliminato è liberato una sola volta.
+
+\subsection{Esercizio 4: parentesi bilanciate con una pila}
+
+\textbf{Testo.} Leggere una stringa con parentesi \texttt{()}, \texttt{[]}, \texttt{\{\}} (altri caratteri da ignorare) e stabilire con una pila se la sequenza è valida: ogni aperta deve essere chiusa dalla corrispondente chiusa, rispettando l'annidamento.
+
+\textbf{Soluzione.} Ogni aperta viene inserita; a ogni chiusa la cima deve essere l'aperta corrispondente e viene rimossa; pila vuota o cima non corrispondente rendono la sequenza invalida; alla fine la pila deve essere vuota.
+\begin{lstlisting}[language=C++]
+#include <iostream>
+#include <cstring>
+using namespace std;
+const int MAXPILA = 256;
+char pila[MAXPILA];
+int cima = -1;
+bool push(char c) {
+    if (cima == MAXPILA - 1) return false;
+    pila[++cima] = c;
+    return true;
+}
+bool pop(char &c) {
+    if (cima == -1) return false;
+    c = pila[cima--];
+    return true;
+}
+bool corrisponde(char aperta, char chiusa) {
+    return (aperta == '(' && chiusa == ')')
+        || (aperta == '[' && chiusa == ']')
+        || (aperta == '{' && chiusa == '}');
+}
+bool valida(const char s[]) {
+    cima = -1;
+    for (int i = 0; s[i] != '\0'; i++) {
+        char c = s[i];
+        if (c == '(' || c == '[' || c == '{') {
+            if (!push(c)) return false;
+        } else if (c == ')' || c == ']' || c == '}') {
+            char aperta;
+            if (!pop(aperta)) return false;      // chiusa senza aperta
+            if (!corrisponde(aperta, c)) return false;
+        }
+    }
+    return cima == -1;    // aperte mai chiuse -> invalida
+}
+int main() {
+    char s[256];
+    cout << "Sequenza: ";
+    cin >> s;
+    cout << (valida(s) ? "Valida" : "Non valida") << endl;
+    return 0;
+}
+\end{lstlisting}
+\textbf{Verifica.} \texttt{\{[()[]]\}}: le chiusure rimuovono in ordine \texttt{(}, \texttt{[}, \texttt{[}, \texttt{\{} e la pila si svuota: valida. \texttt{[(])}: la \texttt{]} trova \texttt{(} in cima: non valida. \texttt{)(}: pila vuota alla prima chiusa: non valida. \texttt{((()}: resta una \texttt{(}: non valida. Costo $O(n)$ in tempo e memoria.
+
+\subsection{Esercizio 5: ordinamento e ricerca binaria con conteggio dei confronti}
+
+\textbf{Testo.} Leggere $n$ interi, ordinarli con il bubble sort, stampare l'array ordinato, poi cercare un target con la ricerca binaria iterativa stampando indice (o assenza) e numero di confronti.
+
+\textbf{Soluzione.} Il bubble sort prepara la precondizione della ricerca binaria; la ricerca conta i confronti a ogni iterazione.
+\begin{lstlisting}[language=C++]
+#include <iostream>
+using namespace std;
+void scambia(int &a, int &b) { int tmp = a; a = b; b = tmp; }
+void bubbleSort(int a[], int n) {
+    bool scambiato = true;
+    while (scambiato) {
+        scambiato = false;
+        for (int i = 0; i < n - 1; i++) {
+            if (a[i] > a[i + 1]) { scambia(a[i], a[i + 1]); scambiato = true; }
+        }
+    }
+}
+int binarySearch(const int a[], int n, int target, int &confronti) {
+    confronti = 0;
+    int left = 0, right = n - 1;
+    while (left <= right) {
+        int mid = (left + right) / 2;
+        confronti++;
+        if (a[mid] == target) return mid;
+        else if (a[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}
+int main() {
+    int n;
+    cout << "Quanti elementi? ";
+    cin >> n;
+    if (n < 1 || n > 100) return 1;
+    int a[100];
+    cout << "Valori: ";
+    for (int i = 0; i < n; i++) cin >> a[i];
+    bubbleSort(a, n);
+    cout << "Array ordinato: ";
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    cout << endl;
+    int target;
+    cout << "Target: ";
+    cin >> target;
+    int confronti;
+    int idx = binarySearch(a, n, target, confronti);
+    if (idx >= 0) cout << "Trovato all'indice " << idx;
+    else cout << "Non trovato";
+    cout << " (" << confronti << " confronti)" << endl;
+    return 0;
+}
+\end{lstlisting}
+\textbf{Verifica.} Con $n = 8$ e valori $23, 5, 91, 2, 56, 12, 38, 8$: ordinato $2, 5, 8, 12, 23, 38, 56, 91$. Target $38$: \texttt{mid} $= 3$ ($12 < 38$), \texttt{mid} $= 5$ (trovato): indice $5$, $2$ confronti. Target $20$: \texttt{mid} $= 3$, $5$, $4$, intervallo vuoto: non trovato, $3$ confronti. Costo dominato dall'ordinamento $O(n^2)$; la ricerca costa $O(\log n)$.
+
+\section{Formulario rapido}
+
+\subsection{Snippet essenziali}
+
+\textbf{Scansione, scambio, minimo}:
+\begin{lstlisting}[language=C++]
+for (int i = 0; i < n; i++) { /* usa a[i] */ }
+void scambia(int &a, int &b) { int t = a; a = b; b = t; }
+int idxMin = 0;
+for (int i = 1; i < n; i++)
+    if (a[i] < a[idxMin]) idxMin = i;
+\end{lstlisting}
+
+\textbf{Stringhe}: lunghezza con \texttt{while (s[len] != '$\backslash$0') len++;}, confronto con \texttt{strcmp(a, b) == 0}, copia con \texttt{strcpy(dst, src)} (buffer di destinazione sufficientemente grande).
+
+\textbf{Allocazione dinamica}:
+\begin{lstlisting}[language=C++]
+int* a = new int[n];
+delete[] a;
+a = nullptr;
+int** m = new int*[R];
+for (int i = 0; i < R; i++) m[i] = new int[C];
+for (int i = 0; i < R; i++) delete[] m[i];
+delete[] m;
+\end{lstlisting}
+
+\textbf{Lista concatenata} (inserimento in testa, scansione, deallocazione):
+\begin{lstlisting}[language=C++]
+struct node { int dato; node* next; };
+void insert_first(node* &s, int v) {
+    node* n = new node;
+    n->dato = v;
+    n->next = s;
+    s = n;
+}
+node* s = nullptr;   // testa della lista
+for (node* q = s; q != nullptr; q = q->next) { /* usa q->dato */ }
+while (s != nullptr) {
+    node* n = s;
+    s = s->next;
+    delete n;
+}
+\end{lstlisting}
+
+\textbf{Pila con lista} (cima = testa):
+\begin{lstlisting}[language=C++]
+bool push(node* &s, int v) {
+    node* n = new (nothrow) node;
+    if (n == nullptr) return false;
+    n->dato = v;
+    n->next = s;
+    s = n;
+    return true;
+}
+bool pop(node* &s, int &v) {
+    if (s == nullptr) return false;
+    node* primo = s;
+    v = primo->dato;
+    s = s->next;
+    delete primo;
+    return true;
+}
+\end{lstlisting}
+
+\textbf{Ricerca binaria} (array ordinato, dentro una funzione che restituisce \texttt{int}):
+\begin{lstlisting}[language=C++]
+int left = 0, right = n - 1;
+while (left <= right) {
+    int mid = left + (right - left) / 2;
+    if (a[mid] == target) return mid;
+    else if (a[mid] < target) left = mid + 1;
+    else right = mid - 1;
+}
+return -1;
+\end{lstlisting}
+
+\textbf{Lettura da file} (pattern sicuro): aprire con \texttt{ifstream fin("dati.txt");}, controllare \texttt{if (!fin) return 1;}, leggere con \texttt{while (fin >> x) \{ /* elabora x */ \}}, chiudere con \texttt{fin.close();}.
+
+\subsection{Tabella delle complessità}
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Operazione} & \textbf{Costo} & \textbf{Operazione} & \textbf{Costo} \\
+\midrule
+Accesso \texttt{a[i]} & $O(1)$ & Ricerca lineare & $O(n)$ \\
+Scansione array & $O(n)$ & Ricerca binaria & $O(\log n)$ \\
+Inserimento testa lista & $O(1)$ & Bubble/selection/insertion & $O(n^2)$ \\
+Inserimento coda lista & $O(n)$ & Merge sort & $O(n \log n)$ \\
+Ricerca in lista & $O(n)$ & Fattoriale ricorsivo & $O(n)$ \\
+Push/pop pila & $O(1)$ & Fibonacci ricorsivo naive & $O(1{,}618^n)$ \\
+Enqueue/dequeue coda & $O(1)$ & MCD (Euclide) & $O(\log n)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Checklist degli errori frequenti}
+
+\begin{enumerate}
+\item Indici fuori dai limiti (validi $0 \ldots n-1$; \texttt{i < n - 1} per \texttt{a[i + 1]}); divisione intera non voluta nella media.
+\item \texttt{=} al posto di \texttt{==}; stringhe con \texttt{==} invece di \texttt{strcmp}; punto e virgola dopo \texttt{if}/\texttt{for}; \texttt{\};} mancante dopo una \texttt{struct}.
+\item Caso base ricorsivo mancante o irraggiungibile; stringhe senza \texttt{'$\backslash$0'} o buffer senza spazio per il terminatore.
+\item \texttt{new} senza \texttt{delete} (leak), \texttt{delete} doppio o dangling, \texttt{delete}/\texttt{delete[]} scambiati.
+\item Testa di lista persa; \texttt{q->next->dato} senza controllare \texttt{q->next}; \texttt{delete} prima di salvare \texttt{next}.
+\item \texttt{pop}/\texttt{top}/\texttt{dequeue} su struttura vuota; \texttt{init}/\texttt{deinit} dimenticati; ricerca binaria su array non ordinato o con \texttt{left = mid}.
+\item File non controllati all'apertura; ciclo \texttt{while (!fin.eof())} (ultimo dato due volte); stream non chiusi.
+\item Indirizzo di variabile locale restituito; variabile non inizializzata; \texttt{sizeof} di un array-parametro.
+\end{enumerate}
+
+\end{document}
