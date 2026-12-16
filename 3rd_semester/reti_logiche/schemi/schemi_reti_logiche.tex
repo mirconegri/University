@@ -1,7 +1,7 @@
 \documentclass[12pt, a4paper]{article}
 \newcounter{esercizio}[section]
 
-%\def\islight{true} 
+\def\islight{true} 
 
 \usepackage[utf8]{inputenc}
 \usepackage[italian]{babel}
@@ -22,6 +22,11 @@
 \usepackage{array}
 \usepackage{float}
 \usepackage{tcolorbox}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small, breaklines=true,
+        columns=fullflexible, keepspaces=true,
+        frame=single, framerule=0.4pt, rulecolor=\color{tocsec},
+        xleftmargin=0.5em, xrightmargin=0.5em}
 
 \newcommand{\myfootertext}{}
 \newcommand{\myicon}{}
@@ -39,7 +44,7 @@
     \definecolor{tocsec}{gray}{0.35}
     \definecolor{tocsubsec}{gray}{0.45}
     \renewcommand{\myicon}{logo_unitn_chiaro.png}
-    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/blob/main/3rd_semester/reti_logiche/schemi/schemi_reti_logiche_darkV}{versione Dark Mode}.}    \pagecolor{white}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/blob/main/3rd_semester/reti_logiche/schemi/schemi_reti_logiche_darkV.pdf}{versione Dark Mode}.}    \pagecolor{white}
     \color{black}
 \fi
 
@@ -598,9 +603,9 @@ $$f(x_1, \dots, x_n) = x_1 \cdot f(1, x_2, \dots, x_n) + x_1' \cdot f(0, x_2, \d
 \begin{align*}
 f(a,b,c) &= a \cdot f(1,b,c) + a' \cdot f(0,b,c) \\
  &= a \cdot [1'(b'+c') + c(1+b')] + a' \cdot [0'(b'+c') + c(0+b')] \\
- &= a \cdot [c] + a' \cdot [(b'+c') + cb'] = ac + a'(b' + c' + cb')
+ &= a \cdot [c] + a' \cdot [(b'+c') + cb'] = ac + a'(b' + c')
 \end{align*}
-con $f(1,b,c) = c$ e $f(0,b,c) = b' + c' + cb'$.
+con $f(1,b,c) = c$ e $f(0,b,c) = b' + c' + cb' = b' + c'$ (il termine $cb'$ \`e assorbito da $b'$).
 
 \paragraph{Applicazione ricorsiva.} Le funzioni $f(1,x_2,\dots,x_n)$ e $f(0,x_2,\dots,x_n)$ si possono espandere a loro volta su $x_2$:
 \begin{align*}
@@ -843,7 +848,7 @@ Mappa $a \backslash bc$ (colonne $bc$ in ordine 00, 01, 11, 10), \textbf{la prim
 
 \subsubsection{Implicanti primi, ridondanti, essenziali}
 \begin{itemize}
-    \item \textcolor{red!80!black}{\textbf{Primi}}: un implicante è \textbf{primo} quando \textbf{non è contenuto in un altro implicante}.
+    \item \textcolor{red!80!black}{\textbf{Primi}}: un implicante è \textbf{primo} quando \textbf{non è contenuto strettamente in nessun altro implicante} della funzione.
     \begin{itemize}
         \item gli implicanti contenuti in altri si possono \textbf{buttare via};
         \item nel multiplexer i minterm \emph{non} sono primi ($sa'b \to sb$).
@@ -864,7 +869,7 @@ Mappa $a \backslash bc$ (colonne $bc$ in ordine 00, 01, 11, 10), \textbf{la prim
 \begin{tabular}[t]{|c|c|c|c|c|}
 \hline
 \colorbox{gray!25}{\color{black}$s\backslash ab$} & \colorbox{gray!25}{\color{black}\textbf{00}} & \colorbox{gray!25}{\color{black}\textbf{01}} & \colorbox{gray!25}{\color{black}\textbf{11}} & \colorbox{gray!25}{\color{black}\textbf{10}} \\ \hline
-\colorbox{gray!25}{\color{black}\textbf{0}} & 0 & 0 & \colorbox{green!30}{\color{black}1} & \colorbox{green!30}{\color{black}1} \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{0}} & 0 & 0 & 1 & \colorbox{green!30}{\color{black}1} \\ \hline
 \colorbox{gray!25}{\color{black}\textbf{1}} & 0 & \colorbox{yellow!55}{\color{black}1} & \colorbox{yellow!55}{\color{black}1} & 0 \\ \hline
 \end{tabular}
 \end{center}
@@ -1175,7 +1180,7 @@ XNOR & 1 / 0 & $a$ / $a'$ \\ \hline
 \begin{itemize}
     \item L'algebra di Boole è definita dai tre operatori base \textbf{AND, OR e NOT}: con essi, per il teorema di Shannon, si rappresentano \textbf{tutte} le funzioni booleane.
     \item Altri insiemi di operatori possono essere usati per definire l'algebra: \textbf{\{AND, NOT\}}, \textbf{\{OR, NOT\}}, \textbf{\{NAND\}}, \textbf{\{NOR\}}, \textbf{\{XOR, AND\}}, \textbf{\{XOR, OR\}}.
-    \item Si dicono \textbf{insiemi di operatori completi}: sono sufficienti per realizzare \textbf{tutte le funzioni logiche}.
+    \item Si dicono \textbf{insiemi di operatori completi}: sono sufficienti per realizzare \textbf{tutte le funzioni logiche}. Precisazione: \textbf{\{XOR, AND\}} e \textbf{\{XOR, OR\}} sono completi solo se le costanti $0$ e $1$ sono disponibili come ingressi: senza costanti, AND, OR e XOR valgono $0$ con tutti gli ingressi a $0$, quindi ogni funzione generata soddisfa $f(0,\dots,0) = 0$ e NOT e la costante $1$ sono irraggiungibili (con la costante $1$: $x' = x \oplus 1$).
 \end{itemize}
 
 
@@ -1205,16 +1210,16 @@ XNOR & 1 / 0 & $a$ / $a'$ \\ \hline
     \item Si può fare un \textbf{circuito gerarchico}:
     \begin{enumerate}
         \item prima si sceglie tra $a$ e $b$, e tra $c$ e $d$, usando $s_0$ (due multiplexer 2 a 1);
-        \item poi si sceglie tra i due che sono rimasti con $s_1$ (un terzo multiplexer 2 a 1).
+        \item poi si sceglie tra i due che sono rimasti con $s_1$ (un terzo multiplexer 2 a 1): $s_1 = 0$ seleziona la coppia $(a,b)$, $s_1 = 1$ la coppia $(c,d)$.
     \end{enumerate}
+    Con questa convenzione la selezione si legge come numero binario $s_1s_0$ ($s_1$ bit pi\`u significativo): $a = 00$, $b = 01$, $c = 10$, $d = 11$, in accordo con l'etichettatura del simbolo.
     \item Il circuito ottenuto \textbf{non è più a 2 livelli}; si potrebbe fare una soluzione a due livelli, forse \textbf{più veloce}.
 \end{itemize}
 
 \begin{tcolorbox}[colback=blue!5!white, colframe=blue!60!black, title=\textbf{Funzione del multiplexer 4 a 1}]
-$$m(a,b,c,d,s_0,s_1) = s_0 s_1 b + s_0 s_1' d + s_0' s_1 a + s_0' s_1' c$$
+$$m(a,b,c,d,s_0,s_1) = s_1' s_0' a + s_1' s_0 b + s_1 s_0' c + s_1 s_0 d$$
 \end{tcolorbox}
 
-% NOTA PER TE: nella slide 3 (circuito gerarchico e formula) s1 = 1 seleziona la coppia (a,b) e s0 sceglie dentro la coppia; nella slide 4 (simbolo) l'etichetta e' "s0 s1" con a = 00, b = 01, c = 10, d = 11. Le due numerazioni non coincidono: verifica a lezione prima di impararle a memoria.
 
 \subsubsection{Simbolo grafico e usi}
 \begin{itemize}
@@ -1617,10 +1622,9 @@ segmento $g$ (con indifferenze)\\[3pt]
 \end{itemize}
 
 \begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio: numeri primi (o quasi)}]
-Ingresso: numero binario a \textbf{5 bit}. Uscita a 1 se il numero è \textbf{primo o divisibile per 3}, a 0 altrimenti.
+Ingresso: numero binario a \textbf{5 bit}. Uscita a 1 se il numero è \textbf{primo o divisibile per 3}, a 0 altrimenti. Convenzione: $0$ e $1$ danno uscita $0$ (lo $0$ non \`e considerato multiplo di $3$ ai fini dell'esercizio, l'$1$ non \`e primo).
 \end{tcolorbox}
 
-% NOTA PER TE: nella mappa delle slide l'uscita vale 1 per l'ingresso 1 (trattato come primo) e vale 0 per l'ingresso 0 (non considerato multiplo di 3), quindi la regola scritta "primo o divisibile per 3" non coincide alla lettera con la mappa. Ho riportato la mappa e l'espressione delle slide.
 
 \textbf{Soluzione:} mappa a 4 righe $\times$ 8 colonne ($a_4a_3 \backslash a_2a_1a_0$): in ogni casella è riportato il \textbf{numero decimale} corrispondente e le caselle in cui l'uscita vale \textbf{1} sono colorate.
 
@@ -1645,8 +1649,8 @@ Ingresso: numero binario a \textbf{5 bit}. Uscita a 1 se il numero è \textbf{pr
     \item \textbf{Espressione minima}: ci si deve tenere \textbf{tutti gli implicanti}:
 \end{itemize}
 \begin{align*}
-p = {} & a_4'a_0 + a_3'a_0 + a_2a_0 + a_1a_0 + a_4'a_3'a_1 + a_3'a_2'a_1 \\
- & + a_4a_3a_2a_1 + a_4'a_3a_2a_1' + a_4a_3a_2'a_1'a_0'
+p = {} & a_1a_0 + a_2a_0 + a_3'a_2'a_1 + a_4'a_3'a_1 + a_4'a_3a_0 + a_4'a_3a_2a_1' \\
+ & + a_4a_3'a_0 + a_4a_3a_2'a_1'a_0' + a_4a_3a_2a_1
 \end{align*}
 
 \paragraph{Osservazioni.}
@@ -2058,7 +2062,7 @@ $t_6$ & $b$ sale & $s = 1 \Rightarrow c = 1 \Rightarrow f = 1$ \\ \hline
     \item Il \textbf{ritardo tra gli ingressi e l'uscita non è sempre lo stesso}: dipende da \emph{quale} ingresso cambia.
     \begin{itemize}
         \item la variazione su $a$ impiega \textbf{$2\Delta t$} per arrivare all'uscita ($a \to d \to f$);
-        \item la transizione su $s$ impiega \textbf{$3\Delta t$} ($s \to e \to d \to f$).
+        \item la transizione su $s$ raggiunge l'uscita per due cammini: $s \to c \to f$ in \textbf{$2\Delta t$} e $s \to e \to d \to f$ in \textbf{$3\Delta t$}; il ritardo di assestamento \`e il massimo, $3\Delta t$, ma il primo effetto su $f$ pu\`o arrivare dopo $2\Delta t$.
     \end{itemize}
     \item Per trovare il \textbf{massimo} e il \textbf{minimo} occorrerebbe provare tutte le possibili transizioni, ma esistono metodi più semplici che analizzano la \textbf{topologia} della rete.
     \item \textbf{Modelli di ritardo}: quello usato è molto semplice e lo si può complicare a piacere:
@@ -2346,5 +2350,1117 @@ Costruire il diagramma temporale del multiplexer a cui è stato aggiunto l'impli
     \end{itemize}
 \end{itemize}
 
+
+\section{Circuiti aritmetici}
+
+\subsection{Dalle funzioni logiche ai numeri}
+
+I circuiti combinatori visti finora realizzano funzioni logiche (scelte,
+priorità, codifiche). Interpretando i valori logici $0$ e $1$ come
+\textbf{cifre binarie}, le stesse porte realizzano funzioni
+\textbf{aritmetiche}: si sceglie una codifica dei numeri, si scrive la
+funzione logica che trasforma la codifica degli operandi nella codifica del
+risultato e la si sintetizza.
+
+In \textbf{numerazione posizionale} in base $2$ un numero è la somma dei
+contributi delle cifre pesate con potenze di $2$: ad esempio
+$101101.101_2 = 1\cdot 2^5 + 0\cdot 2^4 + 1\cdot 2^3 + 1\cdot 2^2 +
+0\cdot 2^1 + 1\cdot 2^0 + 1\cdot 2^{-1} + 0\cdot 2^{-2} + 1\cdot 2^{-3}
+= 45.625$.
+
+Con $n$ bit si rappresentano $2^n$ valori. Il problema pratico è la
+dimensione: la somma di due numeri di $n$ bit è una funzione di $2n+1$
+variabili (operandi più riporto in ingresso), ingestibile con una mappa di
+Karnaugh già per $n = 4$ ($512$ caselle). Si usa quindi il
+\textbf{metodo gerarchico e iterativo}: si lavora una cifra alla volta e
+ogni cifra usa il riporto prodotto dalla cifra precedente.
+
+\subsection{Half adder e full adder}
+
+Il \textbf{mezzo sommatore} (\emph{half adder}) somma due bit $a$ e $b$
+producendo la cifra di somma $s$ e il riporto $c$:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|cc||cc|}
+\hline
+\colorbox{gray!25}{\color{black}$a$} & \colorbox{gray!25}{\color{black}$b$} & \colorbox{gray!25}{\color{black}$s$} & \colorbox{gray!25}{\color{black}$c$} \\ \hline
+0 & 0 & \textbf{0} & \textbf{0} \\ \hline
+0 & 1 & \textbf{1} & \textbf{0} \\ \hline
+1 & 0 & \textbf{1} & \textbf{0} \\ \hline
+1 & 1 & \textbf{0} & \textbf{1} \\ \hline
+\end{tabular}
+\end{center}
+
+\[
+s = a'b + ab' = a \oplus b \qquad\qquad c = ab
+\]
+
+Per le cifre successive alla prima occorre sommare anche il riporto in
+ingresso $c_{in}$: è il \textbf{sommatore completo} (\emph{full adder}),
+con tre ingressi e due uscite.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|ccc||cc|}
+\hline
+\colorbox{gray!25}{\color{black}$a$} & \colorbox{gray!25}{\color{black}$b$} & \colorbox{gray!25}{\color{black}$c_{in}$} & \colorbox{gray!25}{\color{black}$s$} & \colorbox{gray!25}{\color{black}$c_{out}$} \\ \hline
+0 & 0 & 0 & \textbf{0} & \textbf{0} \\ \hline
+0 & 0 & 1 & \textbf{1} & \textbf{0} \\ \hline
+0 & 1 & 0 & \textbf{1} & \textbf{0} \\ \hline
+0 & 1 & 1 & \textbf{0} & \textbf{1} \\ \hline
+1 & 0 & 0 & \textbf{1} & \textbf{0} \\ \hline
+1 & 0 & 1 & \textbf{0} & \textbf{1} \\ \hline
+1 & 1 & 0 & \textbf{0} & \textbf{1} \\ \hline
+1 & 1 & 1 & \textbf{1} & \textbf{1} \\ \hline
+\end{tabular}
+\end{center}
+
+\[
+s = a \oplus b \oplus c_{in} \qquad\qquad
+c_{out} = ab + c_{in}(a \oplus b) = ab + ac_{in} + bc_{in}
+\]
+
+Il riporto in uscita è la \textbf{funzione maggioranza} dei tre ingressi
+(vale $1$ se almeno due ingressi valgono $1$); è la stessa funzione $s_1$
+del circuito conta uni. Un full adder si realizza con \textbf{due half
+adder} in cascata più una porta OR per i riporti. La prima cifra può usare
+un half adder se non serve un riporto in ingresso.
+
+\subsection{Sommatore ripple carry}
+
+Collegando $n$ full adder in cascata, con il $c_{out}$ di ogni stadio
+collegato al $c_{in}$ dello stadio successivo, si ottiene il
+\textbf{sommatore a propagazione di riporto} (\emph{ripple carry}).
+È semplice e regolare, ma il riporto deve attraversare tutti gli stadi:
+con ritardo $\Delta t$ per porta il cammino critico è di circa
+$2n + 2$ porte (il riporto attraversa due porte per stadio, più la porta
+finale della somma). Per $n = 32$ il ritardo è di circa $66\,\Delta t$:
+il ripple carry è quindi lento per parole lunghe.
+
+\subsection{Sommatore carry lookahead}
+
+Per velocizzare il calcolo dei riporti si esprimono i riporti direttamente
+in funzione degli operandi. Per la cifra $i$ si definiscono:
+
+\begin{itemize}
+    \item \textbf{generate} $g_i = a_i b_i$: la cifra \emph{genera} un riporto ($c_{i+1} = 1$ qualunque sia $c_i$);
+    \item \textbf{propagate} $p_i = a_i \oplus b_i$ (in alcune varianti $p_i = a_i + b_i$): la cifra \emph{propaga} il riporto in ingresso ($c_{i+1} = c_i$).
+\end{itemize}
+
+Il riporto soddisfa la ricorrenza $c_{i+1} = g_i + p_i c_i$. Srotolandola
+si ottengono espressioni a due livelli:
+
+\begin{align*}
+c_1 &= g_0 + p_0 c_0 \\
+c_2 &= g_1 + p_1 g_0 + p_1 p_0 c_0 \\
+c_3 &= g_2 + p_2 g_1 + p_2 p_1 g_0 + p_2 p_1 p_0 c_0 \\
+c_4 &= g_3 + p_3 g_2 + p_3 p_2 g_1 + p_3 p_2 p_1 g_0 + p_3 p_2 p_1 p_0 c_0
+\end{align*}
+
+e le somme sono $s_i = p_i \oplus c_i$. Tutti i riporti sono disponibili
+dopo poche porte (generate/propagate, poi la rete dei riporti, poi la XOR
+finale): il ritardo cresce circa con il \textbf{logaritmo} di $n$ se si
+usano gruppi gerarchici. Per un gruppo di 4 cifre si definiscono il
+\textbf{generate di gruppo} $G = g_3 + p_3 g_2 + p_3 p_2 g_1 + p_3 p_2 p_1
+g_0$ e il \textbf{propagate di gruppo} $P = p_3 p_2 p_1 p_0$, così che
+$c_4 = G + P c_0$: il gruppo si comporta come una singola cifra e i gruppi
+si combinano con lo stesso schema (carry lookahead a due livelli).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|}
+\hline
+\colorbox{gray!25}{\color{black}\textbf{Sommatore}} & \colorbox{gray!25}{\color{black}\textbf{Ritardo}} & \colorbox{gray!25}{\color{black}\textbf{Costo}} \\ \hline
+Ripple carry & $\sim 2n\,\Delta t$ & minimo, molto regolare \\ \hline
+Carry lookahead & $\sim \log_2 n$ livelli di gruppo & maggiore, porte con molti ingressi \\ \hline
+\end{tabular}
+\end{center}
+
+\subsection{Numeri con segno e complemento a 2}
+
+Per rappresentare numeri negativi con $n$ bit si usa il
+\textbf{complemento a 2}: il bit più significativo ha peso $-2^{n-1}$ e il
+valore rappresentato è
+\[
+v = -a_{n-1} 2^{n-1} + \sum_{i=0}^{n-2} a_i 2^i
+\]
+L'intervallo rappresentabile è $[-2^{n-1},\, 2^{n-1} - 1]$ (con 4 bit:
+da $-8$ a $+7$). L'opposto si ottiene \textbf{complementando tutti i bit e
+sommando 1}: $-x = \bar{x} + 1$. Ad esempio con 4 bit: $5 = 0101$,
+$-5 = 1010 + 1 = 1011$ (controllo: $-8 + 2 + 1 = -5$).
+
+Il vantaggio decisivo è che \textbf{la somma con segno usa lo stesso
+sommatore} della somma senza segno: il riporto finale si scarta. Si ha
+\textbf{overflow} quando il risultato matematico esce dall'intervallo
+rappresentabile; si rileva dai segni:
+
+\begin{tcolorbox}[colback=blue!5!white, colframe=blue!60!black, title=\textbf{Regola dell'overflow}]
+Nella somma $A + B$ in complemento a 2 si ha overflow se e solo se $A$ e
+$B$ hanno lo \textbf{stesso segno} e il segno del risultato è
+\textbf{diverso}. Equivalentemente: overflow se il riporto entrante nel
+bit di segno differisce dal riporto uscente. Il riporto finale $c_n$, da
+solo, \textbf{non} indica overflow (è l'indicazione corretta solo per
+numeri senza segno).
+\end{tcolorbox}
+
+Esempi con 4 bit: $5 + 4 = 0101 + 0100 = 1001$, che in complemento a 2
+vale $-7$: segni positivi, risultato negativo, overflow. $-3 + (-4) =
+1101 + 1100 = 1\,1001 \to 1001 = -7$: corretto, riporto finale scartato,
+nessun overflow. L'opposto di $-8 = 1000$ non è rappresentabile:
+$\overline{1000} + 1 = 1000$, cioè $-(-8)$ trabocca.
+
+\subsection{Sottrattore e sommatore-sottrattore}
+
+La sottrazione si riduce a una somma in complemento a 2:
+$A - B = A + \bar{B} + 1$. Un unico circuito fa entrambe le operazioni con
+un segnale di controllo $sub$:
+
+\begin{itemize}
+    \item ogni bit di $B$ passa in una XOR con $sub$ (se $sub = 1$ il bit viene complementato, se $sub = 0$ resta invariato);
+    \item il riporto in ingresso del primo stadio è $c_0 = sub$ (fornisce il $+1$).
+\end{itemize}
+
+Con $sub = 0$ si calcola $A + B$, con $sub = 1$ si calcola $A - B$. Per
+l'overflow della sottrazione vale la stessa regola applicata all'addendo
+effettivo $\bar{B} + 1$ (segni di $A$ e $-B$ uguali e segno del risultato
+diverso). In alternativa esiste il sottrattore diretto con
+\textbf{prestito} (\emph{borrow}), simmetrico al full adder, ma in pratica
+si usa quasi sempre il sommatore-sottrattore.
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio: sommatore-sottrattore a 4 bit}]
+Con il circuito sommatore-sottrattore a 4 bit calcolare $3 - 5$ e
+$6 - (-3)$, indicando riporto finale e overflow.
+\end{tcolorbox}
+
+\textbf{Soluzione.} $3 - 5$: $A = 0011$, $B = 0101$, $sub = 1$:
+$\bar{B} = 1010$, $c_0 = 1$; $0011 + 1010 + 1 = 1110 = -2$, riporto
+finale $0$ (per numeri senza segno indicherebbe un prestito), nessun
+overflow (segni diversi). $6 - (-3)$: $A = 0110$, $B = 1101$,
+$\bar{B} = 0010$, $c_0 = 1$; $0110 + 0010 + 1 = 1001 = -7$ in
+complemento a 2, ma il risultato vero è $+9$: segni di $A$ e $-B$
+positivi, segno del risultato negativo, \textbf{overflow}.
+
+\subsection{Moltiplicatore}
+
+La moltiplicazione binaria segue lo schema in colonna: i
+\textbf{prodotti parziali} sono gli AND $a_i b_j$ (moltiplicare per una
+cifra $0$ o $1$ è banale) e si sommano con gli opportuni scorrimenti.
+Per operandi di 3 bit, con $A = a_2a_1a_0$ e $B = b_2b_1b_0$:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{rcccccc}
+ & & $a_2b_0$ & $a_1b_0$ & $a_0b_0$ & & \\
+ & $a_2b_1$ & $a_1b_1$ & $a_0b_1$ & & & \\
+$a_2b_2$ & $a_1b_2$ & $a_0b_2$ & & & & \\ \hline
+\multicolumn{7}{c}{somma delle tre righe con sommatori $\Rightarrow$ prodotto di $2n$ bit}
+\end{tabular}
+\end{center}
+
+Il \textbf{moltiplicatore a matrice} (\emph{array multiplier}) realizza
+lo schema con una matrice regolare di full adder: ogni cella somma un
+prodotto parziale, la somma della cella sopra e il riporto della cella a
+destra. Il prodotto di due numeri di $n$ bit ha $2n$ bit. Per numeri con
+segno servono accorgimenti (estensione del segno dei prodotti parziali,
+algoritmo di Booth): qui si considera il caso senza segno.
+
+\subsection{Sommatore BCD}
+
+Un \textbf{sommatore BCD} somma due cifre decimali codificate in 4 bit.
+Se la somma binaria supera $9$ (oppure genera un riporto) il risultato non
+è una cifra BCD valida e va corretto \textbf{sommando $0110$}, che salta
+le sei combinazioni inutilizzate $1010$--$1111$ e genera il riporto
+decimale. Esempio: $7 + 5 = 0111 + 0101 = 1100$ ($> 9$); $1100 + 0110 =
+1\,0010$: cifra $0010 = 2$ con riporto $1$, cioè $12$. La condizione di
+correzione è $c_4 + s_3(s_2 + s_1)$ sulla somma binaria intermedia.
+
+\subsection{ALU}
+
+L'\textbf{ALU} (\emph{Arithmetic Logic Unit}) è il blocco che esegue, a
+seconda di un codice di operazione, una tra più operazioni logiche e
+aritmetiche su parole di $n$ bit, producendo anche i \textbf{flag} di
+stato: $Z$ (risultato zero), $N$ (segno), $C$ (riporto), $V$ (overflow).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|c|l|l|}
+\hline
+\colorbox{gray!25}{\color{black}\textbf{op}} & \colorbox{gray!25}{\color{black}\textbf{Operazione}} & \colorbox{gray!25}{\color{black}\textbf{Realizzazione}} \\ \hline
+000 & AND & $A \cdot B$ bit a bit \\ \hline
+001 & OR & $A + B$ bit a bit \\ \hline
+010 & XOR & $A \oplus B$ bit a bit \\ \hline
+011 & ADD & sommatore \\ \hline
+100 & SUB & sommatore-sottrattore con $sub = 1$ \\ \hline
+101 & NOT A & $\bar{A}$ bit a bit \\ \hline
+110 & INC & $A + 1$ \\ \hline
+111 & DEC & $A - 1$ \\ \hline
+\end{tabular}
+\end{center}
+
+Una ALU a 1 bit combina le porte logiche e un full adder con un
+multiplexer che seleziona il risultato in base a $op$; $n$ celle in
+cascata (con la catena dei riporti) formano la ALU a $n$ bit. Il flag $Z$
+è il NOR di tutti i bit del risultato, $N$ è il bit più significativo,
+$C$ è il riporto finale, $V$ segue la regola dell'overflow.
+
+\paragraph{Take away.} Half adder e full adder sono i mattoni; il ripple
+carry è semplice ma lento ($\sim 2n$ porte), il carry lookahead calcola i
+riporti a due livelli con generate e propagate. In complemento a 2 lo
+stesso sommatore fa somme e sottrazioni (XOR con $sub$ e $c_0 = sub$);
+l'overflow si giudica dai segni, non dal riporto finale.
+
+\section{VHDL per circuiti combinatori}
+
+\subsection{Perché un linguaggio di descrizione dell'hardware}
+
+I circuiti reali non si progettano disegnando porte: si descrive il
+comportamento in un \textbf{linguaggio di descrizione dell'hardware}
+(HDL) e uno strumento di \textbf{sintesi} lo trasforma in porte e
+connessioni. Il VHDL (VHSIC Hardware Description Language) serve a
+documentare, \textbf{simulare} e sintetizzare. La descrizione è
+gerarchica: un sistema si scompone in blocchi (metodologia top-down) o si
+assembla da blocchi noti (bottom-up).
+
+\subsection{Entity e architecture}
+
+Ogni blocco ha un'\textbf{entity}, che ne dichiara l'interfaccia (porte
+di ingresso e uscita), e un'\textbf{architecture}, che ne descrive il
+funzionamento interno. Una entity può avere più architecture (ad esempio
+una comportamentale per la simulazione e una strutturale).
+
+\begin{lstlisting}
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity mux2 is
+  port (
+    a, b : in  std_logic;
+    s    : in  std_logic;
+    m    : out std_logic
+  );
+end entity mux2;
+
+architecture equazioni of mux2 is
+begin
+  m <= (not s and a) or (s and b);
+end architecture equazioni;
+\end{lstlisting}
+
+Il tipo \texttt{std\_logic} (libreria IEEE 1164) rappresenta un segnale
+logico; \texttt{std\_logic\_vector} rappresenta una parola
+di $n$ bit. Con \texttt{use ieee.numeric\_std.all} sono disponibili i
+tipi \texttt{unsigned} e \texttt{signed}, su cui sono definite le
+operazioni aritmetiche ($+$, $-$, confronti). I \textbf{generic}
+parametrizzano un blocco (ad esempio la larghezza $n$ di un sommatore).
+
+\subsection{Assegnamenti concorrenti}
+
+Fuori dai processi, gli assegnamenti sono \textbf{concorrenti}: descrivono
+connessioni permanenti, non istruzioni eseguite in sequenza. Le forme
+principali sono l'assegnamento semplice (\texttt{<=}), quello condizionale
+con \texttt{when--else} e quello selettivo con \texttt{with--select}.
+
+\begin{lstlisting}
+-- multiplexer 4 a 1 con assegnamento condizionale
+architecture cond of mux4 is
+begin
+  y <= a when sel = "00" else
+       b when sel = "01" else
+       c when sel = "10" else
+       d;
+end architecture cond;
+
+-- decoder 2 a 4 con assegnamento selettivo
+architecture sel of decoder is
+begin
+  with a select
+    y <= "0001" when "00",
+         "0010" when "01",
+         "0100" when "10",
+         "1000" when others;
+end architecture sel;
+\end{lstlisting}
+
+\subsection{Processi combinatori}
+
+Un \textbf{process} raggruppa istruzioni sequenziali (\texttt{if},
+\texttt{case}, assegnamenti) eseguite quando cambia un segnale della
+\textbf{sensitivity list}. Per descrivere un circuito combinatorio il
+processo deve assegnare le uscite \textbf{in tutti i rami}: se un'uscita
+non viene assegnata in qualche ramo, la sintesi inferisce un latch (il
+circuito deve ricordare il valore precedente). Regole pratiche:
+
+\begin{itemize}
+    \item la sensitivity list contiene \textbf{tutti} gli ingressi letti dal processo (oppure \texttt{process(all)} in VHDL-2008);
+    \item ogni uscita è assegnata in ogni ramo di \texttt{if}/\texttt{case}, oppure le si dà un valore di default prima dell'\texttt{if};
+    \item dentro un processo, \texttt{signal} si aggiorna solo a fine processo, \texttt{variable} si aggiorna immediatamente.
+\end{itemize}
+
+\begin{lstlisting}
+-- ALU combinatoria a 4 bit
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity alu is
+  port (
+    a, b : in  std_logic_vector(3 downto 0);
+    op   : in  std_logic_vector(2 downto 0);
+    y    : out std_logic_vector(3 downto 0);
+    z    : out std_logic
+  );
+end entity alu;
+
+architecture comportamentale of alu is
+  signal r : std_logic_vector(3 downto 0);
+begin
+  process (a, b, op) is
+  begin
+    case op is
+      when "000"  => r <= a and b;
+      when "001"  => r <= a or b;
+      when "010"  => r <= a xor b;
+      when "011"  => r <= std_logic_vector(unsigned(a) + unsigned(b));
+      when "100"  => r <= std_logic_vector(unsigned(a) - unsigned(b));
+      when "101"  => r <= not a;
+      when "110"  => r <= std_logic_vector(unsigned(a) + 1);
+      when others => r <= std_logic_vector(unsigned(a) - 1);
+    end case;
+  end process;
+
+  y <= r;
+  z <= '1' when r = "0000" else '0';
+end architecture comportamentale;
+\end{lstlisting}
+
+\subsection{Descrizione strutturale}
+
+Un'architecture può anche collegare istanze di altri blocchi
+(\textbf{component} e \texttt{port map}): è la versione VHDL del metodo
+gerarchico. Un sommatore a 4 bit si descrive istanziando quattro full
+adder e collegando i riporti.
+
+\begin{lstlisting}
+architecture strutturale of adder4 is
+  component full_adder is
+    port (a, b, cin : in std_logic; s, cout : out std_logic);
+  end component;
+  signal c : std_logic_vector(3 downto 0);
+begin
+  fa0 : full_adder port map (a(0), b(0), cin,  s(0), c(0));
+  fa1 : full_adder port map (a(1), b(1), c(0), s(1), c(1));
+  fa2 : full_adder port map (a(2), b(2), c(1), s(2), c(2));
+  fa3 : full_adder port map (a(3), b(3), c(2), s(3), cout);
+end architecture strutturale;
+\end{lstlisting}
+
+\paragraph{Take away.} Entity e architecture separano interfaccia e
+funzionamento. Gli assegnamenti concorrenti e i processi combinatori
+descrivono reti senza memoria: la regola d'oro è assegnare ogni uscita in
+tutti i rami, altrimenti la sintesi crea un latch non voluto.
+
+\section{Circuiti sequenziali ed elementi di memoria}
+
+\subsection{Perché serve la memoria}
+
+Una funzione booleana associa a ogni combinazione di ingresso sempre la
+stessa uscita: il circuito guarda solo il presente. Molti sistemi devono
+invece ricordare il passato. Esempio: il controllo di una caldaia con due
+soglie di temperatura $T_{min} < T_{max}$ (isteresi). Tra le due soglie il
+comando dipende dalla storia: se la temperatura sta salendo la caldaia
+resta accesa fino a $T_{max}$, se sta scendendo resta spenta fino a
+$T_{min}$. Con i segnali $H = 1$ se $T > T_{max}$ e $L = 1$ se
+$T < T_{min}$, la tabella ($H = L = 0$: mantieni) non è una funzione
+combinatoria: serve uno \textbf{stato}, cioè memoria.
+
+Un \textbf{circuito sequenziale} è una rete combinatoria più elementi di
+memoria: la rete calcola le uscite e lo \textbf{stato futuro} a partire da
+ingressi e \textbf{stato presente}; la memoria rende lo stato futuro il
+nuovo stato presente. Nei circuiti \textbf{sincroni} l'aggiornamento dello
+stato avviene solo in corrispondenza dei fronti di un segnale di
+\textbf{clock}; nei circuiti asincroni avviene appena cambiano gli
+ingressi (più difficili da progettare, sensibili alle alee).
+
+\subsection{Latch SR}
+
+Il latch SR è l'elemento di memoria più semplice: due porte NAND (o NOR)
+in retroazione incrociata. Con porte NAND gli ingressi $S'$, $R'$ sono
+attivi bassi:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|cc||cc|l|}
+\hline
+\colorbox{gray!25}{\color{black}$S'$} & \colorbox{gray!25}{\color{black}$R'$} & \colorbox{gray!25}{\color{black}$Q^+$} & \colorbox{gray!25}{\color{black}$Q'^+$} & \colorbox{gray!25}{\color{black}\textbf{Azione}} \\ \hline
+1 & 1 & $Q$ & $Q'$ & memoria (hold) \\ \hline
+0 & 1 & 1 & 0 & set \\ \hline
+1 & 0 & 0 & 1 & reset \\ \hline
+0 & 0 & 1 & 1 & \textbf{vietata}: $Q = Q'$ \\ \hline
+\end{tabular}
+\end{center}
+
+La combinazione $S' = R' = 0$ è \textbf{vietata}: entrambe le uscite
+valgono $1$ e quando gli ingressi tornano a $1$ il valore finale dipende
+dai ritardi (condizione di corsa). Con porte NOR gli ingressi sono attivi
+alti e la combinazione vietata è $S = R = 1$.
+
+\subsection{Latch D}
+
+Il latch D elimina la combinazione vietata: un unico ingresso $D$ e un
+ingresso di controllo $C$ (\emph{clock} o \emph{enable}). Quando $C = 1$
+il latch è \textbf{trasparente}: $Q$ segue $D$. Quando $C = 0$ il latch è
+in \textbf{memoria}: $Q$ mantiene l'ultimo valore di $D$ prima della
+discesa di $C$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|cc||cc|}
+\hline
+\colorbox{gray!25}{\color{black}$C$} & \colorbox{gray!25}{\color{black}$D$} & \colorbox{gray!25}{\color{black}$Q^+$} & \colorbox{gray!25}{\color{black}$Q'^+$} \\ \hline
+0 & $-$ & $Q$ & $Q'$ \\ \hline
+1 & 0 & 0 & 1 \\ \hline
+1 & 1 & 1 & 0 \\ \hline
+\end{tabular}
+\end{center}
+
+La trasparenza è un problema nei circuiti sincroni: finché $C = 1$ una
+variazione di $D$ si propaga subito a $Q$, e in una catena di latch il
+segnale potrebbe attraversare più stadi in un solo ciclo di clock.
+
+\subsection{Flip-flop edge triggered}
+
+Il \textbf{flip-flop} campiona l'ingresso solo in corrispondenza di un
+\textbf{fronte} del clock (di salita o di discesa). Si realizza con due
+latch in cascata con clock in opposizione (\textbf{master--slave}): il
+master è trasparente con clock alto e campiona $D$, lo slave è trasparente
+con clock basso e trasferisce il valore all'uscita; il risultato è che $Q$
+cambia solo al fronte di discesa (o di salita, a seconda della polarità).
+I tipi principali:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|l|l|l|}
+\hline
+\colorbox{gray!25}{\color{black}\textbf{Tipo}} & \colorbox{gray!25}{\color{black}\textbf{Equazione caratteristica}} & \colorbox{gray!25}{\color{black}\textbf{Comportamento}} \\ \hline
+D & $Q^+ = D$ & memorizza $D$ \\ \hline
+JK & $Q^+ = JQ' + K'Q$ & $JK = 00$ hold, $01$ reset, $10$ set, $11$ toggle \\ \hline
+T & $Q^+ = T \oplus Q$ & $T = 0$ hold, $T = 1$ toggle \\ \hline
+SR & set/reset, con $S \cdot R = 0$ garantito & set/reset \\ \hline
+\end{tabular}
+\end{center}
+
+Per la sintesi servono le \textbf{tabelle di eccitazione}, che danno gli
+ingressi necessari per ottenere una transizione $Q \to Q^+$ desiderata
+($x$ = indifferente):
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|cc||c|cc|c|}
+\hline
+\colorbox{gray!25}{\color{black}$Q$} & \colorbox{gray!25}{\color{black}$Q^+$} & \colorbox{gray!25}{\color{black}$D$} & \colorbox{gray!25}{\color{black}$J$} & \colorbox{gray!25}{\color{black}$K$} & \colorbox{gray!25}{\color{black}$T$} \\ \hline
+0 & 0 & 0 & 0 & $x$ & 0 \\ \hline
+0 & 1 & 1 & 1 & $x$ & 1 \\ \hline
+1 & 0 & 0 & $x$ & 1 & 1 \\ \hline
+1 & 1 & 1 & $x$ & 0 & 0 \\ \hline
+\end{tabular}
+\end{center}
+
+I flip-flop hanno spesso ingressi asincroni di \textbf{preset} e
+\textbf{clear} (attivi bassi o alti) che forzano $Q$ indipendentemente dal
+clock: servono per portare il circuito in uno stato noto all'accensione.
+
+\subsection{Tempistiche dei flip-flop: setup, hold, periodo minimo}
+
+Un flip-flop richiede che $D$ sia stabile in una finestra attorno al
+fronte attivo:
+
+\begin{itemize}
+    \item \textbf{tempo di setup} $t_{su}$: $D$ deve essere stabile da almeno $t_{su}$ prima del fronte;
+    \item \textbf{tempo di hold} $t_h$: $D$ deve restare stabile per almeno $t_h$ dopo il fronte;
+    \item \textbf{ritardo clock-to-Q} $t_{cq}$: tempo dal fronte all'aggiornamento di $Q$ (ha un valore minimo e uno massimo).
+\end{itemize}
+
+Se le condizioni sono violate il flip-flop può entrare in
+\textbf{metastabilità}: l'uscita resta per un tempo imprevedibile a un
+valore intermedio prima di risolversi in $0$ o $1$.
+
+In un circuito sincrono con rete combinatoria di ritardo massimo
+$t_{comb}$ tra due flip-flop, il periodo del clock deve soddisfare
+
+\begin{tcolorbox}[colback=blue!5!white, colframe=blue!60!black, title=\textbf{Vincoli temporali sincroni}]
+\[
+T \;\ge\; t_{cq} + t_{comb} + t_{su}
+\qquad\qquad
+t_{cq,min} + t_{comb,min} \;\ge\; t_h
+\]
+La prima disuguaglianza fissa la \textbf{frequenza massima}
+$f_{max} = 1/T_{min}$: ad esempio con $t_{cq} = 0.5\,\text{ns}$,
+$t_{comb} = 2.0\,\text{ns}$, $t_{su} = 0.3\,\text{ns}$ si ha
+$T_{min} = 2.8\,\text{ns}$, cioè $f_{max} \approx 357\,\text{MHz}$.
+La seconda è il vincolo di \textbf{hold}: riguarda i ritardi \emph{minimi}
+e, se violata, non si risolve abbassando la frequenza.
+\end{tcolorbox}
+
+\paragraph{Take away.} Il latch è trasparente, il flip-flop campiona sul
+fronte: nei progetti sincroni si usano flip-flop. Le equazioni
+caratteristiche dicono cosa fa il flip-flop, le tabelle di eccitazione
+dicono come pilotarlo. Setup e hold delimitano la finestra di
+campionamento; il periodo minimo è $t_{cq} + t_{comb} + t_{su}$.
+
+\section{Macchine a stati finiti}
+
+\subsection{Stato, equazioni di stato, Mealy e Moore}
+
+Lo \textbf{stato} è il vettore dei valori contenuti nella memoria; ogni
+variabile di stato è memorizzata da un flip-flop. Indicando con $X(n)$ lo
+stato al ciclo $n$, con $I(n)$ gli ingressi e con $O(n)$ le uscite, un
+circuito sincrono è descritto da due funzioni:
+
+\[
+X(n+1) = F\big(X(n), I(n)\big) \qquad\qquad O(n) = G\big(X(n), I(n)\big)
+\]
+
+\begin{itemize}
+    \item \textbf{Macchina di Mealy}: le uscite dipendono da stato presente \textbf{e} ingressi, $O = G(X, I)$. Reagisce agli ingressi nello stesso ciclo; in genere richiede meno stati.
+    \item \textbf{Macchina di Moore}: le uscite dipendono \textbf{solo} dallo stato presente, $O = G(X)$. Le uscite cambiano solo al fronte del clock (più pulite, sincronizzate); può richiedere più stati.
+\end{itemize}
+
+Ogni macchina di Mealy si può trasformare in una di Moore (spostando
+l'uscita sugli stati, al prezzo di stati aggiuntivi) e viceversa. La
+macchina si rappresenta con il \textbf{diagramma degli stati} (nodi =
+stati, archi etichettati con ingresso/uscita) o con la \textbf{tabella di
+transizione} (stato presente e ingresso $\to$ stato futuro e uscita).
+
+\subsection{Analisi di una macchina data}
+
+Nell'\textbf{analisi} il circuito è dato e se ne ricava il comportamento:
+
+\begin{enumerate}
+    \item si scrivono le equazioni degli ingressi dei flip-flop in funzione di stato presente e ingressi;
+    \item con le equazioni caratteristiche si ricavano le equazioni dello stato futuro $Q^+$;
+    \item si compila la tabella di transizione per tutte le combinazioni;
+    \item si disegna il diagramma degli stati e si individuano cicli, stati irraggiungibili e punti fissi;
+    \item si completa il diagramma temporale per le sequenze di ingresso richieste.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio: analisi di un circuito sequenziale}]
+Un circuito con tre flip-flop D ($Q_A Q_B Q_C$), un ingresso $P$ e clock
+comune ha ingressi $D_A = P \cdot Q_C$, $D_B = (Q_A Q_C)'$, $D_C = Q_B$.
+Compilare la tabella degli stati, descrivere il comportamento per
+$P = 0$ e per $P = 1$ a partire da $000$.
+\end{tcolorbox}
+
+\textbf{Soluzione.} Poiché i flip-flop sono di tipo D, $Q^+ = D$ e la
+tabella si compila direttamente:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|ccc||ccc||ccc|}
+\hline
+\colorbox{gray!25}{\color{black}$Q_A$} & \colorbox{gray!25}{\color{black}$Q_B$} & \colorbox{gray!25}{\color{black}$Q_C$} & \multicolumn{3}{c||}{\colorbox{gray!25}{\color{black}\textbf{Stato futuro, $P = 0$}}} & \multicolumn{3}{c|}{\colorbox{gray!25}{\color{black}\textbf{Stato futuro, $P = 1$}}} \\ \hline
+0 & 0 & 0 & 0 & 1 & 0 & 0 & 1 & 0 \\ \hline
+0 & 0 & 1 & 0 & 1 & 0 & 1 & 1 & 0 \\ \hline
+0 & 1 & 0 & 0 & 1 & 1 & 0 & 1 & 1 \\ \hline
+0 & 1 & 1 & 0 & 1 & 1 & 1 & 1 & 1 \\ \hline
+1 & 0 & 0 & 0 & 1 & 0 & 0 & 1 & 0 \\ \hline
+1 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 \\ \hline
+1 & 1 & 0 & 0 & 1 & 1 & 0 & 1 & 1 \\ \hline
+1 & 1 & 1 & 0 & 0 & 1 & 1 & 0 & 1 \\ \hline
+\end{tabular}
+\end{center}
+
+Con $P = 1$ da $000$ si percorre $000 \to 010 \to 011 \to 111 \to 101 \to
+100 \to 010$: dopo il transitorio il circuito entra in un \textbf{ciclo
+di lunghezza 5} ($010, 011, 111, 101, 100$); gli stati $000$, $001$,
+$110$ sono transitori. Con $P = 0$ da $000$ si ha $000 \to 010 \to 011
+\to 011$: lo stato $011$ è un \textbf{punto fisso} (con $P = 0$,
+$D_A = 0$, $D_B = (0 \cdot 1)' = 1$, $D_C = 1$). Il diagramma temporale
+si completa applicando la tabella a ogni fronte di clock.
+
+\subsection{Sintesi: dalla specifica al circuito}
+
+Nella \textbf{sintesi} si parte da una specifica verbale e si arriva al
+circuito. Il procedimento è:
+
+\begin{enumerate}
+    \item \textbf{Diagramma degli stati}: si individuano gli stati come \emph{storia rilevante} del passato (cosa occorre ricordare) e le transizioni in base agli ingressi; si decide se la macchina è di Mealy o di Moore.
+    \item \textbf{Tabella di transizione}: si elenca, per ogni stato e ogni ingresso, stato futuro e uscita.
+    \item \textbf{Minimizzazione}: si fondono gli stati \textbf{equivalenti} (stessa uscita e transizioni verso stati equivalenti per ogni ingresso), con il metodo delle classi di equivalenza: si parte dalla partizione per uscita e si raffina finché è stabile.
+    \item \textbf{Codifica degli stati}: si assegna a ogni stato un codice binario (codifica binaria con $\lceil \log_2 N \rceil$ flip-flop, codifica one-hot con $N$ flip-flop, codifica Gray); la scelta influenza il costo della rete combinatoria. Gli stati non usati danno \textbf{indifferenze} utili in sintesi.
+    \item \textbf{Sintesi della rete combinatoria}: dalle colonne dello stato futuro e delle uscite si ricavano, con le mappe di Karnaugh, le equazioni degli ingressi dei flip-flop (con FF D coincidono con le colonne dello stato futuro; con FF JK o T si passa per le tabelle di eccitazione) e delle uscite.
+    \item \textbf{Verifica}: si simula la macchina su sequenze di prova confrontandola con la specifica.
+\end{enumerate}
+
+\paragraph{Minimizzazione, esempio.} Macchina di Moore con 5 stati e
+uscite $z$: $A = 0$, $B = 1$, $C = 1$, $D = 0$, $E = 1$; transizioni
+($x = 0$, $x = 1$): $A \to B, C$; $B \to D, E$; $C \to D, E$; $D \to B, C$;
+$E \to E, E$. La partizione iniziale per uscita è $\{A, D\}$, $\{B, C, E\}$.
+Raffinando: $B$ e $C$ vanno in $\{A, D\}$ con $x = 0$ e in $\{B, C, E\}$
+con $x = 1$, mentre $E$ resta in $\{B, C, E\}$ con entrambi gli ingressi:
+$E$ si separa. La partizione stabile è $\{A, D\}$, $\{B, C\}$, $\{E\}$:
+la macchina minima ha \textbf{3 stati} invece di 5.
+
+\subsection{Esercizio svolto: riconoscitore della sequenza 101}
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio: sintesi di un riconoscitore di sequenza}]
+Progettare una macchina sincrona con ingresso $x$ e uscita $z$ che valga
+$1$ esattamente nei cicli in cui gli ultimi tre bit ricevuti sono
+$101$ (sovrapposizioni ammesse: la sequenza $10101$ produce due
+rilevazioni). Realizzare la macchina con flip-flop D e ricavare anche la
+versione con flip-flop JK.
+\end{tcolorbox}
+
+\textbf{Soluzione.} Occorre ricordare il più lungo prefisso di $101$ che
+è suffisso della storia ricevuta. Gli stati (macchina di Mealy, l'uscita
+dipende dall'ultimo bit ricevuto) sono:
+
+\begin{itemize}
+    \item $S_0$: nessun prefisso utile (l'ultimo bit è $0$, o inizio);
+    \item $S_1$: ricevuto $1$ (prefisso ``1'');
+    \item $S_2$: ricevuto $10$ (prefisso ``10''); con $x = 1$ la sequenza è completa, $z = 1$, e il bit $1$ appena ricevuto apre una nuova possibile sequenza: si torna in $S_1$.
+\end{itemize}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|c|cc|cc|}
+\hline
+\colorbox{gray!25}{\color{black}\textbf{Stato}} & \multicolumn{2}{c|}{\colorbox{gray!25}{\color{black}$x = 0$}} & \multicolumn{2}{c|}{\colorbox{gray!25}{\color{black}$x = 1$}} \\ \cline{2-5}
+ & \colorbox{gray!25}{\color{black}\textbf{prossimo}} & \colorbox{gray!25}{\color{black}$z$} & \colorbox{gray!25}{\color{black}\textbf{prossimo}} & \colorbox{gray!25}{\color{black}$z$} \\ \hline
+$S_0$ & $S_0$ & 0 & $S_1$ & 0 \\ \hline
+$S_1$ & $S_2$ & 0 & $S_1$ & 0 \\ \hline
+$S_2$ & $S_0$ & 0 & $S_1$ & \textbf{1} \\ \hline
+\end{tabular}
+\end{center}
+
+Nessuna coppia di stati è equivalente (da $S_0$ e $S_1$ con $x = 0$ si va
+in stati con comportamento futuro diverso; $S_2$ è l'unico che può dare
+$z = 1$): la macchina è già minima. Codifica binaria: $S_0 = 00$,
+$S_1 = 01$, $S_2 = 10$ (variabili $q_1 q_0$); il codice $11$ è
+un'indifferenza. Tabella codificata (stato futuro $q_1^+ q_0^+$):
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|cc|c||cc|c|}
+\hline
+\colorbox{gray!25}{\color{black}$q_1$} & \colorbox{gray!25}{\color{black}$q_0$} & \colorbox{gray!25}{\color{black}$x$} & \colorbox{gray!25}{\color{black}$q_1^+$} & \colorbox{gray!25}{\color{black}$q_0^+$} & \colorbox{gray!25}{\color{black}$z$} \\ \hline
+0 & 0 & 0 & 0 & 0 & 0 \\ \hline
+0 & 0 & 1 & 0 & 1 & 0 \\ \hline
+0 & 1 & 0 & 1 & 0 & 0 \\ \hline
+0 & 1 & 1 & 0 & 1 & 0 \\ \hline
+1 & 0 & 0 & 0 & 0 & 0 \\ \hline
+1 & 0 & 1 & 0 & 1 & \textbf{1} \\ \hline
+1 & 1 & 0 & $-$ & $-$ & $-$ \\ \hline
+1 & 1 & 1 & $-$ & $-$ & $-$ \\ \hline
+\end{tabular}
+\end{center}
+
+Mappe di Karnaugh ($q_1 q_0 \backslash x$) e semplificazioni:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{@{}c@{}}
+$D_1 = q_0 x'$\\[3pt]
+\begin{tabular}[t]{|c|c|c|}
+\hline
+\colorbox{gray!25}{\color{black}$q_1q_0\backslash x$} & \colorbox{gray!25}{\color{black}\textbf{0}} & \colorbox{gray!25}{\color{black}\textbf{1}} \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{00}} & 0 & 0 \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{01}} & \colorbox{green!30}{\color{black}1} & 0 \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{11}} & \colorbox{green!30}{\color{black}-} & - \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{10}} & 0 & 0 \\ \hline
+\end{tabular}
+\end{tabular}
+\qquad
+\begin{tabular}[t]{@{}c@{}}
+$D_0 = x$\\[3pt]
+\begin{tabular}[t]{|c|c|c|}
+\hline
+\colorbox{gray!25}{\color{black}$q_1q_0\backslash x$} & \colorbox{gray!25}{\color{black}\textbf{0}} & \colorbox{gray!25}{\color{black}\textbf{1}} \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{00}} & 0 & \colorbox{green!30}{\color{black}1} \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{01}} & 0 & \colorbox{green!30}{\color{black}1} \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{11}} & - & \colorbox{green!30}{\color{black}-} \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{10}} & 0 & \colorbox{green!30}{\color{black}1} \\ \hline
+\end{tabular}
+\end{tabular}
+\qquad
+\begin{tabular}[t]{@{}c@{}}
+$z = q_1 x$\\[3pt]
+\begin{tabular}[t]{|c|c|c|}
+\hline
+\colorbox{gray!25}{\color{black}$q_1q_0\backslash x$} & \colorbox{gray!25}{\color{black}\textbf{0}} & \colorbox{gray!25}{\color{black}\textbf{1}} \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{00}} & 0 & 0 \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{01}} & 0 & 0 \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{11}} & - & \colorbox{green!30}{\color{black}-} \\ \hline
+\colorbox{gray!25}{\color{black}\textbf{10}} & 0 & \colorbox{green!30}{\color{black}1} \\ \hline
+\end{tabular}
+\end{tabular}
+\end{center}
+
+Con flip-flop D gli ingressi sono $D_1 = q_0 x'$, $D_0 = x$ e l'uscita è
+$z = q_1 x$: il circuito è due flip-flop D, una AND e una NOT (più la AND
+per $z$). L'interpretazione è trasparente: $q_0^+$ è l'ultimo bit
+ricevuto, $q_1^+$ vale $1$ se l'ultimo bit era $1$ e quello corrente è
+$0$; $z$ segnala lo stato $10$ con $x = 1$.
+
+Con flip-flop JK si passa per le eccitazioni. Per $q_1$: le transizioni
+$0 \to 1$ avvengono solo con $q_0 = 1$, $x = 0$, quindi $J_1 = q_0 x'$;
+le transizioni $1 \to 0$ avvengono in entrambi i casi da $S_2$, quindi
+$K_1 = 1$. Per $q_0$: $J_0 = x$ (transizioni $0 \to 1$ con $x = 1$) e
+$K_0 = x'$ (transizioni $1 \to 0$ con $x = 0$), cioè il flip-flop JK è
+pilotato come un D. Verifica sulla sequenza $x = 10110100101$:
+$z = 00100100001$, con rilevazioni in corrispondenza delle occorrenze
+sovrapposte di $101$.
+
+\paragraph{Take away.} Analisi e sintesi sono operazioni inverse. La
+sintesi procede per passi fissi: stati come storia rilevante, tabella,
+minimizzazione per equivalenza, codifica, mappe di Karnaugh sugli ingressi
+dei flip-flop. Mealy reagisce nello stesso ciclo e usa in genere meno
+stati; Moore sincronizza le uscite con il clock.
+
+\section{Circuiti sequenziali di base}
+
+\subsection{Registri}
+
+Un \textbf{registro} è un gruppo di flip-flop D in parallelo che
+memorizza una parola: a ogni fronte attivo del clock $Q$ assume il valore
+di $D$ (l'uscita è una versione ritardata di un ciclo dell'ingresso).
+Varianti comuni:
+
+\begin{itemize}
+    \item \textbf{clear asincrono} (ad esempio attivo basso): forza $Q = 0$ immediatamente, senza attendere il clock;
+    \item \textbf{load enable}: il registro carica solo quando $en = 1$; si realizza con un multiplexer che rimanda $Q$ in ingresso al flip-flop quando $en = 0$ (si evita il \emph{clock gating} diretto, che può generare fronti spuri);
+    \item \textbf{load sincrono}: caricamento di un valore prescritto al fronte, con priorità rispetto al normale funzionamento.
+\end{itemize}
+
+\subsection{Registri a scorrimento}
+
+In un \textbf{registro a scorrimento} (\emph{shift register}) i bit si
+spostano da un flip-flop al successivo a ogni colpo di clock: l'ingresso
+seriale entra in un estremo e il bit uscente esce dall'altro. A seconda di
+come si leggono ingressi e uscite si distinguono le modalità SISO, SIPO,
+PISO, PIPO (seriale/parallelo in ingresso e in uscita). Un registro a
+scorrimento a 4 bit caricato in serie con $1011$ contiene $1011$ dopo
+quattro colpi di clock e può poi presentare i bit in parallelo
+(conversione serie--parallelo) o viceversa.
+
+Se l'uscita seriale è retroazionata all'ingresso si ottiene un
+\textbf{contatore ad anello} (\emph{ring counter}): un singolo $1$ ruota
+tra gli $n$ flip-flop, periodo $n$ colpi di clock. Con retroazione
+complementata si ottiene il \textbf{contatore Johnson}, con periodo $2n$
+e sequenza $0000, 1000, 1100, 1110, 1111, 0111, 0011, 0001$ per $n = 4$.
+
+\subsection{Contatori sincroni}
+
+Un \textbf{contatore} è un registro che segue una sequenza prescritta di
+stati a ogni impulso di clock. Nel \textbf{contatore binario sincrono}
+tutti i flip-flop ricevono lo stesso clock e la rete combinatoria calcola
+lo stato successivo. Con flip-flop T, il bit $i$ commuta quando tutti i
+bit meno significativi valgono $1$: $T_0 = 1$, $T_1 = q_0$,
+$T_2 = q_1 q_0$, $T_3 = q_2 q_1 q_0$. Con flip-flop D:
+$D_i = q_i \oplus (q_{i-1} \cdots q_0)$ (con $D_0 = q_0'$). Il segnale
+\textbf{terminal count} $TC = q_{n-1} \cdots q_0$ segnala lo stato
+massimo e permette di collegare contatori in cascata e di realizzare
+contatori modulo $m$ arbitrario e contatori \textbf{up/down} (il segnale
+di direzione sceglie tra incremento e decremento nella rete di stato
+successivo).
+
+\subsection{Esercizio svolto: contatore sincrono modulo 6}
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio: contatore modulo 6 con enable}]
+Progettare un contatore sincrono che conti $0, 1, 2, 3, 4, 5, 0, \dots$
+con flip-flop D, ingresso di abilitazione $en$ (con $en = 0$ il conteggio
+si ferma) e uscita $TC$ attiva nello stato $5$.
+\end{tcolorbox}
+
+\textbf{Soluzione.} Servono 3 flip-flop ($q_2 q_1 q_0$); gli stati $6$ e
+$7$ sono indifferenze (non si presentano mai se il contatore parte da uno
+stato valido; un reset all'accensione lo garantisce). Tabella di
+transizione con $en = 1$:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}[t]{|ccc||ccc|c|}
+\hline
+\colorbox{gray!25}{\color{black}$q_2$} & \colorbox{gray!25}{\color{black}$q_1$} & \colorbox{gray!25}{\color{black}$q_0$} & \colorbox{gray!25}{\color{black}$q_2^+$} & \colorbox{gray!25}{\color{black}$q_1^+$} & \colorbox{gray!25}{\color{black}$q_0^+$} & \colorbox{gray!25}{\color{black}$TC$} \\ \hline
+0 & 0 & 0 & 0 & 0 & 1 & 0 \\ \hline
+0 & 0 & 1 & 0 & 1 & 0 & 0 \\ \hline
+0 & 1 & 0 & 0 & 1 & 1 & 0 \\ \hline
+0 & 1 & 1 & 1 & 0 & 0 & 0 \\ \hline
+1 & 0 & 0 & 1 & 0 & 1 & 0 \\ \hline
+1 & 0 & 1 & 0 & 0 & 0 & \textbf{1} \\ \hline
+1 & 1 & 0 & $-$ & $-$ & $-$ & $-$ \\ \hline
+1 & 1 & 1 & $-$ & $-$ & $-$ & $-$ \\ \hline
+\end{tabular}
+\end{center}
+
+Dalle mappe di Karnaugh sulle variabili $en\, q_2 q_1 q_0$ (con $en = 0$
+lo stato successivo coincide con lo stato presente) si ottiene:
+
+\[
+D_0 = q_0 \oplus en \qquad
+D_1 = q_1 \oplus (en \cdot q_0 \cdot q_2') \qquad
+D_2 = q_2 \cdot (en \cdot q_0)' + en \cdot q_1 q_0 \qquad
+TC = q_2 q_0 \cdot en
+\]
+
+L'interpretazione è quella del conteggio binario con due correzioni:
+$q_1$ non commuta nello stato $5$ ($101$) e $q_2$ viene azzerato nel
+passaggio $5 \to 0$. Il $TC$ in forma $q_2 q_0$ (con $en$) è lecito
+perché gli stati $6$ e $7$ sono indifferenze; nella forma prudente,
+valida anche partendo da uno stato illegale, $TC = q_2 q_1' q_0$.
+Simulazione con $en = 1$: $0, 1, 2, 3, 4, 5, 0, 1, \dots$; con $en = 0$
+lo stato resta fermo.
+
+\paragraph{Contatore BCD.} Con lo stesso metodo, il contatore modulo 10
+(4 flip-flop, stati $10$--$15$ indifferenti) ha equazioni
+$D_0 = q_0'$, $D_1 = q_3' q_1' q_0 + q_1 q_0'$,
+$D_2 = q_2' q_1 q_0 + q_2 q_1' + q_2 q_0'$,
+$D_3 = q_3 q_0' + q_2 q_1 q_0$, e conta $0, \dots, 9, 0$.
+
+\subsection{Contatori asincroni e divisori di frequenza}
+
+Nel \textbf{contatore asincrono} (\emph{ripple counter}) solo il primo
+flip-flop riceve il clock esterno; ogni flip-flop successivo è comandato
+dall'uscita del precedente (con flip-flop T o JK con $J = K = 1$ e fronte
+di discesa si conta in avanti). Il conteggio si propaga a cascata: il
+ritardo totale è $n \cdot t_{cq}$ e durante la propagazione le uscite
+assumono valori transitori spuri. Per un contatore modulo $6$ asincrono
+si decodifica lo stato $6 = 110$ con una NAND che azzera i flip-flop:
+l'azzeramento è immediato ma genera un impulso spurio sullo stato $6$,
+tollerabile solo se a valle nessuno campiona in quell'istante.
+
+Ogni stadio di un contatore binario divide la frequenza per due: con
+clock a frequenza $f$, $q_0$ ha frequenza $f/2$, $q_1$ $f/4$, $q_2$
+$f/8$. I contatori sono quindi i \textbf{divisori di frequenza} standard;
+un contatore modulo $m$ con $TC$ fornisce un impulso ogni $m$ colpi di
+clock.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|l|l|}
+\hline
+\colorbox{gray!25}{\color{black}\textbf{Contatore}} & \colorbox{gray!25}{\color{black}\textbf{Clock}} & \colorbox{gray!25}{\color{black}\textbf{Note}} \\ \hline
+Sincrono & comune a tutti i FF & uscite pulite; preferito \\ \hline
+Asincrono & a cascata dalle uscite & semplice; ritardo $n\, t_{cq}$, transitori spuri \\ \hline
+Ad anello / Johnson & comune & sequenze speciali, periodo $n$ / $2n$ \\ \hline
+\end{tabular}
+\end{center}
+
+\paragraph{Take away.} Registri e contatori sono macchine a stati con
+struttura regolare: si progettano con le stesse tabelle di transizione,
+sfruttando le indifferenze degli stati illegali. Il contatore sincrono è
+la scelta standard; quello asincrono resta utile come divisore di
+frequenza.
+
+\section{VHDL per circuiti sequenziali}
+
+\subsection{Memorie in VHDL: latch e flip-flop}
+
+Un segnale che deve ricordare il proprio valore si descrive con
+un'assegnazione che lo riassegna a sé stesso. Il latch D si scrive con
+un assegnamento condizionale; il flip-flop richiede il rilevamento del
+\textbf{fronte}: l'attributo \texttt{'event} con il valore alto, oppure le
+funzioni \texttt{rising\_edge} e \texttt{falling\_edge} (che con
+\texttt{std\_logic} evitano falsi fronti da valori deboli come $H$).
+
+\begin{lstlisting}
+-- latch D (trasparente con c = '1')
+architecture equazioni of latch is
+begin
+  q <= d when c = '1' else q;
+end architecture equazioni;
+
+-- flip-flop D con reset asincrono attivo basso
+architecture equazioni of flip_flop is
+begin
+  q <= '0' when r = '0' else
+       d   when rising_edge(c) else
+       q;
+end architecture equazioni;
+\end{lstlisting}
+
+Il \textbf{reset asincrono} agisce appena il segnale di reset si attiva,
+fuori dal fronte; il \textbf{reset sincrono} agisce solo al fronte. In
+un processo il reset asincrono compare nella sensitivity list e ha
+priorità sul fronte; quello sincrono è dentro il ramo del fronte.
+
+\subsection{Processi sequenziali: registri e contatori}
+
+Il modello standard di un registro è un processo sensibile a clock e
+reset che assegna il registro solo al fronte attivo. Lo stesso schema,
+con un incremento invece del caricamento, dà un contatore.
+
+\begin{lstlisting}
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity contatore_mod6 is
+  port (
+    clk   : in  std_logic;
+    rst_n : in  std_logic;   -- reset asincrono attivo basso
+    en    : in  std_logic;
+    q     : out std_logic_vector(2 downto 0);
+    tc    : out std_logic
+  );
+end entity contatore_mod6;
+
+architecture comportamentale of contatore_mod6 is
+  signal cnt : unsigned(2 downto 0);
+begin
+  process (clk, rst_n) is
+  begin
+    if rst_n = '0' then
+      cnt <= (others => '0');
+    elsif rising_edge(clk) then
+      if en = '1' then
+        if cnt = 5 then
+          cnt <= (others => '0');
+        else
+          cnt <= cnt + 1;
+        end if;
+      end if;
+    end if;
+  end process;
+
+  q  <= std_logic_vector(cnt);
+  tc <= '1' when (cnt = 5 and en = '1') else '0';
+end architecture comportamentale;
+\end{lstlisting}
+
+Un registro a scorrimento si descrive concatenando il bit seriale:
+\texttt{reg <= reg(2 downto 0) \& sin;} dentro il ramo del fronte.
+
+\subsection{Macchine a stati in VHDL}
+
+Lo stile raccomandato separa la macchina in due (o tre) processi:
+
+\begin{enumerate}
+    \item \textbf{registro di stato}: processo sequenziale che al fronte aggiorna lo stato presente con quello futuro (con reset allo stato iniziale);
+    \item \textbf{rete di stato futuro e uscite}: processo combinatorio con \texttt{case} sullo stato presente; per una macchina di Mealy le uscite sono assegnate in questo processo (dipendono anche dagli ingressi), per una di Moore in un processo separato sensibile solo allo stato presente (terzo processo).
+\end{enumerate}
+
+Gli stati si dichiarano come tipo enumerato: la codifica binaria o
+one-hot la sceglie lo strumento di sintesi (o un attributo), senza
+cambiare la descrizione. Nel processo combinatorio occorre assegnare
+\texttt{next\_state} e le uscite in \textbf{tutti} i rami (valori di
+default prima del \texttt{case}), altrimenti si inferiscono latch.
+
+\begin{lstlisting}
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity riconoscitore_101 is
+  port (
+    clk   : in  std_logic;
+    rst_n : in  std_logic;
+    x     : in  std_logic;
+    z     : out std_logic
+  );
+end entity riconoscitore_101;
+
+architecture fsm of riconoscitore_101 is
+  type state_type is (S0, S1, S2);
+  signal present_state, next_state : state_type;
+begin
+  -- registro di stato
+  process (clk, rst_n) is
+  begin
+    if rst_n = '0' then
+      present_state <= S0;
+    elsif rising_edge(clk) then
+      present_state <= next_state;
+    end if;
+  end process;
+
+  -- stato futuro e uscita (Mealy)
+  process (present_state, x) is
+  begin
+    next_state <= present_state;
+    z <= '0';
+    case present_state is
+      when S0 =>
+        if x = '1' then next_state <= S1; end if;
+      when S1 =>
+        if x = '0' then next_state <= S2; end if;
+      when S2 =>
+        if x = '1' then
+          next_state <= S1;
+          z <= '1';
+        else
+          next_state <= S0;
+        end if;
+    end case;
+  end process;
+end architecture fsm;
+\end{lstlisting}
+
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio: contatore di uni in VHDL}]
+Un ingresso seriale $L$, sincrono con il clock; l'uscita $D\langle 1{:}0\rangle$
+deve indicare in binario quanti uni si sono presentati su $L$ nei due
+cicli di clock precedenti. Progettare la macchina (Moore) e descriverla
+in VHDL.
+\end{tcolorbox}
+
+\textbf{Soluzione.} Lo stato ricorda gli ultimi due bit ricevuti
+($x$ = bit di due cicli fa, $y$ = bit del ciclo precedente): con
+l'arrivo di $L$ lo stato futuro è $x^+ = y$, $y^+ = L$. L'uscita dipende
+solo dallo stato (Moore): $D_1 = xy$, $D_0 = x \oplus y$ (conteggio degli
+uni nella coppia $xy$). In VHDL la macchina si scrive con gli stati
+enumerati $A = 00$, $B = 01$, $C = 10$, $D = 11$; in alternativa, in
+forma compatta con due flip-flop espliciti:
+
+\begin{lstlisting}
+architecture compatta of contatore_uni is
+  signal x, y : std_logic;
+begin
+  process (clk, rst_n) is
+  begin
+    if rst_n = '0' then
+      x <= '0';
+      y <= '0';
+    elsif rising_edge(clk) then
+      x <= y;
+      y <= L;
+    end if;
+  end process;
+
+  dout(1) <= x and y;
+  dout(0) <= x xor y;
+end architecture compatta;
+\end{lstlisting}
+
+Verifica: con $L = 1, 0, 1, 1, 0, 0, 1$ le uscite $D\langle 1{:}0\rangle$
+valgono $00, 01, 01, 01, 10, 01, 00$ (conteggio degli uni nei due cicli
+precedenti, stato iniziale $00$).
+
+\subsection{Testbench}
+
+La verifica in simulazione usa un \textbf{testbench}: un'entità senza
+porte che istanzia il circuito da provare (\emph{device under test}),
+genera il clock e gli stimoli con processi temporizzati (\texttt{wait for})
+e confronta le uscite attese con \texttt{assert}. Il testbench è codice
+di sola simulazione: non viene sintetizzato.
+
+\begin{lstlisting}
+process is
+begin
+  rst_n <= '0'; x <= '0';
+  wait for 20 ns;
+  rst_n <= '1';
+  x <= '1'; wait for 10 ns;
+  x <= '0'; wait for 10 ns;
+  x <= '1'; wait for 10 ns;
+  assert z = '1' report "sequenza 101 non rilevata" severity error;
+  wait;
+end process;
+\end{lstlisting}
+
+\paragraph{Take away.} In VHDL sequenziale tutto passa dal fronte:
+\texttt{rising\_edge} nel processo di registro, reset asincrono fuori dal
+fronte o sincrono dentro. Le macchine a stati si scrivono con registro di
+stato più processo combinatorio di stato futuro e uscite, con valori di
+default per non inferire latch. La simulazione con testbench verifica la
+macchina prima della sintesi.
 
 \end{document}
