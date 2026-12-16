@@ -1,0 +1,344 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/3rd_semester/ingegneria_del_software/cheatsheet}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/3rd_semester/ingegneria_del_software/cheatsheetcheat_sheet_ingegneria_del_software_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheatsheet di Ingegneria del Software},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheatsheet di Ingegneria del Software} \\[0.5cm]
+            {\Large\itshape Appunti di Ingegneria del Software}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Cheatsheet body fragment: Appunti di Ingegneria del Software (sintesi).
+% Italiano, tono impersonale. Compatibile con il preambolo standard degli schemi
+% (booktabs, enumitem; nessun tcolorbox). Nota: la lezione 5 sui linguaggi di
+% modellazione non era disponibile tra le sorgenti: la sezione UML si basa su
+% nozioni standard e sui riferimenti presenti nelle altre lezioni.
+
+\section{Ingegneria del Software e Ciclo di Vita}
+
+\begin{itemize}
+    \item \textbf{Ingegneria del software} (Bauer, 1969): istituzione e impiego di principi ingegneristici ben fondati per ottenere, in modo economico, software affidabile ed efficiente. IEEE (1993): applicazione di un approccio sistematico, disciplinato e quantificabile allo sviluppo, all'esercizio e alla manutenzione del software.
+    \item Il software è intangibile, modificabile, non si consuma ma \textbf{invecchia} (ambiente che cambia); la complessità e la comunicazione tra persone sono le cause principali dei fallimenti dei progetti.
+    \item \textbf{Ciclo di vita}: analisi dei requisiti, progettazione, implementazione, verifica e validazione, rilascio, esercizio e manutenzione. La manutenzione assorbe tipicamente la quota maggiore del costo totale.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Fase & Domanda guida & Artefatti tipici \\
+\midrule
+Requisiti & Che cosa deve fare il sistema? & SRS, casi d'uso, user stories \\
+Progettazione & Come è organizzato il sistema? & Architettura, diagrammi UML, mockup \\
+Implementazione & Come è realizzato il codice? & Codice sorgente, test unitari \\
+Verifica e validazione & È costruito bene? È il sistema giusto? & Piani di test, rapporti di collaudo \\
+Rilascio e manutenzione & Come evolve nel tempo? & Release, correzioni, nuove versioni \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\section{Processi e Metodologie}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llll@{}}
+\toprule
+Modello & Struttura & Quando conviene & Rischi principali \\
+\midrule
+Waterfall (a cascata) & Fasi sequenziali, documenti formali & Requisiti stabili, contesto regolato & Feedback tardivo, cambiamenti costosi \\
+Incrementale & Rilasci successivi con funzionalità crescenti & Requisiti parzialmente noti & Architettura da progettare per evolvere \\
+Iterativo (es.\ RUP) & Cicli di analisi-progettazione-test & Sistemi grandi e complessi & Gestione più articolata \\
+Agile (Scrum) & Sprint brevi, backlog, feedback continuo & Requisiti volatili, prodotto da scoprire & Serve cliente coinvolto e team stabile \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Manifesto Agile}: individui e interazioni più che processi e strumenti; software funzionante più che documentazione esaustiva; collaborazione con il cliente più che negoziazione contrattuale; rispondere al cambiamento più che seguire un piano.
+    \item \textbf{Scrum}: ruoli (Product Owner, Scrum Master, Development Team); eventi (Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective); artefatti (Product Backlog, Sprint Backlog, Increment). Lo Sprint ha durata fissa (tipicamente 1--4 settimane) e produce un incremento potenzialmente rilasciabile.
+    \item \textbf{Kanban}: visualizzazione del flusso (board To Do / Doing / Done), limiti al lavoro in corso (WIP), miglioramento continuo del lead time.
+    \item \textbf{DevOps}: collaborazione tra sviluppo e operations; \textbf{CI} (integrazione continua: build e test automatici a ogni commit), \textbf{CD} (delivery/deployment continui: rilascio automatizzato e frequente).
+\end{itemize}
+
+\textbf{Nota per l'esame:} saper scegliere e giustificare un modello di processo dato uno scenario (stabilità dei requisiti, dimensione del team, necessità di feedback, vincoli contrattuali).
+
+\section{Git e Workflow di Collaborazione}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}ll@{}}
+\toprule
+Comando & Effetto \\
+\midrule
+\texttt{git clone} & Copia locale di un repository remoto \\
+\texttt{git status} & Stato di working tree e staging area \\
+\texttt{git add} & Sposta modifiche nella staging area \\
+\texttt{git commit} & Registra uno snapshot con messaggio \\
+\texttt{git branch} / \texttt{git switch} & Crea / cambia ramo di sviluppo \\
+\texttt{git merge} & Integra un ramo in quello corrente \\
+\texttt{git rebase} & Riapplica i commit sopra un'altra base (storia lineare) \\
+\texttt{git pull} / \texttt{git push} & Scarica e integra / pubblica i commit sul remoto \\
+\texttt{git log} & Storia dei commit \\
+\texttt{git stash} & Accantona temporaneamente le modifiche non committate \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Concetti}: repository (storia completa in locale: Git è distribuito), commit (snapshot identificato da hash), branch (puntatore mobile a un commit), HEAD (commit corrente), remote (repository condiviso, tipicamente su GitHub).
+    \item \textbf{Merge vs.\ rebase}: il merge conserva la storia e crea un commit di merge; il rebase riscrive la storia rendendola lineare (mai ribasare commit già pubblicati e condivisi).
+    \item \textbf{Conflitti}: nascono quando due modifiche toccano le stesse righe; si risolvono manualmente scegliendo il contenuto corretto, poi si committa la risoluzione.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Workflow & Struttura & Adatto a \\
+\midrule
+Centralizzato & Un solo branch \texttt{main} condiviso & Team piccoli, progetti semplici \\
+Feature Branch & Un branch per funzionalità, merge via PR & Team che vogliono review prima dell'integrazione \\
+GitFlow & \texttt{main}, \texttt{develop}, feature/release/hotfix & Prodotti con rilasci versionati programmati \\
+GitHub Flow & \texttt{main} sempre rilasciabile, branch brevi + PR & Rilascio continuo, web app \\
+Forking & Fork personale + PR verso il repository principale & Progetti open source, contributori esterni \\
+Trunk-based & Integrazione frequente su \texttt{main}, branch brevissimi & CI matura, feature flag \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Pull request}: proposta di integrazione con descrizione, discussione e \textbf{code review}; l'integrazione avviene dopo approvazione e superamento dei controlli automatici (CI). Buone pratiche: commit piccoli e atomici, messaggi chiari in forma imperativa, branch brevi, mai committare segreti.
+\end{itemize}
+
+\section{Design Thinking e Pitch}
+
+\begin{itemize}
+    \item Il \textbf{design thinking} parte dal problema reale, non dalla soluzione: nel corso il progetto riguarda un servizio digitale innovativo (con AI) per la città di Trento.
+    \item \textbf{Fasi}: Empathize (interviste, osservazione, mappa dell'empatia), Define (problem statement: utente, bisogno, insight), Ideate (brainstorming, selezione delle idee), Prototype (mockup e prototipi a bassa/alta fedeltà), Test (validazione con gli utenti, iterazione).
+    \item Strumenti: personas, user journey, user flow, criteri di valutazione (desiderabilità, fattibilità, sostenibilità).
+    \item \textbf{Pitch}: sintesi in poche slide --- problema, soluzione, benefici, evidenze. Regole: selezionare i punti chiave, linguaggio diretto senza tecnicismi, un messaggio per slide, chiudere con la richiesta o il passo successivo.
+\end{itemize}
+
+\section{Ingegneria dei Requisiti}
+
+\begin{itemize}
+    \item I bisogni del cliente si esprimono come \textbf{scopi} (obiettivi di business); per conseguire uno scopo il sistema deve offrire una serie di \textbf{funzioni}: dai scopi si derivano i requisiti.
+    \item \textbf{Requisiti funzionali (RF)}: servizi e comportamenti che il sistema deve fornire. \textbf{Requisiti non funzionali (RNF)}: qualità e vincoli (prestazioni, sicurezza, usabilità, affidabilità, portabilità, vincoli normativi).
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Tecnica di elicitazione & Come funziona & Punti di forza / limiti \\
+\midrule
+Interviste & Domande a stakeholder e utenti & Profondità; rischio di bias dell'intervistato \\
+Workshop & Sessioni guidate con più stakeholder & Consenso rapido; serve facilitazione \\
+Questionari & Raccolta su larga scala & Ampiezza; poca profondità \\
+Osservazione (etnografia) & Studio del lavoro reale & Scopre bisogni impliciti; costosa \\
+Analisi di documenti & Studio di processi e sistemi esistenti & Base oggettiva; può essere obsoleta \\
+Prototipazione & Feedback su mockup interattivi & Chiarisce bisogni vaghi; richiede tempo \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Qualità di un requisito}: necessario, non ambiguo, verificabile, tracciabile, coerente con gli altri, fattibile. La specifica (SRS) raccoglie requisiti con identificativi univoci (RF1, RNF2, \dots).
+    \item \textbf{Caso d'uso}: interazione tra attore e sistema per raggiungere un obiettivo; struttura: attore principale, precondizioni, flusso principale, flussi alternativi/eccezioni, postcondizioni.
+    \item \textbf{User story}: ``Come \emph{ruolo}, voglio \emph{funzionalità}, così da \emph{beneficio}'', con \textbf{criteri di accettazione} verificabili (formato Given--When--Then). INVEST: Independent, Negotiable, Valuable, Estimable, Small, Testable.
+    \item \textbf{Validazione}: revisione con gli stakeholder, prototipi, casi di test derivati dai requisiti. \textbf{Gestione dei cambiamenti}: ogni modifica è valutata per impatto su costo, tempi e altri requisiti (tracciabilità).
+\end{itemize}
+
+\section{Linguaggi di Modellazione: UML}
+
+\begin{itemize}
+    \item \textbf{UML} è il linguaggio standard di modellazione: diagrammi \textbf{strutturali} (classi, componenti, deployment) e \textbf{comportamentali} (casi d'uso, sequenza, attività, stati).
+    \item \textbf{Diagramma dei casi d'uso}: attori (ruoli esterni), casi d'uso (obiettivi), relazioni \texttt{include} (comportamento sempre incluso), \texttt{extend} (comportamento opzionale condizionato), generalizzazione tra attori/casi d'uso.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}ll@{}}
+\toprule
+Elemento del diagramma delle classi & Significato \\
+\midrule
+Classe & Nome, attributi (con visibilità \texttt{+ - \#}), operazioni \\
+Associazione & Relazione tra classi, con molteplicità (1, 0..1, *, 1..*) \\
+Aggregazione & ``Parte di'' debole: la parte sopravvive al tutto \\
+Composizione & ``Parte di'' forte: la parte non esiste senza il tutto \\
+Generalizzazione & Ereditarietà: la sottoclasse specializza la superclasse \\
+Dipendenza & Una classe usa temporaneamente un'altra \\
+Interfaccia & Contratto di operazioni senza implementazione \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Diagramma di sequenza}: linee di vita degli oggetti e messaggi scambiati in ordine temporale; frammenti combinati (\texttt{alt}, \texttt{opt}, \texttt{loop}) per alternative e cicli.
+    \item \textbf{Diagramma di attività}: flusso di controllo e di oggetti (azioni, decisioni, fork/join per il parallelismo, swimlane per le responsabilità).
+    \item \textbf{Diagramma di stato}: stati di un oggetto, transizioni con evento [guardia] / azione; utile per oggetti con ciclo di vita articolato (ordini, prenotazioni).
+\end{itemize}
+
+\textbf{Nota per l'esame:} saper passare da una descrizione testuale a casi d'uso, diagramma delle classi (con molteplicità motivate) e una sequenza principale; giustificare ogni molteplicità.
+
+\section{Progettazione, Architetture, Verifica}
+
+\begin{itemize}
+    \item \textbf{Principi}: alta \textbf{coesione} (ogni modulo ha una responsabilità chiara), basso \textbf{accoppiamento} (dipendenze minime tra moduli), separazione delle responsabilità, progettare per il cambiamento.
+    \item \textbf{Architetture}: a strati (layered: presentazione, logica, dati); \textbf{MVC} (Model--View--Controller); client--server; a microservizi (servizi piccoli, indipendenti, comunicanti via API: scalabilità e deploy indipendenti, ma complessità distribuita).
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Livello di test & Oggetto & Esempi \\
+\midrule
+Unitario & Singole funzioni/classi & JUnit, pytest; anche TDD (test prima del codice) \\
+Integrazione & Interazioni tra moduli & API interne, database, servizi esterni mockati \\
+Sistema & Sistema completo & Scenari end-to-end, prestazioni, sicurezza \\
+Accettazione & Conformità ai requisiti & Test con il cliente, criteri di accettazione \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Verifica} (``stiamo costruendo il prodotto nel modo giusto?''): test, review, analisi statica. \textbf{Validazione} (``stiamo costruendo il prodotto giusto?''): confronto con i bisogni reali degli utenti.
+    \item \textbf{Black-box}: test basati su specifiche (classi di equivalenza, valori limite). \textbf{White-box}: test basati sulla struttura del codice (copertura di istruzioni/rami). Il testing mostra la presenza di difetti, non la loro assenza.
+    \item \textbf{Gestione del progetto}: pianificazione (stime, milestone), gestione dei rischi (identificazione, probabilità $\times$ impatto, mitigazioni), comunicazione con gli stakeholder. Nel corso il lavoro è organizzato in deliverable: D1 (requisiti e design thinking), D2--D4 (progettazione, implementazione, presentazione) e pitch finale.
+\end{itemize}
+
+\section{Formulario Rapido}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}ll@{}}
+\toprule
+Domanda & Risposta in una riga \\
+\midrule
+RF vs.\ RNF & Che cosa fa il sistema vs.\ con quali qualità/vincoli \\
+Waterfall vs.\ Agile & Piano e documenti vs.\ feedback e adattamento \\
+Merge vs.\ rebase & Storia conservata con commit di merge vs.\ storia riscritta lineare \\
+\texttt{include} vs.\ \texttt{extend} & Comportamento obbligatorio vs.\ opzionale condizionato \\
+Aggregazione vs.\ composizione & Parte indipendente vs.\ parte che muore con il tutto \\
+Verifica vs.\ validazione & Costruito bene vs.\ prodotto giusto \\
+CI vs.\ CD & Integrazione e test automatici vs.\ rilascio automatizzato \\
+Scrum: 3 ruoli & Product Owner, Scrum Master, Development Team \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\end{document}
