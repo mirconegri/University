@@ -160,7 +160,7 @@ L'interprete interattivo PolyML si avvia da linea di comando digitando \texttt{p
 Vi è una netta separazione tra espressioni e comandi:
 \begin{itemize}
 \item \textbf{Espressioni:} Entità sintattiche la cui valutazione restituisce un valore o non termina (espressione indefinita). Sono composte da costanti, variabili o operatori applicati a ulteriori espressioni. Notazioni utilizzabili: infissa (\texttt{a + b}), prefissa o polacca (\texttt{+ a b}), suffissa (\texttt{a b +}).
-\item \textbf{Comandi:} Entità sintattiche la cui valutazione non restituisce necessariamente un valore, ma provoca un effetto collaterale (modifica dello stato). Tipici dei linguaggi imperativi, sono del tutto assenti nei paradigmi puramente funzionali o logici.
+\item \textbf{Comandi:} Entità sintattiche la cui valutazione non restituisce necessariamente un valore, ma provoca un effetto collaterale (modifica dello stato). Tipici dei linguaggi imperativi, sono assenti nel nucleo puramente funzionale. Standard ML non è però puramente funzionale: ammette anche \texttt{ref}, \texttt{:=}, \texttt{while} e I/O, trattati più avanti.
 \end{itemize}  
 
 \newpage
@@ -208,9 +208,9 @@ Esempio:
 \textbf{Operatori:}
 \begin{itemize}
 \item \textbf{Aritmetici:} \texttt{+}, \texttt{-}, \texttt{*} per int e real. La divisione per reali è \texttt{/}, mentre per gli interi si usano \texttt{div} (divisione troncata all'intero inferiore) e \texttt{mod} (resto).
-\item \textbf{Forma Infissa/Prefissa:} In ML, un operatore come \texttt{+} è di fatto una funzione prefissa che riceve in input una tupla numerica \texttt{+(1,2)}, ma consente la notazione infissa per comodità.
+\item \textbf{Forma Infissa/Prefissa:} In ML un operatore infisso è una funzione su una tupla: per usarlo come valore occorre la parola chiave \texttt{op}, ad esempio \texttt{(op +)(1,2)} con \texttt{op + : int * int -> int} (default di overloading). La forma \texttt{+(1,2)} senza \texttt{op} non è sintassi SML valida.
 \item \textbf{Stringhe:} La concatenazione avviene tramite l'operatore \texttt{\^} (es. \texttt{"house" \^{} "cat"} → \texttt{"housecat"}).
-\item \textbf{Confronto:} \texttt{=}, \texttt{<}, \texttt{>}, \texttt{<=}, \texttt{>=}, \texttt{<>} (diverso). Valgono per interi, caratteri e stringhe (ordine lessicografico). \textbf{Attenzione:} in ML non è permesso testare l'uguaglianza (o la disuguaglianza \texttt{<>}) tra due valori \texttt{real}, per prevenire problemi di approssimazione \textit{floating-point}.
+\item \textbf{Confronto:} \texttt{=}, \texttt{<}, \texttt{>}, \texttt{<=}, \texttt{>=}, \texttt{<>} (diverso). I confronti d'ordine valgono per \texttt{int}, \texttt{real}, \texttt{char}, \texttt{string} e \texttt{word} (per caratteri e stringhe, ordine lessicografico); \texttt{=} e \texttt{<>} richiedono invece un tipo di uguaglianza (vedi la sezione sul polimorfismo). \textbf{Attenzione:} in ML non è permesso testare l'uguaglianza (o la disuguaglianza \texttt{<>}) tra due valori \texttt{real}, per prevenire problemi di approssimazione \textit{floating-point}.
 \item \textbf{Logici:} \texttt{not}, \texttt{andalso} (AND lazy), \texttt{orelse} (OR lazy). \texttt{andalso} ha precedenza su \texttt{orelse}.
 \end{itemize}  
 
@@ -451,7 +451,7 @@ I \textbf{blocchi} (in ML definiti dal costrutto \texttt{let ... in ... end}) ge
 \subsection{Scoping Statico vs Dinamico}
 Come viene risolto il riferimento a una variabile "non locale"? La letteratura dei linguaggi di programmazione definisce due approcci fondamentali:
 \begin{itemize}
-    \item \textbf{Scoping Statico (o Lexical):} Il riferimento viene risolto nel blocco che \textbf{include testualmente (sintatticamente)} la chiamata. Si basa esclusivamente sulla struttura del codice scritto ed è indipendente dai nomi locali del blocco chiamante. I vantaggi dello scoping statico includono una maggiore facilità di lettura da parte del programmatore, migliore efficienza a runtime, e la possibilità per il compilatore di effettuare stringenti controlli di correttezza e ottimizzazioni. È adottato in linguaggi come C, Java, Pascal e dallo stesso ML.
+    \item \textbf{Scoping Statico (o Lexical):} Il riferimento viene risolto nel blocco che \textbf{include testualmente (sintatticamente)} la \textbf{definizione} della funzione, cioè il punto in cui il riferimento è scritto, non la chiamata: risolvere il nome nel blocco del chiamante è lo scoping dinamico. Si basa esclusivamente sulla struttura del codice scritto ed è indipendente dai nomi locali del blocco chiamante. I vantaggi dello scoping statico includono una maggiore facilità di lettura da parte del programmatore, migliore efficienza a runtime, e la possibilità per il compilatore di effettuare stringenti controlli di correttezza e ottimizzazioni. È adottato in linguaggi come C, Java, Pascal e dallo stesso ML.
 
 \newpage
     
@@ -493,9 +493,10 @@ fun min_max_pair (a:int, b, c) =
 fun sort (a:int, b, c) =
     let
         val (minimo, massimo) = min_max_pair(a, b, c)
-        val mediano = if (a <> minimo andalso a <> massimo) then a 
-                      else if (b <> minimo andalso b <> massimo) then b 
-                      else c
+        (* Il mediano si ricava per differenza: il test
+           "diverso da minimo e da massimo" fallirebbe
+           con minimo duplicato, es. sort(2,2,3) -> [2,3,3] *)
+        val mediano = a + b + c - minimo - massimo
     in
         [minimo, mediano, massimo]
     end;
@@ -552,12 +553,15 @@ Vogliamo scrivere due funzioni: \texttt{take}, che estrae gli elementi in posizi
 (* L'uso di 'and' permette la mutua ricorsione. 
    Il compilatore valuta le firme di entrambe contemporaneamente. *)
 
-fun take (L) =
-    if L = nil then nil
-    else hd(L) :: skip(tl(L))
-and skip (L) =
-    if L = nil then nil
-    else take(tl(L));
+fun take [] = []
+  | take (x::xs) = x :: skip xs
+and skip [] = []
+  | skip (x::xs) = take xs;
+
+(* Con il pattern matching il tipo e' 'a list -> 'a list.
+   La forma con "if L = nil" forzerebbe ''a list -> ''a list
+   (l'operatore = richiede un tipo di uguaglianza),
+   escludendo real list e liste di funzioni. *)
 
 (* Esempio di esecuzione *)
 > take ([1, 2, 3, 4, 5]);
@@ -583,10 +587,10 @@ fun fact(n) =
 > fact 10;
 val it = 3628800 : int
 
-(* Nota: In ML un "fact 100" genera una Exception-Overflow 
-   in quanto supera il valore massimo immagazzinabile nel tipo int.
-   Per ovviare a questo limite, si può utilizzare la struttura IntInf 
-   per operare con interi a precisione arbitraria. *)
+(* Nota: la funzione diverge per n <= 0 (presuppone n >= 1).
+   Con int a 63 bit l'overflow scatta gia' a fact 21,
+   perche' 20! <= 2^63-1 < 21!. Per interi a precisione
+   arbitraria si utilizza la struttura IntInf. *)
 \end{verbatim}
 
 \textbf{Esercizio 3.11 - Potenza (Power):}
@@ -629,6 +633,7 @@ fun maxList ([x:real]) = x
         if x > m then x else m
     end;
 \end{verbatim}
+\textbf{Nota:} i pattern coprono \texttt{[x]} e \texttt{x::xs} ma non \texttt{[]}: il compilatore segnala pattern non esaustivi e \texttt{maxList []} solleva l'eccezione \texttt{Match}. L'ipotesi di lista non vuota deve quindi essere garantita dal chiamante. Il tipo è \texttt{real list -> real}.
 
 \section{Pattern ed environment locale in ML}
 
@@ -685,7 +690,7 @@ fun merge (nil, M) = M
       if x < y then x :: merge(xs, M)
       else y :: merge(L, ys);
 \end{verbatim}
-Senza la keyword \texttt{as}, nel ramo \texttt{else} avremmo dovuto ricostruire a mano e sprecare risorse per ricreare la prima lista scrivendo \texttt{merge(x::xs, ys)}.
+Senza la keyword \texttt{as}, nel ramo \texttt{else} avremmo dovuto ricostruire a mano e sprecare risorse per ricreare la prima lista scrivendo \texttt{merge(x::xs, ys)}. Il tipo principale di \texttt{merge} è \texttt{int list * int list -> int list}: l'operatore \texttt{<} è overloaded con default \texttt{int}, quindi la funzione non è polimorfa; per liste di stringhe occorre annotare il tipo o usare un confronto esplicito.
 
 \subsubsection{Utilizzo del \texttt{case} e \textit{wildcard}}
 \begin{verbatim}
@@ -751,6 +756,7 @@ fun delete (a, []) = []
       if b = c then ys 
       else c :: delete(b, ys);
 \end{verbatim}
+\textbf{Nota:} \texttt{delete} rimuove solo la prima occorrenza dell'elemento; eventuali duplicati successivi restano nella lista. La funzione è corretta sotto l'invariante di insieme (assenza di duplicati), garantito da \texttt{insert}. Il tipo è \texttt{''a * ''a list -> ''a list}.
 
 \textbf{Inserimento con controllo di univocità (insert):}
 Anche qui l'efficienza si ottiene combinando l'ambiente locale tramite l'identificatore strutturato.
@@ -781,7 +787,7 @@ A differenza della valutazione pura di espressioni matematiche, le operazioni di
         \item \texttt{TextIO.endOfStream(infile)}: Restituisce un valore booleano che indica se si è raggiunta la fine del file.
         \item \texttt{TextIO.inputN(infile, n)}: Legge una quantità fissa pari a \texttt{n} caratteri dal file, restituendoli sotto forma di stringa.
         \item \texttt{TextIO.input(infile)}: Legge l'intero contenuto rimanente del file come un'unica stringa.
-        \item \texttt{TextIO.inputLine(infile)}: Legge una riga di testo comprensiva del carattere di newline \texttt{\textbackslash n}. Restituisce un tipo speciale costruttore denominato \textbf{\texttt{option}}.
+        \item \texttt{TextIO.inputLine(infile)}: Legge una riga di testo comprensiva del carattere di newline \texttt{\textbackslash n}. Restituisce \texttt{string option}: \texttt{SOME} riga (con il newline incluso) oppure \texttt{NONE} a fine file.
     \end{itemize}
 \end{itemize}
 
@@ -798,7 +804,7 @@ Le eccezioni sono costrutti linguistici semantici per interrompere il flusso nor
 \begin{itemize}
     \item \textbf{Eccezioni di sistema:} Sollevate automaticamente dalla macchina astratta di ML. Esempi comuni sono \texttt{Div} (divisione per zero), \texttt{Empty} (applicazione di \texttt{hd} o \texttt{tl} su liste vuote) e \texttt{Chr} (conversione ASCII fuori range).
     \item \textbf{Eccezioni utente e parole chiave:} Il programmatore può definire nuove eccezioni nell'ambiente tramite la keyword \texttt{exception Nome}. Le eccezioni possiedono un tipo primitivo dedicato chiamato \texttt{exn}. Per innescare materialmente un errore si usa la keyword \texttt{raise Nome}.
-    \item \textbf{Eccezioni con parametri:} È possibile associare un contenuto informativo all'eccezione definendola tramite la sintassi \texttt{exception Nome of tipo}. In questo caso l'identificatore agisce da costruttore (es. \texttt{exception Errore di int}, lanciata con \texttt{raise Errore(42)}).
+    \item \textbf{Eccezioni con parametri:} È possibile associare un contenuto informativo all'eccezione definendola tramite la sintassi \texttt{exception Nome of tipo}. In questo caso l'identificatore agisce da costruttore (es. \texttt{exception Errore of int}, lanciata con \texttt{raise Errore(42)}).
     \item \textbf{Gestione delle eccezioni (\texttt{handle}):} Per intercettare un errore e ripristinare il flusso si appone l'operatore \texttt{handle} a valle di un'espressione, implementando una sintassi analoga al pattern matching: \texttt{<espressione> handle PatternEccezione => espressione\_di\_recupero}.
 \end{itemize}
 
@@ -808,8 +814,8 @@ Il termine polimorfismo indica la capacità di un frammento di codice di operare
 \textbf{Interazione tra Operatori e Polimorfismo:}
 \begin{itemize}
     \item \textbf{Operatori che restringono il polimorfismo:} Gli operatori aritmetici classici (\texttt{+}, \texttt{-}, \texttt{*}), gli operatori di divisione (\texttt{/}, \texttt{div}, \texttt{mod}), i confronti di disuguaglianza (\texttt{<}, \texttt{>}), i connettivi booleani e le funzioni di conversione esplicita forzano i parametri ad assumere tipi primitivi rigidi (es. \texttt{int} o \texttt{real}), inibendo il polimorfismo.
-    \item \textbf{Operatori che preservano il polimorfismo:} Gli operatori sulle tuple (creazione e proiezioni \texttt{\#n}), gli operatori nativi sulle liste (\texttt{::}, \texttt{@}, \texttt{hd}, \texttt{tl}, \texttt{nil}) e gli operatori di uguaglianza logica consentono l'uso di tipi generici parametrici.
-    \item \textbf{Tipi di uguaglianza (Equality types):} Gli operatori \texttt{=} e \texttt{<>} richiedono che i tipi messi a confronto supportino la verifica di uguaglianza. Sono considerati tipi di uguaglianza gli interi, i booleani, i caratteri, le stringhe e le tuple/liste composte dagli stessi. Sono strutturalmente \textbf{esclusi} i numeri reali (\texttt{real}) e tutte le funzioni. 
+    \item \textbf{Operatori che preservano il polimorfismo:} Gli operatori sulle tuple (creazione e proiezioni \texttt{\#n}), gli operatori nativi sulle liste (\texttt{::}, \texttt{@}, \texttt{hd}, \texttt{tl}, \texttt{nil}) e gli operatori di uguaglianza logica, che però restringono il polimorfismo ai tipi di uguaglianza (\texttt{''a}, vedi il punto seguente).
+    \item \textbf{Tipi di uguaglianza (Equality types):} Gli operatori \texttt{=} e \texttt{<>} richiedono che i tipi messi a confronto supportino la verifica di uguaglianza. Sono tipi di uguaglianza \texttt{int}, \texttt{bool}, \texttt{char}, \texttt{string}, \texttt{word}, tuple, liste e record composti da tipi di uguaglianza, i \texttt{datatype} i cui argomenti sono tipi di uguaglianza (es. \texttt{int option}) e, caso speciale, \texttt{'a ref} per qualsiasi \texttt{'a} (uguaglianza sui puntatori: anche \texttt{real ref} ammette \texttt{=}). Sono \textbf{esclusi} i numeri reali (\texttt{real}), i tipi funzione e i tipi astratti resi opachi da \texttt{:>} senza uguaglianza dichiarata nella signature. 
     Le variabili di tipo generico vincolate a supportare esclusivamente l'uguaglianza vengono identificate dal compilatore con un \textbf{doppio apice iniziale} (\texttt{''a}). Cercare di applicare funzioni con vincolo \texttt{''a} su numeri reali genera un errore statico di unificazione del tipo.
     \item \textbf{Osservazione critica sull'inversione di liste:} Se si scrive una funzione di inversione testando la fine della lista tramite il controllo booleano \texttt{if L = nil then ...}, l'uso dell'operatore \texttt{=} costringe il compilatore ad assegnare alla funzione il tipo vincolato \texttt{''a list -> ''a list}. Di conseguenza, la funzione fallirà il controllo dei tipi se applicata a liste di numeri reali o di funzioni. Per preservare il polimorfismo puro (\texttt{'a list -> 'a list}), si deve ricorrere al pattern matching sui costruttori della lista o utilizzare la funzione predefinita \texttt{null(L)}.
 \end{itemize}
@@ -836,8 +842,7 @@ fun readFileAndConvert (filename) =
         val instream = TextIO.openIn(filename)
         val charList = makeList(instream)
     in
-        TextIO.closeIn(instream); (* Effetto collaterale di chiusura *)
-        charList                  (* Restituisce la lista di caratteri *)
+        (TextIO.closeIn(instream); charList)
     end;
 \end{verbatim}
 
@@ -860,6 +865,7 @@ fun comb (n, m) =
                    " m=" ^ Int.toString(m) ^ "\n"); 
              0);
 \end{verbatim}
+\textbf{Nota:} \texttt{comb1} da sola solleva \texttt{OutOfRange} anche per \texttt{(0,0)}: è il wrapper \texttt{comb} a restituire il valore corretto \texttt{C(0,0) = 1}. La ricorsione binomiale ingenua ha inoltre tempo esponenziale in \texttt{n}, perché il numero di chiamate è proporzionale al coefficiente binomiale.
 
 \newpage
 
@@ -886,7 +892,7 @@ Il quinto laboratorio si concentra sull'ottimizzazione delle funzioni ricorsive 
 \subsection{Ottimizzazione dell'Ambiente Locale (\texttt{let val})}
 
 \textbf{Esercizio L5.4 - Insieme delle parti (powerSet) efficiente:}
-Rispetto alla versione base in cui la chiamata ricorsiva sulla coda della lista veniva calcolata due volte raddoppiando la complessità a ogni passo, l'introduzione di un legame temporaneo nel \texttt{let} riduce drasticamente i tempi di calcolo memorizzando il risultato parziale.
+Senza \texttt{let}, la chiamata ricorsiva sulla coda verrebbe calcolata due volte a ogni passo: le chiamate sarebbero $2^{n+1}-1$ e il lavoro $\Theta(n 2^n)$. Con il legame temporaneo nel \texttt{let} le chiamate sono $n+1$ e il lavoro è $\Theta(2^n)$, dominato dalla dimensione dell'output: il \texttt{let} risparmia un fattore $n$, senza rendere il problema polinomiale.
 \begin{verbatim}
 (* Funzione di supporto per inserire un elemento in tutte le sotto-liste *)
 fun insertAll (x, nil) = nil
@@ -974,6 +980,7 @@ fun comb (n, m) =
         print("\n")
     );
 \end{verbatim}
+\textbf{Nota:} \texttt{factorial} e \texttt{comb} presuppongono $0 \le m \le n$: con valori negativi o con $m > n$ la ricorsione diverge o solleva \texttt{Overflow}.
 
 \section{Funzioni di ordine superiore e curried}
 
@@ -1032,6 +1039,7 @@ fun reduce (F, nil) = raise EmptyList
 (* Funzione in forma Curried, notare l'assenza di virgole e parentesi *)
 fun exponent2 x 0 = 1.0
   | exponent2 x y = x * exponent2 x (y - 1);
+(* Presuppone y >= 0: con esponente negativo diverge *)
 
 (* Possiamo chiamarla fornendo subito entrambi i parametri... *)
 > exponent2 3.0 4;
@@ -1076,7 +1084,7 @@ TextIO.closeIn(input);
 Nel tutorato viene richiesto di costruire dei gestori di file incapsulati che intercettano gli errori di sistema per lanciare eccezioni di dominio semantiche. 
 
 \textbf{Esercizio: Leggere la prima riga in sicurezza}
-Scrivere una funzione che tenti di leggere la prima riga di un file. Se il file non esiste, bisogna catturare l'eccezione di sistema di basso livello (\texttt{Io}) per sollevarne una propria (\texttt{FileNotFound}). Se il file esiste ma è vuoto, lanciare \texttt{EmptyFile}.
+Scrivere una funzione che tenti di leggere la prima riga di un file. Se il file non esiste, bisogna catturare l'eccezione di sistema di basso livello (\texttt{IO.Io}) per sollevarne una propria (\texttt{FileNotFound}). Se il file esiste ma è vuoto, lanciare \texttt{EmptyFile}.
 
 \begin{verbatim}
 exception FileNotFound of string;
@@ -1085,14 +1093,13 @@ fun readFirstLine(filename) =
     let 
         (* Tentativo di apertura controllato tramite handle *)
         val file = TextIO.openIn(filename) 
-                   handle Io => raise FileNotFound(filename)
+                   handle IO.Io _ => raise FileNotFound(filename)
         val lineOpts = TextIO.inputLine(file)
     in
-        TextIO.closeIn(file);
-        (* Valutazione polimorfica dell'option per l'esito della lettura *)
-        case lineOpts of
-            NONE => raise EmptyFile
-          | SOME(line) => line
+        (TextIO.closeIn(file);
+         case lineOpts of
+             NONE => raise EmptyFile
+           | SOME(line) => line)
     end;
 \end{verbatim}
 
@@ -1117,8 +1124,7 @@ fun readAndSum filename =
         val f = TextIO.openIn(filename)
         val res = readAndSum1(f)
     in
-        TextIO.closeIn(f); (* Chiusura garantita *)
-        res
+        (TextIO.closeIn(f); res)
     end;
 \end{verbatim}
 
@@ -1218,7 +1224,7 @@ fun curry F x1 x2 x3 = F(x1, x2, x3);
 
 (* Utilizzo del trasformatore *)
 > curry (fn (x,y,z) => x * y * z);
-val it = fn : int -> int -> int -> int -> int
+val it = fn : int -> int -> int -> int
 
 (* Assegnazione tramite Applicazione Parziale *)
 > val G = curry (fn (x,y,z) => x * y * z) 1 2;
@@ -1297,7 +1303,7 @@ fun isBalanced t =
         checkBal(t) <> ~1
     end;
 \end{verbatim}
-\textbf{Nota di ottimizzazione architetturale per l'esame:} Calcolare sistematicamente \texttt{height(l)} e poi chiamare di nuovo \texttt{isBalanced(l)} provocherebbe un costo esponenziale sull'attraversamento (l'albero verrebbe scorso ripetutamente ai livelli bassi). Questa funzione annidata incapsula l'esplorazione restituendo entrambe le informazioni in una \textit{singola} passata post-order, scalando la complessità ad $O(N)$.
+\textbf{Nota di ottimizzazione architetturale per l'esame:} Calcolare sistematicamente \texttt{height(l)} e poi chiamare di nuovo \texttt{isBalanced(l)} provocherebbe un costo pari al prodotto altezza per dimensione: $\Theta(n \log n)$ su un albero perfetto ($T(k) = 2T(k-1) + 2^k$) e $\Theta(n^2)$ su una catena, non esponenziale. Questa funzione annidata incapsula l'esplorazione restituendo entrambe le informazioni in una \textit{singola} passata post-order, con complessità $\Theta(n)$.
 
 \textbf{Esercizio: Albero Specchio (\texttt{mirrorTree})}
 Data una radice asimmetrica, restituire il corrispettivo speculare ribaltando sistematicamente l'orientamento foglia-per-foglia.
@@ -1591,7 +1597,7 @@ Si riduca il seguente termine a forma normale:
     \begin{verbatim}
     (\x. x z x) (z z x)
     \end{verbatim}
-    \item Attenzione alle collisioni! C'è un rischio di cattura di variabile per la $x$ finale. Per procedere in assoluta pulizia formale (anche se qui le $x$ combaciano come variabili libere di contesto), sostituiamo l'intero blocco $(z z x)$ al posto delle $x$ legate dal primo $\lambda$:
+    \item Nessun rischio di cattura in questo passo: il corpo $x z x$ non contiene legatori interni, quindi la $x$ libera del termine sostituito resta libera senza rinomina. Sostituiamo l'intero blocco $(z z x)$ al posto delle $x$ legate dal primo $\lambda$:
     \begin{verbatim}
     (z z x) z (z z x)
     \end{verbatim}
@@ -1659,7 +1665,7 @@ Il paradigma logico si discosta radicalmente sia dalla programmazione imperativa
 \begin{itemize}
     \item L'\textbf{Unificazione} è il processo mediante il quale Prolog cerca di rendere identici due termini assegnando valori alle variabili. Ad esempio, per unificare \texttt{padre(john, X)} e \texttt{padre(Y, mary)}, Prolog istanzia \texttt{Y = john} e \texttt{X = mary}.
     \item Il motore di \textbf{Risoluzione} esplora il database dall'alto verso il basso (top-down) e risolve le regole da sinistra verso destra (left-to-right).
-    \item \textbf{Backtracking (Ritorsione):} Se Prolog intraprende un percorso di ricerca che fallisce (arriva a un punto cieco in cui non può unificare), "torna indietro" all'ultimo punto in cui c'era un'alternativa (choice point) e tenta una strada diversa.
+    \item \textbf{Backtracking (ritorno sui propri passi):} Se Prolog intraprende un percorso di ricerca che fallisce (arriva a un punto cieco in cui non può unificare), "torna indietro" all'ultimo punto in cui c'era un'alternativa (choice point) e tenta una strada diversa.
 \end{itemize}
 
 \textbf{Operatori Speciali:}
@@ -1753,6 +1759,340 @@ makemove :- all_full.                  % Fallback in caso di pareggio
 \textbf{Commento Architetturale per l'esame:}
 L'uso di \texttt{:- dynamic} abbinato al comando \texttt{asserta} (che inserisce dinamicamente un nuovo fatto nel database all'inizio) e \texttt{retract} (che lo elimina) permette a Prolog di mantenere uno "stato" mutevole, aggirando la pura immutabilità funzionale.
 Inoltre, il cut \texttt{!} in \texttt{makemove} è fondamentale: senza di esso, se la mossa successiva portasse a un fallimento o al backtracking, Prolog annullerebbe l'inserimento della mossa per provare il \texttt{good} successivo, generando comportamenti indesiderati nell'albero di gioco.
+
+% Aggiunte proposte per gli schemi di Programmazione Funzionale.
+% Frammento senza preambolo: da inserire dopo le sezioni esistenti.
+% Ogni esempio SML e' stato controllato per inferenza manuale dei tipi;
+% gli algoritmi sono stati verificati con reimplementazioni Python
+% (verify_funz.py). Nessun interprete SML era disponibile.
+
+\section{Approfondimenti: fold, costi e accumulatori}
+
+\subsection{\texttt{foldl} e \texttt{foldr} svolti passo passo}
+
+Le due funzioni di libreria hanno lo stesso tipo, ma accumulano in direzioni
+opposte. In entrambi i casi la funzione combinatrice riceve la coppia
+(elemento, accumulatore):
+
+\begin{verbatim}
+val foldl = fn : ('a * 'b -> 'b) -> 'b -> 'a list -> 'b
+val foldr = fn : ('a * 'b -> 'b) -> 'b -> 'a list -> 'b
+
+foldr f c [x1, x2, x3] = f (x1, f (x2, f (x3, c)))
+foldl f c [x1, x2, x3] = f (x3, f (x2, f (x1, c)))
+\end{verbatim}
+
+Con un'operazione commutativa come \texttt{+} il risultato coincide; con
+un'operazione non commutativa la direzione si vede. Esempio con la
+concatenazione di stringhe (domanda 5 dell'esame teorico 15/07/2025):
+
+\begin{verbatim}
+> foldl (op ^) "a" ["b", "c", "d"];
+(* passo 1: "b" ^ "a" = "ba"
+   passo 2: "c" ^ "ba" = "cba"
+   passo 3: "d" ^ "cba" = "dcba" *)
+val it = "dcba" : string
+
+> foldr (op ^) "a" ["b", "c", "d"];
+(* "b" ^ ("c" ^ ("d" ^ "a")) *)
+val it = "bcda" : string
+\end{verbatim}
+
+Lo stesso contrasto con il costruttore di lista: \texttt{foldr (op ::) []}
+ricostruisce la lista identica, mentre \texttt{foldl (op ::) []} la inverte,
+perché ogni elemento viene messo in testa all'accumulatore:
+
+\begin{verbatim}
+> foldr (op ::) [] [1, 2, 3];
+val it = [1, 2, 3] : int list
+> foldl (op ::) [] [1, 2, 3];
+val it = [3, 2, 1] : int list
+\end{verbatim}
+
+\textbf{Nota:} \texttt{foldl} è tail-recursive nella sua implementazione di
+libreria e usa spazio di stack costante; \texttt{foldr} costruisce prima
+l'applicazione annidata e richiede spazio proporzionale alla lunghezza della
+lista. Per aggregazioni su liste lunghe si preferisce \texttt{foldl}.
+
+\subsection{Costo di \texttt{@} e inversione di lista}
+
+L'operatore \texttt{@} copia la lista di sinistra e condivide la lista di
+destra: il costo di \texttt{L @ M} è $\Theta(|L|)$, indipendente da $|M|$.
+Di conseguenza la reverse ingenua
+
+\begin{verbatim}
+fun revNaive [] = []
+  | revNaive (x::xs) = revNaive xs @ [x];
+(* val revNaive = fn : 'a list -> 'a list *)
+\end{verbatim}
+
+copia $0 + 1 + \dots + (n-1) = n(n-1)/2$ celle: costo $\Theta(n^2)$.
+La versione con accumulatore costruisce il risultato in testa, in tempo
+$\Theta(n)$ e con ricorsione in coda (stack costante):
+
+\begin{verbatim}
+fun revFast xs =
+    let
+        fun go [] acc = acc
+          | go (x::xs) acc = go xs (x::acc)
+    in
+        go xs []
+    end;
+(* val revFast = fn : 'a list -> 'a list *)
+\end{verbatim}
+
+Lo stesso schema trasforma il fattoriale ricorsivo in una versione
+tail-recursive: l'accumulatore porta il prodotto parziale e la chiamata
+ricorsiva è l'ultima operazione.
+
+\begin{verbatim}
+fun factAcc (0, acc) = acc
+  | factAcc (n, acc) = factAcc (n - 1, acc * n);
+(* val factAcc = fn : int * int -> int *)
+(* factAcc (5, 1) = 120 *)
+\end{verbatim}
+
+Anche le visite sugli alberi scritte con \texttt{@} possono costare
+$\Theta(n^2)$ nel caso peggiore (albero degenerato): ogni concatenazione
+ricopia la lista di sinistra. La visita in-order con accumulatore evita le
+copie e resta $\Theta(n)$:
+
+\begin{verbatim}
+fun inOrderAcc Empty acc = acc
+  | inOrderAcc (Node (a, l, r)) acc =
+      inOrderAcc l (a :: inOrderAcc r acc);
+(* val inOrderAcc = fn : 'a btree -> 'a list -> 'a list *)
+(* inOrderAcc t [] = inOrder t *)
+\end{verbatim}
+
+\section{Approfondimenti: scope e passaggio dei parametri svolti}
+
+\subsection{Scoping statico contro dinamico: esempio svolto}
+
+Nello scoping \textbf{statico} (lessicale) un nome non locale è risolto nel
+blocco che include testualmente la \textbf{definizione} della funzione; nello
+scoping \textbf{dinamico} è risolto nel blocco attivato per ultimo a runtime,
+cioè risalendo la catena delle chiamate. Esempio della lezione L4:
+
+\begin{verbatim}
+A: { int x = 0;
+     void fie() { x = 1; }     (* fie e' definita in A *)
+     B: { int x = 99;
+          fie();               (* fie e' chiamata in B *)
+          write(x); }
+     write(x); }
+\end{verbatim}
+
+Con scoping statico \texttt{fie} scrive la \texttt{x} di A (il blocco che la
+definisce): la stampa in B mostra 99, quella finale in A mostra 1. Con scoping
+dinamico \texttt{fie} scrive la \texttt{x} di B (il chiamante più recente):
+la stampa in B mostra 1, quella finale in A mostra 0.
+
+\textbf{Traccia d'esame (domanda 4, 15/07/2025).} Con scoping dinamico,
+\texttt{third()} restituisce 25:
+
+\begin{enumerate}
+    \item \texttt{third}: \texttt{r} locale = 10, \texttt{s} globale = 20,
+    \texttt{t} globale = 30. Chiama \texttt{second}.
+    \item \texttt{second}: dichiara una \texttt{s} locale. Chiama \texttt{first}.
+    \item \texttt{first}: \texttt{r = 5} raggiunge la \texttt{r} locale di
+    \texttt{third} (la più recente sulla catena); \texttt{s = 9} raggiunge la
+    \texttt{s} locale di \texttt{second}.
+    \item \texttt{second}: \texttt{s = 2} (locale), \texttt{t = 50} (globale).
+    \item \texttt{third}: restituisce \texttt{t - s - r = 50 - 20 - 5 = 25},
+    dove \texttt{s} è quella globale (20) e \texttt{r} è la locale modificata
+    da \texttt{first} (5).
+\end{enumerate}
+
+Con scoping statico lo stesso programma restituirebbe un valore diverso,
+perché \texttt{first} vedrebbe solo le variabili globali: \texttt{r} globale
+= 5, \texttt{s} globale = 9, poi \texttt{t = 50} e il ritorno sarebbe
+\texttt{50 - 9 - 10 = 31} (la \texttt{r} locale di \texttt{third} resterebbe
+10). Le due risposte 25 e 31 corrispondono alle opzioni (c) e (a) della
+domanda: la scelta dipende solo dalla regola di scope dichiarata nel testo.
+
+\subsection{Passaggio per riferimento e aliasing: esempio svolto}
+
+Nel passaggio per riferimento il parametro formale è un \textbf{alias} del
+parametro attuale: condividono la stessa locazione. Si ha \textbf{aliasing}
+quando un unico oggetto è raggiungibile con più nomi (domanda 9: opzione e).
+Esempio (domanda 3 dell'esame): \texttt{x} e \texttt{y} per riferimento,
+\texttt{z} per valore, chiamata \texttt{f(a, a, a + b)} con \texttt{a = 10},
+\texttt{b = 15}.
+
+\begin{verbatim}
+void f(int x, int y, int z) {
+  y = y + 5;        (* a diventa 15: x e y sono lo stesso a *)
+  y = x + z + 5;    (* x vale gia' 15, z vale 25: a diventa 45 *)
+  print(x, y, z);   (* 45 45 25 *)
+}
+(* nel main: print(a, b) stampa 45 15 *)
+\end{verbatim}
+
+Il punto critico è che la prima assegnazione modifica anche \texttt{x},
+perché \texttt{x} e \texttt{y} denotano la stessa variabile \texttt{a}. Con
+passaggio per valore l'output sarebbe invece \texttt{10 40 25} e \texttt{a}
+resterebbe 10. Un'espressione come \texttt{a + b} (un r-value, senza
+locazione) non può essere passata per riferimento: per questo \texttt{z}
+riceve solo il valore 25.
+
+\section{Approfondimenti: lambda calcolo svolto}
+
+\subsection{Variabili libere: regole di calcolo}
+
+Le variabili libere $FV$ di un termine si calcolano per ricorsione sulla
+struttura:
+
+\begin{itemize}
+    \item $FV(x) = \{x\}$;
+    \item $FV(\lambda x.e) = FV(e) \setminus \{x\}$;
+    \item $FV(e_1\; e_2) = FV(e_1) \cup FV(e_2)$.
+\end{itemize}
+
+Esempio (domanda 1 dell'esame): $\lambda a.(\lambda b.\; b\; f\; (\lambda c.\; d\; c\; a\; g))$.
+
+\begin{itemize}
+    \item $FV(d\; c\; a\; g) = \{d, c, a, g\}$, quindi
+    $FV(\lambda c.\; d\; c\; a\; g) = \{d, a, g\}$;
+    \item $FV(b\; f\; (\lambda c.\dots)) = \{b, f\} \cup \{d, a, g\}
+    = \{a, b, d, f, g\}$, quindi $FV(\lambda b.\dots) = \{a, d, f, g\}$;
+    \item $FV(\lambda a.\dots) = \{d, f, g\}$.
+\end{itemize}
+
+Le variabili libere sono quindi $d$, $f$ e $g$ (opzione e): \texttt{a},
+\texttt{b} e \texttt{c} compaiono solo legate dai rispettivi $\lambda$.
+
+\subsection{Sostituzione con rinomina e non terminazione}
+
+La beta-riduzione $(\lambda x.e_1)\; e_2 \rightarrow e_1[e_2/x]$ sostituisce
+le occorrenze \textbf{libere} di $x$ in $e_1$. Se $e_2$ contiene una variabile
+libera $y$ e $e_1$ contiene un legatore $\lambda y$, la sostituzione diretta
+catturerebbe quella $y$: prima si rinomina il legatore (alfa-conversione).
+Esempio in cui la rinomina è obbligatoria:
+
+\begin{verbatim}
+(lambda x. lambda y. x) y
+  ->  lambda y'. y      (* y' rinominata: la y libera resta libera *)
+\end{verbatim}
+
+Senza rinomina si otterrebbe $\lambda y. y$, l'identità, che è un termine
+diverso: la $y$ libera dell'argomento sarebbe stata catturata.
+
+Non tutti i termini hanno una forma normale. Il termine
+$\Omega = (\lambda x.\; x\; x)(\lambda x.\; x\; x)$ si riduce in sé stesso e
+non termina. La strategia di valutazione decide quali termini terminano:
+$(\lambda x. 1)\; \Omega$ termina con ordine normale (l'argomento non viene
+mai valutato) ma diverge con ordine applicativo. ML usa l'ordine applicativo
+(call-by-value): gli argomenti sono valutati prima della chiamata, quindi
+\texttt{(fn x => 1) e} diverge se \texttt{e} diverge, anche se \texttt{x} non
+è usato nel corpo.
+
+\textbf{Svolgimento (domanda 12 dell'esame):}
+$(\lambda a.\; a\; b)(\lambda c.\; c\; a)(\lambda c.\; c\; a)$.
+
+\begin{enumerate}
+    \item L'applicazione è associativa a sinistra:
+    $((\lambda a.\; a\; b)(\lambda c.\; c\; a))(\lambda c.\; c\; a)$.
+    \item Sostituendo $a := (\lambda c.\; c\; a)$ nel corpo $a\; b$:
+    $((\lambda c.\; c\; a)\; b)(\lambda c.\; c\; a)$.
+    \item Sostituendo $c := b$ nel corpo $c\; a$: $(b\; a)(\lambda c.\; c\; a)$,
+    cioè $b\; a\; (\lambda c.\; c\; a)$ (opzione e), in forma normale.
+\end{enumerate}
+
+\section{Approfondimenti: Prolog, \texttt{is} contro \texttt{=}}
+
+In Prolog \texttt{=} è unificazione strutturale: \texttt{5+1} è il termine
+\texttt{+(5,1)}, non il numero 6. L'operatore \texttt{is} valuta
+aritmeticamente il lato destro e unifica il risultato con il lato sinistro.
+Svolgimento delle query della domanda 8 dell'esame:
+
+\begin{itemize}
+    \item \texttt{?- 8 is 5+3.} \textbf{true}: il lato destro vale 8 e si
+    unifica con 8.
+    \item \texttt{?- 5+1 = 4+2.} \textbf{false}: \texttt{+(5,1)} e
+    \texttt{+(4,2)} sono strutture diverse e non si unificano.
+    \item \texttt{?- 5+1 is 6.} \textbf{false}: \texttt{is} valuta il lato
+    destro (6) e tenta di unificarlo con \texttt{+(5,1)}: fallisce.
+    \item \texttt{?- 5+1 is 4+2.} \textbf{false}: il lato destro vale 6, che
+    non si unifica con \texttt{+(5,1)}.
+    \item \texttt{?- 4 = 3+1.} \textbf{false}: 4 e \texttt{+(3,1)} non si
+    unificano.
+\end{itemize}
+
+La forma corretta per calcolare è con una variabile a sinistra:
+\texttt{?- X is 5+1.} restituisce \texttt{X = 6}.
+
+\section{Record in ML}
+
+Oltre alle tuple, ML offre i \textbf{record}: aggregati con campi etichettati.
+Una tupla è un caso speciale di record con etichette numeriche
+\texttt{1, 2, \dots}: \texttt{(1, "a")} equivale a \texttt{\{1 = 1, 2 = "a"\}}
+e il selettore \texttt{\#1} è il selettore di campo \texttt{\#1}.
+
+\begin{verbatim}
+> val p = {nome = "Anna", eta = 21};
+val p = {eta = 21, nome = "Anna"} : {eta:int, nome:string}
+
+> #nome p;
+val it = "Anna" : string
+
+> fun saluta {nome = n, eta = _} = "Ciao " ^ n;
+val saluta = fn : {eta:'a, nome:string} -> string
+\end{verbatim}
+
+I selettori \texttt{\#nome} sono funzioni: \texttt{\#nome : \{eta:'a, nome:'b\} -> 'b}
+con tipo riga (row type), quindi si applicano a qualsiasi record che contenga
+almeno il campo \texttt{nome}. A differenza delle tuple, i record rendono il
+codice leggibile quando i campi hanno significati distinti; a differenza dei
+\texttt{datatype}, non introducono tipi nuovi: due record con gli stessi campi
+e tipi sono equivalenti per struttura.
+
+\section{ML imperativo: riferimenti e cicli}
+
+Standard ML non è puramente funzionale: offre riferimenti mutabili e cicli,
+da usare solo per effetti collaterali (nella prova pratica il loro uso è
+vietato; restano rilevanti per le domande di teoria).
+
+\begin{verbatim}
+> val c = ref 0;
+val c = ref 0 : int ref
+> c := !c + 1;
+val it = () : unit
+> while !c < 3 do c := !c + 1;
+val it = () : unit
+> !c;
+val it = 3 : int
+\end{verbatim}
+
+Tipi (inferenza manuale): \texttt{ref : 'a -> 'a ref} crea una cella mutabile;
+\texttt{! : 'a ref -> 'a} legge il contenuto; \texttt{op := : 'a ref * 'a -> unit}
+aggiorna la cella; \texttt{while e1 do e2} richiede \texttt{e1 : bool} e
+\texttt{e2 : unit} e ha tipo \texttt{unit}. Il binding \texttt{c} resta
+immutabile (denota sempre la stessa cella): è il contenuto della cella a
+cambiare. Due riferimenti alla stessa cella sono alias: aggiornare tramite
+uno è visibile tramite l'altro. Nota: \texttt{'a ref} ammette l'uguaglianza
+per ogni \texttt{'a} (confronto dei puntatori), anche per \texttt{real ref}.
+
+\section{Cenni minimi di Scala}
+
+Scala è un linguaggio JVM che combina programmazione a oggetti e funzionale.
+Per le domande di teoria servono pochi costrutti. \texttt{val} introduce un
+binding immutabile (come \texttt{val} in ML), \texttt{var} una variabile
+mutabile. Le liste si creano con il costruttore \texttt{List} (domanda 11
+dell'esame: \texttt{val myNumbers = List(10, 20, 30)}):
+
+\begin{verbatim}
+val myNumbers = List(10, 20, 30)   // List[Int]
+val estesa = 0 :: myNumbers        // List(0, 10, 20, 30)
+val doppi = myNumbers.map(x => x * 2)      // List(20, 40, 60)
+val grandi = myNumbers.filter(x => x > 15) // List(20, 30)
+\end{verbatim}
+
+Come in ML, le liste sono omogenee e immutabili, \texttt{::} aggiunge in
+testa in tempo costante e \texttt{map}/\texttt{filter} sono funzioni di
+ordine superiore; i tipi sono inferiti (\texttt{List[Int]}). A differenza di
+ML, la sintassi usa le parentesi tonde per le liste e le graffe per i blocchi,
+e i metodi si invocano con il punto (\texttt{myNumbers.map(...)}).
 
 \section{Domande Generali Teoria}
 
@@ -3123,16 +3463,16 @@ Decodificando il delta numerico $2010$ dal decimale alle sedici cifre otteniamo 
     \vspace{0.3cm}
 
     \item \stepcounter{domandateoria}\textbf{Domanda \thedomandateoria} \\
-    \textbf{Testo:} Qual è il tipo della seguente espressione: \texttt{let f1 l = List.map (fun x y -> x,y) l;} ?
+    \textbf{Testo:} Qual è il tipo della seguente espressione: \texttt{fun f1 l = List.map (fn x => fn y => (x, y)) l;} (la trascrizione originale usava la sintassi OCaml \texttt{fun x y -> x,y}, non valida in SML) ?
     \begin{itemize}
         \item[A)] \texttt{f1:'a list->('b -> 'a -> 'b) list}
         \item[B)] \texttt{f1:'a list-> 'b -> ('a * 'b)}
-        \item[C)] \texttt{fun x y -> x,y :'a -> 'b -> 'a * 'b}
-        \item[D)] \texttt{fun x y -> x,y :'a -> 'b -> 'a -> 'b}
+        \item[C)] \texttt{(fn x => fn y => (x, y)) :'a -> 'b -> 'a * 'b}
+        \item[D)] \texttt{(fn x => fn y => (x, y)) :'a -> 'b -> 'a -> 'b}
         \item[E)] \texttt{f1:'a list->('b -> 'a * 'b) list}
     \end{itemize}
     \textbf{Risposta esatta:} E - \texttt{f1:'a list->('b -> 'a * 'b) list} \\
-    \textbf{Spiegazione:} Analizziamo la funzione anonima interna \texttt{(fun x y -> x,y)}: essa prende un elemento \texttt{x} (di tipo \texttt{'a}), poi un \texttt{y} (di tipo \texttt{'b}) e restituisce la tupla \texttt{(x, y)} (di tipo \texttt{'a * 'b}). Grazie all'applicazione parziale, quando \texttt{List.map} passa un singolo elemento della lista a questa funzione, questa non viene valutata completamente, ma restituisce la funzione in attesa della \texttt{y}. Quindi \texttt{List.map} trasformerà una lista originaria di tipo \texttt{'a list} in una lista in cui ogni elemento è una funzione \texttt{('b -> 'a * 'b)}.
+    \textbf{Spiegazione:} Analizziamo la funzione anonima interna \texttt{(fn x => fn y => (x, y))}: essa prende un elemento \texttt{x} (di tipo \texttt{'a}), poi un \texttt{y} (di tipo \texttt{'b}) e restituisce la tupla \texttt{(x, y)} (di tipo \texttt{'a * 'b}). Grazie all'applicazione parziale, quando \texttt{List.map} passa un singolo elemento della lista a questa funzione, questa non viene valutata completamente, ma restituisce la funzione in attesa della \texttt{y}. Quindi \texttt{List.map} trasformerà una lista originaria di tipo \texttt{'a list} in una lista in cui ogni elemento è una funzione \texttt{('b -> 'a * 'b)}.
     \vspace{0.3cm}
 
 \newpage
@@ -3333,7 +3673,7 @@ Decodificando il delta numerico $2010$ dal decimale alle sedici cifre otteniamo 
 
     \item \stepcounter{domandateoria}\textbf{Domanda \thedomandateoria} \\
     \textbf{Testo:} Dato il seguente programma in ML, indicare il risultato: \\
-    \texttt{Datatype fruit = Apple | Pear | Grape; fun isApple x = (x=Apple); isApple (Lemon);}
+    \texttt{datatype fruit = Apple | Pear | Grape; fun isApple x = (x=Apple); isApple (Lemon);}
     \begin{itemize}
         \item[A)] Nessuna delle altre risposte
         \item[B)] False
@@ -3342,7 +3682,7 @@ Decodificando il delta numerico $2010$ dal decimale alle sedici cifre otteniamo 
         \item[E)] Type error
     \end{itemize}
     \textbf{Risposta esatta:} C - Undeclared value \\
-    \textbf{Spiegazione:} L'errore scaturisce a tempo di compilazione. Il costruttore di tipo \texttt{Lemon} non è stato dichiarato da nessuna parte né nel \texttt{datatype fruit}, né come variabile. Di conseguenza, l'interprete si blocca prima ancora di poter effettuare il controllo di uguaglianza (che restituirebbe False) o l'inferenza di tipo, segnalando che il valore non è definito (Undeclared value/Unbound constructor). (Nota: nel PDF il testo omette i \texttt{=} e i \texttt{|} per refusi di trascrizione, ma la semantica è quella indicata).
+    \textbf{Spiegazione:} L'errore scaturisce a tempo di compilazione. Il costruttore di tipo \texttt{Lemon} non è stato dichiarato da nessuna parte né nel \texttt{datatype fruit}, né come variabile. Di conseguenza, l'interprete si blocca prima ancora di poter effettuare il controllo di uguaglianza (che restituirebbe False) o l'inferenza di tipo, segnalando che il valore non è definito (Undeclared value/Unbound constructor). (Nota: nel PDF il testo omette i \texttt{=} e i \texttt{|} per refusi di trascrizione e scrive \texttt{Datatype} con la maiuscola, che non è la parola chiave SML \texttt{datatype}; la semantica è quella indicata).
     \vspace{0.3cm}
 
     \item \stepcounter{domandateoria}\textbf{Domanda \thedomandateoria} \\
@@ -4259,7 +4599,7 @@ fun sum_bin_carry ([], [], 0) = []
 fun sum_binary (L1, L2) =
     rev (sum_bin_carry (rev L1, rev L2, 0));
 \end{verbatim}
-\textbf{Analisi didattica:} In ML, l'operatore cons (\texttt{::}) permette di aggiungere elementi solo \textit{in testa} alla lista, operazione logica \textit{O(1)}. Poiché un'addizione richiede l'allineamento a destra (sui bit meno significativi), è obbligatorio ribaltare prima gli operandi con la funzione nativa \texttt{rev}, processare i carry in avanti e, infine, ribaltare il risultato. L'uso dei pattern per gestire la discrepanza di lunghezza tra gli operandi è un'altra peculiarità vitale del codice.
+\textbf{Analisi didattica:} In ML, l'operatore cons (\texttt{::}) permette di aggiungere elementi solo \textit{in testa} alla lista, operazione logica \textit{O(1)}. Poiché un'addizione richiede l'allineamento a destra (sui bit meno significativi), è obbligatorio ribaltare prima gli operandi con la funzione nativa \texttt{rev}, processare i carry in avanti e, infine, ribaltare il risultato. L'uso dei pattern per gestire la discrepanza di lunghezza tra gli operandi è un'altra peculiarità vitale del codice. Nota: i pattern \texttt{([], [], 0)} e \texttt{([], [], 1)} non coprono un \texttt{carry} diverso da 0/1, quindi la definizione è formalmente non esaustiva (avviso del compilatore); l'invariante \texttt{carry} $\in \{0,1\}$ è però mantenuto da ogni chiamata. Inoltre \texttt{sum\_binary([],[])} restituisce \texttt{[]}.
 
 \subsection{Esercizio 6: Aggregazione su Strutture Ramificate (get\_words)}
 

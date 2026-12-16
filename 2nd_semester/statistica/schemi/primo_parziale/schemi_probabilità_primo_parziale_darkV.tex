@@ -1,6 +1,6 @@
 \documentclass[12pt, a4paper]{article}
 
-%\def\islight{true} 
+\def\islight{true}
 
 \usepackage[utf8]{inputenc}
 \usepackage[italian]{babel}
@@ -45,7 +45,7 @@
     colorlinks=true,
     linkcolor=lightergray,
     urlcolor=cyan,
-    pdftitle={Appunti di Probabilità - Secondo Parziale},
+    pdftitle={Appunti di Probabilità - Primo Parziale},
     pdfauthor={Mirco Negri}
 }
 
@@ -146,7 +146,7 @@ $$ P(E) = \frac{1}{14} \approx 0.0714286 $$
 \textbf{Testo:} Si determini la probabilità che, pescando a caso un elemento da $A$, si estragga una vocale o una lettera che sta anche in $s, a, o, l, u, n, g$.
 
 \textbf{Soluzione e Fondamento Teorico:} 
-Questo quesito richiede la probabilità dell'unione di due eventi compatibili (che possono verificarsi contemporaneamente). Per il \textbf{Principio di Inclusione-Esclusione} (o Teorema delle probabilità totali per eventi generici), la probabilità dell'unione è:
+Questo quesito richiede la probabilità dell'unione di due eventi compatibili (che possono verificarsi contemporaneamente). Per il \textbf{Principio di Inclusione-Esclusione}, la probabilità dell'unione è:
 $$ P(V_A \cup L_A) = P(V_A) + P(L_A) - P(V_A \cap L_A) $$
 Sostituendo i valori trovati nei quesiti precedenti:
 $$ P(V_A \cup L_A) = \frac{2}{14} + \frac{4}{14} - \frac{1}{14} = \frac{5}{14} \approx 0.3571429 $$
@@ -191,6 +191,7 @@ $$ P(E) = \frac{10}{100} = \frac{1}{10} = 0.1 $$
 \textbf{Soluzione e Fondamento Teorico:} 
 Per l'intersezione $P(A \cap B)$, utilizziamo la formula dell'unione $P(A \cap B) = P(A) + P(B) - P(A \cup B)$. Poiché $P(A \cup B) \le 1$ in ogni caso, otteniamo il \textit{limite inferiore}:
 $$ P(A \cap B) \ge P(A) + P(B) - 1 = \frac{3}{4} + \frac{1}{3} - 1 = \frac{13}{12} - 1 = \frac{1}{12} $$
+In generale il limite inferiore ottimale di Fréchet--Hoeffding è $\max(0,\, P(A)+P(B)-1)$ (una probabilità non può essere negativa); qui $P(A)+P(B)-1 = 1/12 > 0$, quindi le due forme coincidono.
 Inoltre, siccome $A \cap B \subseteq A$ e $A \cap B \subseteq B$, per la \textbf{monotonia della probabilità} vale il \textit{limite superiore}:
 $$ P(A \cap B) \le \min[P(A), P(B)] = \min\left[\frac{3}{4}, \frac{1}{3}\right] = \frac{1}{3} $$
 \textbf{Esempio per l'intersezione minima (eventi massimamente disgiunti):} 
@@ -867,7 +868,9 @@ $$
 \textit{(Nota: nel testo originale è indicato un estremo errato, logicamente corretto in $[-0.037, 0.037)$)}
 
 \textbf{Soluzione:}
-Trattandosi di una v.a. discreta (la CDF cresce a salti), l'intervallo ricade interamente nella fascia in cui $F(x)$ è costante a 0.94. Nessun nuovo salto ("massa di probabilità") avviene tra -0.037 e 0.037, se non al confine sinistro. Valutando i limiti o considerando le masse, il valore stazionario associato a quell'area campionaria genera una probabilità (rispetto al limite inferiore) pari a $0.94$.
+Trattandosi di una v.a. discreta (la CDF cresce a salti), per un intervallo chiuso a sinistra e aperto a destra si usano i limiti sinistri della CDF:
+$$ P([-0.037, 0.037)) = F(0.037^-) - F(-0.037^-) = 0.94 - 0.71 = 0.23 $$
+L'estremo sinistro è incluso, quindi il salto in $-0.037$ (da $0.71$ a $0.94$, massa $0.23$) conta per intero: la risposta è $0.23$, non il valore $0.94$ della CDF a destra del salto.
 
 \subsubsection*{Quesito 2}
 \textbf{Testo:} Qual è la probabilità dell'intervallo $(-1.306, -1.093]$?
@@ -1039,7 +1042,7 @@ F_X(x) =
 0 & x < -2 \\
 0.21 & -2 \le x < 1 \\
 0.045x^2 - 0.055x + 0.34 & 1 \le x < 3 \\
-0.105x + 0.475 & 3 < x < 5 \\
+0.105x + 0.475 & 3 \le x < 5 \\
 1 & x \ge 5
 \end{cases}
 $$
@@ -1048,7 +1051,7 @@ $$
 \textbf{Testo:} Quanto vale $F_X(3)$?
 
 \textbf{Soluzione e Fondamento Teorico:} 
-Una \textbf{funzione di ripartizione} per definizione è sempre \textbf{continua da destra} in ogni punto. Nonostante $x=3$ non compaia esplicitamente nei segni di disuguaglianza del testo, il valore nel punto deve coincidere con il limite destro:
+Una \textbf{funzione di ripartizione} per definizione è sempre \textbf{continua da destra} in ogni punto. Il tratto a destra è quindi definito con $3 \le x < 5$ (con $3 < x < 5$ il valore $F_X(3)$ resterebbe non assegnato) e il valore nel punto coincide con il limite destro:
 $$ F_X(3) = \lim_{x \to 3^+} F_X(x) = 0.105(3) + 0.475 = 0.315 + 0.475 = 0.79 $$
 
 \subsubsection*{Quesito 2}
@@ -1142,7 +1145,7 @@ $$ P(Y=20) = P(X=2) = \frac{1}{12} \approx 0.0833333 $$
 
 \textbf{Soluzione:}
 Cerchiamo tutti gli $x \in \{1,\dots,12\}$ tali che $f(x) < 20$. 
-Il testo ci suggerisce che l'insieme immagine ordinato (ma scombinato da $f$) ha valori minori di 20 in corrispondenza degli $x \in \{1, 3, 4, 5, 6\}$ (le cui immagini sono $-7, 0, 4, 9, 13$).
+Valutando $f$ su $\{1, \dots, 12\}$ si ottiene $f(1,\dots,8) = 9, 20, 13, 0, -7, 4, 45, 128$ (e valori maggiori per $x \ge 9$), quindi $f(x) < 20$ in corrispondenza degli $x \in \{1, 3, 4, 5, 6\}$ (le cui immagini, in ordine di $x$, sono $9, 13, 0, -7, 4$).
 Avendo individuato 5 valori su 12:
 $$ P(Y < 20) = P(X \in \{1, 3, 4, 5, 6\}) = \frac{5}{12} \approx 0.4166667 $$
 
@@ -1235,7 +1238,7 @@ In \texttt{R}: \texttt{dnbinom(x=0, size=3, prob=0.639)}.
 \textbf{Testo:} Qual è la probabilità che debbano contattarne esattamente 7?
 
 \textbf{Soluzione e Fondamento Teorico:} 
-Il numero di prove necessarie per raggiungere un numero fisso $r$ di successi segue una \textbf{Binomiale Negativa} $X \sim NB(r, p)$, dove $X$ è definita come il numero di fallimenti $k$ occorsi prima dell'r-esimo successo.
+Il numero di prove necessarie per raggiungere un numero fisso $r$ di successi segue una \textbf{Binomiale Negativa}. Attenzione alla parametrizzazione: qui $X \sim NB(r, p)$ conta il numero di \textbf{fallimenti} $k$ occorsi prima dell'$r$-esimo successo (convenzione di R, \texttt{dnbinom}), mentre nella Lezione 10 la binomiale negativa conta il numero di \textbf{prove}. Le due convenzioni differiscono di $r$: prove $= k + r$. Nella convenzione in fallimenti $\mathbb{E}[X] = r(1-p)/p$; in quella in prove $\mathbb{E}[X] = r/p$ (la varianza è $r(1-p)/p^2$ in entrambe).
 Qui $r = 3$ e il totale tentativi è $n = 7$, per cui i fallimenti sono $k = n - r = 4$.
 $$ \varphi_X(k) = \binom{k+r-1}{r-1} p^r (1-p)^k $$
 $$ P(X=4) = \binom{4+3-1}{3-1} (0.639)^3 (1 - 0.639)^4 = \binom{6}{2} (0.639)^3 (0.361)^4 \approx 0.0664695 $$
@@ -1427,7 +1430,7 @@ L'insieme potenza $\mathcal{P}(\Omega)$ conterrà tutti i $2^6 = 64$ possibili s
 
 \subsection{Definizione Assiomatica di Probabilità (Kolmogorov)}
 Dato uno spazio campionario $\Omega$ e il suo insieme potenza $\mathcal{P}(\Omega)$, la \textbf{Probabilità} ($Pr$) è un'applicazione (o funzione) matematica definita come:
-$$ Pr: \mathcal{P}(\Omega) \rightarrow \mathbb{R}^+ $$ 
+$$ Pr: \mathcal{P}(\Omega) \rightarrow [0,1] $$ 
 
 Affinché questa applicazione sia una probabilità valida, deve soddisfare i seguenti tre assiomi:
 \begin{enumerate}
@@ -1671,7 +1674,7 @@ Dato che l'ordine non conta, operiamo con i sottoinsiemi (Combinazioni).
     \item Casi possibili ($\Omega$): Moduli in cui posso estrarre 10 palline dal totale di 100 $\implies C_{100,10} = \binom{100}{10}$.
     \item Casi favorevoli ($A$): Devo estrarre 5 bianche dalle 30 disponibili $\binom{30}{5}$ \textbf{E} 5 rosse dalle 70 disponibili $\binom{70}{5}$.
 \end{itemize}
-Applicando il principio di moltiplicazione per eventi indipendenti nell'estrazione:
+Applicando il principio di moltiplicazione del conteggio (si contano i sottoinsiemi: le estrazioni senza reimmissione non sono indipendenti):
 $$ Pr = \frac{\binom{30}{5} \cdot \binom{70}{5}}{\binom{100}{10}} \approx 0.0996 $$
 
 \paragraph{Esempio 5: Il Paradosso dei Compleanni}
@@ -1807,7 +1810,7 @@ Sembrerebbe che il farmaco sia inefficace ($Pr(S|T) = Pr(S|C)$). Tuttavia, anali
 \end{itemize}
 Spiegazione matematica tramite le \textbf{Probabilità Totali}:
 $$ Pr(S|T) = Pr(S|T,M)Pr(M|T) + Pr(S|T,F)Pr(F|T) $$
-Il farmaco appare inefficace a livello aggregato perché i Maschi (che hanno un tasso di guarigione base più alto, anche col placebo) sono stati assegnati in maggioranza al gruppo di Controllo, mentre le Femmine sono finite in maggioranza nel gruppo di Trattamento. I pesi distorti $Pr(M|T)$ alterano la media globale.
+Il farmaco appare inefficace a livello aggregato per effetto dei pesi: i Maschi, che hanno un tasso di guarigione base più alto anche col placebo, sono sovrarappresentati nel gruppo di Controllo, $Pr(M|C) = \frac{7}{12} \approx 0.583 > Pr(M|T) = \frac{13}{40} = 0.325$ (in valore assoluto 13 maschi su 20 sono in Trattamento, ma il gruppo di Controllo è molto più piccolo: 12 persone contro 40). I pesi distorti $Pr(M|T)$ e $Pr(M|C)$ alterano le medie globali.
 
 \vspace{0.5cm}\hrule\vspace{0.5cm}
 
@@ -1888,6 +1891,7 @@ A seconda delle caratteristiche matematiche dell'insieme $R_X$, le variabili ale
     \item \textbf{Discrete:} Se il supporto $R_X$ è un insieme \textbf{finito} o \textbf{infinito numerabile} (es. $\mathbb{N}$).
     \item \textbf{Continue:} Se il supporto $R_X$ è un insieme \textbf{infinito non numerabile} (es. un intervallo in $\mathbb{R}$).
 \end{itemize}
+Questa classificazione basata sul solo supporto è semplificata: esistono anche variabili \textbf{miste} (parte discreta e parte continua) e distribuzioni \textbf{singolari} (CDF continua ma senza densità), classificate nella Lezione 8. In senso stretto, ``continua'' indica una v.a. assolutamente continua, dotata di densità (Lezione 9).
 
 \paragraph{Esempio: Lancio di due monete}
 Lo spazio campionario degli esiti è \\ $\Omega = \{(C,C), (C,T), (T,C), (T,T)\}$.
@@ -2050,7 +2054,7 @@ Usando la notazione dei limiti sinistri $F(x^-) = \lim_{t \to x^-} F(t)$, possia
 \end{itemize}
 
 \subsection{La Funzione di Densità (V.A. Assolutamente Continue)}
-Se una funzione di distribuzione $F(x)$ è \textbf{(assolutamente) continua}, significa che è continua su tutto $\mathbb{R}$ ed è derivabile ovunque, tranne al più in una quantità numerabile di punti.
+Una funzione di distribuzione $F(x)$ è \textbf{assolutamente continua} se esiste una funzione integrabile $f \ge 0$ tale che $F(x) = \int_{-\infty}^{x} f(t)\,dt$ per ogni $x$. La sola continuità di $F$, anche con derivabilità quasi ovunque, non basta: esistono CDF continue ma prive di densità (distribuzioni singolari, es. la funzione di Cantor, Lezione 8). Per una $F$ assolutamente continua vale $f(x) = F'(x)$ in quasi ogni punto.
 
 \textbf{Definizione (Densità di probabilità):} Per una funzione di distribuzione assolutamente continua $F(x)$, dal Teorema Fondamentale del Calcolo Integrale, esiste una funzione $f(x)$ detta \textbf{funzione di densità} tale che:
 $$ f(x) = F'(x) = \frac{d}{dx}F(x) $$
@@ -2093,8 +2097,9 @@ Sia $f(x)$ una densità definita come $f(x) = \lambda e^{-\lambda x}$ per $x \ge
 $$ F(x) = \int_0^x \lambda e^{-\lambda t} dt = \left[ -e^{-\lambda t} \right]_0^x = 1 - e^{-\lambda x} \quad \text{per } x \ge 0 $$
 
 \subsection{Quantili di una Distribuzione}
-\textbf{Definizione (Quantile):} Dato un valore $\alpha \in (0, 1)$, si definisce quantile di ordine $\alpha$ il valore $x_\alpha \in \mathbb{R}$ tale che la funzione di distribuzione accumuli esattamente probabilità $\alpha$ fino a quel punto:
-$$ F(x_\alpha) = \alpha \quad \iff \quad Pr(X \le x_\alpha) = \alpha $$
+\textbf{Definizione (Quantile):} Dato un valore $\alpha \in (0, 1)$, si definisce quantile di ordine $\alpha$ il più piccolo valore in cui la CDF raggiunge o supera $\alpha$:
+$$ x_\alpha = \inf\{x \in \mathbb{R} : F(x) \ge \alpha\} $$
+Se $F$ è continua e strettamente crescente vale anche $F(x_\alpha) = \alpha$, cioè $Pr(X \le x_\alpha) = \alpha$. Per CDF discrete o miste la CDF può saltare sopra $\alpha$ (es. con la CDF a gradini degli Esercizi 3 e $\alpha = 0.8$ non esiste alcun $x$ con $F(x) = 0.8$): in quel caso $F(x_\alpha) > \alpha$ e la definizione con $\inf$ resta quella corretta.
 
 I quantili più noti sono:
 \begin{itemize}
@@ -2199,6 +2204,27 @@ Sfruttando il limite notevole $\lim_{N \to \infty} \left(1-\frac{\lambda}{N}\rig
 $$ = \frac{\lambda^x e^{-\lambda}}{x!} $$
 Questo dimostra perché possiamo approssimare fenomeni binomiali rari con la distribuzione di Poisson.
 
+\subsection{Media, varianza e funzione generatrice delle distribuzioni discrete}
+Per le distribuzioni di questa lezione valgono le seguenti formule (la funzione generatrice dei momenti è $M_X(t) = \mathbb{E}[e^{tX}]$, con $M_X'(0) = \mathbb{E}[X]$ e $M_X''(0) = \mathbb{E}[X^2]$):
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Distribuzione & pmf & $\mathbb{E}[X]$ & $Var(X)$ \\
+\midrule
+Bernoulli$(p)$ & $p^x(1-p)^{1-x},\ x\in\{0,1\}$ & $p$ & $p(1-p)$ \\
+Binomiale$(n,p)$ & $\binom{n}{x}p^x(1-p)^{n-x}$ & $np$ & $np(1-p)$ \\
+Poisson$(\lambda)$ & $e^{-\lambda}\lambda^x/x!$ & $\lambda$ & $\lambda$ \\
+Geometrica$(p)$, prove & $p(1-p)^{x-1},\ x\ge 1$ & $1/p$ & $(1-p)/p^2$ \\
+Geometrica, fallimenti & $p(1-p)^{x},\ x\ge 0$ & $(1-p)/p$ & $(1-p)/p^2$ \\
+Neg.\ bin.\ $(r,p)$, prove & $\binom{x-1}{r-1}p^r(1-p)^{x-r}$ & $r/p$ & $r(1-p)/p^2$ \\
+Neg.\ bin.\ $(r,p)$, fallim. & $\binom{k+r-1}{r-1}p^r(1-p)^k$ & $r(1-p)/p$ & $r(1-p)/p^2$ \\
+Ipergeometrica & $\binom{K}{x}\binom{N-K}{n-x}/\binom{N}{n}$ & $nK/N$ & $n\frac{K}{N}\bigl(1-\frac{K}{N}\bigr)\frac{N-n}{N-1}$ \\
+Uniforme discreta $\{1,\dots,n\}$ & $1/n$ & $(n+1)/2$ & $(n^2-1)/12$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Funzioni generatrici: Bernoulli $1-p+pe^t$; Binomiale $(1-p+pe^t)^n$; Poisson $\exp(\lambda(e^t-1))$; Geometrica (prove) $pe^t/(1-(1-p)e^t)$. Attenzione alle convenzioni: la geometrica e la binomiale negativa si possono parametrizzare contando le \textbf{prove} (supporto da $1$, come in questa lezione) o i \textbf{fallimenti} prima del successo (supporto da $0$, convenzione di R: \texttt{dgeom} e \texttt{dnbinom} contano i fallimenti). Media e supporto cambiano come in tabella: a ogni uso va dichiarato quale variabile si sta contando.
 
 \section*{Crocette d'esame}
 \addcontentsline{toc}{section}{Crocette d'esame}
