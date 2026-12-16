@@ -2,7 +2,7 @@
 
 Schemi completi del primo parziale: esercizi svolti con schede di modelli risolutivi, lezioni di teoria dalla probabilità elementare alle distribuzioni discrete notevoli e crocette d'esame. Le formule sono state verificate numericamente e simbolicamente; media, varianza e funzioni generatrici delle distribuzioni discrete sono raccolte nella Lezione 10.
 
-Sorgente: [schemi_probabilit%C3%A0_primo_parziale.tex](schemi_probabilit%C3%A0_primo_parziale.tex) — ricompilabile con `pdflatex schemi_probabilità_primo_parziale.tex`
+Sorgente: [schemi_probabilità_primo_parziale_darkV.tex](schemi_probabilit%C3%A0_primo_parziale_darkV.tex) — ricompilabile con `pdflatex schemi_probabilità_primo_parziale_darkV.tex`
 (la versione dark si ottiene rimuovendo la riga `\def\islight{true}`; servono i file `logo_unitn_chiaro.png` e `logo_unitn_scuro.png` nella stessa cartella, come negli altri schemi).
 
 | Argomento | Pagine | Contenuti principali | Link |

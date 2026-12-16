@@ -2,7 +2,7 @@
 
 Schemi completi del secondo parziale: esercizi svolti, lezioni di teoria da valore atteso e varianza fino a stimatori, MLE e intervalli di confidenza, più un'estensione finale con gli argomenti richiesti dagli esami e assenti nelle lezioni (tabelle di momenti, metodo dei momenti, consistenza ed efficienza, formule complete degli intervalli, test e regressione semplice). Tutte le formule e i valori numerici sono stati verificati.
 
-Sorgente: [schemi_probabilit%C3%A0_secondo_parziale.tex](schemi_probabilit%C3%A0_secondo_parziale.tex) — ricompilabile con `pdflatex schemi_probabilità_secondo_parziale.tex`
+Sorgente: [schemi_probabilità_secondo_parziale_darkV.tex](schemi_probabilit%C3%A0_secondo_parziale_darkV.tex) — ricompilabile con `pdflatex schemi_probabilità_secondo_parziale_darkV.tex`
 (la versione dark si ottiene rimuovendo la riga `\def\islight{true}`; servono i file `logo_unitn_chiaro.png` e `logo_unitn_scuro.png` nella stessa cartella, come negli altri schemi).
 
 | Argomento | Pagine | Contenuti principali | Link |
