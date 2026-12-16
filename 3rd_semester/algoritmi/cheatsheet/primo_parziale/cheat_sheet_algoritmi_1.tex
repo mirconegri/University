@@ -1,0 +1,511 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/3rd_semester/algoritmi/cheatsheet/primo_parziale}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/3rd_semester/algoritmi/cheatsheet/primo_parzialecheat_sheet_algoritmi_1_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\color{tocsubsec},
+    keywordstyle=\bfseries,
+    commentstyle=\itshape\color{tocsubsec},
+    columns=flexible,
+    keepspaces=true
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Algoritmi e Strutture Dati - Cheatsheet Primo Parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+
+\AtBeginDocument{%
+\ifx\islight\undefined
+    \colorlet{defbg}{NavyBlue!20!black}%
+    \colorlet{thmbg}{ForestGreen!18!black}%
+    \colorlet{algbg}{Cyan!15!black}%
+    \colorlet{defcol}{SkyBlue}%
+    \colorlet{thmcol}{LimeGreen}%
+    \colorlet{algcol}{Cyan}%
+\else
+    \colorlet{defbg}{RoyalBlue!6}%
+    \colorlet{thmbg}{ForestGreen!6}%
+    \colorlet{algbg}{Cyan!6}%
+    \colorlet{defcol}{RoyalBlue}%
+    \colorlet{thmcol}{ForestGreen}%
+    \colorlet{algcol}{TealBlue}%
+\fi
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Algoritmi e Strutture Dati} \\[0.5cm]
+            {\Large\itshape Cheatsheet — Primo Parziale}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Cheatsheet Parte 1 -- frammento da includere dopo il preambolo di schemi_algoritmi_1_darkV.tex
+\begingroup
+\small
+\setlength{\parskip}{1pt plus 1pt}
+\setlist[itemize]{itemsep=1pt, parsep=0pt, topsep=3pt}
+\setlist[enumerate]{itemsep=1pt, parsep=0pt, topsep=3pt}
+\tcbset{top=1.2mm, bottom=1.2mm, left=2mm, right=2mm, boxsep=1mm}
+\setlength{\abovedisplayskip}{3pt plus 1pt}
+\setlength{\belowdisplayskip}{3pt plus 1pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{1.6ex plus .4ex minus .2ex}{0.8ex plus .2ex}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{1.4ex plus .3ex minus .2ex}{0.6ex plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{1.2ex plus .3ex minus .2ex}{0.5ex plus .2ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\section{Cheatsheet Parte 1: Analisi, Correttezza e Somma Massimale}
+
+\subsection{Il problema \texttt{maxsum}: quattro versioni a confronto}
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Somma massimale}]
+\textbf{Input:} vettore $A[0 \dots n-1]$ di interi. \textbf{Output:} massimo valore di $\sum_{k=i}^{j} A[k]$ su tutti i sottovettori contigui $A[i \dots j]$, oppure $0$ se tutti gli elementi sono negativi (sottovettore vuoto).
+\end{tcolorbox}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Versione} & \textbf{Idea} & \textbf{Tempo} & \textbf{Spazio extra} \\
+\midrule
+1. Forza bruta & tutte le coppie $(i,j)$, somma ricalcolata con ciclo su $k$ & $\Theta(n^3)$ & $\Theta(1)$ \\
+2. Somme parziali & accumulatore incrementale: $s_{i,j+1}=s_{i,j}+A[j+1]$ & $\Theta(n^2)$ & $\Theta(1)$ \\
+3. Divide-et-impera & $\max(\texttt{maxL},\texttt{maxR},\texttt{maxLL}+\texttt{maxRR})$ & $\Theta(n\log n)$ & $\Theta(\log n)$ stack \\
+4. Kadane & $\mathit{maxHere}_i=\max(\mathit{maxHere}_{i-1}+A[i],0)$ & $\Theta(n)$ & $\Theta(1)$ \\
+\bottomrule
+\end{tabular}
+\caption{Le quattro versioni di \texttt{maxsum}. Nella versione 3 il caso centrale $\texttt{maxLL}+\texttt{maxRR}$ (sottovettore che attraversa $m$) \`e indispensabile: senza, il risultato \`e errato.}
+\end{table}
+
+\begin{verbatim}
+// Versione 4 (Kadane) - O(n) tempo, O(1) spazio
+int maxsum4(int A[], int n) {
+    int maxSoFar = 0;
+    int maxHere = 0;
+    for (int i = 0; i < n; i++) {
+        maxHere = max(maxHere + A[i], 0);
+        maxSoFar = max(maxSoFar, maxHere);
+    }
+    return maxSoFar;
+}
+\end{verbatim}
+Invariante di Kadane: dopo l'iterazione $i$, \texttt{maxHere} \`e la somma massima di un sottovettore che termina esattamente in $i$ (o $0$) e \texttt{maxSoFar} \`e la somma massimale in $A[0 \dots i]$.
+
+\subsection{Correttezza: invarianti di ciclo e induzione}
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Schema --- Dimostrazione con invariante di ciclo (3 passi)}]
+\begin{enumerate}
+    \item \textbf{Inizializzazione:} l'invariante vale prima della prima iterazione.
+    \item \textbf{Conservazione:} se vale prima di un'iterazione, vale anche al termine della stessa.
+    \item \textbf{Conclusione:} all'uscita, invariante $+$ negazione della condizione del ciclo $\implies$ postcondizione (risultato corretto). Aggiungere sempre un argomento di \textbf{terminazione} (variante decrescente e limitata inferiormente).
+\end{enumerate}
+\end{tcolorbox}
+Per algoritmi ricorsivi: \textbf{induzione sulla taglia} (caso base; ipotesi per taglie $<n$; passo: chiamata su taglia minore e propriet\`a che garantisce che la risposta stia nel sottoproblema, es.\ \texttt{bsRec} su intervallo ordinato). Esempio \texttt{min}: invariante ``\texttt{minSoFar} \`e il minimo di $A[0\dots i-1]$''; a $i=n$, minimo globale.
+
+\subsection{Notazione asintotica}
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizioni --- $O$, $\Omega$, $\Theta$, $o$, $\omega$}]
+\begin{align*}
+f(n)=O(g(n)) &\iff \exists c>0,\ \exists m\ge 0:\ f(n)\le c\,g(n)\ \ \forall n\ge m,\\
+f(n)=\Omega(g(n)) &\iff \exists c>0,\ \exists m\ge 0:\ f(n)\ge c\,g(n)\ \ \forall n\ge m,\\
+f(n)=\Theta(g(n)) &\iff f(n)=O(g(n))\ \text{e}\ f(n)=\Omega(g(n)),\\
+f(n)=o(g(n)) &\iff \lim_{n\to\infty} f(n)/g(n)=0,\qquad f(n)=\omega(g(n)) \iff \lim_{n\to\infty} f(n)/g(n)=\infty.
+\end{align*}
+\end{tcolorbox}
+Gerarchia: $1 \prec \log\log n \prec \log n \prec n^{\epsilon} \prec n \prec n\log n \prec n^2 \prec n^3 \prec c^n\ (c>1) \prec n!$; $\log n=o(n^{\epsilon})$, $n^k=o(c^n)$, $a^{\log_b n}=n^{\log_b a}$. Su un \textbf{problema}, $O$ significa ``esiste un algoritmo'', $\Omega$ ``ogni algoritmo''; un algoritmo \`e \textbf{ottimo} se raggiunge il limite inferiore (es.\ somma binaria $\Theta(n)$). Modello: \textbf{RAM} (accesso $O(1)$, costo uniforme). Caso pessimo = garanzia per ogni input; medio = atteso su una distribuzione. Punto medio binario: \texttt{start + (end-start)/2} (evita overflow).
+
+\section{Ricorrenze e Master Theorem}
+
+\subsection{I tre metodi}
+\textbf{Albero di ricorsione:} costo per livello $\to$ serie geometrica (serve a indovinare). \textbf{Sostituzione:} congettura $+$ induzione; se non chiude, rafforzare con un termine sottrattivo di ordine inferiore (es.\ $cn^2-bn$). \textbf{Master Theorem:} solo per $T(n)=aT(n/b)+f(n)$, $a\ge1$, $b>1$ costanti.
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Master Theorem --- Forma base}]
+Con $T(n)=aT(n/b)+c\,n^{\beta}$ e $\alpha=\log_b a$:
+$$
+T(n)=\begin{cases}
+\Theta(n^{\alpha}) & \alpha>\beta\ \text{(dominano le foglie)},\\
+\Theta(n^{\alpha}\log n) & \alpha=\beta\ \text{(costo uniforme sui livelli)},\\
+\Theta(n^{\beta}) & \alpha<\beta\ \text{(domina la radice)}.
+\end{cases}
+$$
+\end{tcolorbox}
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Master Theorem --- Forma estesa}]
+Con $T(n)=aT(n/b)+f(n)$, $f$ asintoticamente positiva, $\alpha=\log_b a$:
+\begin{enumerate}
+    \item $f(n)=O(n^{\alpha-\epsilon})$ per qualche $\epsilon>0$ $\implies T(n)=\Theta(n^{\alpha})$;
+    \item $f(n)=\Theta(n^{\alpha})$ $\implies T(n)=\Theta(n^{\alpha}\log n)$;
+    \item $f(n)=\Omega(n^{\alpha+\epsilon})$ per qualche $\epsilon>0$ \textbf{e} regolarit\`a $a f(n/b)\le c f(n)$ per qualche $c<1$ $\implies T(n)=\Theta(f(n))$.
+\end{enumerate}
+I risultati restano validi con $\lfloor n/b\rfloor$ e $\lceil n/b\rceil$. Se $f(n)$ \`e ``tra'' i casi (es.\ $n^{\alpha}\log n$, $n^{\alpha}/\log n$) il Master Theorem \textbf{non si applica} direttamente: usare albero o sostituzione.
+\end{tcolorbox}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Ricorrenza} & $\alpha=\log_b a$ & \textbf{Confronto con $f(n)$} & \textbf{Soluzione} \\
+\midrule
+$T(n)=2T(n/2)+n$ (MergeSort, \texttt{maxsum3}) & $1$ & $\alpha=\beta=1$ & $\Theta(n\log n)$ \\
+$T(n)=7T(n/2)+n^2$ (Strassen) & $\log_2 7\approx 2.81$ & $\alpha>\beta=2$ & $\Theta(n^{\log_2 7})\approx\Theta(n^{2.81})$ \\
+$T(n)=3T(n/2)+n^2$ & $\log_2 3\approx 1.58$ & $\alpha<\beta=2$ & $\Theta(n^2)$ \\
+$T(n)=4T(n/2)+n\log n$ & $2$ & $n\log n=O(n^{2-\epsilon})$ & $\Theta(n^2)$ (esteso, caso 1) \\
+\bottomrule
+\end{tabular}
+\caption{Quattro esempi risolti. Altri riferimenti rapidi: $T(n)=T(n/2)+\Theta(1)=\Theta(\log n)$; $T(n)=2T(n/2)+\Theta(1)=\Theta(n)$; $T(n)=T(n-1)+\Theta(n)=\Theta(n^2)$ (serie aritmetica, Master non applicabile); $T(n)=2T(n-1)+\Theta(1)=\Theta(2^n)$.}
+\end{table}
+
+\subsection{Esempio svolto completo: \texorpdfstring{$T(n)=2T(n/2)+\Theta(\log n)$}{T(n)=2T(n/2)+Theta(log n)}}
+\textbf{Traccia:} risolvere $T(n)=2T(n/2)+\Theta(\log n)$, $T(1)=\Theta(1)$.
+
+\textbf{Passo 1 --- Master esteso.} Qui $a=2$, $b=2$, quindi $\alpha=\log_2 2=1$. Si confronta $f(n)=\log n$ con $n^{\alpha}=n$: poich\'e $\log n = O(n^{1-\epsilon})$ per ogni $0<\epsilon<1$ (es.\ $\epsilon=1/2$: $\log n=O(\sqrt{n})$), vale il \textbf{caso 1} della forma estesa:
+$$
+T(n)=\Theta(n^{\alpha})=\Theta(n).
+$$
+\textbf{Passo 2 --- Verifica con l'albero di ricorsione.} Posto $n=2^k$ ($k=\log_2 n$), al livello $i$ vi sono $2^i$ nodi di taglia $n/2^i$, ciascuno con costo $\Theta(\log(n/2^i))=\Theta(k-i)$. Il costo totale (escluse le foglie) \`e
+$$
+\sum_{i=0}^{k-1} 2^i (k-i)\;=\;\sum_{j=1}^{k} 2^{k-j}\, j\;=\;n\sum_{j=1}^{k}\frac{j}{2^j}\;\le\;n\sum_{j=1}^{\infty}\frac{j}{2^j}=2n,
+$$
+con $j=k-i$; le foglie ($2^k=n$) contribuiscono $\Theta(n)$: $T(n)=\Theta(n)$, come dal Master esteso. \textbf{Morale:} il $\log n$ alla radice non d\`a un fattore $\log n$ globale: scendendo, il costo per nodo cala mentre i nodi raddoppiano (dominano le foglie). Concludere $\Theta(n\log n)$ per analogia con MergeSort \`e l'errore tipico.
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Checklist --- Impostare una ricorrenza da pseudocodice}]
+\begin{enumerate}
+    \item Individuare la \textbf{taglia} $n$ e il caso base ($n\le 1$ o intervallo vuoto): costo $\Theta(1)$.
+    \item Contare le \textbf{chiamate ricorsive} $a$ e la taglia di ciascuna (es.\ $n/2$, $n-1$, $2n/3$): se le taglie differiscono, scrivere la somma esplicita.
+    \item Stimare il costo \textbf{non ricorsivo} $f(n)$: cicli $\to$ prodotto delle iterazioni; scansioni/partizioni $\to$ $\Theta(n)$; lavoro costante $\to$ $\Theta(1)$.
+    \item Se la forma \`e $aT(n/b)+f(n)$: applicare il Master (calcolare $\alpha$, confrontare, verificare $\epsilon$ e regolarit\`a nel caso 3).
+    \item Altrimenti: albero di ricorsione (costo per livello, serie risultante) e sostituzione per la prova. Dichiarare sempre pessimo/medio/ottimo (in Quicksort la ricorrenza dipende dalla partizione).
+\end{enumerate}
+\end{tcolorbox}
+
+\section{Ordinamento e Divide-et-Impera}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Migliore} & \textbf{Medio} & \textbf{Peggiore} & \textbf{Stabile} & \textbf{In-place} \\
+\midrule
+Bubble Sort (con flag) & $\Theta(n)$ & $\Theta(n^2)$ & $\Theta(n^2)$ & S\`i & S\`i \\
+Selection Sort & $\Theta(n^2)$ & $\Theta(n^2)$ & $\Theta(n^2)$ & No & S\`i \\
+Insertion Sort & $\Theta(n)$ & $\Theta(n^2)$ & $\Theta(n^2)$ & S\`i & S\`i \\
+Merge Sort & $\Theta(n\log n)$ & $\Theta(n\log n)$ & $\Theta(n\log n)$ & S\`i & No ($\Theta(n)$ aux) \\
+Quicksort & $\Theta(n\log n)$ & $\Theta(n\log n)$ & $\Theta(n^2)$ & No & S\`i (stack $\Theta(\log n)$ medio) \\
+Heap Sort & $\Theta(n\log n)$ & $\Theta(n\log n)$ & $\Theta(n\log n)$ & No & S\`i \\
+\bottomrule
+\end{tabular}
+\caption{Ordinamenti. Selection: sempre $n(n+1)/2-1$ confronti. Insertion: $\Theta(n)$ se gi\`a ordinato, adatto a $n$ piccoli. Stabile: chiavi uguali mantengono l'ordine relativo.}
+\end{table}
+
+\subsection{Quicksort e Strassen}
+Quicksort (Hoare, 1961) sposta tutto il lavoro nel \textbf{Divide}: la partizione pone il perno nella posizione finale $j$, con elementi $\le$ perno a sinistra e $>$ a destra; la fase Combina \`e vuota.
+\begin{verbatim}
+QuickSort(ITEM[] A, int start, int end)
+    if start < end then
+        int j = pivot(A, start, end)
+        QuickSort(A, start, j - 1)
+        QuickSort(A, j + 1, end)
+
+int pivot(ITEM[] A, int start, int end)
+    ITEM p = A[start]
+    int j = start
+    for i = start + 1 to end do
+        if A[i] <= p then
+            j = j + 1
+            swap(A, i, j)
+    swap(A, start, j)
+    return j
+\end{verbatim}
+Bilanciata: $T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)$. Sempre sbilanciata (perno estremo, es.\ input ordinato con perno $A[\texttt{start}]$): $T(n)=T(n-1)+\Theta(n)=\Theta(n^2)$. Rimedi: perno casuale o \emph{median-of-three}; ricorsione sulla partizione pi\`u piccola $\to$ stack $O(\log n)$.
+
+\textbf{Strassen (1969):} prodotto matriciale classico $\Theta(n^3)$; D\&I ingenuo con 8 blocchi: $T(n)=8T(n/2)+\Theta(n^2)=\Theta(n^3)$. Strassen: \textbf{7 moltiplicazioni} ricorsive $+$ 18 somme ($\Theta(n^2)$): $T(n)=7T(n/2)+\Theta(n^2)=\Theta(n^{\log_2 7})\approx\Theta(n^{2.81})$. Analogo per interi: Karatsuba, $T(n)=3T(n/2)+\Theta(n)=\Theta(n^{\log_2 3})\approx\Theta(n^{1.58})$.
+
+\section{Alberi, ABR e Red-Black}
+
+\subsection{Visite di alberi}
+Albero binario, radice $u$: \textbf{pre-order} = $u$, sx, dx; \textbf{in-order} = sx, $u$, dx (su ABR: chiavi crescenti); \textbf{post-order} = sx, dx, $u$. Costo $\Theta(n)$ tempo, $\Theta(h)$ stack. \textbf{BFS su albero} (per livelli, coda FIFO): $\Theta(n)$ tempo, $\Theta(w)$ memoria ($w$ = larghezza massima). Alberi generici: pre/post-order sui figli in ordine; primo-figlio/fratello-successivo li rende binari.
+
+\subsection{Alberi Binari di Ricerca (ABR)}
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Propriet\`a ABR}]
+Per ogni nodo $u$: tutte le chiavi nel sottoalbero sinistro sono $<u.\texttt{key}$ e tutte quelle nel sottoalbero destro sono $>u.\texttt{key}$ (chiavi distinte; i duplicati si gestiscono aggiornando il valore).
+\end{tcolorbox}
+\textbf{Ricerca} \texttt{lookupNode}: discesa dicotomica $O(h)$; \textbf{min/max}: discesa sempre a sx/dx. \textbf{Successore} di $t$: \texttt{min(t.right)} se ha figlio destro; altrimenti primo avo $p$ con $t$ nel sottoalbero sinistro di $p$ ($p=\texttt{nil}$: $t$ \`e il massimo). \textbf{Inserimento}: ricerca tenendo il padre; chiave presente $\to$ aggiorna il valore, altrimenti nuovo nodo foglia via \texttt{link}. \textbf{Cancellazione}: (1) foglia $\to$ stacca; (2) un figlio $f$ $\to$ \emph{short-cut} al padre; (3) due figli $\to$ copia in $u$ il successore $s$ (senza figlio sinistro) e rimuovi $s$ (casi 1--2). Costo $O(h)$: $O(\log n)$ se bilanciato, $O(n)$ pessimo (inserimenti crescenti $=$ lista); il medio casuale $O(\log n)$ non \`e garantito.
+
+\subsection{Alberi Red-Black}
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Invarianti Red-Black e altezza nera}]
+\begin{enumerate}
+    \item La radice \`e nera.
+    \item Le foglie \texttt{Nil} sono nere (sentinella unica condivisa).
+    \item Entrambi i figli di un nodo rosso sono neri (mai due rossi consecutivi).
+    \item Ogni cammino da un nodo $u$ a una foglia \texttt{Nil} nel suo sottoalbero contiene lo \textbf{stesso numero di nodi neri}: l'\textbf{altezza nera} $bh(u)$, che conta i nodi neri da $u$ (escluso) alla foglia (inclusa).
+\end{enumerate}
+\end{tcolorbox}
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Bound di altezza --- $h\le 2\log_2(n+1)$}]
+Un sottoalbero con altezza nera $bh(u)$ contiene almeno $2^{bh(u)}-1$ nodi interni (induzione sull'altezza). Poich\'e almeno met\`a dei nodi su ogni cammino radice--foglia \`e nera, $bh(r)\ge h/2$; dunque $n\ge 2^{h/2}-1$, cio\`e $h\le 2\log_2(n+1)=O(\log n)$. Di conseguenza ricerca, inserimento e cancellazione costano $O(\log n)$ nel caso pessimo; nessun cammino \`e pi\`u lungo del doppio di un altro.
+\end{tcolorbox}
+Le \textbf{rotazioni} (\texttt{rotateLeft}, \texttt{rotateRight}) ristrutturano localmente l'albero in $O(1)$ preservando la propriet\`a ABR (l'in-order resta invariato).
+
+\textbf{Inserimento:} si inserisce come in un ABR colorando il nuovo nodo \textbf{rosso} (cos\`i $bh$ non cambia), poi \texttt{balanceInsert} risale eliminando i conflitti rosso--rosso. Con $t$ nodo in conflitto, $p$ padre, $n$ nonno, $z$ zio:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Caso} & \textbf{Condizione} & \textbf{Azione} \\
+\midrule
+1 & $p=\texttt{nil}$ ($t$ \`e radice) & colora $t$ nero; fine \\
+2 & $p$ nero & nessuna violazione; fine \\
+3 & $t,p$ rossi, $z$ rosso & $p,z$ neri, $n$ rosso; $t\leftarrow n$ e si risale \\
+4a/4b & $t,p$ rossi, $z$ nero, $t$ figlio ``interno'' & rotazione su $p$ verso $t$; si ricade nel caso 5 \\
+5a/5b & $t,p$ rossi, $z$ nero, $t$ figlio ``esterno'' & rotazione su $n$; $p$ nero, $n$ rosso; fine \\
+\bottomrule
+\end{tabular}
+\caption{Casi di \texttt{balanceInsert} (4a: $t=p.\texttt{right}$, $p=n.\texttt{left}$; 5a: $t=p.\texttt{left}$, $p=n.\texttt{left}$; b = speculari). Solo il caso 3 risale: al pi\`u 2 rotazioni, costo $O(\log n)$.}
+\end{table}
+\textbf{Cancellazione:} \texttt{removeNode}; nodo rimosso rosso $\to$ nessun ribilanciamento. Se nero, \texttt{balanceDelete} (4 casi $+$ 4 speculari, fratello $f$): (1) $f$ rosso $\to$ ricolora $+$ ruota su $p$; (2) $f$ e nipoti neri $\to$ $f$ rosso, risale; (3) nipote vicino rosso $\to$ ruota su $f$; (4) nipote lontano rosso $\to$ ruota su $p$, fine. Totale $O(\log n)$.
+
+\subsection{Esempio svolto completo: traccia di inserimenti Red-Black}
+\textbf{Traccia:} inserire $10, 20, 30, 15, 5$ in un albero RB vuoto. (1) $10$: Caso 1, radice nera $10_B$. (2) $20_R$ destro di $10_B$: Caso 2, fine. (3) $30_R$ destro di $20_R$ ($z=\texttt{Nil}$ nero, figli destri): Caso 5b, \texttt{rotateLeft(10)}, $20$ nero, $10$ rosso $\to$ $20_B$ con $10_R,30_R$. (4) $15_R$ destro di $10_R$ ($z=30_R$): Caso 3 ($10,30$ neri, $20$ rosso, $t\leftarrow20$), poi Caso 1 ($20$ nero) $\to$ $20_B$, sx $10_B$ con destro $15_R$, dx $30_B$. (5) $5_R$ sinistro di $10_B$: Caso 2. \textbf{Verifica:} radice nera, nessun rosso--rosso, $bh(20)=2$ su ogni cammino, $h=3\le2\log_2 6\approx5.17$.
+
+\section{Grafi: Visite, DAG e Componenti Fortemente Connesse}
+
+\subsection{Rappresentazioni}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Rappresentazione} & \textbf{Spazio} & \textbf{Arco $(u,v)$?} & \textbf{Iterare i vicini di $u$} \\
+\midrule
+Matrice di adiacenza & $\Theta(n^2)$ & $\Theta(1)$ & $\Theta(n)$ \\
+Liste di adiacenza & $\Theta(n+m)$ & $\Theta(\deg u)$ & $\Theta(\deg u)$ \\
+\bottomrule
+\end{tabular}
+\caption{$n=|V|$, $m=|E|$. Liste: standard per grafi sparsi e BFS/DFS $\Theta(n+m)$. Matrice: grafi densi o test di arco frequenti. $G^T$: invertire ogni arco, $\Theta(n+m)$.}
+\end{table}
+
+\subsection{BFS e DFS: checklist operativa}
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Checklist --- BFS e DFS}]
+\textbf{BFS} (coda FIFO): marca $s$ con $\texttt{dist}[s]=0$ e accodalo; estrai $u$, per ogni $v$ adiacente non marcato poni $\texttt{dist}[v]=\texttt{dist}[u]+1$, $\texttt{parent}[v]=u$, accoda $v$. Visita per livelli: su grafi non pesati $\texttt{dist}$ \`e la lunghezza del cammino minimo (in archi) da $s$. Costo $\Theta(n+m)$ con liste.\\[0.3em]
+\textbf{DFS} (ricorsione/stack): $\texttt{dt}[u]$ scoperta, $\texttt{ft}[u]$ fine (contatore globale); $\texttt{ft}[u]$ dopo tutti i discendenti. Costo $\Theta(n+m)$. Parentesi: gli intervalli $[\texttt{dt},\texttt{ft}]$ sono disgiunti o annidati (antenato/discendente).
+\end{tcolorbox}
+\subsection{Classificazione degli archi, DAG e ordinamento topologico}
+Durante una DFS su grafo orientato, l'arco $(u,v)$ esaminato si classifica con $\texttt{dt}/\texttt{ft}$:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tipo} & \textbf{Condizione} & \textbf{Significato} \\
+\midrule
+Albero & $\texttt{dt}[v]=0$ & $v$ scoperto tramite $(u,v)$ \\
+Indietro & $\texttt{dt}[u]>\texttt{dt}[v]$ e $\texttt{ft}[v]=0$ & $v$ antenato di $u$ ancora aperto: chiude un ciclo \\
+Avanti & $\texttt{dt}[u]<\texttt{dt}[v]$ e $\texttt{ft}[v]\ne 0$ & $u$ antenato di $v$, $v$ gi\`a finito \\
+Attraversamento & $\texttt{dt}[u]>\texttt{dt}[v]$ e $\texttt{ft}[v]\ne 0$ & rami/alberi diversi \\
+\bottomrule
+\end{tabular}
+\caption{Classificazione degli archi in una DFS orientata. Su grafi non orientati esistono solo archi dell'albero e all'indietro.}
+\end{table}
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Teorema --- DAG e ordinamento topologico}]
+Un grafo orientato \`e un \textbf{DAG} (aciclico) $\iff$ una DFS non individua archi all'indietro. Un \textbf{ordinamento topologico} \`e un ordine lineare dei nodi in cui ogni arco $(u,v)$ ha $u$ prima di $v$; esiste $\iff$ il grafo \`e un DAG e in generale non \`e unico. Si ottiene in $\Theta(n+m)$ con DFS inserendo ogni nodo in testa a una lista (o in uno stack) al suo tempo di fine: l'estrazione d\`a l'ordine per $\texttt{ft}$ decrescente. Alternativa: algoritmo di Kahn (rimuovere iterativamente nodi senza archi entranti).
+\end{tcolorbox}
+
+\subsection{SCC e algoritmo di Kosaraju}
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Algoritmo di Kosaraju --- 3 passi, $\Theta(n+m)$}]
+\begin{enumerate}
+    \item Eseguire \texttt{topsort(G)} (DFS su $G$): ottenere i nodi ordinati per tempo di fine decrescente.
+    \item Costruire il grafo trasposto $G^T$ (archi invertiti).
+    \item Eseguire DFS su $G^T$ partendo dai nodi nell'ordine del passo 1: ogni albero DFS ottenuto \`e esattamente una \textbf{componente fortemente connessa} (sottografo massimale in cui ogni nodo raggiunge ogni altro).
+\end{enumerate}
+Correttezza in breve: il grafo delle componenti \`e un DAG; il nodo con $\texttt{ft}$ massimo sta in una SCC sorgente di $G^T$, dalla quale la DFS non pu\`o uscire verso altre SCC. Applicare le componenti connesse non orientate a un grafo orientato \`e errato.
+\end{tcolorbox}
+
+\section{Tabelle Hash e Analisi Ammortizzata}
+
+\subsection{Funzioni hash}
+Chiavi intere $k$, taglia $m$: \textbf{divisione} $h(k)=k\bmod m$ ($m$ primo, non vicino a $2^p$); \textbf{moltiplicazione} (Knuth) $h(k)=\lfloor m\cdot((kC)\bmod 1)\rfloor$, $C\approx0.618$, adatta a $m=2^p$. Stringhe: base 256 o hash polinomiale (Java: $\sum_i s[i]\cdot31^{n-1-i}$). Da evitare estrazione di bit fissi e XOR di blocchi. Buona funzione: effetto valanga ($\approx50\%$ dei bit cambia) e uniformit\`a (test $\chi^2$).
+
+\subsection{Collisioni: chaining vs indirizzamento aperto}
+$\alpha=n/m$. \textbf{Chaining:} lista per cella, $\alpha$ pu\`o superare 1. \textbf{Open addressing:} chiavi nell'array, $\alpha\le1$; ispezione $H(k,i)$: lineare $H_0(k)+\delta i$ (clustering primario), quadratica $H_0(k)+c_1i+c_2i^2$ (secondario), doppio hashing $H_0(k)+H_{\delta}(k)i$, $\gcd(H_{\delta}(k),m)=1$. Cancellazione: marcatore \texttt{deleted} (tombstone), mai \texttt{nil}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Schema} & \textbf{Insuccesso $I(\alpha)$} & \textbf{Successo $S(\alpha)$} \\
+\midrule
+Chaining & $\Theta(1+\alpha)$ & $\Theta(1+\alpha/2)$ \\
+Uniforme / doppio hashing & $\approx \frac{1}{1-\alpha}$ & $\approx \frac{1}{\alpha}\ln\frac{1}{1-\alpha}$ \\
+Linear probing & $\approx \frac{1}{2}\left(1+\frac{1}{(1-\alpha)^2}\right)$ & $\approx \frac{1}{2}\left(1+\frac{1}{1-\alpha}\right)$ \\
+\bottomrule
+\end{tabular}
+\caption{Accessi medi attesi ($\alpha=n/m$; open addressing: $\alpha<1$). Per $\alpha=0.5$: chaining $I=1.5,S=1.25$; uniforme $I=2,S\approx1.39$; lineare $I=2.5,S=1.5$. Pessimo: $O(n)$.}
+\end{table}
+\textbf{Rehashing:} $\alpha>t_{\alpha}\in[0.5,0.75]$ (Java: $0.75$) $\to$ tabella $2m$ e reinserimento (via i \texttt{deleted}); $\alpha\lesssim0.25$ $\to$ dimezza. Costo $O(m)$ separato da $\Omega(m)$ operazioni: ammortizzato $O(1)$.
+
+\textbf{Mini-traccia ($m=7$, $h(k)=k\bmod7$, lineare):} $10\to3$; $17\to4$; $24\to5$; $12\to6$. Ricerca $24$: slot $3,4,5$. Cancellato $17$ (slot $4=\texttt{deleted}$), la ricerca prosegue oltre $4$; con \texttt{nil} si fermerebbe a torto.
+
+\subsection{Analisi ammortizzata}
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Costo ammortizzato}]
+Se una sequenza arbitraria di $n$ operazioni (nel caso pessimo, senza ipotesi probabilistiche) costa in totale al pi\`u $T(n)$, il costo ammortizzato per operazione \`e $T(n)/n$. Tre metodi: \textbf{aggregazione} (bound sul totale), \textbf{accantonamenti} (credito depositato dalle operazioni economiche, sempre $\ge 0$), \textbf{potenziale} $a_i=c_i+\Phi(D_i)-\Phi(D_{i-1})$ con $\Phi(D_0)=0$, $\Phi\ge 0$.
+\end{tcolorbox}
+\textbf{Contatore binario} ($k$ bit): il bit $j$ commuta $\lfloor n/2^j\rfloor$ volte in $n$ incrementi, totale $<2n$: ammortizzato $<2=O(1)$. Potenziale $\Phi=$ bit a 1: $c_i\le t+1$, $\Delta\Phi\le1-t$ $\Rightarrow a_i\le2$.\\[0.2em]
+\textbf{Vettore dinamico:} raddoppio $\Rightarrow$ $n$ inserimenti $<3n$, ammortizzato $O(1)$; incremento $+d$ $\Rightarrow$ $\Theta(n^2/d)$, ammortizzato $\Theta(n)$. Contrazione a $\alpha<1/4$ (dopo ogni resize $\alpha=1/2$: niente thrashing); potenziale a tratti: $a_i\le3$.
+
+\section{Procedure d'Esame e Scelta delle Strutture Dati}
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Checklist --- Dimostrare la correttezza con un invariante}]
+\begin{enumerate}
+    \item Scrivere l'invariante in forma precisa, con variabili e intervalli espliciti (es.\ ``$A[0\dots i-1]$ \`e ordinato e contiene gli elementi originari'').
+    \item \textbf{Inizializzazione:} verificarlo prima del primo giro (spesso $i$ al valore iniziale, intervallo vuoto o unitario).
+    \item \textbf{Conservazione:} assumere l'invariante, eseguire simbolicamente un'iterazione, mostrare che vale con gli indici aggiornati.
+    \item \textbf{Conclusione:} combinare invariante e condizione di uscita per ottenere la postcondizione; aggiungere la terminazione (variante).
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Checklist --- Scegliere la struttura dati}]
+\begin{itemize}
+    \item \textbf{Solo ricerca/inserimento/cancellazione per chiave, ordine irrilevante:} tabella hash (atteso $O(1)$; mantenere $\alpha$ sotto soglia con rehashing).
+    \item \textbf{Ordine, successore/predecessore, min/max, scansioni ordinate:} ABR bilanciato / Red-Black ($O(\log n)$ garantito, in-order ordinato).
+    \item \textbf{Accesso per posizione, scansioni, cache:} vettore (dinamico se la taglia varia: inserimento in coda ammortizzato $O(1)$).
+    \item \textbf{Inserimenti/cancellazioni in testa o code:} lista concatenata / coda; per i livelli di una BFS serve una coda FIFO.
+    \item \textbf{Grafi:} liste di adiacenza se sparsi ($\Theta(n+m)$), matrice se densi; cammini minimi non pesati $\to$ BFS, cicli/DAG/topologico/SCC $\to$ DFS con $\texttt{dt}/\texttt{ft}$.
+\end{itemize}
+\end{tcolorbox}
+
+\subsection*{Errori frequenti}
+\begin{itemize}
+    \item Applicare il Master Theorem a ricorrenze non della forma $aT(n/b)+f(n)$ (es.\ $T(n)=T(n-1)+n$) o con $f(n)=n^{\alpha}\log n$ senza accorgersi che cade tra i casi.
+    \item Dimenticare la regolarit\`a nel caso 3 esteso o sbagliare $\epsilon$ nel caso 1; nella sostituzione, costanti dipendenti da $n$ o caso base ignorato.
+    \item In \texttt{maxsum3} omettere il caso centrale $\texttt{maxLL}+\texttt{maxRR}$.
+    \item Dichiarare Selection Sort $\Theta(n)$ sul caso ottimo (la scansione del minimo costa sempre $\Theta(n)$/passo); confondere stabilit\`a e in-place; dare Quicksort $\Theta(n\log n)$ anche nel pessimo senza randomizzazione.
+    \item Confondere $\texttt{dt}$ e $\texttt{ft}$: topologico per \texttt{ft} \textbf{decrescente}; in Kosaraju la seconda DFS va su $G^T$ in quell'ordine, non su $G$.
+    \item Nei Red-Black inserire il nuovo nodo nero (rompe $bh$), dimenticare la radice nera finale o, nel caso 3, non risalire con $t\leftarrow n$; nella cancellazione ABR con due figli, non riattaccare il figlio destro del successore.
+    \item In open addressing cancellare con \texttt{nil} invece di \texttt{deleted}; $m=2^p$ con il metodo della divisione.
+    \item Confondere ammortizzata (bound deterministico su sequenze pessime) e caso medio (richiede una distribuzione); contrarre il vettore dinamico a $\alpha<1/2$ (thrashing, ammortizzato $\Theta(n)$).
+\end{itemize}
+\endgroup
+
+\end{document}

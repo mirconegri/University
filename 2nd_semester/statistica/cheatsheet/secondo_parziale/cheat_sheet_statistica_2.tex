@@ -1,0 +1,298 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/2nd_semester/statistica/cheatsheet/secondo_parziale/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/2nd_semester/statistica/cheatsheet/secondo_parziale/cheat_sheet_statistica_2_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Probabilità e Statistica - Secondo Parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Probabilità e Statistica — Secondo Parziale} \\[0.5cm]
+            {\Large\itshape Momenti, inferenza e intervalli di confidenza}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Macro locali (il preambolo degli schemi non le definisce):
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\Var}{\mathrm{Var}}
+\providecommand{\Cov}{\mathrm{Cov}}
+% Cheatsheet Statistica, secondo parziale. Formule verificate in verify_stat.py.
+\section{Valore atteso, varianza, momenti}
+\(\E[X]=\sum_x x\,p(x)\) o \(\int x f(x)\,dx\); \(\E[g(X)]=\sum_x g(x)p(x)\) o
+\(\int g(x)f(x)\,dx\) (non serve la legge di \(g(X)\)). Linearità:
+\(\E[aX+bY]=a\E[X]+b\E[Y]\). Varianza:
+\(\Var(X)=\E[(X-\E X)^2]=\E[X^2]-(\E X)^2\); \(\Var(aX+b)=a^2\Var(X)\);
+\(\Var(X\pm Y)=\Var(X)+\Var(Y)\pm2\Cov(X,Y)\).
+\(\Cov(X,Y)=\E[XY]-\E[X]\E[Y]\); \(\rho=\Cov(X,Y)/(\sigma_X\sigma_Y)\in[-1,1]\).
+Indipendenza (con momenti secondi finiti) \(\Rightarrow\Cov=0\); il viceversa è falso
+(\(X\) uniforme su \(\{-1,0,1\}\), \(Y=X^2\): \(\Cov=0\) ma dipendenti).
+Momenti: \(\mu_k=\E[X^k]\), momenti centrali \(\E[(X-\mu)^k]\); MGF \(M(t)=\E[e^{tX}]\),
+\(M'(0)=\E[X]\), \(M''(0)=\E[X^2]\). MGF: Bernoulli \(1-p+pe^t\); Binomiale \((1-p+pe^t)^n\);
+Poisson \(e^{\lambda(e^t-1)}\); Esponenziale \(\lambda/(\lambda-t)\); Normale
+\(e^{\mu t+\sigma^2t^2/2}\); Gamma \((\lambda/(\lambda-t))^\alpha\); chi-quadro \((1-2t)^{-\nu/2}\).
+Somme di indipendenti: \(\mathrm{Bin}+\mathrm{Bin}\) (stesso \(p\)), \(\mathrm{Pois}+\mathrm{Pois}\),
+\(\mathcal N+\mathcal N\), \(\mathrm{Gamma}+\mathrm{Gamma}\) (stesso rate); \(n\) esponenziali
+\(\Rightarrow\mathrm{Gamma}(n,\lambda)\); \(\min\) di esponenziali
+\(\mathrm{Exp}(\sum\lambda_i)\), \(\Pr(T_1<T_2)=\lambda_1/(\lambda_1+\lambda_2)\).
+
+\paragraph{Mini-esempio.}
+\(T_1\sim\mathrm{Exp}(0{,}14)\), \(T_2\sim\mathrm{Exp}(0{,}33)\):
+\(\Pr(T_1<T_2)=0{,}2979\), primo guasto \(\mathrm{Exp}(0{,}47)\),
+\(\Var(T_1+T_2)=60{,}2031\).
+
+\section{Leggi congiunte, marginali, condizionate}
+Discreta: \(p_{XY}(x,y)\); marginali \(p_X(x)=\sum_y p_{XY}(x,y)\);
+condizionata \(p_{X\mid Y}(x\mid y)=p_{XY}(x,y)/p_Y(y)\). Continua: \(f_{XY}\),
+\(f_X(x)=\int f_{XY}(x,y)\,dy\), \(f_{X\mid Y}(x\mid y)=f_{XY}(x,y)/f_Y(y)\).
+Indipendenza: \(p_{XY}=p_Xp_Y\) (o \(f_{XY}=f_Xf_Y\)) ovunque.
+Scomposizioni: \(\E[X]=\E[\E[X\mid Y]]\);
+\(\Var(X)=\E[\Var(X\mid Y)]+\Var(\E[X\mid Y])\).
+Condizionamenti notevoli: Poisson su totale \(\Rightarrow\) Binomiale:
+\(X\mid X+Y=n\sim\mathrm{Bin}(n,\lambda_1/(\lambda_1+\lambda_2))\); Binomiali su totale
+\(\Rightarrow\) Ipergeometrica; \(X\sim\mathrm{Pois}(\lambda)\), \(Y\mid X=x\sim\mathrm{Pois}(x)\)
+\(\Rightarrow\) \(X\sim\mathrm{Pois}(\lambda)\) marginale e \(Y\mid X=3\sim\mathrm{Pois}(3)\).
+
+\paragraph{Mini-esempio.}
+Tabella congiunta \(X,Y\in\{0,1\}\) con \(p(0,0)=0{,}30\), \(p(0,1)=0{,}10\),
+\(p(1,0)=0{,}20\), \(p(1,1)=0{,}40\): \(\E[X]=0{,}6\), \(\E[Y]=0{,}5\),
+\(\E[XY]=0{,}4\), \(\Cov=0{,}1\), \(\rho=0{,}4082\): dipendenti.
+\(X\sim\mathrm{Pois}(11)\), \(Y\sim\mathrm{Pois}(3)\) indipendenti:
+\(X\mid X+Y=23\sim\mathrm{Bin}(23,11/14)\),
+\(\Pr(X\ge8\mid X+Y=23)=0{,}9999990\).
+
+\section{Disuguaglianze, leggi dei grandi numeri, TLC}
+Markov (\(X\ge0\)): \(\Pr(X\ge a)\le\E[X]/a\). Chebyshev:
+\(\Pr(|X-\mu|\ge k\sigma)\le 1/k^2\); per la media:
+\(\Pr(|\bar X-\mu|\ge\varepsilon)\le\sigma^2/(n\varepsilon^2)\).
+Legge debole: \(\bar X\xrightarrow{p}\mu\); legge forte: \(\bar X\to\mu\) q.c.
+TLC: per iid con varianza finita \(\sigma^2\),
+\(\sqrt n(\bar X-\mu)/\sigma\xrightarrow{d}\mathcal N(0,1)\), cioè
+\(\bar X\approx\mathcal N(\mu,\sigma^2/n)\) (approssimazione asintotica, non uguaglianza).
+Senza varianza finita il TLC può fallire (media di Cauchy resta Cauchy).
+Approssimazione binomiale: \(\mathrm{Bin}(n,p)\approx\mathcal N(np,np(1-p))\); correzione di
+continuità: \(\Pr(X\le k)\approx\Phi((k+0{,}5-np)/\sqrt{np(1-p)})\).
+\(X\sim\mathrm{Bin}(59,0{,}41)\): \(\Pr(X\le27)=0{,}8100\) esatta;
+\(\mathcal N\) con correzione \(0{,}8095\), senza \(0{,}7715\).
+
+\paragraph{Mini-esempio (listelli).}
+Listelli \(\mathcal N(16{,}5;\ 0{,}13^2)\), \(S_{30}\sim\mathcal N(495;\ 30\cdot0{,}13^2)\):
+\(\Pr(S_{30}<494{,}04)=0{,}0885\).
+``Meno di 30 listelli'' è \(\Pr(S_{29}\ge494{,}04)\approx0\) (\(z\approx22{,}2\)), non
+\(\Pr(S_{30}>L)\).
+
+\section{Stimatori: correttezza, MSE, consistenza, efficienza}
+Distorsione \(b(T)=\E[T]-\theta\); corretto se \(b(T)=0\);
+\(\mathrm{MSE}(T)=\Var(T)+b(T)^2\). Consistente se \(T_n\xrightarrow{p}\theta\); sufficiente:
+\(\E[T_n]\to\theta\) e \(\Var(T_n)\to0\). \(\bar X\) corretto e consistente per \(\mu\);
+\(\E[\sum_i(X_i-\bar X)^2]=(n-1)\sigma^2\): \(S^2\) (denominatore \(n-1\)) corretto,
+\(\hat\sigma^2\) con \(n\) distorto di \(-\sigma^2/n\).
+Fisher: \(I(\theta)=\E[(\partial_\theta\log f)^2]=-\E[\partial^2_\theta\log f]\);
+Cramér--Rao: \(\Var(T)\ge1/(nI(\theta))\) per \(T\) corretto.
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Modello & \(I(\theta)\) & Bound & Efficiente \\
+\midrule
+Bernoulli\((p)\) & \(1/(p(1-p))\) & \(p(1-p)/n\) & \(\bar X\) \\
+Poisson\((\lambda)\) & \(1/\lambda\) & \(\lambda/n\) & \(\bar X\) \\
+Normale \(\mu\) & \(1/\sigma^2\) & \(\sigma^2/n\) & \(\bar X\) \\
+Esponenziale\((\lambda)\) & \(1/\lambda^2\) & \(\lambda^2/n\) & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Mini-esempi.}
+\(T_1=X_1\), \(T_2=(X_1+X_2)/2\) per \(\mu\): entrambi corretti,
+\(\Var(T_2)=\sigma^2/2<\sigma^2=\Var(T_1)\). \(Y_1,Y_2\) iid \(\mathcal N(0,4)\):
+\(T_1=Y_1+Y_2\), \(T_2=Y_2-Y_1\) hanno \(\Var=8\) entrambe.
+
+\section{Metodo dei momenti e MLE}
+Momenti: \(m_k=\frac1n\sum_iX_i^k=\E_\theta[X^k]\). Bernoulli/Poisson: \(\hat\theta=\bar X\);
+Normale: \(\hat\mu=\bar X\), \(\hat\sigma^2=\frac1n\sum(X_i-\bar X)^2\);
+Uniforme\((0,\theta)\): \(\hat\theta=2\bar X\); Esponenziale (media \(\theta\)): \(\hat\theta=\bar X\).
+MLE: massimizzare \(\ell(\theta)=\sum_i\log f(X_i;\theta)\); score
+\(\partial_\theta\ell=0\) solo per massimi interni. Uniforme\((0,\theta)\):
+\(\hat\theta=X_{(n)}\) (bordo), corretto \(\frac{n+1}{n}X_{(n)}\).
+Esponenziale: \(\hat\lambda=1/\bar X\), \(\E[\hat\lambda]=\frac{n}{n-1}\lambda\).
+Normale: \(\hat\mu=\bar X\), \(\hat\sigma^2=\frac1n\sum(X_i-\bar X)^2\),
+\(\E[\hat\sigma^2]=\frac{n-1}{n}\sigma^2\). Invarianza: MLE di \(g(\theta)\) è \(g(\hat\theta)\);
+IC per \(1/\theta\) da \([a,b]\): \([1/b,1/a]\).
+
+\paragraph{Mini-esempio.}
+Accessi \(\mathrm{Pois}(\lambda)\), totale \(172\) su \(6\) giorni: \(\hat\lambda=28{,}667\)
+(momenti = MLE); \(\Pr(|\hat\lambda-\lambda|<3{,}02)\ge0{,}476\) per Chebyshev.
+\(\hat\theta=1/\bar X\) con \(\bar X=0{,}8017\): \(\hat\theta=1{,}2474\).
+
+\section{Intervalli di confidenza}
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Parametro & IC \(1-\alpha\) \\
+\midrule
+\(\mu\), \(\sigma\) nota & \(\bar X\pm z_{\alpha/2}\sigma/\sqrt n\) \\
+\(\mu\), \(\sigma\) ignota & \(\bar X\pm t_{\alpha/2,n-1}S/\sqrt n\) \\
+\(\sigma^2\) & \(\left[\frac{(n-1)S^2}{\chi^2_{1-\alpha/2,n-1}},\frac{(n-1)S^2}{\chi^2_{\alpha/2,n-1}}\right]\) \\
+\(p\) Wald & \(\hat p\pm z_{\alpha/2}\sqrt{\hat p(1-\hat p)/n}\) \\
+\(\lambda\) Poisson & \(\bar X\pm z_{\alpha/2}\sqrt{\bar X/n}\) \\
+\(\theta\) Exp (media) & \(\left[\frac{2n\bar X}{\chi^2_{1-\alpha/2,2n}},\frac{2n\bar X}{\chi^2_{\alpha/2,2n}}\right]\) \\
+\(\mu_1-\mu_2\) pooled & \((\bar X_1-\bar X_2)\pm t_{\alpha/2,n_1+n_2-2}S_p\sqrt{1/n_1+1/n_2}\) \\
+\(\mu_1-\mu_2\) Welch & \((\bar X_1-\bar X_2)\pm t_{\alpha/2,\nu}\sqrt{S_1^2/n_1+S_2^2/n_2}\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\(S_p^2=\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{n_1+n_2-2}\);
+\(\nu=\frac{(S_1^2/n_1+S_2^2/n_2)^2}{(S_1^2/n_1)^2/(n_1-1)+(S_2^2/n_2)^2/(n_2-1)}\).
+IC \(t\) esatto sotto normalità per ogni \(n\); ampiezza \(z\): \(2z_{\alpha/2}\sigma/\sqrt n\),
+\(n\ge(z_{\alpha/2}\sigma/d)^2\) per semi-ampiezza \(d\). Wald generico:
+\(\hat\theta\pm z_{\alpha/2}\sqrt{\widehat{\Var}(\hat\theta)}\); Chebyshev:
+\(\Pr(|\hat\theta-\theta|<k\,\mathrm{se})\ge1-1/k^2\).
+Interpretazione: frequenza di copertura della procedura, non probabilità sul parametro.
+
+\paragraph{Mini-esempi.}
+Parcheggio (\(n=9\)): \(\bar x=6{,}644\), IC \(z\) 95\% \([4{,}75;\,8{,}53]\).
+Toracico (\(n=6\)): IC \(t\) \([74{,}39;\,84{,}25]\); IC \(\sigma^2\) \([8{,}60;\,132{,}80]\).
+Accessi Poisson: \([24{,}38;\,32{,}95]\). Proporzione \(10/14\): \([0{,}478;\,0{,}951]\).
+Due campioni: pooled \([0{,}196;\,0{,}858]\), Welch \([0{,}179;\,0{,}874]\).
+
+\section{Test di ipotesi, chi-quadro, regressione}
+\(H_0\) contro \(H_1\); \(\alpha=\Pr(\text{rifiutare }H_0\mid H_0)\);
+\(\beta=\Pr(\text{non rifiutare}\mid H_1)\); potenza \(1-\beta\). \(p\)-value: probabilità sotto
+\(H_0\) di statistica almeno altrettanto estrema; rifiuto se \(p<\alpha\). Dualità: \(\theta_0\)
+fuori dall'IC \(1-\alpha\) \(\iff\) rifiuto bilaterale al livello \(\alpha\).
+Statistiche: \(z=(\bar X-\mu_0)/(\sigma/\sqrt n)\); \(t=(\bar X-\mu_0)/(S/\sqrt n)\sim t_{n-1}\);
+proporzione \(z=(\hat p-p_0)/\sqrt{p_0(1-p_0)/n}\) (varianza sotto \(H_0\)); due campioni pooled o
+Welch come per gli IC.
+Chi-quadro: \(\sum(O-E)^2/E\); bontà di adattamento \(\nu=k-1-m\); indipendenza
+\(E_{ij}=R_iC_j/N\), \(\nu=(r-1)(c-1)\); serve \(E_{ij}\gtrsim5\).
+Regressione semplice: \(\hat\beta_1=S_{xy}/S_{xx}\), \(\hat\beta_0=\bar Y-\hat\beta_1\bar x\),
+\(\Var(\hat\beta_1)=\sigma^2/S_{xx}\), \(s^2=\mathrm{SSE}/(n-2)\),
+\(R^2=1-\mathrm{SSE}/\mathrm{SST}\), \(\mathrm{SST}=\mathrm{SSR}+\mathrm{SSE}\);
+\((\hat\beta_1-\beta_1)/(s/\sqrt{S_{xx}})\sim t_{n-2}\).
+
+\paragraph{Mini-esempi.}
+Test \(z\): \(\bar x=12{,}45\), \(n=25\), \(\sigma=1{,}022\), \(H_0:\mu=12\): \(z=2{,}2016\),
+\(p=0{,}0277\), rifiuto al 5\%; potenza a \(\mu=12{,}4\): \(0{,}499\).
+Test \(t\) toracico \(H_0:\mu=80\): \(t=-0{,}356\), \(p=0{,}736\), non rifiuto.
+Chi-quadro indipendenza \(2\times3\): \(\chi^2=8{,}889\), \(\nu=2\), \(p=0{,}0117\).
+Regressione: \(\hat\beta_1=1{,}9771\), \(R^2=0{,}9984\), IC \(\beta_1\) \([1{,}867;\,2{,}088]\).
+
+\end{document}

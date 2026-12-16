@@ -1,0 +1,406 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/3rd_semester/network_security/cheatsheet}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/3rd_semester/network_security/cheatsheetcheat_sheet_itcns_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet: Introduction to Computer and Network Security},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet: Introduction to Computer and Network Security} \\[0.5cm]
+            {\Large\itshape Appunti di Network Security}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Cheatsheet body fragment: Introduction to Computer Network Security.
+% Condensed whole-course summary (lezioni 00--12). English.
+% To be inserted in the standard schemi preamble (tcolorbox, booktabs available).
+
+\section{Basic Notions and the CIA Triad}
+
+\begin{itemize}
+    \item \textbf{Information security}: preventing unauthorized access, use, disclosure, disruption, modification, or destruction of information, regardless of form. \textbf{Computer security} protects systems and data; \textbf{network security} protects the networking infrastructure; \textbf{cybersecurity} (NIST) is the ability to defend the use of cyberspace from cyber attacks.
+    \item Security is protection \textbf{against an adversary}: always state the attacker model (motivations, capabilities, threats). Absolute security does not exist (Stuxnet reached air-gapped systems via USB). A \textbf{0-day} exploits a vulnerability unknown to defenders.
+    \item \textbf{Trust} is accepted dependence; \textbf{dependability} is avoiding failures more frequent or severe than acceptable; a \textbf{failure} is delivered service deviating from correct service. Supply-chain attacks (SolarWinds 2020) exploit trusted updates (``Reflections on Trusting Trust'', Thompson 1984).
+    \item \textbf{Controls} act on people, process, technology; they are \textbf{preventive}, \textbf{detective}, or \textbf{corrective}. Controls mitigate but rarely eliminate risk: what remains is \textbf{residual risk}.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Property & Meaning & Typical violation \\
+\midrule
+Confidentiality & No unauthorized disclosure (at rest, in processing, in transit) & Data leak, eavesdropping \\
+Integrity & No improper/undetected modification or destruction & Tampering, forgery \\
+Availability & Timely, reliable access for authorized users & DoS/DDoS, deletion \\
+Authenticity & Origin of information/message is genuine and verifiable & Spoofing \\
+Non-repudiation & An actor cannot falsely deny an action & Denied signature/order \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Vulnerability}: a weakness that can be exploited. \textbf{Threat}: a potential cause of an unwanted incident (actor, event, malware). \textbf{Risk}: likelihood $\times$ impact, combining vulnerabilities, threats, and asset value. \textbf{Attack}: actual exploitation of a vulnerability.
+    \item \textbf{Security policy}: what must be protected and which states are allowed. \textbf{Mechanism}: the concrete means enforcing the policy. \textbf{Service}: a security function offered to users/systems (e.g., authentication service, access control service).
+    \item \textbf{Privacy} is not the same as security: security protects data from unauthorized access; privacy concerns \emph{authorized} collection and use (purpose, consent, rights). Privacy-preserving techniques include anonymization, pseudonymization, data minimization, and PETs.
+    \item \textbf{Human factors}: controls must be usable; security that fights the user gets bypassed (password reuse, post-it notes, phishing clicks).
+\end{itemize}
+
+\textcolor{blue!50!black}{\textbf{Exam note:}} be able to give, for each CIA property plus authenticity and non-repudiation, a definition and a concrete example (past exam question).
+
+\section{Authentication I: Passwords and Digital Identity}
+
+\begin{itemize}
+    \item \textbf{Identification} (claiming an identity) vs.\ \textbf{authentication} (proving it) vs.\ \textbf{authorization} (what the authenticated identity may do).
+    \item Authentication factors: something you \textbf{know} (password, PIN), something you \textbf{have} (token, smart card, phone), something you \textbf{are} (biometrics). \textbf{MFA/2FA} combines factors from different categories.
+    \item \textbf{Digital identity lifecycle}: enrolment/registration, credential issuance, use, renewal, suspension, revocation, deprovisioning. Weak lifecycle steps (e.g., password reset) often break strong login security.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Password attack & Idea & Main mitigations \\
+\midrule
+Online guessing & Try candidates against the live login & Rate limiting, lockout, CAPTCHA, MFA \\
+Offline cracking & Steal hash file, brute force/dictionary locally & Slow salted hashing, strong passwords \\
+Dictionary attack & Try words/common passwords & Password policy, breached-password screening \\
+Credential stuffing & Reuse leaked pairs on other sites & Unique passwords, MFA, breach screening \\
+Phishing & Trick user into typing the password & MFA (ideally phishing-resistant), training \\
+Shoulder surfing / keylogging & Observe or record keystrokes & MFA, biometrics, endpoint protection \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Protecting the password file}: never store plaintext or fast unsalted hashes. Store a \textbf{slow, salted hash} (bcrypt, scrypt, Argon2): the per-user random \textbf{salt} defeats rainbow tables and forces per-password cracking; the slow KDF raises brute-force cost. A \textbf{pepper} (secret kept outside the DB) is an extra layer.
+    \item \textbf{Extensions of passwords}: one-time passwords (HOTP/TOTP), challenge-response, password managers, passkeys/WebAuthn (public-key based, phishing-resistant), graphical passwords.
+    \item \textbf{Outsourcing identity management}: delegating authentication to an external IdP reduces password sprawl but creates dependence on the provider's security and availability (leads to SSO, SAML, OIDC).
+\end{itemize}
+
+\section{Cryptography I: Symmetric and Public-Key}
+
+\begin{itemize}
+    \item \textbf{Kerckhoffs' principle}: the system must stay secure even if everything except the key is known. Security through obscurity is not a mechanism.
+    \item Classical ciphers (Caesar, substitution, Vigen\`ere, transposition) fall to frequency analysis and known-plaintext attacks; modern cryptography relies on computational hardness and proper key management.
+    \item \textbf{Symmetric encryption}: same key encrypts/decrypts. Block ciphers (AES) in modes (ECB leaks patterns; CBC needs IV and padding care; CTR/GCM provide stream-like operation, GCM adds authentication). Stream ciphers (ChaCha20). \textbf{Hash functions} (SHA-256/3): one-way, collision resistant. \textbf{MACs} (HMAC) give integrity + authenticity with a shared key; \textbf{AEAD} (AES-GCM, ChaCha20-Poly1305) gives confidentiality + integrity together.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Primitive & Key(s) & Provides \\
+\midrule
+Symmetric encryption (AES) & One shared secret key & Confidentiality (fast, bulk data) \\
+Hash (SHA-256) & None & Integrity fingerprint, one-wayness \\
+MAC (HMAC) & Shared secret key & Integrity + authenticity \\
+Public-key encryption (RSA) & Public/private pair & Confidentiality to key owner, key transport \\
+Digital signature (RSA, ECDSA) & Public/private pair & Integrity, authenticity, non-repudiation \\
+Diffie--Hellman / ECDH & Ephemeral pairs & Shared secret over insecure channel (forward secrecy) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{RSA}: security from factoring $n = p \cdot q$; encrypt with public $(e,n)$, decrypt with private $d$; signatures sign the hash. Needs proper padding (OAEP for encryption, PSS for signatures) and $\geq$ 2048-bit keys.
+    \item \textbf{Diffie--Hellman}: $A = g^a$, $B = g^b$, shared $g^{ab}$; vulnerable to MITM without authentication --- certificates/signatures authenticate the exchange. \textbf{Ephemeral} DH (DHE/ECDHE) gives \textbf{perfect forward secrecy}: later key compromise does not decrypt past sessions.
+    \item \textbf{Hybrid encryption} is the norm: asymmetric crypto establishes/protects a session key, symmetric crypto protects the bulk data. Security levels: 128-bit symmetric $\approx$ 3072-bit RSA $\approx$ 256-bit ECC.
+\end{itemize}
+
+\section{Cryptography II: PKI and TLS}
+
+\begin{itemize}
+    \item Public-key crypto alone does not bind a key to an identity: a \textbf{certificate} (X.509) binds identity + public key, signed by a \textbf{CA}. The \textbf{PKI} covers registration (RA), issuance, distribution, renewal, and revocation (CRLs, OCSP). Trust anchors are root CAs pre-installed in browsers/OS.
+    \item Certificate validation: chain building to a trusted root, expiry, hostname match, revocation status, key usage. A compromised or mis-issuing CA breaks the whole model (DigiNotar); \textbf{certificate transparency} logs make mis-issuance detectable.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}ll@{}}
+\toprule
+TLS component & Role \\
+\midrule
+Handshake protocol & Authenticate server (certificate), negotiate version/cipher, derive session keys \\
+Record protocol & Fragment, compress (legacy), encrypt + MAC/AEAD application data \\
+Alert protocol & Signal errors and closure \\
+ChangeCipherSpec (TLS $\leq$1.2) & Switch to negotiated parameters (removed in 1.3) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{TLS 1.2 handshake} (RSA key transport): ClientHello $\to$ ServerHello + Certificate $\to$ key exchange $\to$ Finished messages verify the transcript. \textbf{TLS 1.3}: 1-RTT, mandatory ephemeral DH (forward secrecy), encrypted handshake after ServerHello, removed obsolete ciphers. Optional client certificates give mutual authentication.
+    \item How TLS delivers CIA: confidentiality (AEAD record encryption), integrity/authenticity (AEAD tag, certificate signature, Finished MAC), availability only partially (TLS does not stop DoS; handshake amplification must be managed).
+    \item \textbf{HTTPS} = HTTP over TLS; \textbf{Let's Encrypt} automated free DV certificates and drove HTTPS adoption. The 2021 EU Digital COVID Certificate case shows key-compromise and revocation limits in large PKIs.
+\end{itemize}
+
+\section{Authentication II: SSO, SAML, SPID, CIE, eIDAS}
+
+\begin{itemize}
+    \item \textbf{Single Sign-On (SSO)}: authenticate once, access multiple services. Benefits: fewer passwords, centralized policy; risks: single point of compromise/failure, tracking across services.
+    \item \textbf{SAML}: XML-based federation standard. Actors: \textbf{IdP} (authenticates, issues assertions) and \textbf{SP} (relies on assertions). \textbf{Assertions} carry authentication statements, attribute statements, and authorization decisions, signed by the IdP. \textbf{Bindings}: HTTP Redirect, HTTP POST, SOAP/Artifact. The \textbf{Web Browser SSO profile}: user $\to$ SP $\to$ redirect to IdP $\to$ authenticate $\to$ signed assertion via browser $\to$ SP grants session.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llll@{}}
+\toprule
+ & SAML 2.0 & OAuth 2.0 & OpenID Connect \\
+\midrule
+Purpose & Federated SSO / authentication & Delegated authorization & Authentication on top of OAuth 2.0 \\
+Token/assertion & XML assertion (signed) & Access token (often JWT/opaque) & ID token (JWT) + access token \\
+Typical use & Enterprise/government SSO & API access delegation & Consumer/mobile login (``Sign in with\dots'') \\
+Authentication? & Yes & No (authorization only) & Yes \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item SAML security/privacy issues: XML signature wrapping, assertion replay (use conditions, audience, expiry), IdP tracking of SP visits, attribute over-disclosure (release minimal attributes).
+    \item \textbf{SPID}: Italian digital identity system; accredited private IdPs issue identities at assurance levels 1--3; SPs integrate once. \textbf{CIE 3.0}: Italian electronic ID card with chip (NFC) and PIN-based authentication, also usable online. \textbf{eIDAS}: EU framework for cross-border recognition of eID and trust services (levels of assurance: low, substantial, high).
+    \item SSO within a domain (e.g., Kerberos-style tickets) vs.\ federated SSO across domains (SAML/OIDC trust agreements, metadata exchange).
+\end{itemize}
+
+\section{Access Control I: Matrix, DAC, MAC, RBAC}
+
+\begin{itemize}
+    \item \textbf{Access control} decides whether a \textbf{subject} may perform an \textbf{action} on an \textbf{object}. Architecture: \textbf{PEP/Guard} intercepts every request, \textbf{PDP} evaluates the \textbf{policy}, \textbf{audit log} records decisions. The guard must be un-bypassable (\textbf{complete mediation}) and the log tamper-proof; \textbf{isolation boundaries} protect both.
+    \item The \textbf{access control matrix} (subjects $\times$ objects, cells = rights) is the abstract model. \textbf{ACLs} store it by columns (per object: who may do what); \textbf{capabilities} store it by rows (per subject: unforgeable tokens of rights). The \textbf{confused deputy} problem: a privileged program tricked into misusing its authority for an attacker; capabilities mitigate it because rights travel explicitly with the holder.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llll@{}}
+\toprule
+Model & Who decides & Strengths & Weaknesses \\
+\midrule
+DAC & Resource owner & Flexible, simple & Trojan-vulnerable, owner mistakes, no central control \\
+MAC & Central authority (labels) & Trojan-resistant, strong confidentiality & Rigid, covert channels, hinders business flow \\
+RBAC & Administrators via roles & Manageable, least-privilege sessions & Role granularity, role meaning can be fuzzy \\
+ABAC & Policy over attributes & Fine-grained, context-aware & Policy complexity, attribute management \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{MAC / Bell--La Padula}: subjects have clearances, objects have sensitivity labels; \textbf{No Read Up} (simple security property) and \textbf{No Write Down} ($*$-property) protect \textbf{confidentiality} --- explicitly not integrity. \textbf{Covert channels} (timing/storage) leak information without violating either property. Need-to-know (compartments) adds discretionary control inside MAC.
+    \item \textbf{RBAC}: users get permissions only through \textbf{roles}. $UA \subseteq U \times R$ (user assignment), $PA \subseteq P \times R$ (permission assignment); $u$ has $p$ iff $\exists r: (u,r) \in UA \wedge (r,p) \in PA$. \textbf{Role hierarchy} $RH$ is a partial order: senior roles inherit junior permissions. \textbf{Sessions} activate a subset of held roles (least privilege in practice). \textbf{Separation of duty} (four-eyes principle) forbids conflicting role combinations (static/dynamic SoD).
+\end{itemize}
+
+\textcolor{blue!50!black}{\textbf{Exam note:}} be able to compute $roles(s)$ and $permissions(s)$ for Core and Hierarchical RBAC examples and to draw the equivalent access matrix.
+
+\section{Access Control II: ABAC, XACML, OAuth 2.0, OIDC}
+
+\begin{itemize}
+    \item \textbf{ABAC}: decisions from \textbf{attributes} of subject, object/resource, action, and environment (e.g., role, department, data classification, time, location). Policies are rules over attributes: ``permit if subject.department = resource.department AND environment.time in working hours''. ABAC is fine-grained and context-aware where RBAC is coarse-grained; RBAC can be emulated in ABAC (role as one attribute). Costs: policy authoring/testing complexity, attribute provisioning and trust.
+    \item \textbf{XACML}: standard policy language + request/response protocol + reference architecture. Components: \textbf{PAP} (authors policies), \textbf{PDP} (evaluates requests against policies), \textbf{PEP} (enforces the decision at the resource), \textbf{PIP} (supplies attribute values), context handler. Decisions: Permit, Deny, NotApplicable, Indeterminate. \textbf{Combining algorithms} (deny-overrides, permit-overrides, first-applicable) merge rule/policy results.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+OAuth 2.0 grant & Use case & Notes \\
+\midrule
+Authorization code (+ PKCE) & Web/mobile apps acting for a user & Recommended default; PKCE mandatory for public clients \\
+Client credentials & Machine-to-machine, no user & Client authenticates with its own credentials \\
+Device authorization & TVs, CLI, input-limited devices & User authorizes on a second device \\
+Refresh token & Renew access tokens & Rotate; revoke on compromise; store securely \\
+Implicit / password & Legacy only & Deprecated: token leakage / credential exposure \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{OAuth 2.0} is delegated \textbf{authorization}, not authentication. Actors: \textbf{resource owner} (user), \textbf{client} (app), \textbf{authorization server}, \textbf{resource server} (API). Authorization code flow: client redirects user to AS $\to$ user authenticates and consents (scopes) $\to$ AS returns code $\to$ client exchanges code (+ PKCE verifier) for \textbf{access token} (short-lived, scoped) and possibly a \textbf{refresh token}. OAuth defines no token format and no user identity: tokens may be opaque or \textbf{JWT}s (header.payload.signature, Base64URL, claims such as \texttt{iss}, \texttt{sub}, \texttt{aud}, \texttt{exp}, \texttt{scope}).
+    \item \textbf{OpenID Connect (OIDC)} adds an identity layer on OAuth 2.0: the \textbf{ID token} (signed JWT with \texttt{sub}, \texttt{iss}, \texttt{aud}, \texttt{exp}, \texttt{nonce}) proves authentication; the \textbf{UserInfo} endpoint returns profile claims; discovery via \texttt{.well-known/openid-configuration}. Validate signature, issuer, audience, expiry, and nonce on every ID token.
+\end{itemize}
+
+\section{Web and IoT Application Security}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Attack & Root cause & Core defenses \\
+\midrule
+SQL injection & Untrusted input concatenated into queries & Parameterized queries/prepared statements, least-privilege DB user \\
+XSS (stored/reflected/DOM) & Unencoded output rendered as code & Contextual output encoding, CSP, sanitize HTML \\
+CSRF & Browser sends cookies automatically & Anti-CSRF tokens, SameSite cookies, re-auth for sensitive actions \\
+Broken access control & Missing server-side authorization checks & Deny by default, check per-object permissions server-side \\
+Session hijacking/fixation & Predictable or leaked session IDs & Secure+HttpOnly cookies, regenerate ID at login, TLS \\
+SSRF & Server fetches attacker-chosen URLs & Allow-lists, block internal ranges, validate redirects \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item General web defenses: validate input on the server (allow-list), encode output, use TLS everywhere (HSTS), set security headers (CSP, X-Content-Type-Options), secure cookie attributes (\texttt{Secure}, \texttt{HttpOnly}, \texttt{SameSite}), keep frameworks patched, log and monitor.
+    \item \textbf{IoT security} is hard: constrained CPU/memory, long lifecycles, no user interface, physical exposure, supply-chain diversity. Classic failures: default/hardcoded credentials (Mirai botnet), unencrypted traffic, unsigned firmware updates, abandoned devices. Defenses: unique per-device credentials, secure boot, signed OTA updates, encrypted communications, network segmentation, end-of-life planning.
+\end{itemize}
+
+\section{Privacy and GDPR}
+
+\begin{itemize}
+    \item \textbf{Personal data}: any information relating to an identified or identifiable natural person. \textbf{Pseudonymization} replaces identifiers but re-identification remains possible with additional information (still personal data). \textbf{Anonymization} irreversibly prevents re-identification (outside GDPR if truly anonymous). \textbf{$k$-anonymity}: each record indistinguishable from at least $k-1$ others on quasi-identifiers; vulnerable to homogeneity/background-knowledge attacks.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}ll@{}}
+\toprule
+GDPR element & Essence \\
+\midrule
+Principles (Art. 5) & Lawfulness, fairness, transparency; purpose limitation; data minimization; accuracy; storage limitation; integrity/confidentiality; accountability \\
+Lawful bases (Art. 6) & Consent, contract, legal obligation, vital interests, public task, legitimate interests \\
+Data subject rights & Access, rectification, erasure, restriction, portability, objection; information duties \\
+Controller / processor & Controller decides purposes/means; processor acts on controller's instructions \\
+Privacy by design \& default & Data protection built into processing and defaults (Art. 25) \\
+DPIA & Impact assessment for high-risk processing (Art. 35) \\
+Breach notification & Notify authority within 72 hours; inform subjects if high risk \\
+DPO & Data Protection Officer where required (public bodies, large-scale monitoring) \\
+Fines & Up to 20M EUR or 4\% of worldwide annual turnover \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item Consent must be freely given, specific, informed, and unambiguous, and withdrawable as easily as given. \textbf{Accountability}: the controller must be able to \emph{demonstrate} compliance (records of processing, TOMs --- technical and organizational measures).
+\end{itemize}
+
+\section{Design Principles and Threat-Mechanism Map}
+
+\begin{itemize}
+    \item \textbf{Least privilege}: subjects/processes get only the rights needed for their task (RBAC sessions, DB users, sandboxing). \textbf{Fail-safe defaults}: deny unless explicitly allowed. \textbf{Complete mediation}: check every access, every time. \textbf{Open design}: security must not depend on secrecy of the mechanism (Kerckhoffs). \textbf{Separation of privilege}: require multiple conditions/actors (SoD, MFA). \textbf{Economy of mechanism}: keep designs simple and verifiable. \textbf{Defense in depth}: layer independent controls so one failure is not fatal. \textbf{Psychological acceptability}: usable security gets used.
+\end{itemize}
+
+\begin{center}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lll@{}}
+\toprule
+Threat & Mechanism & Course reference \\
+\midrule
+Password guessing/cracking & Slow salted hashing, MFA, rate limiting & Authentication I \\
+Eavesdropping / MITM & TLS with certificates, forward secrecy & Cryptography II \\
+Identity spoofing across services & SSO (SAML/OIDC), SPID/CIE & Authentication II \\
+Unauthorized access to resources & DAC/MAC/RBAC/ABAC, least privilege & Access Control I--II \\
+Delegated API abuse & OAuth scopes, short-lived tokens, PKCE & Access Control II \\
+Injection / XSS / CSRF & Parameterization, encoding, tokens, SameSite & Web security \\
+IoT botnets & Unique credentials, signed updates, segmentation & IoT security \\
+Unlawful data processing & GDPR principles, DPIA, privacy by design & Privacy \& GDPR \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textcolor{red!70!black}{\textbf{Golden rule:}} name the asset, the adversary, and the property (CIA + authenticity + non-repudiation) before naming any mechanism; a mechanism without a threat model is decoration.
+
+\end{document}
