@@ -114,6 +114,226 @@
 \endgroup
 \newpage
 
+\section{Vettori geometrici e geometria analitica}
+
+\subsection{Punti, vettori applicati e vettori liberi}
+
+I punti del piano e dello spazio si rappresentano, fissato un sistema di coordinate cartesiane, con coppie e terne ordinate di numeri reali: $A = (x_A, y_A) \in \mathbb{R}^2$, $A = (x_A, y_A, z_A) \in \mathbb{R}^3$. In $\mathbb{R}^2$ e in $\mathbb{R}^3$ somma e prodotto per uno scalare si definiscono componente per componente:
+\[
+(a_1, a_2) + (b_1, b_2) = (a_1 + b_1, a_2 + b_2), \qquad k(a_1, a_2) = (k a_1, k a_2),
+\]
+e analogamente per le terne.
+
+\textbf{Definizione.} Dati due punti $A$ e $B$, il \textbf{vettore geometrico} $\overrightarrow{AB}$ è l'elemento di $\mathbb{R}^2$ (o di $\mathbb{R}^3$) di componenti
+\[
+\overrightarrow{AB} = (x_B - x_A,\ y_B - y_A), \qquad \overrightarrow{AB} = (x_B - x_A,\ y_B - y_A,\ z_B - z_A).
+\]
+Un segmento orientato $AB$ è un \textbf{vettore applicato} in $A$; due vettori applicati $\overrightarrow{AB}$ e $\overrightarrow{CD}$ rappresentano lo stesso \textbf{vettore libero} se hanno la stessa direzione, lo stesso verso e la stessa lunghezza, cioè se $\overrightarrow{AB} = \overrightarrow{CD}$ come elementi di $\mathbb{R}^2$ o $\mathbb{R}^3$. Il vettore libero $\overrightarrow{AB}$ è quindi determinato dalle sole componenti: l'origine $O$ permette di rappresentarlo con il vettore applicato $\overrightarrow{OP}$ dove $P = B - A$ in coordinate.
+
+Per ogni scelta di punti $A, B, C$ vale la relazione di Chasles $\overrightarrow{AB} + \overrightarrow{BC} = \overrightarrow{AC}$. La somma di vettori liberi ha le proprietà seguenti:
+\begin{itemize}
+\item è \textbf{associativa} e \textbf{commutativa}: $(u + v) + w = u + (v + w)$, $u + v = v + u$;
+\item esiste l'\textbf{elemento neutro}, il vettore nullo $0 = \overrightarrow{AA}$: $u + 0 = u$;
+\item ogni $u = \overrightarrow{AB}$ ha un \textbf{opposto} $-u = \overrightarrow{BA}$: $u + (-u) = 0$;
+\item il prodotto per scalare soddisfa $1u = u$, $\alpha(\beta u) = (\alpha\beta)u$, $\alpha(u + v) = \alpha u + \alpha v$, $(\alpha + \beta)u = \alpha u + \beta u$.
+\end{itemize}
+Geometricamente, se i due vettori sono applicati nello stesso punto $A$, la somma $\overrightarrow{AB} + \overrightarrow{AC} = \overrightarrow{AD}$ è data dalla \textbf{regola del parallelogramma}: $ABDC$ è il parallelogramma di vertice $D$ opposto ad $A$. Il prodotto $k u$ ha la stessa direzione di $u$, verso concorde se $k > 0$ e opposto se $k < 0$, e lunghezza $|k|$ volte quella di $u$.
+
+La \textbf{norma} (o lunghezza, o modulo) di $u = (u_1, u_2, u_3)$ è $\|u\| = \sqrt{u_1^2 + u_2^2 + u_3^2}$; un vettore di norma $1$ si dice \textbf{versore}. I versori degli assi sono $i = (1,0,0)$, $j = (0,1,0)$, $k = (0,0,1)$, e ogni vettore si scrive $u = u_1 i + u_2 j + u_3 k$. La distanza tra due punti è $d(A, B) = \|\overrightarrow{AB}\|$.
+
+Due vettori non nulli sono \textbf{paralleli} (o proporzionali) se uno è multiplo scalare dell'altro: $v = k u$ per qualche $k \neq 0$. Tre punti $A, B, C$ sono allineati se e solo se $\overrightarrow{AB}$ e $\overrightarrow{AC}$ sono paralleli.
+
+\subsection{Prodotto scalare, proiezioni, angoli}
+
+\textbf{Definizione.} Il \textbf{prodotto scalare} di due vettori $u, v \in \mathbb{R}^3$ è il numero reale
+\[
+u \cdot v = u_1 v_1 + u_2 v_2 + u_3 v_3 = \|u\|\,\|v\|\cos\theta,
+\]
+dove $\theta \in [0, \pi]$ è l'angolo tra $u$ e $v$; la seconda uguaglianza è la definizione geometrica e la prima si ricava dal teorema di Carnot applicato al triangolo di lati $u$, $v$, $u - v$. Valgono: simmetria $u \cdot v = v \cdot u$; bilinearità $(\alpha u + \beta w) \cdot v = \alpha\, u \cdot v + \beta\, w \cdot v$; $u \cdot u = \|u\|^2 \ge 0$, con uguaglianza solo per $u = 0$.
+
+Due vettori non nulli sono \textbf{perpendicolari} (ortogonali), $u \perp v$, se e solo se $u \cdot v = 0$. L'angolo tra due vettori non nulli si ricava da
+\[
+\cos\theta = \frac{u \cdot v}{\|u\|\,\|v\|};
+\]
+per l'angolo tra due rette si prende il valore assoluto al numeratore, in modo da ottenere $\theta \in [0, \pi/2]$.
+
+La \textbf{proiezione ortogonale} di $v$ sulla direzione di $u \neq 0$ è
+\[
+\operatorname{proj}_u(v) = \frac{v \cdot u}{u \cdot u}\, u;
+\]
+se $e$ è un versore, la formula si semplifica in $\operatorname{proj}_e(v) = (v \cdot e)\, e$, e $v \cdot e$ è la \textbf{componente scalare} di $v$ lungo $e$. Il vettore $v - \operatorname{proj}_u(v)$ è ortogonale a $u$ e la sua norma è la distanza di $v$ dalla retta generata da $u$.
+
+\textbf{Esempio.} Per $v = (2, 3)$ e il versore $e = (3/5, 4/5)$ la componente scalare è $v \cdot e = 6/5 + 12/5 = 18/5$, quindi $\operatorname{proj}_e(v) = \frac{18}{5}(3/5, 4/5) = (54/25, 72/25)$. Per $u = (1,1)$ si ha invece $\operatorname{proj}_u(v) = \frac{5}{2}(1,1) = (5/2, 5/2)$; il residuo $(-1/2, 1/2)$ è ortogonale a $u$, come si verifica dal prodotto scalare $-1/2 + 1/2 = 0$.
+
+\subsection{Prodotto vettoriale e prodotto misto}
+
+\textbf{Definizione.} Il \textbf{prodotto vettoriale} di $u, v \in \mathbb{R}^3$ è il vettore
+\[
+u \times v = \big(u_2 v_3 - u_3 v_2,\ u_3 v_1 - u_1 v_3,\ u_1 v_2 - u_2 v_1\big)
+= \det \begin{pmatrix} i & j & k \\ u_1 & u_2 & u_3 \\ v_1 & v_2 & v_3 \end{pmatrix},
+\]
+dove l'ultima scrittura è un determinante formale, da sviluppare lungo la prima riga. Il vettore $u \times v$ è ortogonale sia a $u$ sia a $v$, ha norma
+\[
+\|u \times v\| = \|u\|\,\|v\|\sin\theta,
+\]
+e il verso è quello per cui la terna $(u, v, u \times v)$ è destrorsa (regola della mano destra). Valgono: $u \times v = -\, v \times u$; $u \times u = 0$; bilinearità in ciascun fattore; $u \times v = 0$ se e solo se $u$ e $v$ sono paralleli (oppure uno dei due è nullo).
+
+La norma del prodotto vettoriale è l'area del parallelogramma di lati $u$ e $v$:
+\[
+\mathcal{A}_{\text{par}} = \|u \times v\|, \qquad \mathcal{A}_{\text{tri}} = \frac{1}{2}\|u \times v\|
+\]
+per l'area del triangolo di lati $u$ e $v$. In $\mathbb{R}^2$ l'area (con segno) del parallelogramma di lati $v = (v_1, v_2)$ e $w = (w_1, w_2)$ è $\det \begin{pmatrix} v_1 & v_2 \\ w_1 & w_2 \end{pmatrix} = v_1 w_2 - v_2 w_1$: il segno è positivo se $w$ è in senso antiorario rispetto a $v$.
+
+\textbf{Definizione.} Il \textbf{prodotto misto} di tre vettori $u, v, w \in \mathbb{R}^3$ è il numero
+\[
+u \cdot (v \times w) = \det \begin{pmatrix} u_1 & u_2 & u_3 \\ v_1 & v_2 & v_3 \\ w_1 & w_2 & w_3 \end{pmatrix}.
+\]
+Il suo valore assoluto è il volume del parallelepipedo di spigoli $u, v, w$; il volume del tetraedro di spigoli $u, v, w$ è $\frac{1}{6}|u \cdot (v \times w)|$. Il prodotto misto è nullo se e solo se $u, v, w$ sono complanari (linearmente dipendenti); permutando ciclicamente i fattori non cambia, scambiandone due cambia segno: $u \cdot (v \times w) = v \cdot (w \times u) = w \cdot (u \times v)$.
+
+\textbf{Esempio.} Per $u = (2,1)$ e $w = (1,3)$ in $\mathbb{R}^2$ l'area del parallelogramma è $|\det \begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix}| = |6 - 1| = 5$ e quella del triangolo di vertici $(0,0)$, $(2,1)$, $(1,3)$ è $5/2$. Per $u = (1,0,0)$, $v = (1,2,0)$, $w = (1,1,3)$ il prodotto misto è $\det \begin{pmatrix} 1 & 0 & 0 \\ 1 & 2 & 0 \\ 1 & 1 & 3 \end{pmatrix} = 6$: il parallelepipedo ha volume $6$ e il tetraedro corrispondente volume $1$.
+
+\subsection{Rette nel piano e nello spazio}
+
+Una retta è individuata da un punto $A$ e da un \textbf{vettore direttore} $u \neq 0$ parallelo alla retta. Le \textbf{equazioni parametriche} sono
+\[
+P = A + t\,u, \qquad t \in \mathbb{R},
+\]
+cioè, in coordinate, $x = x_A + t u_1$, $y = y_A + t u_2$ (e $z = z_A + t u_3$ in $\mathbb{R}^3$). La retta per due punti $A$ e $B$ ha direttore $u = \overrightarrow{AB}$.
+
+In $\mathbb{R}^2$ la retta ha anche un'\textbf{equazione cartesiana} $ax + by = c$ con $(a, b) \neq (0,0)$: il vettore $n = (a, b)$ è \textbf{normale} (perpendicolare) alla retta e un direttore è $u = (-b, a)$. Il passaggio dalle parametriche alle cartesiane si ottiene eliminando il parametro $t$; il passaggio inverso si ottiene ricavando un punto (ponendo per esempio $x = 0$ o $y = 0$) e il direttore $(-b, a)$. In $\mathbb{R}^3$ la retta in forma cartesiana è l'intersezione di due piani non paralleli: due equazioni lineari indipendenti.
+
+\textbf{Condizioni di parallelismo e perpendicolarità.} Due rette di direttori $u$ e $v$ sono parallele se $u \times v = 0$ (in $\mathbb{R}^2$: se i direttori sono proporzionali, equivalentemente se i normali sono proporzionali); sono perpendicolari se $u \cdot v = 0$. In $\mathbb{R}^2$, due rette $a_1 x + b_1 y = c_1$ e $a_2 x + b_2 y = c_2$ sono parallele se $(a_1, b_1)$ è proporzionale a $(a_2, b_2)$, coincidenti se anche $c_1, c_2$ stanno nello stesso rapporto, perpendicolari se $a_1 a_2 + b_1 b_2 = 0$.
+
+\textbf{Distanza punto-retta.} In $\mathbb{R}^2$, la distanza di $P_0(x_0, y_0)$ dalla retta $ax + by + c = 0$ è
+\[
+d(P_0, r) = \frac{|a x_0 + b y_0 + c|}{\sqrt{a^2 + b^2}},
+\]
+e il piede della perpendicolare è $H = P_0 - \frac{a x_0 + b y_0 + c}{a^2 + b^2}(a, b)$. In $\mathbb{R}^3$, per la retta $r: P = A + t u$,
+\[
+d(P_0, r) = \frac{\|\overrightarrow{AP_0} \times u\|}{\|u\|},
+\]
+e il piede $H$ si ottiene imponendo $\overrightarrow{P_0 H} \perp u$, cioè risolvendo $(\overrightarrow{AP_0} - t u) \cdot u = 0$ rispetto a $t$.
+
+\textbf{Esempio.} La retta $3x + 4y = 12$ ha normale $n = (3, 4)$ e direttore $(-4, 3)$; un suo punto è $(4, 0)$, quindi le parametriche sono $(x, y) = (4 - 4t,\ 3t)$. La distanza di $P_0(1,1)$ è $|3 + 4 - 12|/5 = 1$ e il piede della perpendicolare è $H = (1,1) - \frac{-5}{25}(3,4) = (8/5, 9/5)$, che infatti soddisfa $3 \cdot \frac{8}{5} + 4 \cdot \frac{9}{5} = 12$.
+
+\subsection{Piani nello spazio}
+
+Un piano è individuato da un punto $A$ e da due vettori direttori $u, v$ non paralleli, oppure da un punto e da un \textbf{vettore normale} $n \neq 0$. Le \textbf{equazioni parametriche} sono $P = A + s\,u + t\,v$; l'\textbf{equazione cartesiana} è
+\[
+ax + by + cz = d, \qquad n = (a, b, c) \neq 0,
+\]
+con $n = u \times v$ a partire dalle parametriche. Il piano per tre punti non allineati $A, B, C$ ha normale $n = \overrightarrow{AB} \times \overrightarrow{AC}$ ed equazione $n \cdot \overrightarrow{AP} = 0$, cioè $a(x - x_A) + b(y - y_A) + c(z - z_A) = 0$.
+
+\textbf{Posizioni reciproche.}
+\begin{itemize}
+\item Due piani di normali $n_1, n_2$ sono \textbf{paralleli} se $n_1 \times n_2 = 0$; \textbf{coincidenti} se le quaterne $(a_1, b_1, c_1, d_1)$ e $(a_2, b_2, c_2, d_2)$ sono proporzionali; altrimenti si intersecano in una retta di direttore $n_1 \times n_2$. Sono \textbf{perpendicolari} se $n_1 \cdot n_2 = 0$.
+\item Una retta di direttore $u$ e un piano di normale $n$: se $u \cdot n \neq 0$ la retta interseca il piano in un punto, che si trova sostituendo le parametriche nell'equazione del piano; se $u \cdot n = 0$ la retta è parallela al piano, e vi è contenuta se un suo punto soddisfa l'equazione del piano. La retta è perpendicolare al piano se $u$ è parallelo a $n$.
+\item Due rette $r: A + t u$ e $r': C + s v$ sono \textbf{complanari} se e solo se il prodotto misto $\overrightarrow{AC} \cdot (u \times v)$ è nullo. Se sono complanari: sono parallele se $u \times v = 0$ (coincidenti se anche $C \in r$), incidenti altrimenti, e il punto di intersezione si trova uguagliando le parametriche e risolvendo il sistema in $t, s$. Se non sono complanari si dicono \textbf{sghembe}.
+\end{itemize}
+
+\textbf{Distanze e angoli.}
+\begin{itemize}
+\item Distanza punto-piano: $d(P_0, \pi) = \dfrac{|a x_0 + b y_0 + c z_0 - d|}{\sqrt{a^2 + b^2 + c^2}}$; il piede della perpendicolare è $H = P_0 - \frac{a x_0 + b y_0 + c z_0 - d}{a^2 + b^2 + c^2}\, n$.
+\item Distanza tra rette parallele: è la distanza di un punto di una retta dall'altra retta.
+\item Distanza tra rette sghembe: $d(r, r') = \dfrac{|\overrightarrow{AC} \cdot (u \times v)|}{\|u \times v\|}$.
+\item Angolo tra piani: $\cos\theta = \dfrac{|n_1 \cdot n_2|}{\|n_1\|\,\|n_2\|}$; angolo tra retta e piano: $\sin\theta = \dfrac{|u \cdot n|}{\|u\|\,\|n\|}$; angolo tra rette: $\cos\theta = \dfrac{|u \cdot v|}{\|u\|\,\|v\|}$.
+\end{itemize}
+
+\textbf{Esempio svolto (rette complanari e distanza).} Siano $r$ la retta per $A(1,2,3)$ e $B(1,0,0)$ e $r'$ la retta per $C(0,0,0)$ e $D(0,4,6)$. I direttori sono $u = \overrightarrow{AB} = (0,-2,-3)$ e $v = \overrightarrow{CD} = (0,4,6) = -2u$: le rette sono parallele, quindi complanari, e distinte perché $r$ ha ascissa $x = 1$ mentre $C$ ha $x = 0$. Le parametriche sono
+\[
+r: \ (x, y, z) = (1,\ 2 - 2t,\ 3 - 3t), \qquad r': \ (x, y, z) = (0,\ 4s,\ 6s).
+\]
+Un normale al piano contenente entrambe è $\overrightarrow{AC} \times u = (-1,-2,-3) \times (0,-2,-3) = (0,-3,2)$; il piano per $C(0,0,0)$ ha equazione $3y - 2z = 0$, soddisfatta da $A, B, C, D$. La distanza tra le rette è la distanza di $C$ da $r$:
+\[
+d(r, r') = \frac{\|\overrightarrow{AC} \times u\|}{\|u\|} = \frac{\sqrt{0 + 9 + 4}}{\sqrt{13}} = 1.
+\]
+
+\textbf{Esempio svolto (piano, area, distanza, volume).} Siano $A(1,0,0)$, $B(0,2,0)$, $C(0,0,3)$ e $P(1,1,1)$. Si ha $\overrightarrow{AB} = (-1, 2, 0)$ e $\overrightarrow{AC} = (-1, 0, 3)$, quindi un normale al piano $ABC$ è
+\[
+n = \overrightarrow{AB} \times \overrightarrow{AC} = (6, 3, 2), \qquad \|n\| = 7.
+\]
+Il piano ha equazione $6(x - 1) + 3y + 2z = 0$, cioè $6x + 3y + 2z = 6$. L'area del triangolo $ABC$ è $\frac{1}{2}\|n\| = 7/2$. La distanza di $P$ dal piano è $|6 + 3 + 2 - 6|/7 = 5/7$. Il prodotto misto $\overrightarrow{AB} \times \overrightarrow{AC} \cdot \overrightarrow{AP} = (6,3,2) \cdot (0,1,1) = 5$ dà il volume del tetraedro $ABCP$: $V = 5/6$. Controllo di coerenza: $V = \frac{1}{3} \mathcal{A}_{ABC} \cdot d(P, \pi) = \frac{1}{3} \cdot \frac{7}{2} \cdot \frac{5}{7} = 5/6$.
+
+\textbf{Nota per l'esame:} nelle richieste su rette e piani conviene sempre estrarre subito direttori e normali: parallelismo, perpendicolarità, complanarità, distanze e angoli si leggono da prodotti scalari, prodotti vettoriali e prodotti misti, senza risolvere sistemi finché non serve un punto (intersezione o piede della perpendicolare).
+
+\section{Numeri complessi}
+
+\subsection{Forma algebrica, coniugio e modulo}
+
+\textbf{Definizione.} Un \textbf{numero complesso} è un'espressione $z = a + ib$ con $a, b \in \mathbb{R}$, dove $i$ è l'\textbf{unità immaginaria}, caratterizzata da $i^2 = -1$. I numeri $a = \operatorname{Re} z$ e $b = \operatorname{Im} z$ sono la \textbf{parte reale} e la \textbf{parte immaginaria}; $z$ si rappresenta nel \textbf{piano di Argand-Gauss} con il punto $(a, b)$ e con il vettore applicato nell'origine di componenti $(a, b)$. L'insieme dei numeri complessi si indica con $\mathbb{C}$; $\mathbb{R}$ si identifica con i complessi di parte immaginaria nulla.
+
+Somma e prodotto si eseguono come con i polinomi, usando $i^2 = -1$:
+\[
+(a + ib) + (c + id) = (a + c) + i(b + d), \qquad (a + ib)(c + id) = (ac - bd) + i(ad + bc).
+\]
+Il \textbf{coniugio} di $z = a + ib$ è $\bar{z} = a - ib$; il \textbf{modulo} è $|z| = \sqrt{a^2 + b^2}$, la distanza del punto $(a, b)$ dall'origine. Valgono:
+\begin{itemize}
+\item $z \bar{z} = |z|^2$; $z + \bar{z} = 2\operatorname{Re} z$; $z - \bar{z} = 2i\operatorname{Im} z$; $z \in \mathbb{R}$ se e solo se $\bar{z} = z$;
+\item $\overline{z + w} = \bar{z} + \bar{w}$, $\overline{zw} = \bar{z}\,\bar{w}$, $|zw| = |z|\,|w|$, $|z + w| \le |z| + |w|$;
+\item per $z \neq 0$, $\dfrac{1}{z} = \dfrac{\bar{z}}{|z|^2}$ e $\dfrac{w}{z} = \dfrac{w \bar{z}}{|z|^2}$ (si razionalizza il denominatore);
+\item $\operatorname{Re} z = \frac{z + \bar{z}}{2}$, $\operatorname{Im} z = \frac{z - \bar{z}}{2i}$.
+\end{itemize}
+Con queste operazioni $\mathbb{C}$ è un \textbf{campo}: somma e prodotto sono associativi e commutativi, vale la distributività e ogni elemento non nullo ha inverso. In particolare $z w = 0$ implica $z = 0$ oppure $w = 0$.
+
+\textbf{Esempio.} Per $z = 3 + 4i$ si ha $|z| = 5$ e $1/z = (3 - 4i)/25$. Per $z = 1 + i\sqrt{3}$ si ha $\bar{z} = 1 - i\sqrt{3}$, $|z| = 2$ e $1/z = (1 - i\sqrt{3})/4$.
+
+\subsection{Forma trigonometrica ed esponenziale}
+
+Ogni $z \neq 0$ si scrive in \textbf{forma trigonometrica}
+\[
+z = \rho(\cos\theta + i\sin\theta), \qquad \rho = |z|, \quad \theta = \arg z,
+\]
+dove $\theta$ è l'angolo (in radianti) che il vettore $(a, b)$ forma con l'asse reale positivo, determinato a meno di multipli di $2\pi$; si ha $a = \rho\cos\theta$, $b = \rho\sin\theta$. Con la \textbf{formula di Eulero} $e^{i\theta} = \cos\theta + i\sin\theta$ si ottiene la \textbf{forma esponenziale} $z = \rho e^{i\theta}$.
+
+Prodotto e quoziente diventano moltiplicazione e divisione di moduli e somma e differenza di argomenti:
+\[
+z_1 z_2 = \rho_1 \rho_2\, e^{i(\theta_1 + \theta_2)}, \qquad \frac{z_1}{z_2} = \frac{\rho_1}{\rho_2}\, e^{i(\theta_1 - \theta_2)}, \qquad \bar{z} = \rho e^{-i\theta}.
+\]
+Geometricamente, moltiplicare per $e^{i\theta}$ è la rotazione di angolo $\theta$ attorno all'origine; moltiplicare per $\rho e^{i\theta}$ è la rotazione composta con la dilatazione di fattore $\rho$.
+
+La \textbf{formula di De Moivre} dà le potenze intere:
+\[
+z^n = \rho^n (\cos n\theta + i \sin n\theta) = \rho^n e^{in\theta}, \qquad n \in \mathbb{Z}.
+\]
+
+\textbf{Esempio.} $z = 1 + i\sqrt{3} = 2 e^{i\pi/3}$, quindi $z^6 = 2^6 e^{i 2\pi} = 64$. Analogamente $1 + i = \sqrt{2}\, e^{i\pi/4}$ e $(1 + i)^8 = 2^4 e^{i 2\pi} = 16$.
+
+\subsection{Radici $n$-esime}
+
+L'equazione $z^n = w$, con $w = \rho e^{i\theta} \neq 0$ e $n \ge 1$, ha esattamente $n$ soluzioni complesse, le \textbf{radici $n$-esime} di $w$:
+\[
+z_k = \sqrt[n]{\rho}\; e^{i(\theta + 2k\pi)/n}, \qquad k = 0, 1, \dots, n-1.
+\]
+Le $n$ radici hanno lo stesso modulo $\sqrt[n]{\rho}$ e argomenti equispaziati di $2\pi/n$: nel piano di Argand-Gauss sono i vertici di un poligono regolare di $n$ lati inscritto nella circonferenza di raggio $\sqrt[n]{\rho}$. La somma delle radici $n$-esime di un numero $w$ è $0$ per $n \ge 2$ (è il coefficiente di $z^{n-1}$ in $z^n - w$, cambiato di segno). Le radici $n$-esime dell'unità sono $e^{2k\pi i/n}$; per $n = 3$ sono $1$ e $-\frac{1}{2} \pm i\frac{\sqrt{3}}{2}$.
+
+\textbf{Esempio svolto.} Le radici quarte di $-16 = 16 e^{i\pi}$ hanno modulo $2$ e argomenti $\pi/4$, $3\pi/4$, $5\pi/4$, $7\pi/4$:
+\[
+\sqrt{2} + i\sqrt{2}, \qquad -\sqrt{2} + i\sqrt{2}, \qquad -\sqrt{2} - i\sqrt{2}, \qquad \sqrt{2} - i\sqrt{2}.
+\]
+Verifica per la prima: $(\sqrt{2} + i\sqrt{2})^2 = 2 + 4i - 2 = 4i$, e $(4i)^2 = -16$.
+
+\subsection{Equazioni polinomiali}
+
+L'equazione di secondo grado $az^2 + bz + c = 0$ con $a \neq 0$ si risolve con la formula
+\[
+z = \frac{-b \pm \sqrt{\Delta}}{2a}, \qquad \Delta = b^2 - 4ac,
+\]
+dove, se $\Delta < 0$ (coefficienti reali), $\sqrt{\Delta} = i\sqrt{|\Delta|}$: le due soluzioni sono complesse coniugate. In generale vale il risultato fondamentale seguente.
+
+\textbf{Teorema (fondamentale dell'algebra).} Ogni polinomio non costante a coefficienti complessi ha almeno una radice complessa. Di conseguenza, un polinomio di grado $n \ge 1$ si fattorizza in $\mathbb{C}$ come $a_n (z - z_1) \cdots (z - z_n)$: ha esattamente $n$ radici complesse contate con molteplicità.
+
+Due conseguenze sono di uso continuo. Primo: se un polinomio a coefficienti reali ha la radice complessa $z_0$, anche $\bar{z_0}$ è radice, con la stessa molteplicità; i polinomi reali si fattorizzano in fattori lineari reali e fattori quadratici reali irriducibili (con discriminante negativo). Secondo: un polinomio reale di grado dispari ha sempre almeno una radice reale. Per le matrici reali ciò significa che gli autovalori complessi non reali compaiono a coppie coniugate e che una matrice reale di ordine dispari ha almeno un autovalore reale.
+
+\textbf{Esempio svolto.} L'equazione $z^2 - 2z + 5 = 0$ ha discriminante $\Delta = 4 - 20 = -16$, quindi
+\[
+z = \frac{2 \pm 4i}{2} = 1 \pm 2i.
+\]
+Le due soluzioni sono coniugate; la loro somma è $2$ e il loro prodotto è $(1 + 2i)(1 - 2i) = 1 + 4 = 5$, in accordo con le relazioni di Viète (somma $= -b/a$, prodotto $= c/a$).
+
+\textbf{Gruppi e campi (cenno).} Un \textbf{gruppo} è un insieme $G$ con un'operazione associativa, dotata di elemento neutro, in cui ogni elemento ha un inverso; è \textbf{abeliano} (commutativo) se l'operazione è commutativa. Esempi: $(\mathbb{Z}, +)$ e $(\mathbb{R} \setminus \{0\}, \cdot)$ sono gruppi abeliani; il gruppo $GL_n(\mathbb{R})$ delle matrici invertibili $n \times n$ con il prodotto è un gruppo non abeliano per $n \ge 2$. Un \textbf{campo} è un insieme con due operazioni, somma e prodotto, che lo rendono un gruppo abeliano rispetto alla somma e un gruppo abeliano rispetto al prodotto sugli elementi non nulli, con il prodotto distributivo rispetto alla somma: $\mathbb{Q}$, $\mathbb{R}$ e $\mathbb{C}$ sono campi, mentre $\mathbb{Z}$ non lo è ($2$ non ha inverso moltiplicativo intero). Le nozioni di spazio vettoriale e di sistema lineare si possono svolgere su un campo qualsiasi; in questo corso il campo è $\mathbb{R}$, con $\mathbb{C}$ usato per gli autovalori complessi.
+
+\textbf{Nota per l'esame:} per potenze e radici conviene passare sempre alla forma esponenziale: modulo e argomento si trattano separatamente. Per le equazioni $z^n = w$ non dimenticare che le soluzioni sono $n$: elencarle tutte con $k = 0, \dots, n-1$ e, se richiesto, scriverle in forma algebrica.
+
 \section{Sistemi lineari e matrici}
 
 \subsection{Matrici e operazioni}
@@ -188,9 +408,15 @@ Con $R_2 \to R_2 - 2R_1$ e $R_3 \to R_3 - 3R_1$ la seconda e la terza riga diven
 \]
 Dall'ultima riga $2z = 4$, cioè $z = 2$; dalla seconda $-5y + 3z = 1$, cioè $-5y = 1 - 6 = -5$ e $y = 1$; dalla prima $x = 1 - 2y + z = 1 - 2 + 2 = 1$. La soluzione è $(x, y, z) = (1, 1, 2)$.
 
+\subsection{Forma a scalini ridotta e metodo di Gauss-Jordan}
+
+Una matrice a scalini si dice in \textbf{forma a scalini ridotta} (rref) se ogni pivot vale $1$ ed è l'unico elemento non nullo della sua colonna. Ogni matrice si riduce a una forma a scalini ridotta con operazioni elementari sulle righe, e tale forma è \textbf{unica} (a differenza della forma a scalini, che non lo è); il rango è il numero di pivot della rref.
+
+Proseguendo la riduzione di Gauss con l'eliminazione all'indietro (normalizzazione dei pivot e annullamento degli elementi sopra i pivot) si ottiene il \textbf{metodo di Gauss-Jordan}: dalla rref della matrice completa la soluzione si legge direttamente, senza sostituzione all'indietro: le variabili pivot sono espresse in funzione delle variabili libere, e ponendo una variabile libera uguale a $1$ e le altre a $0$ si ottengono i generatori del nucleo. È lo stesso procedimento usato per calcolare l'inversa, dove la rref di $(A \mid I_n)$ è $(I_n \mid A^{-1})$ quando $A$ è invertibile.
+
 \subsection{Il rango}
 
-\textbf{Definizione.} Il \textbf{rango} di una matrice $A$, indicato con $\operatorname{rg}(A)$, è il numero di pivot di una sua forma a scalini, cioè il numero di righe non nulle dopo la riduzione di Gauss. Equivalentemente, è l'ordine massimo di un \textbf{minore} non nullo di $A$, dove un minore di ordine $r$ è il determinante di una sottomatrice quadrata $r \times r$ estratta da $A$ (il determinante è introdotto nella Sezione 4).
+\textbf{Definizione.} Il \textbf{rango} di una matrice $A$, indicato con $\operatorname{rg}(A)$, è il numero di pivot di una sua forma a scalini, cioè il numero di righe non nulle dopo la riduzione di Gauss. Equivalentemente, è l'ordine massimo di un \textbf{minore} non nullo di $A$, dove un minore di ordine $r$ è il determinante di una sottomatrice quadrata $r \times r$ estratta da $A$ (il determinante è introdotto nella sezione dedicata).
 
 Proprietà immediate: $0 \le \operatorname{rg}(A) \le \min(m, n)$; $\operatorname{rg}(A) = 0$ se e solo se $A = 0$; le operazioni elementari non cambiano il rango; $\operatorname{rg}(A^T) = \operatorname{rg}(A)$.
 
@@ -210,7 +436,7 @@ In tal caso, posto $r = \operatorname{rg}(A)$, le soluzioni dipendono da $n - r$
 
 La lettura pratica è la seguente: si riduce la matrice completa a scalini; se compare una riga del tipo $(0, \dots, 0 \mid c)$ con $c \neq 0$, il sistema è \textbf{impossibile}; altrimenti le variabili corrispondenti ai pivot si esprimono in funzione delle \textbf{variabili libere} (quelle senza pivot).
 
-\textbf{Struttura delle soluzioni.} Per un sistema omogeneo $Ax = 0$ l'insieme delle soluzioni è un sottospazio vettoriale di $\mathbb{R}^n$ (il nucleo della matrice, Sezione 5) di dimensione $n - \operatorname{rg}(A)$. Per un sistema non omogeneo compatibile, ogni soluzione si scrive come
+\textbf{Struttura delle soluzioni.} Per un sistema omogeneo $Ax = 0$ l'insieme delle soluzioni è un sottospazio vettoriale di $\mathbb{R}^n$ (il nucleo della matrice, sezione sulle applicazioni lineari) di dimensione $n - \operatorname{rg}(A)$. Per un sistema non omogeneo compatibile, ogni soluzione si scrive come
 \[
 x = x_p + x_o,
 \]
@@ -238,7 +464,7 @@ Se $k \neq \pm 1$ il sistema è determinato; per simmetria $x = y$ e da $(k+1)x 
 
 \subsection{Matrice inversa}
 
-Una matrice quadrata $A \in M_{n,n}(\mathbb{R})$ si dice \textbf{invertibile} se esiste $A^{-1}$ tale che $AA^{-1} = A^{-1}A = I_n$. Ciò accade se e solo se $\operatorname{rg}(A) = n$ (equivalentemente $\det A \neq 0$, Sezione 4). In tal caso il sistema $Ax = b$ ha l'unica soluzione $x = A^{-1}b$.
+Una matrice quadrata $A \in M_{n,n}(\mathbb{R})$ si dice \textbf{invertibile} se esiste $A^{-1}$ tale che $AA^{-1} = A^{-1}A = I_n$. Ciò accade se e solo se $\operatorname{rg}(A) = n$ (equivalentemente $\det A \neq 0$, sezione sul determinante). In tal caso il sistema $Ax = b$ ha l'unica soluzione $x = A^{-1}b$.
 
 L'inversa si calcola con il metodo di \textbf{Gauss-Jordan}: si riduce la matrice $(A \mid I_n)$ a $(I_n \mid A^{-1})$ con operazioni elementari sulle righe.
 
@@ -258,6 +484,16 @@ A^{-1} = \frac{1}{5} \begin{pmatrix} 3 & -1 \\ -1 & 2 \end{pmatrix}.
 \]
 
 \textbf{Nota per l'esame:} nei sistemi parametrici non dividere mai per un'espressione contenente il parametro senza aver discusso il caso in cui si annulla: è l'errore più frequente e fa perdere interi casi della discussione.
+
+\subsection{Matrici elementari}
+
+Ogni operazione elementare sulle righe corrisponde alla moltiplicazione a sinistra per una \textbf{matrice elementare}, ottenuta applicando la stessa operazione alla matrice identità $I_m$:
+\begin{itemize}
+\item $S_{ij}$: si ottiene da $I_m$ scambiando le righe $i$ e $j$; $S_{ij} A$ scambia le righe $i$ e $j$ di $A$; $\det S_{ij} = -1$ e $S_{ij}^{-1} = S_{ij}$;
+\item $D_i(c)$, $c \neq 0$: si ottiene da $I_m$ ponendo $c$ al posto $(i, i)$; $D_i(c) A$ moltiplica la riga $i$ di $A$ per $c$; $\det D_i(c) = c$ e $D_i(c)^{-1} = D_i(1/c)$;
+\item $E_{ij}(c)$: si ottiene da $I_m$ ponendo $c$ al posto $(i, j)$; $E_{ij}(c) A$ somma alla riga $i$ di $A$ la riga $j$ moltiplicata per $c$; $\det E_{ij}(c) = 1$ e $E_{ij}(c)^{-1} = E_{ij}(-c)$.
+\end{itemize}
+Ogni riduzione a scalini si scrive quindi come $PA = S$ con $P = E_k \cdots E_2 E_1$ prodotto di matrici elementari, in particolare $P$ è invertibile. Se $A$ è quadrata con $\operatorname{rg}(A) = n$, la riduzione dà $PA = I_n$, cioè $P = A^{-1}$: è la giustificazione del calcolo dell'inversa con Gauss-Jordan. Dalla formula $\det(EA) = \det E \det A$ si ritrova anche l'effetto delle operazioni elementari sul determinante.
 
 \section{Spazi vettoriali e sottospazi}
 
@@ -328,7 +564,7 @@ Dati due sottospazi $U, W \subseteq V$, la \textbf{somma} è $U + W = \{u + w : 
 \]
 In particolare, se $U \cap W = \{0\}$ allora $\dim(U \oplus W) = \dim U + \dim W$.
 
-Per calcolare $U + W$ si uniscono i generatori di $U$ e di $W$ e se ne estrae una base (Sezione 3); per $U \cap W$ si mettono a sistema le equazioni cartesiane di $U$ e di $W$.
+Per calcolare $U + W$ si uniscono i generatori di $U$ e di $W$ e se ne estrae una base (sezione su indipendenza lineare e basi); per $U \cap W$ si mettono a sistema le equazioni cartesiane di $U$ e di $W$.
 
 \textbf{Esempio.} In $\mathbb{R}^3$ siano $U = \operatorname{Span}((1,0,1), (0,1,1))$ e $W = \operatorname{Span}((1,1,0), (0,0,1))$. Un vettore di $U$ ha la forma $(a, b, a+b)$, quindi $U$ ha equazione cartesiana $z = x + y$; un vettore di $W$ ha la forma $(c, c, d)$, quindi $W$ ha equazione $x = y$. L'intersezione è data dal sistema $z = x + y$, $x = y$, cioè $z = 2x$ con $y = x$: $U \cap W = \operatorname{Span}((1,1,2))$, di dimensione $1$. Per Grassmann, $\dim(U + W) = 2 + 2 - 1 = 3$, quindi $U + W = \mathbb{R}^3$.
 
@@ -462,6 +698,14 @@ Le operazioni elementari permettono di calcolare il determinante riducendo $A$ a
 \det A = 2 \det \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix} - 1 \det \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix} + 0 = 2 \cdot 5 - 2 = 8.
 \]
 
+\subsection{Significato geometrico: aree, volumi e interpolazione}
+
+Il determinante misura come una matrice deforma aree e volumi. Per $v, w \in \mathbb{R}^2$ il valore assoluto di $\det(v \mid w)$ è l'area del parallelogramma di lati $v$ e $w$ (il segno indica l'orientamento); per $u, v, w \in \mathbb{R}^3$ il valore assoluto di $\det(u \mid v \mid w)$ è il volume del parallelepipedo di spigoli $u, v, w$, cioè $|u \cdot (v \times w)|$. In particolare $\det A = 0$ se e solo se i vettori sono complanari (in $\mathbb{R}^3$) o allineati (in $\mathbb{R}^2$): la figura è degenere e ha area o volume nullo. Per una matrice $2 \times 2$ l'applicazione $T(x) = Ax$ moltiplica tutte le aree per $|\det A|$; in $\mathbb{R}^3$ moltiplica tutti i volumi per $|\det A|$.
+
+Un'applicazione classica è l'\textbf{interpolazione polinomiale}: dati $n + 1$ punti $(x_i, y_i)$ con ascisse distinte, esiste un unico polinomio di grado al più $n$ che li interpola. Il sistema per i coefficienti ha matrice di \textbf{Vandermonde}, con determinante $\prod_{i < j} (x_j - x_i) \neq 0$ perché le ascisse sono distinte, quindi la soluzione esiste ed è unica.
+
+\textbf{Esempio.} Il polinomio $p(x) = ax^2 + bx + c$ che interpola $(2,1)$, $(4,2)$, $(5,0)$ risolve il sistema $4a + 2b + c = 1$, $16a + 4b + c = 2$, $25a + 5b + c = 0$, con matrice di Vandermonde di determinante $(4-2)(5-2)(5-4) = 6 \neq 0$. La soluzione è $a = -5/6$, $b = 11/2$, $c = -20/3$: $p(x) = -\frac{5}{6}x^2 + \frac{11}{2}x - \frac{20}{3}$, e infatti $p(2) = 1$, $p(4) = 2$, $p(5) = 0$.
+
 \subsection{Determinante, rango e invertibilità}
 
 Per una matrice quadrata le seguenti condizioni sono equivalenti: $\det A \neq 0$; $\operatorname{rg}(A) = n$; $A$ è invertibile; le colonne (e le righe) di $A$ formano una base di $\mathbb{R}^n$; il sistema omogeneo $Ax = 0$ ha solo la soluzione banale.
@@ -498,7 +742,7 @@ dove $A_i$ è la matrice ottenuta sostituendo la colonna $i$-esima di $A$ con $b
 \det A_2 = \det \begin{pmatrix} 2 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 3 & 2 \end{pmatrix} = 0, \qquad
 \det A_3 = \det \begin{pmatrix} 2 & 1 & 1 \\ 1 & 3 & 2 \\ 0 & 1 & 3 \end{pmatrix} = 12.
 \]
-Dunque $x = \frac{4}{8} = \frac{1}{2}$, $y = \frac{0}{8} = 0$, $z = \frac{12}{8} = \frac{3}{2}$. Verifica: $2 \cdot \frac{1}{2} + 0 - 0 = 1$, $\frac{1}{2} + 0 + \frac{3}{2} = 2$, $0 + 0 + 2 \cdot \frac{3}{2} = 3$. 
+Dunque $x = \frac{4}{8} = \frac{1}{2}$, $y = \frac{0}{8} = 0$, $z = \frac{12}{8} = \frac{3}{2}$. Verifica: $2 \cdot \frac{1}{2} + 0 + 0 \cdot \frac{3}{2} = 1$, $\frac{1}{2} + 0 + \frac{3}{2} = 2$, $0 + 0 + 2 \cdot \frac{3}{2} = 3$. 
 
 \textbf{Nota per l'esame:} Cramer è comodo per sistemi $2 \times 2$ e $3 \times 3$ e per le discussioni parametriche, dove $\det A$ e $\det A_i$ si calcolano in funzione del parametro. Per sistemi più grandi conviene Gauss.
 
@@ -510,7 +754,21 @@ Dunque $x = \frac{4}{8} = \frac{1}{2}$, $y = \frac{0}{8} = 0$, $z = \frac{12}{8}
 \[
 T(u + v) = T(u) + T(v), \qquad T(\lambda u) = \lambda T(u).
 \]
-In particolare $T(0) = 0$ e $T$ manda combinazioni lineari in combinazioni lineari con gli stessi coefficienti. Esempi: le proiezioni sulle coordinate, le rotazioni e riflessioni del piano, la derivazione $D : \mathbb{R}_n[x] \to \mathbb{R}_{n-1}[x]$, e ogni applicazione della forma $T(x) = Ax$ con $A$ matrice.
+In particolare $T(0) = 0$ e $T$ manda combinazioni lineari in combinazioni lineari con gli stessi coefficienti. Esempi: le proiezioni sulle coordinate, le rotazioni attorno all'origine e le riflessioni rispetto a rette per l'origine, la derivazione $D : \mathbb{R}_n[x] \to \mathbb{R}_{n-1}[x]$, e ogni applicazione della forma $T(x) = Ax$ con $A$ matrice.
+
+\subsection{Proprietà del nucleo e dell'immagine; esempi non lineari}
+
+Il nucleo e l'immagine sono sottospazi: se $T(u) = T(v) = 0$ allora $T(\alpha u + \beta v) = 0$, e se $w_1 = T(u)$, $w_2 = T(v)$ allora $\alpha w_1 + \beta w_2 = T(\alpha u + \beta v)$. Inoltre:
+\begin{itemize}
+\item $T$ è iniettiva se e solo se $\ker T = \{0\}$: infatti $T(u) = T(v)$ equivale a $T(u - v) = 0$;
+\item $T(0) = 0$ è una condizione necessaria per la linearità, utile per escludere rapidamente le applicazioni non lineari;
+\item la controimmagine di $w \in \operatorname{Im} T$ è un sottospazio affine $v_p + \ker T$, dove $v_p$ è una controimmagine particolare;
+\item un'applicazione lineare è determinata dai valori su una base: assegnati arbitrariamente $T(v_1), \dots, T(v_n)$ per una base $\{v_1, \dots, v_n\}$ di $V$, esiste un'unica applicazione lineare $T : V \to W$ con quei valori.
+\end{itemize}
+
+\textbf{Esempi non lineari.} La funzione $g : \mathbb{R}^2 \to \mathbb{R}^2$, $g(x, y) = (x + 1, y)$, non è lineare perché $g(0,0) = (1,0) \neq 0$. La funzione $g(x, y) = (x^2, y)$ manda $0$ in $0$ ma non è lineare: $g(2(1,0)) = (4,0) \neq 2g(1,0) = (2,0)$. La funzione $g : \mathbb{R} \to \mathbb{R}^2$, $g(t) = (t, t^2)$, non è lineare per lo stesso motivo. Esempi lineari da $\mathbb{R}^3$ in $\mathbb{R}^2$ sono invece $T(x, y, z) = (x + y, y - z)$ e ogni $T(x) = Ax$.
+
+\textbf{Esempio.} L'applicazione $T : \mathbb{R}^3 \to \mathbb{R}^4$, $T(x, y, z) = (x + y, 0, 0, 0)$, ha rango $1$ e nucleo $\{x + y = 0\} = \operatorname{Span}((-1,1,0), (0,0,1))$, di dimensione $2$.
 
 \subsection{Nucleo e immagine}
 
@@ -587,6 +845,29 @@ Se $S : U \to V$ e $T : V \to W$ sono lineari, la composizione $T \circ S : U \t
 M(T) M(S) = \begin{pmatrix} 1 & -1 \\ 0 & 2 \end{pmatrix} \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}.
 \]
 
+\subsection{Trasformazioni geometriche notevoli in $\mathbb{R}^2$}
+
+Le applicazioni lineari del piano più frequenti hanno matrici esplicite rispetto alla base canonica:
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Trasformazione & Matrice & Autovalori \\
+\midrule
+Identità & $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$ & $1, 1$ \\
+Dilatazione di fattori $a, b$ & $\begin{pmatrix} a & 0 \\ 0 & b \end{pmatrix}$ & $a, b$ \\
+Rotazione di angolo $\theta$ & $R_\theta = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$ & $\cos\theta \pm i\sin\theta$ \\
+Riflessione rispetto alla retta per l'origine di angolo $\theta$ & $H_\theta = \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix}$ & $1, -1$ \\
+Proiezione ortogonale sull'asse $x$ & $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$ & $1, 0$ \\
+Scorrimento (shear) & $\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$ & $1, 1$ \\
+Scambio delle coordinate & $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ & $1, -1$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+La rotazione $R_\theta$ è ortogonale con $\det R_\theta = 1$ e $R_\alpha R_\beta = R_{\alpha + \beta}$; per $\theta$ non multiplo di $\pi$ non ha autovalori reali e non è diagonalizzabile su $\mathbb{R}$, mentre su $\mathbb{C}$ è diagonalizzabile con autovalori $e^{\pm i\theta}$. La riflessione $H_\theta$ è simmetrica e ortogonale con $\det H_\theta = -1$; rispetto alla base $\{(\cos\theta, \sin\theta), (-\sin\theta, \cos\theta)\}$ ha matrice $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$: fissa la retta di riflessione e ribalta la direzione perpendicolare, quindi è diagonalizzabile con autovalori $1$ e $-1$. Lo scorrimento con $k \neq 0$ ha l'autovalore $1$ con $m_a = 2$ e $m_g = 1$: non è diagonalizzabile.
+
+\textbf{Esempio.} Per $\theta = \pi/6$ la riflessione ha matrice $H_{\pi/6} = \begin{pmatrix} 1/2 & \sqrt{3}/2 \\ \sqrt{3}/2 & -1/2 \end{pmatrix}$; il vettore $(\sqrt{3}/2, 1/2)$, diretto lungo la retta di riflessione, è un autovettore di autovalore $1$, e $(-1/2, \sqrt{3}/2)$ è un autovettore di autovalore $-1$.
+
 \subsection{Matrici rispetto a basi generiche e cambiamento di base}
 
 Siano $B = \{v_1, \dots, v_n\}$ una base di $V$ e $C = \{w_1, \dots, w_m\}$ una base di $W$. La matrice $M_{BC}(T)$ di $T : V \to W$ rispetto a $B$ e $C$ si costruisce colonna per colonna: la colonna $j$-esima contiene le coordinate di $T(v_j)$ rispetto a $C$, cioè i coefficienti $a_{ij}$ tali che $T(v_j) = \sum_i a_{ij} w_i$. Vale la relazione $[T(v)]_C = M_{BC}(T)\, [v]_B$.
@@ -601,9 +882,25 @@ Due matrici legate da una relazione di questo tipo si dicono \textbf{simili}: ra
 \[
 M_{BB}(T) = \begin{pmatrix} 1 & 0 \\ 1 & 2 \end{pmatrix}.
 \]
-Verifica con la formula: $P = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$, $A_E = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$, e $P^{-1} A_E P = \begin{pmatrix} 1 & 0 \\ 1 & 2 \end{pmatrix}$. Si noti che $M_{BB}(T)$ e $A_E$ hanno gli stessi autovalori $1$ e $2$ (Sezione 6).
+Verifica con la formula: $P = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$, $A_E = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$, e $P^{-1} A_E P = \begin{pmatrix} 1 & 0 \\ 1 & 2 \end{pmatrix}$. Si noti che $M_{BB}(T)$ e $A_E$ hanno gli stessi autovalori $1$ e $2$ (sezione sugli autovalori).
 
 \textbf{Nota per l'esame:} la base dell'immagine si prende dalle colonne della matrice \textbf{originale} $A$, non da quelle della forma a scalini $S$: le colonne di $S$ generano in generale un sottospazio diverso.
+
+\subsection{Matrice di transizione e cambiamento di base generale}
+
+Siano $B = \{v_1, \dots, v_n\}$ e $B' = \{v_1', \dots, v_n'\}$ due basi ordinate di $V$. La \textbf{matrice di transizione} da $B$ a $B'$ è la matrice $P$ le cui colonne sono le coordinate dei vettori di $B$ rispetto a $B'$: se $v_j = \sum_i p_{ij} v_i'$, la colonna $j$ di $P$ è $(p_{1j}, \dots, p_{nj})^T$. Vale $[v]_{B'} = P [v]_B$ per ogni $v$, e $P$ è invertibile con $P^{-1}$ matrice di transizione da $B'$ a $B$. In $\mathbb{R}^n$, indicando con $B$ e $B'$ anche le matrici con colonne i vettori delle due basi, si ha $P = (B')^{-1} B$; il calcolo si esegue con la riduzione simultanea $\operatorname{rref}(B' \mid B) = (I \mid P)$. Il caso particolare $B' = E$ (base canonica) dà $P = (v_1 \mid \cdots \mid v_n)$ e $[v]_B = P^{-1} [v]_E$.
+
+Per un'applicazione $T : V \to W$ con basi $B, B'$ in $V$ e $C, C'$ in $W$, se $P$ è la transizione da $B$ a $B'$ e $Q$ la transizione da $C$ a $C'$, allora
+\[
+M_{B'C'}(T) = Q\, M_{BC}(T)\, P^{-1}.
+\]
+In $\mathbb{R}^n \to \mathbb{R}^m$ con matrici di passaggio $P = (v_1 \mid \cdots \mid v_n)$ e $Q = (w_1 \mid \cdots \mid w_m)$ verso le basi canoniche, la formula diventa $M_{BC}(T) = Q^{-1} A_E P$, dove $A_E$ è la matrice canonica; per un endomorfismo con la stessa base nei due ruoli si ritrova $M_{BB}(T) = P^{-1} A_E P$.
+
+\textbf{Esempio.} Siano $T(x, y) = (x + y, x - y)$, $B = \{(1,1), (0,1)\}$, $C = \{(1,0), (1,1)\}$. Con $A_E = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$, $P = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$, $Q = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$:
+\[
+M_{BC}(T) = Q^{-1} A_E P = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 2 & 1 \\ 0 & -1 \end{pmatrix} = \begin{pmatrix} 2 & 2 \\ 0 & -1 \end{pmatrix}.
+\]
+Verifica diretta: $T(1,1) = (2,0) = 2(1,0) + 0(1,1)$ e $T(0,1) = (1,-1) = 2(1,0) - (1,1)$, in accordo con le colonne di $M_{BC}(T)$.
 
 \section{Endomorfismi, autovalori e autovettori}
 
@@ -661,7 +958,23 @@ quindi gli autovalori sono $1, 2, 3$, ciascuno con molteplicità algebrica $1$ (
 \[
 \begin{cases} -x + 6z = 0 \\ x - y - 11z = 0 \\ y + 5z = 0 \end{cases}
 \]
-da cui $x = 6z$, $y = -5z$: $E(1) = \operatorname{Span}((6, -5, 1)^T)$. Analogamente $E(2) = \operatorname{Span}((3, -4, 1)^T)$ e $E(3) = \operatorname{Span}((2, -3, 1)^T)$. I tre autovettori sono L.I. e formano una base di $\mathbb{R}^3$: $A$ è diagonalizzabile (Sezione 7).
+da cui $x = 6z$, $y = -5z$: $E(1) = \operatorname{Span}((6, -5, 1)^T)$. Analogamente $E(2) = \operatorname{Span}((3, -4, 1)^T)$ e $E(3) = \operatorname{Span}((2, -3, 1)^T)$. I tre autovettori sono L.I. e formano una base di $\mathbb{R}^3$: $A$ è diagonalizzabile (sezione sulla diagonalizzazione).
+
+\subsection{Endomorfismi su spazi astratti: il caso dei polinomi}
+
+Autovalori e autovettori si definiscono per un endomorfismo $T : V \to V$ su uno spazio astratto $V$ come per una matrice: $\lambda$ è un autovalore se esiste $v \neq 0$ con $T(v) = \lambda v$. Il \textbf{polinomio caratteristico di $T$} è $p_T(\lambda) = \det(M_{BB}(T) - \lambda I)$ per una qualsiasi base $B$: non dipende dalla base scelta, perché matrici simili hanno lo stesso polinomio caratteristico. La diagonalizzabilità di $T$ è l'esistenza di una base di $V$ formata da autovettori, e si studia sulla matrice $M_{BB}(T)$ con il criterio delle molteplicità.
+
+\textbf{Esempio svolto.} Sia $T : \mathbb{R}_2[x] \to \mathbb{R}_2[x]$ definito da $T(ax^2 + bx + c) = (a + kb)x^2 + (ka + b)x + kc$, con $k \in \mathbb{R}$. Rispetto alla base $\{x^2, x, 1\}$: $T(x^2) = x^2 + kx$, $T(x) = kx^2 + x$, $T(1) = k$, quindi
+\[
+M(T) = \begin{pmatrix} 1 & k & 0 \\ k & 1 & 0 \\ 0 & 0 & k \end{pmatrix}, \qquad p_T(\lambda) = (k - \lambda)\big((1 - \lambda)^2 - k^2\big).
+\]
+Gli autovalori sono $1 + k$, $1 - k$ e $k$, con autovettori rispettivamente $x^2 + x$, $x^2 - x$ e $1$ (coordinate $(1,1,0)$, $(1,-1,0)$, $(0,0,1)$). Per $k \neq 1/2$ i tre autovalori sono distinti e $T$ è diagonalizzabile. Per $k = 1/2$ l'autovalore $1/2$ ha $m_a = 2$ e $M(T) - \frac{1}{2}I$ ha rango $1$, quindi $m_g = 2$ con autospazio generato da $x^2 - x$ e da $1$: $T$ è diagonalizzabile per ogni $k$.
+
+\textbf{Esempio.} L'operatore di derivazione $D : \mathbb{R}_2[x] \to \mathbb{R}_2[x]$, $D(p) = p'$, ha matrice $\begin{pmatrix} 0 & 0 & 0 \\ 2 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix}$ rispetto a $\{x^2, x, 1\}$: è nilpotente ($D^3 = 0$), ha il solo autovalore $0$ con $m_a = 3$ e autospazio $\operatorname{Span}(1)$ di dimensione $1$: non è diagonalizzabile. Il nucleo di $D$ è costituito dai polinomi costanti.
+
+\subsection{Autovalori complessi di matrici reali}
+
+Una matrice reale può non avere autovalori reali: la rotazione di $90^\circ$ ne è l'esempio standard. Gli autovalori complessi non reali di una matrice reale compaiono sempre a coppie coniugate $\lambda, \bar{\lambda}$ con la stessa molteplicità algebrica, perché $p_A$ ha coefficienti reali. Una matrice reale di ordine dispari ha sempre almeno un autovalore reale: $p_A$ è un polinomio reale di grado dispari, quindi assume valori di segno opposto per $\lambda \to -\infty$ e $\lambda \to +\infty$ e ha una radice reale per il teorema dei valori intermedi. Su $\mathbb{C}$ ogni matrice ha $n$ autovalori contati con molteplicità algebrica, per il teorema fondamentale dell'algebra.
 
 \subsection{Autovettori di autovalori distinti}
 
@@ -698,6 +1011,10 @@ Vale sempre la disuguaglianza fondamentale
 1 \le m_g(\lambda) \le m_a(\lambda).
 \]
 
+\subsection{Perché $m_g \le m_a$ (schema di dimostrazione)}
+
+Sia $\lambda_0$ un autovalore con $m_g(\lambda_0) = r$. Completando una base di $E(\lambda_0)$ a una base di $\mathbb{R}^n$, la matrice di $A$ in tale base ha la forma a blocchi $\begin{pmatrix} \lambda_0 I_r & * \\ 0 & A_1 \end{pmatrix}$, perché i primi $r$ vettori della base sono autovettori di autovalore $\lambda_0$. Il polinomio caratteristico è quindi $(\lambda_0 - \lambda)^r \det(A_1 - \lambda I)$ a meno del segno: il fattore $(\lambda - \lambda_0)$ compare almeno $r$ volte, cioè $m_a(\lambda_0) \ge r = m_g(\lambda_0)$. La disuguaglianza può essere stretta: per $\begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}$ si ha $m_g(2) = 1 < 2 = m_a(2)$.
+
 \subsection{Criterio di diagonalizzabilità}
 
 \textbf{Teorema.} $A \in M_{n,n}(\mathbb{R})$ è diagonalizzabile se e solo se valgono entrambe le condizioni:
@@ -706,7 +1023,7 @@ Vale sempre la disuguaglianza fondamentale
 \item per ogni autovalore $\lambda_i$, $m_g(\lambda_i) = m_a(\lambda_i)$.
 \end{enumerate}
 
-Casi sufficienti di uso frequente: se $A$ ha $n$ autovalori reali \textbf{distinti}, è diagonalizzabile (ogni $m_a = 1$ forza $m_g = 1$); se $A$ è \textbf{simmetrica}, è diagonalizzabile (teorema spettrale, Sezione 8). Se anche per un solo autovalore $m_g < m_a$, $A$ non è diagonalizzabile.
+Casi sufficienti di uso frequente: se $A$ ha $n$ autovalori reali \textbf{distinti}, è diagonalizzabile (ogni $m_a = 1$ forza $m_g = 1$); se $A$ è \textbf{simmetrica}, è diagonalizzabile (teorema spettrale, sezione sul prodotto scalare). Se anche per un solo autovalore $m_g < m_a$, $A$ non è diagonalizzabile.
 
 La procedura completa è: calcolare $p_A$ e gli autovalori; per ciascun $\lambda_i$ calcolare $m_g(\lambda_i) = n - \operatorname{rg}(A - \lambda_i I)$ e una base di $E(\lambda_i)$; verificare il criterio; costruire $P$ con le basi degli autospazi in colonna e $D$ con gli autovalori corrispondenti.
 
@@ -783,6 +1100,16 @@ e $v - \operatorname{proj}_W(v)$ è ortogonale a tutto $W$; la sua norma è la d
 \]
 Il residuo $v - \operatorname{proj}_W(v) = (\frac{1}{3}, -\frac{1}{3}, \frac{1}{3})$ è ortogonale a entrambi i generatori, e la distanza di $v$ da $W$ è $\|v - \operatorname{proj}_W(v)\| = \frac{1}{\sqrt{3}}$.
 
+\subsection{Proiezione su un sottospazio con base generica}
+
+Se la base $\{w_1, \dots, w_k\}$ di $W$ non è ortogonale, la proiezione di $v$ su $W$ si scrive $\operatorname{proj}_W(v) = \sum_j c_j w_j$ e i coefficienti $c_j$ si determinano imponendo che il residuo $v - \operatorname{proj}_W(v)$ sia ortogonale a ogni generatore $w_i$: si ottiene il sistema lineare $A^T A c = A^T v$ (equazioni normali), dove $A$ ha per colonne i $w_j$. La matrice $A^T A$ è invertibile quando i $w_j$ sono L.I.
+
+\textbf{Esempio.} Siano $W = \operatorname{Span}((1,0,1), (1,1,0))$ e $v = (0,0,1)$. Con $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix}$ si ha $A^T A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ e $A^T v = (1, 0)^T$, quindi $c = (2/3, -1/3)$ e
+\[
+\operatorname{proj}_W(v) = \frac{2}{3}(1,0,1) - \frac{1}{3}(1,1,0) = \left(\frac{1}{3}, -\frac{1}{3}, \frac{2}{3}\right).
+\]
+Il residuo $(-1/3, 1/3, 1/3)$ è ortogonale a entrambi i generatori e la distanza di $v$ da $W$ è $1/\sqrt{3}$.
+
 \subsection{Basi ortonormali e Gram-Schmidt}
 
 Una base $\{e_1, \dots, e_n\}$ è \textbf{ortonormale} se $\langle e_i, e_j \rangle = \delta_{ij}$ ($1$ se $i = j$, $0$ altrimenti). In una base ortonormale le coordinate si leggono con i prodotti scalari: $v = \sum_i \langle v, e_i \rangle e_i$, e $\|v\|^2 = \sum_i \langle v, e_i \rangle^2$.
@@ -808,6 +1135,15 @@ riscalato in $u_3' = (1, -1, 1)$. La base ortonormale è
 e_1 = \frac{(1,1,0)}{\sqrt{2}}, \qquad e_2 = \frac{(-1,1,2)}{\sqrt{6}}, \qquad e_3 = \frac{(1,-1,1)}{\sqrt{3}}.
 \]
 
+\subsection{Basi ortonormali di sottospazi propri}
+
+Ogni sottospazio $W \subseteq \mathbb{R}^n$ possiede una base ortonormale: basta applicare Gram-Schmidt a una base qualsiasi di $W$. La definizione è la stessa che in $\mathbb{R}^n$: vettori di norma $1$ a due a due ortogonali, in numero uguale a $\dim W$.
+
+\textbf{Esempio.} Il sottospazio $W = \{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 : x_1 + x_2 + x_3 + x_4 = 0\}$ ha dimensione $3$ e base non ortonormale $\{(1,-1,0,0), (1,0,-1,0), (1,0,0,-1)\}$. Gram-Schmidt dà: $u_1 = (1,-1,0,0)$; $u_2 = (1,0,-1,0) - \frac{1}{2}u_1 = (1/2, 1/2, -1, 0)$, riscalato in $(1,1,-2,0)$; $u_3 = (1,0,0,-1) - \frac{1}{2}u_1 - \frac{1}{6}(1,1,-2,0) = (1/3, 1/3, 1/3, -1)$, riscalato in $(1,1,1,-3)$. Una base ortonormale di $W$ è
+\[
+e_1 = \frac{(1,-1,0,0)}{\sqrt{2}}, \qquad e_2 = \frac{(1,1,-2,0)}{\sqrt{6}}, \qquad e_3 = \frac{(1,1,1,-3)}{2\sqrt{3}}.
+\]
+
 \subsection{Complemento ortogonale}
 
 Il \textbf{complemento ortogonale} di un sottospazio $W \subseteq \mathbb{R}^n$ è
@@ -822,6 +1158,15 @@ W^\perp = \{v \in \mathbb{R}^n : \langle v, w \rangle = 0 \ \text{per ogni } w \
 
 Una matrice quadrata $Q$ è \textbf{ortogonale} se $Q^T Q = I$, cioè $Q^{-1} = Q^T$. Le colonne (e le righe) di $Q$ formano una base ortonormale di $\mathbb{R}^n$; $Q$ conserva prodotti scalari, norme e angoli: $\langle Qu, Qv \rangle = \langle u, v \rangle$. Inoltre $\det Q = \pm 1$: le matrici ortogonali con $\det = 1$ sono le rotazioni, quelle con $\det = -1$ includono riflessioni. La matrice di passaggio tra due basi ortonormali è ortogonale.
 
+\subsection{Matrici ortogonali $2 \times 2$}
+
+Le matrici ortogonali $2 \times 2$ si classificano completamente. Se $Q = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ è ortogonale, la prima colonna è un versore, $(a, c) = (\cos\theta, \sin\theta)$, e la seconda colonna è un versore ortogonale alla prima: $(b, d) = (-\sin\theta, \cos\theta)$ oppure $(b, d) = (\sin\theta, -\cos\theta)$. Quindi:
+\begin{itemize}
+\item se $\det Q = 1$, $Q = R_\theta = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$ è la rotazione di angolo $\theta$;
+\item se $\det Q = -1$, $Q = H_\theta = \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix}$ è la riflessione rispetto alla retta per l'origine di angolo $\theta$.
+\end{itemize}
+In particolare i possibili valori del determinante di una matrice ortogonale sono solo $1$ e $-1$: da $Q^T Q = I$ segue $(\det Q)^2 = \det(Q^T Q) = 1$. Esempi: $\frac{1}{\sqrt{2}} \begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}$ è la rotazione di $45^\circ$; $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ è la riflessione rispetto alla bisettrice $y = x$.
+
 \subsection{Matrici simmetriche e teorema spettrale}
 
 \textbf{Teorema spettrale.} Se $A$ è simmetrica ($A^T = A$), allora: tutti gli autovalori di $A$ sono reali; autospazi relativi ad autovalori distinti sono ortogonali tra loro; $A$ è diagonalizzabile mediante una matrice ortogonale, cioè esiste $Q$ ortogonale con $Q^T A Q = D$ diagonale. In altre parole, $\mathbb{R}^n$ possiede una base ortonormale di autovettori di $A$.
@@ -829,6 +1174,21 @@ Una matrice quadrata $Q$ è \textbf{ortogonale} se $Q^T Q = I$, cioè $Q^{-1} = 
 L'ortogonalità degli autospazi si vede in due righe: se $Au = \lambda u$ e $Av = \mu v$ con $\lambda \neq \mu$, allora $\lambda \langle u, v \rangle = \langle Au, v \rangle = \langle u, A^T v \rangle = \langle u, Av \rangle = \mu \langle u, v \rangle$, quindi $(\lambda - \mu)\langle u, v \rangle = 0$ e $\langle u, v \rangle = 0$.
 
 \textbf{Esempio.} $A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ è simmetrica, con $p_A(\lambda) = \lambda^2 - 2\lambda - 3 = (\lambda - 3)(\lambda + 1)$. Per $\lambda = 3$: $A - 3I = \begin{pmatrix} -2 & 2 \\ 2 & -2 \end{pmatrix}$ dà $x = y$, autovettore $(1,1)$. Per $\lambda = -1$: $A + I = \begin{pmatrix} 2 & 2 \\ 2 & 2 \end{pmatrix}$ dà $x = -y$, autovettore $(1,-1)$. I due autovettori sono ortogonali, come prevede il teorema; normalizzando, $Q = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$ è ortogonale e $Q^T A Q = \begin{pmatrix} 3 & 0 \\ 0 & -1 \end{pmatrix}$.
+
+\subsection{Teorema spettrale: procedura completa}
+
+Per costruire la matrice ortogonale $Q$ del teorema spettrale si procede così:
+\begin{enumerate}
+\item calcolare gli autovalori di $A$ e una base di ciascun autospazio $E(\lambda)$;
+\item se un autospazio ha dimensione $\ge 2$, ortonormalizzare la sua base con Gram-Schmidt \textbf{dentro l'autospazio}: combinazioni lineari di autovettori di uno stesso autovalore sono ancora autovettori di quell'autovalore, quindi l'ortonormalizzazione non esce dall'autospazio;
+\item unire le basi ortonormali dei singoli autospazi (autospazi distinti sono già ortogonali tra loro) e normalizzare: le colonne di $Q$ sono gli autovettori ortonormali, e $Q^T A Q = D$ con gli autovalori sulla diagonale nello stesso ordine. Se $\det Q = -1$ e serve una rotazione, basta cambiare segno a una colonna.
+\end{enumerate}
+
+\textbf{Esempio svolto (autovalore multiplo).} Sia $A = \begin{pmatrix} 3 & 1 & 1 \\ 1 & 3 & 1 \\ 1 & 1 & 3 \end{pmatrix}$, simmetrica. Il polinomio caratteristico è $p_A(\lambda) = -(\lambda - 5)(\lambda - 2)^2$: $E(5) = \operatorname{Span}((1,1,1))$ e $E(2) = \{x + y + z = 0\}$ con base $\{(1,-1,0), (1,0,-1)\}$, i cui vettori non sono ortogonali (prodotto scalare $1$). Gram-Schmidt dentro $E(2)$: $u_1 = (1,-1,0)$ e $u_2 = (1,0,-1) - \frac{1}{2}u_1 = (1/2, 1/2, -1)$, riscalato in $(1,1,-2)$. La base ortonormale di autovettori è
+\[
+q_1 = \frac{(1,1,1)}{\sqrt{3}}, \qquad q_2 = \frac{(1,-1,0)}{\sqrt{2}}, \qquad q_3 = \frac{(1,1,-2)}{\sqrt{6}},
+\]
+e con $Q = (q_1 \mid q_2 \mid q_3)$ si ha $Q^T A Q = \operatorname{diag}(5, 2, 2)$.
 
 \subsection{Rette e piani in $\mathbb{R}^3$}
 
@@ -848,9 +1208,29 @@ dove $n = (a, b, c) \neq 0$ è un \textbf{vettore normale} al piano; in forma pa
 
 \textbf{Esempi.} Il piano per $A(1,0,0)$, $B(0,1,0)$, $C(0,0,1)$ ha equazione $x + y + z = 1$. La distanza di $P(2,2,2)$ dal piano è $\frac{|2 + 2 + 2 - 1|}{\sqrt{3}} = \frac{5}{\sqrt{3}}$; l'angolo tra il piano e il piano $z = 0$ ha $\cos\theta = \frac{1}{\sqrt{3}}$. La retta $(t, t, t)$ incontra il piano dove $3t = 1$, cioè nel punto $(\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$. La distanza del punto $P(3,0,0)$ dalla retta per l'origine con direzione $u = (1,2,2)$ è $\frac{\|(3,0,0) \times (1,2,2)\|}{\|(1,2,2)\|} = \frac{\|(0,-6,6)\|}{3} = \frac{6\sqrt{2}}{3} = 2\sqrt{2}$. Le rette $r: (t, 0, 0)$ e $s: (0, t, 2)$ sono sghembe e la loro distanza è $\frac{|(0,0,2) \cdot (0,0,1)|}{1} = 2$.
 
-\textbf{Posizioni reciproche.} Due piani sono paralleli se i normali sono proporzionali, coincidenti se anche i termini noti lo sono con lo stesso rapporto; altrimenti si intersecano in una retta. Una retta è parallela a un piano se $\langle u, n \rangle = 0$ (contenuta se anche un suo punto soddisfa l'equazione del piano); altrimenti lo interseca in un punto. Due rette sono parallele se i direttori sono proporzionali; incidenti se complanari e non parallele; sghembe se non complanari.
+\textbf{Posizioni reciproche.} Due piani sono paralleli se i normali sono proporzionali, coincidenti se le quaterne $(a,b,c,d)$ dei coefficienti e dei termini noti sono proporzionali; altrimenti si intersecano in una retta. Una retta è parallela a un piano se $\langle u, n \rangle = 0$ (contenuta se anche un suo punto soddisfa l'equazione del piano); altrimenti lo interseca in un punto. Due rette sono parallele se i direttori sono proporzionali; incidenti se complanari e non parallele; sghembe se non complanari.
 
 \textbf{Nota per l'esame:} negli esercizi di geometria metrica conviene lavorare sempre con vettori direttori e normali: quasi ogni richiesta (distanze, angoli, intersezioni) si riduce a prodotti scalari, prodotti vettoriali e alla risoluzione di un piccolo sistema lineare.
+
+\subsection{Fascio di piani e piani perpendicolari}
+
+Dati due piani non paralleli $\pi_1: a_1 x + b_1 y + c_1 z = d_1$ e $\pi_2: a_2 x + b_2 y + c_2 z = d_2$, i piani contenenti la loro retta di intersezione formano il \textbf{fascio di piani}
+\[
+\lambda (a_1 x + b_1 y + c_1 z - d_1) + \mu (a_2 x + b_2 y + c_2 z - d_2) = 0, \qquad (\lambda, \mu) \neq (0,0),
+\]
+con normale $\lambda n_1 + \mu n_2$. Il fascio serve a trovare il piano per una retta con una proprietà assegnata (per esempio parallelo a un'altra retta, o passante per un punto): si impone la condizione su $(\lambda, \mu)$.
+
+Altre costruzioni frequenti:
+\begin{itemize}
+\item il piano per un punto $P$ perpendicolare a due piani di normali $n_1, n_2$ ha normale $n = n_1 \times n_2$ (è parallelo alla retta di intersezione dei due piani);
+\item il piano per un punto $P$ perpendicolare a una retta di direttore $u$ ha normale $n = u$;
+\item il piano per una retta $r$ e un punto $P \notin r$ ha normale $n = u \times \overrightarrow{AP}$, con $A \in r$;
+\item la retta per un punto $P$ perpendicolare a un piano di normale $n$ ha direttore $n$.
+\end{itemize}
+
+\textbf{Esempio.} Siano $\pi: 8x + y - z = 0$ e $\pi': x - y + z = 0$, di normali $n_1 = (8,1,-1)$ e $n_2 = (1,-1,1)$ non proporzionali: i piani sono incidenti, con retta di intersezione di direttore $n_1 \times n_2 = (0,-9,-9)$. Il piano per $P(1,0,1)$ perpendicolare a entrambi ha normale $(0,1,1)$ ed equazione $y + z = 1$. Il piano per $P(1,1,1)$ perpendicolare alla retta $s$ di direttore $(1,2,2)$ (per esempio $s: 2x = y$, $y = z$) ha equazione $(x - 1) + 2(y - 1) + 2(z - 1) = 0$, cioè $x + 2y + 2z = 5$.
+
+\textbf{Esempio (fascio).} La retta $r'$ di equazioni cartesiane $x - z - 1 = 0$, $y + 3z + 1 = 0$ genera il fascio $\lambda(x - z - 1) + \mu(y + 3z + 1) = 0$, di normale $(\lambda, \mu, -\lambda + 3\mu)$. Il piano del fascio parallelo alla retta di direttore $v = (1,1,-1)$ si ottiene da $(\lambda, \mu, -\lambda + 3\mu) \cdot v = 2\lambda - 2\mu = 0$, cioè $\lambda = \mu$: con $\lambda = \mu = 1$ il piano è $x + y + 2z = 0$, e la distanza tra $r$ e $r'$ è la distanza di un punto di $r$, per esempio $(2,0,1)$, da questo piano: $|2 + 0 + 2|/\sqrt{6} = 2\sqrt{6}/3$.
 
 \section{Esercizi svolti}
 

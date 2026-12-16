@@ -1,0 +1,406 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/1st_semester/prog_1/cheatsheet}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/1st_semester/prog_1/cheatsheetcheat_sheet_prog_1_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\color{tocsubsec},
+    keywordstyle=\bfseries,
+    commentstyle=\itshape\color{tocsubsec},
+    columns=flexible,
+    keepspaces=true
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheatsheet di Programmazione 1},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheatsheet di Programmazione 1} \\[0.5cm]
+            {\Large\itshape Appunti di Programmazione 1}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Cheatsheet d'esame di Programmazione 1 - corpo da inserire nel template
+% cheatsheet (titlepage UniTN, versioni light/dark). Tono impersonale.
+% Tutti gli snippet sono stati compilati ed eseguiti (vedi verify_log.txt).
+
+\section{Pattern degli esercizi d'esame}
+
+L'esame si articola in tre esercizi con struttura ricorrente. Riconoscere il pattern prima di scrivere il codice fa risparmiare il tempo degli errori di impostazione.
+
+\textbf{Esercizio 1 (array, stringhe, file).} Lettura controllata di $n$ e dei valori (o di un file con numero ignoto di dati), poi una o più scansioni: massimo/minimo con indice, conteggio delle occorrenze, media in \texttt{double}, ricerca della prima occorrenza. Le scansioni stanno in funzioni separate; il \texttt{main} legge, chiama, stampa. Se i dati arrivano da file: aprire, controllare \texttt{if (!fin)}, leggere con \texttt{while (fin >> x)}, chiudere. Se arrivano da riga di comando: controllare \texttt{argc} prima di toccare \texttt{argv[i]}.
+
+\textbf{Esercizio 2 (ricorsione).} Una funzione ricorsiva con caso base esplicito e passo che riduce il problema: su numeri (\texttt{n == 0}), su array e stringhe (indice che avanza, caso base all'ultimo elemento o al terminatore), su liste e alberi (caso base \texttt{nullptr}). Spesso serve una funzione ausiliaria con parametri extra (indici, accumulatore) chiamata da una funzione pubblica. Prima di consegnare: provare $n = 0$, array vuoto, stringa vuota.
+
+\textbf{Esercizio 3 (liste, pile, code, alberi).} Costruzione di una struttura dinamica, operazioni richieste (inserimento, rimozione, ricerca, visite), stampa dei risultati e \textbf{deallocazione completa} prima della fine del \texttt{main}. Le funzioni che modificano la testa o la radice le ricevono per riferimento (\texttt{node* \&}). Ogni \texttt{new} deve avere il suo \texttt{delete}: la deallocazione è parte della valutazione.
+
+\section{Snippet essenziali}
+
+\subsection{Esercizio 1: lettura e scansioni}
+
+\begin{lstlisting}[language=C++]
+int leggiArray(int a[], int maxn) {
+    int n;
+    cout << "Quanti elementi? ";
+    cin >> n;
+    if (n < 1 || n > maxn) return -1;
+    for (int i = 0; i < n; i++) cin >> a[i];
+    return n;
+}
+int indiceMassimo(const int a[], int n) {
+    int idx = 0;
+    for (int i = 1; i < n; i++) if (a[i] > a[idx]) idx = i;
+    return idx;
+}
+int contaOccorrenze(const int a[], int n, int val) {
+    int c = 0;
+    for (int i = 0; i < n; i++) if (a[i] == val) c++;
+    return c;
+}
+double media(const int a[], int n) {
+    double somma = 0;
+    for (int i = 0; i < n; i++) somma += a[i];
+    return somma / n;
+}
+\end{lstlisting}
+Il massimo si inizializza con \texttt{a[0]} e il ciclo parte da $1$; l'aggiornamento con \texttt{>} stretto conserva la \textbf{prima} occorrenza. La media si accumula in \texttt{double}: con somma intera, \texttt{somma / n} sarebbe una divisione intera.
+
+Lettura da file con numero ignoto di dati (parole o numeri): la lettura stessa è la condizione del ciclo, mai \texttt{while (!fin.eof())}.
+\begin{lstlisting}[language=C++]
+int contaParoleFile(const char nome[]) {
+    ifstream fin(nome);
+    if (!fin) return -1;
+    char parola[256];
+    int count = 0;
+    while (fin >> parola) count++;
+    fin.close();
+    return count;
+}
+\end{lstlisting}
+Per le stringhe C-style: lunghezza con \texttt{while (s[len] != '$\backslash$0') len++;}, confronto con \texttt{strcmp(a, b) == 0} (mai \texttt{==}, che confronta gli indirizzi), copia con \texttt{strcpy} solo se il buffer di destinazione ha spazio per il terminatore.
+
+\subsection{Esercizio 2: template di ricorsione}
+
+\begin{lstlisting}[language=C++]
+int sommaRec(const int a[], int n, int i) {
+    if (i == n) return 0;
+    return a[i] + sommaRec(a, n, i + 1);
+}
+bool palindromaRec(const char s[], int i, int j) {
+    if (i >= j) return true;
+    if (s[i] != s[j]) return false;
+    return palindromaRec(s, i + 1, j - 1);
+}
+long long fattoriale(int n) {
+    if (n == 0) return 1;
+    return n * fattoriale(n - 1);
+}
+\end{lstlisting}
+Schema da verificare in ogni funzione ricorsiva: il caso base esiste; ogni chiamata si avvicina al caso base (indice che cresce, $n$ che diminuisce, puntatore che avanza); il risultato del caso base è quello giusto (somma vuota $0$, prodotto vuoto $1$, stringa vuota palindroma). Ciò che si fa prima della chiamata avviene in discesa, ciò che si fa dopo in risalita: stampare prima e dopo la chiamata produce sequenze in ordine crescente e decrescente con una sola ricorsione.
+
+\subsection{Esercizio 3: liste concatenate}
+
+\begin{lstlisting}[language=C++]
+struct node { int dato; node* next; };
+void insert_first(node* &s, int v) {
+    node* n = new node;
+    n->dato = v; n->next = s; s = n;
+}
+void insert_last(node* &s, int v) {
+    node* n = new node;
+    n->dato = v; n->next = nullptr;
+    if (s == nullptr) { s = n; return; }
+    node* q = s;
+    while (q->next != nullptr) q = q->next;
+    q->next = n;
+}
+node* cercaLista(node* s, int val) {
+    for (node* q = s; q != nullptr; q = q->next)
+        if (q->dato == val) return q;
+    return nullptr;
+}
+\end{lstlisting}
+Rimozione di tutti i nodi con un valore (schema \textbf{salva, scollega, libera}: il precedente \texttt{prec} permette di scollegare senza perdere la lista; quando si elimina in testa si aggiorna \texttt{s}):
+\begin{lstlisting}[language=C++]
+void eliminaValore(node* &s, int val) {
+    node* prec = nullptr;
+    node* q = s;
+    while (q != nullptr) {
+        if (q->dato == val) {
+            node* tmp = q;
+            q = q->next;
+            if (prec == nullptr) s = q; else prec->next = q;
+            delete tmp;
+        } else { prec = q; q = q->next; }
+    }
+}
+void deallocaLista(node* &s) {
+    while (s != nullptr) { node* n = s; s = s->next; delete n; }
+}
+\end{lstlisting}
+La scansione usa sempre un puntatore ausiliario \texttt{q}: spostare la testa \texttt{s} durante la scansione perde la lista. Prima di scrivere \texttt{q->next->dato} controllare \texttt{q->next != nullptr}.
+
+\subsection{Esercizio 3: pila e coda con array}
+
+Pila con indice di cima (\texttt{cima == -1}: vuota) e coda circolare con contatore (gli indici avanzano modulo la dimensione, così la rimozione dal fronte non richiede traslazioni):
+\begin{lstlisting}[language=C++]
+struct PilaArray { int elem[100]; int cima; };
+void pilaInit(PilaArray &p) { p.cima = -1; }
+bool pushA(PilaArray &p, int v) {
+    if (p.cima == 99) return false;
+    p.elem[++p.cima] = v; return true;
+}
+bool popA(PilaArray &p, int &v) {
+    if (p.cima == -1) return false;
+    v = p.elem[p.cima--]; return true;
+}
+struct CodaArray { int elem[101]; int head; int tail; int count; };
+void codaInitA(CodaArray &q) { q.head = 0; q.tail = 0; q.count = 0; }
+bool enqueueA(CodaArray &q, int v) {
+    if (q.count == 101) return false;
+    q.elem[q.tail] = v;
+    q.tail = (q.tail + 1) % 101;
+    q.count++; return true;
+}
+bool dequeueA(CodaArray &q, int &v) {
+    if (q.count == 0) return false;
+    v = q.elem[q.head];
+    q.head = (q.head + 1) % 101;
+    q.count--; return true;
+}
+\end{lstlisting}
+\texttt{pop}, \texttt{top}, \texttt{dequeue} e \texttt{first} su struttura vuota devono fallire in modo controllato (restituire \texttt{false}), mai leggere \texttt{elem[-1]} o dereferenziare \texttt{nullptr}.
+
+\subsection{Esercizio 3: pila e coda con lista}
+
+Pila con lista: la cima è la testa, \texttt{push} e \texttt{pop} sono inserimento e rimozione in testa. Coda con lista: \texttt{head} per rimuovere, \texttt{tail} per inserire; quando la coda si svuota, \texttt{tail} va azzerato altrimenti resta dangling.
+\begin{lstlisting}[language=C++]
+bool pushL(node* &s, int v) {
+    node* n = new (nothrow) node;
+    if (n == nullptr) return false;
+    n->dato = v; n->next = s; s = n; return true;
+}
+bool popL(node* &s, int &v) {
+    if (s == nullptr) return false;
+    node* primo = s; v = primo->dato; s = s->next; delete primo; return true;
+}
+struct CodaLista { node* head; node* tail; };
+void codaInitL(CodaLista &q) { q.head = nullptr; q.tail = nullptr; }
+bool enqueueL(CodaLista &q, int v) {
+    node* n = new (nothrow) node;
+    if (n == nullptr) return false;
+    n->dato = v; n->next = nullptr;
+    if (q.head == nullptr) q.head = n; else q.tail->next = n;
+    q.tail = n; return true;
+}
+bool dequeueL(CodaLista &q, int &v) {
+    if (q.head == nullptr) return false;
+    node* primo = q.head; v = primo->dato;
+    q.head = q.head->next;
+    if (q.head == nullptr) q.tail = nullptr;
+    delete primo; return true;
+}
+void codaDeinitL(CodaLista &q) { int v; while (dequeueL(q, v)) {} }
+\end{lstlisting}
+Se l'esame fornisce un header (\texttt{stack.h}, \texttt{queue.h}), la struttura si usa solo tramite le sue operazioni: il codice che accede ai nodi o all'array interno non compila. Ricordare \texttt{init} prima dell'uso e \texttt{deinit} alla fine.
+
+\subsection{Esercizio 3: alberi binari di ricerca}
+
+\begin{lstlisting}[language=C++]
+struct tnode { int dato; tnode* left; tnode* right; };
+typedef tnode* tree;
+bool insertBST(tree &t, int v) {
+    if (t == nullptr) {
+        t = new (nothrow) tnode;
+        if (t == nullptr) return false;
+        t->dato = v; t->left = nullptr; t->right = nullptr;
+        return true;
+    }
+    if (v <= t->dato) return insertBST(t->left, v);
+    return insertBST(t->right, v);
+}
+bool cercaBST(const tree &t, int v) {
+    if (t == nullptr) return false;
+    if (v == t->dato) return true;
+    if (v < t->dato) return cercaBST(t->left, v);
+    return cercaBST(t->right, v);
+}
+void inorderBST(const tree &t) {
+    if (t == nullptr) return;
+    inorderBST(t->left);
+    cout << t->dato << " ";
+    inorderBST(t->right);
+}
+int altezzaBST(const tree &t) {
+    if (t == nullptr) return -1;
+    int hs = altezzaBST(t->left);
+    int hd = altezzaBST(t->right);
+    return 1 + (hs > hd ? hs : hd);
+}
+void deallocaBST(tree &t) {
+    if (t == nullptr) return;
+    deallocaBST(t->left);
+    deallocaBST(t->right);
+    delete t;
+    t = nullptr;
+}
+\end{lstlisting}
+Visite: preorder stampa prima delle chiamate, inorder tra le due, postorder dopo; la inorder di un BST elenca i valori ordinati. Ricerca e inserimento scendono in un solo sottoalbero ($O(h)$); visite e conteggi li visitano entrambi ($O(n)$). La cancellazione è una postorder: figli prima del genitore, poi \texttt{t = nullptr}.
+
+\section{Errori frequenti}
+
+\begin{enumerate}
+\item \textbf{Divisione intera non voluta}: \texttt{somma / n} con \texttt{somma} intera tronca la media. Accumulare in \texttt{double} o convertire con \texttt{static\_cast<double>}.
+\item \textbf{Indici fuori dai limiti}: validi $0 \ldots n-1$; per confrontare \texttt{a[i]} con \texttt{a[i + 1]} il ciclo usa \texttt{i < n - 1}. Inizializzare massimo/minimo con \texttt{a[0]}, non con $0$.
+\item \textbf{\texttt{=} al posto di \texttt{==}} e \textbf{stringhe confrontate con \texttt{==}}: servono \texttt{==} per i numeri e \texttt{strcmp(a, b) == 0} per le stringhe.
+\item \textbf{Stringhe senza terminatore}: ogni stringa costruita carattere per carattere deve ricevere il \texttt{'$\backslash$0'} finale, e il buffer deve avere spazio per contenerlo. \texttt{cin >> s} su un buffer \texttt{char s[256]} non controlla la lunghezza: con input garantiti entro $255$ caratteri è accettabile, altrimenti usare \texttt{cin.getline(s, 256)} o \texttt{cin >> setw(256) >> s}.
+\item \textbf{Caso base ricorsivo mancante o irraggiungibile}: la ricorsione non termina e lo stack si esaurisce. Verificare che ogni chiamata riduca il problema.
+\item \textbf{Testa di lista persa}: usare \texttt{s} come puntatore di scansione in una funzione che la riceve per riferimento distrugge la lista. Scansioni sempre con un ausiliario \texttt{q}.
+\item \textbf{Dereferenziazione di \texttt{nullptr}}: \texttt{q->next->dato} senza controllare \texttt{q->next}, \texttt{top}/\texttt{pop}/\texttt{dequeue} su struttura vuota, funzioni su alberi che dereferenziano \texttt{t} prima del controllo \texttt{t == nullptr}.
+\item \textbf{Memoria}: \texttt{new} senza \texttt{delete} (leak), \texttt{delete} prima di salvare \texttt{next}, \texttt{delete} doppio, puntatore dangling dopo \texttt{delete} (azzerarlo), \texttt{delete}/\texttt{delete[]} scambiati, indirizzo di una variabile locale restituito.
+\item \textbf{File}: apertura non controllata (\texttt{if (!fin)}), ciclo \texttt{while (!fin.eof())} che elabora l'ultimo dato due volte, stream non chiusi prima di riaprire lo stesso file in scrittura, \texttt{argc} non controllato con input da riga di comando.
+\item \textbf{Ricerca binaria}: applicata ad array non ordinati, con \texttt{left < right} invece di \texttt{left <= right} (perde l'ultimo candidato) o con \texttt{left = mid} invece di \texttt{mid + 1} (ciclo infinito).
+\item \textbf{Punto e virgola fuori posto}: dopo \texttt{if (condizione)} o dopo l'intestazione di un \texttt{for} crea un corpo vuoto; dopo la definizione di una \texttt{struct} il \texttt{\};} è obbligatorio.
+\item \textbf{Variabili non inizializzate e \texttt{sizeof} di un array-parametro}: dentro una funzione l'array è un puntatore, la dimensione va passata a parte.
+\end{enumerate}
+
+\section{Checklist pre-consegna}
+
+\begin{enumerate}
+\item Il programma compila con \texttt{g++ -Wall -Wextra -std=c++17} senza errori e senza warning ignorati (variabili non inizializzate, confronti sospetti).
+\item Ogni funzione richiesta dal testo esiste con la firma richiesta; i prototipi precedono il \texttt{main} quando le definizioni lo seguono.
+\item Input di prova eseguiti: caso normale, caso minimo (un elemento, lista vuota, albero vuoto, stringa vuota), caso limite (valori già ordinati, valori in ordine inverso, target assente, file vuoto o inesistente).
+\item Output confrontato con il risultato atteso calcolato a mano su un esempio piccolo.
+\item Ogni \texttt{new} ha il suo \texttt{delete} (\texttt{delete[]} per gli array): liste, pile, code e alberi deallocati; nessun puntatore dangling usato dopo la liberazione.
+\item File aperti controllati e chiusi; \texttt{argc} controllato se si usano argomenti da riga di comando; nessun valore cablato al posto dei dati di input.
+\item Ricorsioni verificate su input minimi; visite degli alberi nell'ordine richiesto (preorder, inorder o postorder).
+\item Nessuna stampa di debug rimasta; messaggi di output conformi al testo (formato, ordine, a capo finali).
+\end{enumerate}
+
+\end{document}

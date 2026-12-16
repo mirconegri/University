@@ -1,0 +1,362 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/1st_semester/analisi_1/cheatsheet/secondo_parziale/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/1st_semester/analisi_1/cheatsheet/secondo_parziale/cheat_sheet_analisi_2_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Analisi 1 -- Secondo parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Analisi 1} \\[0.5cm]
+            {\Large\itshape Guida al secondo parziale}\\[0.15cm]
+            {\large\itshape Derivate, Taylor, studio di funzione, integrali, serie, EDO}\\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+\section*{Presentazione}
+Guida operativa per la seconda prova parziale di Analisi 1 (DISI, Università di Trento), secondo la ripartizione delle prove recenti: derivate e teoremi, sviluppi di Taylor, studio di funzione, integrali e funzione integrale, integrali impropri, serie numeriche e di potenze, equazioni differenziali. Definizioni essenziali, procedure, esempi svolti e note sugli errori più frequenti.
+
+% Cheatsheet Analisi 1 - Secondo parziale (corpo, senza premessa/titlepage).
+% Argomenti: integrali, integrali impropri, serie, serie di potenze, EDO, applicazioni.
+
+\section{Secondo parziale}
+
+\subsection{Derivate}
+
+$f'(x_0)=\lim_{h\to 0}\frac{f(x_0+h)-f(x_0)}{h}$; tangente $y=f(x_0)+f'(x_0)(x-x_0)$. Derivabile $\Rightarrow$ continua. Laterali finiti diversi: angoloso; infiniti opposti: cuspide; infiniti uguali: flesso a tangente verticale.
+
+\[
+(fg)'=f'g+fg',\qquad \left(\frac{f}{g}\right)'=\frac{f'g-fg'}{g^2},\qquad (f\circ g)'=f'(g)g'.
+\]
+$(f^{-1})'(y_0)=1/f'(x_0)$ con $y_0=f(x_0)$ e $f'(x_0)\ne 0$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}ll@{\hspace{2em}}ll@{}}
+\toprule
+$f(x)$ & $f'(x)$ & $f(x)$ & $f'(x)$ \\
+\midrule
+$x^\alpha$ & $\alpha x^{\alpha-1}$ & $\sin x$ & $\cos x$ \\
+$e^x$ & $e^x$ & $\cos x$ & $-\sin x$ \\
+$a^x$ & $a^x\ln a$ & $\tan x$ & $1/\cos^2x$ \\
+$\ln x$ & $1/x$ & $\arcsin x$ & $1/\sqrt{1-x^2}$ \\
+$\log_a x$ & $1/(x\ln a)$ & $\arccos x$ & $-1/\sqrt{1-x^2}$ \\
+$\sinh x$ & $\cosh x$ & $\arctan x$ & $1/(1+x^2)$ \\
+$\cosh x$ & $\sinh x$ & $\tanh x$ & $1/\cosh^2x$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Teoremi:} Fermat ($x_0$ interno, estremo locale, derivabile $\Rightarrow f'(x_0)=0$); Rolle (continua $[a,b]$, derivabile $(a,b)$, $f(a)=f(b)$ $\Rightarrow f'(c)=0$); Lagrange ($f'(c)=\frac{f(b)-f(a)}{b-a}$); Cauchy ($\frac{f(b)-f(a)}{g(b)-g(a)}=\frac{f'(c)}{g'(c)}$, $g'\ne 0$). Corollari: $f'=0$ su intervallo $\Rightarrow f$ costante; $f'>0\Rightarrow$ strettamente crescente. De l'Hôpital: solo $0/0$ o $\infty/\infty$ (basta $g\to\infty$), $g'\ne 0$, e serve che $\lim f'/g'$ esista. Convessità: $f''\ge 0\iff$ convessa (se $f''$ esiste); $f'(x_0)=0$, $f''(x_0)>0$: minimo locale.
+
+\textbf{Mini-esempio:} $(f^{-1})'(\pi+1)$ per $f=x-\cos x$: $f(\pi)=\pi+1$, $f'(\pi)=1$, risultato $1$. $x^x=e^{x\ln x}$, derivata $x^x(\ln x+1)$.
+
+\subsection{Sviluppi di Taylor}
+
+$T_n(x)=\sum_{k=0}^n\frac{f^{(k)}(x_0)}{k!}(x-x_0)^k$. Peano: $f=T_n+o((x-x_0)^n)$; Lagrange: resto $\frac{f^{(n+1)}(c)}{(n+1)!}(x-x_0)^{n+1}$ (stime di errore). Algebra: $o(x^n)+o(x^m)=o(x^{\min(n,m)})$, $x^k o(x^n)=o(x^{n+k})$, $o(x^n)o(x^m)=o(x^{n+m})$.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+$f(x)$ & Sviluppo in $0$ \\
+\midrule
+$e^x$ & $1+x+\frac{x^2}{2}+\frac{x^3}{6}+\frac{x^4}{24}+o(x^4)$ \\
+$\ln(1+x)$ & $x-\frac{x^2}{2}+\frac{x^3}{3}-\frac{x^4}{4}+o(x^4)$ \\
+$\sin x$ & $x-\frac{x^3}{6}+\frac{x^5}{120}+o(x^5)$ \\
+$\cos x$ & $1-\frac{x^2}{2}+\frac{x^4}{24}+o(x^4)$ \\
+$\tan x$ & $x+\frac{x^3}{3}+\frac{2x^5}{15}+o(x^5)$ \\
+$\arctan x$ & $x-\frac{x^3}{3}+\frac{x^5}{5}+o(x^5)$ \\
+$\arcsin x$ & $x+\frac{x^3}{6}+\frac{3x^5}{40}+o(x^5)$ \\
+$(1+x)^\alpha$ & $1+\alpha x+\frac{\alpha(\alpha-1)}{2}x^2+\frac{\alpha(\alpha-1)(\alpha-2)}{6}x^3+o(x^3)$ \\
+$1/(1-x)$ & $1+x+x^2+x^3+o(x^3)$ \\
+$\sqrt{1+x}$ & $1+\frac{x}{2}-\frac{x^2}{8}+\frac{x^3}{16}+o(x^3)$ \\
+$\sinh x$ & $x+\frac{x^3}{6}+\frac{x^5}{120}+o(x^5)$ \\
+$\cosh x$ & $1+\frac{x^2}{2}+\frac{x^4}{24}+o(x^4)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Regole d'uso:} nei limiti $0/0$ sviluppare fino al primo ordine che non si annulla, stesso ordine coerente sopra e sotto. Composte: sviluppare l'interno, sostituire, troncare. Vero/falso $f=g+o(x^n)$: calcolare $(f-g)/x^n\to 0$? ($\cos x=1+o(x^2)$ falso: rapporto $\to-1/2$; $\sin x=x+o(x^2)$ vero).
+
+\textbf{Mini-esempio:} $\lim_{x\to 0}\frac{\ln(1+x)-x+x^2/2}{\sin x-x}=\frac{1/3}{-1/6}=-2$. $\sin(x-x^2)=x-x^2-x^3/6+o(x^3)$.
+
+\subsection{Studio di funzione}
+
+\begin{enumerate}
+    \item Dominio (condizioni una per una); simmetrie con $f(-x)$; periodicità.
+    \item Zeri e segno di $f$.
+    \item Limiti agli estremi del dominio; asintoti: verticali $x=x_0$ (limite laterale $\pm\infty$), orizzontali $y=L$, obliqui $y=mx+q$ con $m=\lim f/x$, $q=\lim(f-mx)$ (separatamente per $\pm\infty$).
+    \item $f'$ fattorizzata, segno, monotonia; candidati estremi: $f'=0$ e punti di non derivabilità; valori $f(x_0)$ sempre calcolati.
+    \item $f''$: convessità, flessi solo con cambio di segno.
+    \item Grafico coerente; immagine ricavata dal grafico.
+\end{enumerate}
+Valori assoluti: spezzare nei rami secondo il segno dell'argomento; nei punti di raccordo derivate laterali per angoloso/cuspide. Max/min assoluti su $[a,b]$: confrontare $f$ in estremi, stazionari, raccordi.
+
+\textbf{Mini-esempio:} $f=x^2/(x-1)$: dominio $\mathbb{R}\setminus\{1\}$; asintoti $x=1$, $y=x+1$; $f'=x(x-2)/(x-1)^2$: max locale $(0,0)$, min locale $(2,4)$; $f''=2/(x-1)^3$: concava per $x<1$, convessa per $x>1$, nessun flesso.
+
+\textbf{Nota per l'esame:} un massimo locale senza il valore $f(x_0)$ non chiude l'esercizio: grafico e discussione di $f(x)=k$ richiedono i valori.
+
+\subsection{Integrali: primitive e teorema fondamentale}
+
+$F$ è primitiva di $f$ su un intervallo se $F'=f$; due primitive differiscono per una costante. Funzione integrale $F(x)=\int_a^x f(t)\,dt$ ($f$ continua): $F'(x)=f(x)$. Newton--Leibniz: $\int_a^b f=F(b)-F(a)$. Media integrale: $\int_a^b f=f(c)(b-a)$ per qualche $c\in[a,b]$; valor medio $\frac{1}{b-a}\int_a^b f$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}ll@{\hspace{2em}}ll@{}}
+\toprule
+$f(x)$ & $\int f(x)\,dx$ & $f(x)$ & $\int f(x)\,dx$ \\
+\midrule
+$x^\alpha\ (\alpha\ne-1)$ & $\frac{x^{\alpha+1}}{\alpha+1}+c$ & $\sin x$ & $-\cos x+c$ \\
+$1/x$ & $\ln|x|+c$ & $\cos x$ & $\sin x+c$ \\
+$e^x$ & $e^x+c$ & $1/\cos^2x$ & $\tan x+c$ \\
+$a^x$ & $\frac{a^x}{\ln a}+c$ & $1/(1+x^2)$ & $\arctan x+c$ \\
+$1/\sqrt{1-x^2}$ & $\arcsin x+c$ & $\sinh x$ & $\cosh x+c$ \\
+$f'/f$ & $\ln|f|+c$ & $\cosh x$ & $\sinh x+c$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tecniche di integrazione}
+
+\textbf{Per parti:} $\int fg'=fg-\int f'g$. Prodotti polinomio$\times$esponenziale/trigonometrica: derivare il polinomio. $\int\ln x\,dx=x\ln x-x+c$ ($g'=1$). $\int xe^x\,dx=(x-1)e^x+c$.
+
+\textbf{Sostituzione:} $t=g(x)$ quando compare $g$ con (quasi) $g'$; nei definiti trasformare gli estremi. Ricorrenti: $e^x$: $t=e^x$, $dx=dt/t$; razionali in $\sin x,\cos x$: $t=\tan(x/2)$, $\sin x=\frac{2t}{1+t^2}$, $\cos x=\frac{1-t^2}{1+t^2}$, $dx=\frac{2\,dt}{1+t^2}$; $\sqrt{1-x^2}$: $x=\sin t$; $\sqrt{1+x^2}$: $x=\sinh t$; $\sqrt{x^2-1}$: $x=\cosh t$.
+
+\textbf{Funzioni razionali} $P/Q$: divisione se $\deg P\ge\deg Q$, poi fratti semplici: $(x-a)\to A/(x-a)$; $(x-a)^2\to A/(x-a)+B/(x-a)^2$; $x^2+bx+c$ irriducibile $\to (Ax+B)/(x^2+bx+c)$.
+
+\textbf{Mini-esempi:} $\int\sin^2x\cos x\,dx=\sin^3x/3+c$ ($t=\sin x$). $\int\frac{dx}{1+e^x}=x-\ln(1+e^x)+c$ ($t=e^x$). $\int\frac{dx}{x^2-1}=\frac12\ln\left|\frac{x-1}{x+1}\right|+c$.
+
+\subsection{Studio della funzione integrale e limiti con integrali}
+
+Per $F(x)=\int_a^x f(t)\,dt$ con $f$ continua: punti critici $=$ zeri di $f$; $F$ cresce dove $f>0$; tangente in $x_0$: $y=F(x_0)+f(x_0)(x-x_0)$; primitiva con $F(x_0)=y_0$: $y_0+\int_{x_0}^x f$. Per studiare $F$ non serve la primitiva esplicita.
+
+Limiti $\lim_{x\to 0}\int_0^x f(t)\,dt/x^k$: sviluppare $f$ in $0$ e integrare termine a termine (integranda di ordine $m$ $\Rightarrow$ integrale di ordine $m+1$), oppure De l'Hôpital con $F'=f$.
+
+\textbf{Mini-esempi:} $F(x)=\int_0^x(e^{t^2}-e)\,dt$: $F'=e^{x^2}-e=0$ per $x=\pm 1$; max locale in $-1$, min locale in $1$. $\lim_{x\to 0}\int_0^x(e^t-1-t)\,dt/x^3=1/6$. Primitiva di $x^2+\sin 3x$ con $F(0)=0$: $x^3/3+(1-\cos 3x)/3$.
+
+\subsection{Integrali impropri}
+
+Definiti come limiti di integrali propri; con più punti critici si spezza e ogni pezzo deve convergere.
+\[
+\int_1^{+\infty}\frac{dx}{x^\alpha}\ \text{conv.}\iff\alpha>1;\qquad \int_0^1\frac{dx}{x^\alpha}\ \text{conv.}\iff\alpha<1.
+\]
+\[
+\int_2^{+\infty}\frac{dx}{x^\alpha(\ln x)^\beta}\ \text{conv.}\iff\alpha>1\ \text{oppure}\ (\alpha=1,\beta>1).
+\]
+\[
+\int_0^{1/2}\frac{dx}{x^\alpha|\ln x|^\beta}\ \text{conv.}\iff\alpha<1\ \text{oppure}\ (\alpha=1,\beta>1).
+\]
+\textbf{Confronto:} $0\le f\le g$, $\int g$ conv. $\Rightarrow\int f$ conv. \textbf{Confronto limite} $\lim f/g=L$: $0<L<\infty$: stesso carattere; $L=0$ e $\int g$ conv. $\Rightarrow\int f$ conv.; $L=\infty$ e $\int g$ div. $\Rightarrow\int f$ div. Il valore esatto si calcola solo se l'integrale è elementare.
+
+\textbf{Mini-esempi:} $\int_0^{+\infty}\frac{dx}{1+x^2}=\pi/2$ (a $\infty$ $\sim 1/x^2$). $\int_1^{+\infty}\frac{\ln x}{x^2}\,dx=1$ (confronto: $\ln x/\sqrt{x}\to 0$; per parti). $\int_0^{+\infty}\frac{dx}{x^\alpha(1+x)}$ converge se e solo se $0<\alpha<1$ (in $0$: $\alpha<1$; a $\infty$: $\alpha>0$).
+
+\textbf{Nota per l'esame:} con parametro e due singolarità le condizioni si intersecano. Attenzione: $f/g\to 0$ significa $f=o(g)$, non $f\sim g$.
+
+\subsection{Serie numeriche}
+
+$\sum a_n$ converge se le somme parziali $S_N$ hanno limite finito. Condizione necessaria: $a_n\to 0$ (non sufficiente: $\sum 1/n$ diverge). Geometrica: $\sum_{n=0}^\infty q^n=1/(1-q)$ se $|q|<1$. Armonica generalizzata: $\sum 1/n^\alpha$ conv. $\iff\alpha>1$. Telescopica: $\sum(b_{n+1}-b_n)$ conv. $\iff (b_n)$ converge; $\sum\frac{1}{n(n+1)}=1$. $\sum\frac{1}{n(\ln n)^\alpha}$ conv. $\iff\alpha>1$.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{2.6cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+Criterio & Ipotesi & Conclusione \\
+\midrule
+Condizione necessaria & $a_n\not\to 0$ & non converge \\
+Confronto & $0\le a_n\le b_n$, $\sum b_n$ conv. & $\sum a_n$ converge \\
+Confronto asintotico & $a_n/b_n\to L\in(0,\infty)$ & stesso carattere \\
+& $a_n/b_n\to 0$, $\sum b_n$ conv. & $\sum a_n$ converge \\
+& $a_n/b_n\to\infty$, $\sum b_n$ div. & $\sum a_n$ diverge \\
+Rapporto & $a_{n+1}/a_n\to L$ ($a_n>0$) & $L<1$ conv.; $L>1$ div.; $L=1$: ? \\
+Radice & $\sqrt[n]{a_n}\to L$ & $L<1$ conv.; $L>1$ div.; $L=1$: ? \\
+Condensazione & $a_n\ge 0$ decrescente & $\sum a_n$ conv. $\iff\sum 2^ka_{2^k}$ conv. \\
+Leibniz & $b_n\downarrow 0$ & $\sum(-1)^nb_n$ converge; $|S-S_N|\le b_{N+1}$ \\
+Assoluta & $\sum|a_n|$ conv. & $\sum a_n$ converge \\
+Dirichlet & $\sum a_n$ a somme parziali limitate, $b_n\downarrow 0$ & $\sum a_nb_n$ converge \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Procedura:} (1) $a_n\to 0$? (2) segno: se alterna, prima assoluta, poi Leibniz; (3) termini positivi: confronto asintotico con $n^{-\alpha}$ (ridurre con i limiti notevoli: $\ln(1+1/n^2)\sim 1/n^2$); rapporto/radice solo con fattoriali ed esponenziali (sulle potenze di $n$ danno $L=1$). Con parametro: ricondurre a $n^{-\alpha(\text{parametro})}$ e confrontare l'esponente con $1$.
+
+\textbf{Mini-esempi:} $\sum n^2/2^n$: rapporto $\to 1/2$, converge. $\sum n^2/n!$: rapporto $(n+1)/n^2\to 0$, converge. $\sum n^\alpha/(n^3+1)\sim\sum n^{-(3-\alpha)}$: converge $\iff\alpha<2$. $\sum(-1)^n/\sqrt{n}$: Leibniz sì, assoluta no. $\sum n\ln(1+1/n^2)\sim\sum 1/n$: diverge.
+
+\subsection{Serie di potenze}
+
+$\sum a_n(x-x_0)^n$: esiste $R$ (raggio) con convergenza assoluta per $|x-x_0|<R$, divergenza per $|x-x_0|>R$; estremi da studiare a parte. $R=1/L$ con $L=\lim|a_{n+1}/a_n|$ o $L=\lim\sqrt[n]{|a_n|}$ (in generale $R=1/\limsup\sqrt[n]{|a_n|}$). Per $\sum a_n\varphi(x)^n$: porre $t=\varphi(x)$, studiare in $t$, tornare a $x$ (gli estremi in $t$ possono corrispondere a punti interni in $x$).
+
+\textbf{Somme} ($|x|<1$):
+\[
+\sum_{n=0}^{\infty} x^n=\frac{1}{1-x},\qquad \sum_{n\ge 1}\frac{x^n}{n}=-\ln(1-x),\qquad \sum_{n\ge 1}nx^n=\frac{x}{(1-x)^2}.
+\]
+$\sum_{n\ge 1}(-1)^{n+1}\frac{x^n}{n}=\ln(1+x)$. Derivazione/integrazione termine a termine lecite per $|x|<R$.
+
+\textbf{Mini-esempi:} $\sum\frac{(x-7)^n}{\sqrt{n}}$: $R=1$; $x=8$: $\sum 1/\sqrt{n}$ div.; $x=6$: Leibniz conv.; insieme $[6,8)$. $\sum\frac{(x^2-1)^n}{n}$: $t=x^2-1\in[-1,1)$ $\Rightarrow$ insieme $(-\sqrt{2},\sqrt{2})$.
+
+\textbf{Nota per l'esame:} fermarsi al raggio è metà esercizio: gli estremi si decidono con armonica generalizzata, Leibniz, condizione necessaria.
+
+\subsection{Equazioni differenziali}
+
+\textbf{Separabili} $y'=f(x)g(y)$: $\int dy/g(y)=\int f(x)\,dx+c$; soluzioni costanti $y\equiv y_0$ con $g(y_0)=0$ a parte (la divisione le perde). \textbf{Lineari 1° ordine} $y'+a(x)y=b(x)$: $y=e^{-A(x)}\big(\int b(x)e^{A(x)}dx+c\big)$, $A=\int a\,dx$. Coefficienti costanti $y'+ay=b$: $y=ce^{-ax}+b/a$ ($a\ne 0$). \textbf{Bernoulli} $y'+a(x)y=b(x)y^m$: $u=y^{1-m}$ linearizza; $y\equiv 0$ a parte se $m>0$.
+
+\textbf{Lineari 2° ordine} $ay''+by'+cy=f(x)$: $y=y_{om}+y_p$. Caratteristica $ar^2+br+c=0$:
+\begin{itemize}
+    \item $\Delta>0$: $y_{om}=c_1e^{r_1x}+c_2e^{r_2x}$;
+    \item $\Delta=0$: $y_{om}=c_1e^{rx}+c_2xe^{rx}$;
+    \item $\Delta<0$: $y_{om}=e^{\alpha x}(c_1\cos\beta x+c_2\sin\beta x)$, $\beta>0$.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Termine noto $f(x)$ & Tentativo $y_p$ \\
+\midrule
+Polinomio grado $n$ & polinomio completo grado $n$ \\
+$Ke^{\lambda x}$ & $Ae^{\lambda x}$ \\
+$K\sin\omega x$, $K\cos\omega x$ & $A\sin\omega x+B\cos\omega x$ \\
+$e^{\lambda x}P_n(x)$ & $e^{\lambda x}Q_n(x)$ completo \\
+$e^{\alpha x}(P_n\cos\beta x+Q_m\sin\beta x)$ & $e^{\alpha x}(R\cos\beta x+S\sin\beta x)$, $\deg=\max(n,m)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Risonanza:} se il tentativo è in $y_{om}$, moltiplicare per $x^m$ ($m$ $=$ molteplicità della radice corrispondente: $\lambda$ per $e^{\lambda x}$, $\alpha+i\beta$ per i trigonometrici, $0$ per i polinomi quando $c=0$). Somme di termini noti: sovrapposizione (un tentativo per termine). Problema di Cauchy: imporre $y(x_0),y'(x_0)$ sul sistema per $c_1,c_2$.
+
+\textbf{Mini-esempi:} $y'=y^2$, $y(0)=1$: $y=1/(1-x)$ ($x<1$). $y'+y=e^x$: $y=e^x/2+ce^{-x}$. $y''-3y'+2y=e^x$: risonanza, $y_p=-xe^x$. $y''+4y=\sin 2x$: risonanza, $y_p=-x\cos 2x/4$. $y''-y'=x$: $c=0$, $y_p=-x^2/2-x$. $y''+2y'+y=e^{-x}$, $y(0)=1$, $y'(0)=0$: radice doppia $-1$, risonanza $m=2$, $y=e^{-x}(1+x+x^2/2)$. Bernoulli $y'+y=xy^2$: $y=1/(x+1+ce^x)$ più $y\equiv 0$.
+
+\textbf{Nota per l'esame:} i due errori classici: dimenticare $xe^{rx}$ con $\Delta=0$ e non riconoscere la risonanza. Confrontare il tentativo con $y_{om}$ prima di sostituire.
+
+\subsection{Applicazioni degli integrali}
+
+\textbf{Area} tra grafico e asse $x$ su $[a,b]$: $\int_a^b|f(x)|\,dx$ (spezzare dove $f$ cambia segno). Area tra due curve $f\ge g$ su $[a,b]$: $\int_a^b(f-g)\,dx$; se le curve si incrociano, spezzare nei punti di intersezione. $\int_a^b f$ senza modulo è l'area con segno. Valor medio: $\frac{1}{b-a}\int_a^b f$.
+
+\textbf{Mini-esempio:} area tra $y=x$ e $y=x^2$ su $[0,1]$: $\int_0^1(x-x^2)\,dx=1/2-1/3=1/6$ (su $[0,1]$ vale $x\ge x^2$).
+
+\textbf{Checklist finale:}
+\begin{itemize}
+    \item Integrale definito: primitiva controllata derivando; estremi trasformati nelle sostituzioni.
+    \item Improprio: punti critici elencati, confronto con la potenza giusta ($>1$ a $\infty$, $<1$ in $0$), logaritmi con $\beta>1$ solo se $\alpha=1$.
+    \item Serie: condizione necessaria, poi confronto asintotico; serie di potenze: raggio più estremi.
+    \item EDO: soluzioni costanti perse; risonanza e radice doppia; condizioni di Cauchy imposte alla fine.
+\end{itemize}
+
+\end{document}

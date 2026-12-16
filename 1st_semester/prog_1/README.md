@@ -1,19 +1,27 @@
 # Programmazione 1
 
-Primo corso di programmazione in C++: strutture dati elementari, ricorsione, ricerca e ordinamento.
+Primo corso di programmazione in C++: strutture dati elementari (liste, pile, code, alberi binari), ricorsione, ricerca e ordinamento.
 
 ## Struttura
 
 | Cartella | Contenuto |
 | :--- | :--- |
-| [lezioni](lezioni/) | Schede del tutorato per data |
-| [esami](esami/) | Prove d'esame con soluzioni (esercizi 1-3, appelli 0221/0616/0730) |
+| [lezioni](lezioni/) | Schede del tutorato per data (Lezione_01 - Lezione_12) |
+| [esami](esami/) | Prove d'esame con soluzioni per anno (2007-2025) |
 | [schemi](schemi/) | Appunti completi del corso |
+| [cheatsheet](cheatsheet/) | Riassunto d'esame con snippet e checklist |
 | [esercizi](esercizi/) | Codice per argomento: array, liste, pile e code, ricerca, ordinamento, operazioni, conversioni, cstdlib, stack, soluzioni tutorato |
+| [esercitazioni](esercitazioni/) | Esercitazioni di laboratorio con codice |
+| [laboratorio](laboratorio/) | Materiale dei laboratori (Lab02 - Lab09) |
+| [materiale](materiale/) | Codice di riferimento del corso: Stack, Queue e Tree (array e struct) |
 
 ## Schemi
 
-- [Appunti di Programmazione 1](schemi/schemi_prog_1.pdf) — appunti completi con esercizi svolti e formulario ([versione dark](schemi/schemi_prog_1_darkV.pdf), [indice per argomento](schemi/README.md), [sorgente LaTeX](schemi/schemi_prog_1.tex))
+- [Appunti di Programmazione 1](schemi/schemi_prog_1.pdf) — appunti completi (53 pagine) con esercizi svolti e formulario ([versione dark](schemi/schemi_prog_1_darkV.pdf), [indice per argomento](schemi/README.md), [sorgente LaTeX](schemi/schemi_prog_1.tex))
+
+## Cheatsheet
+
+- [Cheatsheet di Programmazione 1](cheatsheet/cheat_sheet_prog_1.pdf) — pattern degli esercizi d'esame, snippet essenziali, errori frequenti e checklist pre-consegna ([versione dark](cheatsheet/cheat_sheet_prog_1_darkV.pdf), [indice](cheatsheet/README.md), [sorgente LaTeX](cheatsheet/cheat_sheet_prog_1.tex))
 
 ## Lezioni (tutorato)
 
@@ -48,5 +56,4 @@ Le soluzioni delle schede 1-8 sono in [esercizi/tutorati](esercizi/tutorati/).
 
 ## Esami
 
-In [esami](esami/) le tracce (`main_*.pdf`) e le soluzioni (`esercizio*_sol_*.cpp`, `stack_*`, `queue_*`)
-degli appelli 0221, 0616 e 0730.
+In [esami](esami/) le prove con soluzioni organizzate per anno (2007-2025); gli appelli 2024-2025 sono in [esami/2024-2025](esami/2024-2025/), con tracce (`main_*.pdf`) e soluzioni (`esercizio*_sol_*.cpp`, `stack_*`, `queue_*`) degli appelli 0221, 0616 e 0730.

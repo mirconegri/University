@@ -1,0 +1,233 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/1st_semester/analisi_1/cheatsheet/primo_parziale/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/1st_semester/analisi_1/cheatsheet/primo_parziale/cheat_sheet_analisi_1_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Analisi 1 -- Primo parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Analisi 1} \\[0.5cm]
+            {\Large\itshape Guida al primo parziale}\\[0.15cm]
+            {\large\itshape Reali e complessi, induzione, successioni, limiti, continuità}\\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+\section*{Presentazione}
+Guida operativa per la prima prova parziale di Analisi 1 (DISI, Università di Trento), secondo la ripartizione delle prove recenti: numeri reali, sup e inf, disequazioni, principio di induzione, numeri complessi, funzioni, successioni e limiti, o-piccolo e continuità. Definizioni essenziali, procedure, esempi svolti e note sugli errori più frequenti.
+
+% Cheatsheet Analisi 1 - Primo parziale (corpo, senza premessa/titlepage).
+% Argomenti: numeri reali e complessi, induzione, funzioni, successioni,
+% limiti, o-piccolo, continuità (ripartizione reale PPI UniTN).
+
+\section{Primo parziale}
+
+\subsection{Numeri reali, sup e inf, disequazioni}
+
+$\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}\subset\mathbb{C}$; $\mathbb{R}$ è completo: ogni $A\ne\emptyset$ limitato superiormente ha $\sup A$ (minimo dei maggioranti), ogni $A\ne\emptyset$ limitato inferiormente ha $\inf A$. $\max A=\sup A$ solo se $\sup A\in A$; analogamente per il minimo.
+
+\textbf{Caratterizzazione:} $\lambda=\sup A$ se e solo se (i) $a\le\lambda$ per ogni $a\in A$ e (ii) per ogni $\varepsilon>0$ esiste $a\in A$ con $a>\lambda-\varepsilon$. Per insiemi da successioni: separare pari/dispari o segno, studiare le sottosuccessioni.
+
+\textbf{Valore assoluto:} $|x+y|\le|x|+|y|$; $|x|<r\iff -r<x<r$ ($r>0$); $|A|>k\iff A>k$ o $A<-k$; $|A|\le|B|\iff A^2\le B^2$. Radicali: $\sqrt{A}\le B\iff A\ge 0$, $B\ge 0$, $A\le B^2$. $\arcsin A<c$: dominio $-1\le A\le 1$, poi $A<\sin c$ se $-\pi/2<c<\pi/2$. Prodotto cartesiano $A\times B=\{(a,b):a\in A,b\in B\}$: intervallo $\times$ finito $=$ segmenti orizzontali; $\{(x,y):g_1(x)\le y\le g_2(x)\}$ $=$ striscia tra i grafici dove $g_1\le g_2$.
+
+\textbf{Nota per l'esame:} il limite di $x_n$ non è automaticamente $\sup\{x_n\}$: controllare da che parte stanno i termini.
+
+\subsection{Principio di induzione}
+
+$P(n_0)$ vera e $P(n)\Rightarrow P(n+1)$ per ogni $n\ge n_0$ implicano $P(n)$ per ogni $n\ge n_0$. Schema: base; ipotesi induttiva citata esplicitamente; passo con manipolazione che fa comparire $P(n)$.
+
+\textbf{Mini-esempio:} $\sum_{k=1}^n(3k-1)=n(3n+1)/2$: base $n=1$: $2=2$; passo: $n(3n+1)/2+3n+2=(n+1)(3n+4)/2$. Per $n!>2n^2$ ($n\ge 5$): base $120>50$; passo: $(n+1)!>(n+1)2n^2\ge 2(n+1)^2$ perché $n^2\ge n+1$.
+
+\subsection{Numeri complessi}
+
+$z=a+ib$, $i^2=-1$; $\bar z=a-ib$, $|z|=\sqrt{a^2+b^2}$, $z\bar z=|z|^2$; $\frac{a+ib}{c+id}=\frac{(a+ib)(c-id)}{c^2+d^2}$. Forma esponenziale $z=\rho e^{i\theta}$, $\rho=|z|$, $\theta=\operatorname{Arg}z\in(-\pi,\pi]$: attenzione al quadrante ($\arctan(b/a)$ da solo non basta; $a<0,b\ge 0$: $+\pi$; $a<0,b<0$: $-\pi$).
+
+\[
+z_1z_2=\rho_1\rho_2e^{i(\theta_1+\theta_2)},\qquad z^n=\rho^ne^{in\theta}\ \text{(De Moivre)}.
+\]
+\[
+z^n=w=Re^{i\varphi}\Rightarrow z_k=\sqrt[n]{R}\,e^{i(\varphi+2k\pi)/n},\ k=0,\dots,n-1.
+\]
+Equazioni con $|z|,\bar z$: porre $z=x+iy$ e separare reale/immaginaria, oppure moduli e argomenti ($z^4=2\bar z$: $z=0$ e $\sqrt[3]{2}e^{2k\pi i/5}$). Secondo grado complesso: radici quadrate di $\Delta=b^2-4ac$, poi $z=(-b\pm\delta)/(2a)$.
+
+\textbf{Mini-esempio:} $z=-1+i\sqrt{3}=2e^{2\pi i/3}$, $z^6=64e^{4\pi i}=64$. $z^3=8i$: $z_k=2e^{i(\pi/2+2k\pi)/3}$: $\sqrt{3}+i$, $-\sqrt{3}+i$, $-2i$.
+
+\subsection{Funzioni: dominio, inversa, composizione, immagine}
+
+\textbf{Dominio:} denominatori $\ne 0$; $\ln$: argomento $>0$; radici pari: radicando $\ge 0$; $\arcsin,\arccos$: argomento in $[-1,1]$; $x^\alpha$ ($\alpha$ reale): $x>0$ (convenzione). $f$ \textbf{iniettiva}: $x_1\ne x_2\Rightarrow f(x_1)\ne f(x_2)$; \textbf{suriettiva}: $f(A)=B$; strettamente monotona $\Rightarrow$ iniettiva. Inversa: risolvere $y=f(x)$ per $x$ sul ramo monotono; dominio dell'inversa $=$ immagine. Composta: $\operatorname{dom}(f\circ g)=\{x\in\operatorname{dom}g:g(x)\in\operatorname{dom}f\}$. Immagine di funzioni a tratti: unione delle immagini dei rami.
+
+\textbf{Discussione grafica} $f(x)=g(x)$: continuità (zeri: cambio di segno $\Rightarrow$ esistenza) $+$ monotonia stretta per intervalli (unicità) $+$ limiti agli estremi. Pari: $f(-x)=f(x)$; dispari: $f(-x)=-f(x)$; periodo $T$: $f(x+T)=f(x)$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+$f(x)$ & Dominio & Immagine & Note \\
+\midrule
+$e^x$ & $\mathbb{R}$ & $(0,+\infty)$ & crescente \\
+$\ln x$ & $(0,+\infty)$ & $\mathbb{R}$ & crescente \\
+$\sin x,\cos x$ & $\mathbb{R}$ & $[-1,1]$ & periodo $2\pi$ \\
+$\tan x$ & $\mathbb{R}\setminus\{\pi/2+k\pi\}$ & $\mathbb{R}$ & periodo $\pi$ \\
+$\arcsin x$ & $[-1,1]$ & $[-\pi/2,\pi/2]$ & \\
+$\arccos x$ & $[-1,1]$ & $[0,\pi]$ & decrescente \\
+$\arctan x$ & $\mathbb{R}$ & $(-\pi/2,\pi/2)$ & asintoti $\pm\pi/2$ \\
+$\sinh x,\cosh x$ & $\mathbb{R}$ & $\mathbb{R}$, $[1,+\infty)$ & $\cosh^2-\sinh^2=1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Successioni e limiti}
+
+$a_n\to L$: per ogni $\varepsilon>0$ esiste $N$ con $|a_n-L|<\varepsilon$ per $n>N$. Convergente $\Rightarrow$ limitata. Monotona $+$ limitata $\Rightarrow$ convergente (a $\sup$ o $\inf$). Carabinieri: $a_n\le b_n\le c_n$, $a_n,c_n\to L\Rightarrow b_n\to L$. Forme indeterminate: $\infty-\infty$, $0\cdot\infty$, $0/0$, $\infty/\infty$, $1^\infty$, $0^0$, $\infty^0$.
+
+\[
+\lim_{n\to\infty}\left(1+\frac{x}{n}\right)^n=e^x,\qquad \sqrt[n]{n}\to 1,\qquad \frac{\ln n}{n}\to 0,\qquad q^n\to\begin{cases}0&|q|<1\\1&q=1\\+\infty&q>1\\\text{irregolare}&q\le-1\end{cases}
+\]
+\textbf{Gerarchia degli infiniti} ($\alpha>0$, $a>1$): $\ln n\ll n^\alpha\ll a^n\ll n!\ll n^n$ ($u_n\ll v_n\iff u_n/v_n\to 0$). Rapporti di polinomi: conta il grado (rapporto dei coefficienti direttori se i gradi sono uguali). Monotonia di $a_n=\varphi(b_n)$: comporre le monotonia di $\varphi$ e $(b_n)$. Ricorsive $a_{n+1}=f(a_n)$: prima monotonia $+$ limitatezza per induzione, poi $L=f(L)$.
+
+\textbf{Mini-esempio:} $\lim \sin n/n=0$ per carabinieri ($-1/n\le\sin n/n\le 1/n$). $\lim n^5/2^n=0$, $\lim 2^n/n!=0$ per gerarchia.
+
+\subsection{Limiti di funzione, o-piccolo, continuità}
+
+$f=o(g)$ per $x\to x_0$ se $f/g\to 0$; $f\sim g$ se $f/g\to 1$; $f=g+o(g)\iff f\sim g$. Sostituire asintotici solo in prodotti/quozienti, mai in somme/differenze.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Limiti notevoli ($x\to 0$) & Valore \\
+\midrule
+$\sin x/x$, $\tan x/x$, $\arcsin x/x$, $\arctan x/x$ & $1$ \\
+$(1-\cos x)/x^2$ & $1/2$ \\
+$(e^x-1)/x$, $\ln(1+x)/x$ & $1$ \\
+$(a^x-1)/x$ & $\ln a$ \\
+$((1+x)^\alpha-1)/x$ & $\alpha$ \\
+$(e^x-1-x)/x^2$, $(\ln(1+x)-x)/x^2$ & $1/2$, $-1/2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Forme $1^\infty,0^0,\infty^0$: $f^g=e^{g\ln f}$. $x^x\to 1$ ($x\to 0^+$); $x^\alpha\ln x\to 0$ ($\alpha>0$); $(1+a/x)^x\to e^a$ ($x\to+\infty$). Limiti con parametro: razionalizzare/isolate il dominante, soglia dove l'esponente si annulla, valore soglia a parte.
+
+\textbf{Continuità} in $x_0$: $\lim_{x\to x_0}f(x)=f(x_0)$ (agli estremi: limite laterale). Discontinuità: eliminabile (limite finito $\ne f(x_0)$), salto (laterali finiti diversi), seconda specie (almeno uno infinito o inesistente). A tratti con parametri: prima continuità (limiti laterali $=f(x_0)$), poi derivabilità (derivate laterali uguali).
+
+\textbf{Teoremi:} Weierstrass (continua su $[a,b]$ $\Rightarrow$ max/min assoluti); zeri ($f(a)f(b)<0\Rightarrow$ zero in $(a,b)$); valori intermedi (immagine di intervallo è intervallo). Teorema ponte: limite di funzione $\iff$ limite lungo ogni successione $x_n\to x_0$, $x_n\ne x_0$ (per negare un limite: due successioni con esiti diversi, es. $\sin(1/x)$).
+
+\end{document}
