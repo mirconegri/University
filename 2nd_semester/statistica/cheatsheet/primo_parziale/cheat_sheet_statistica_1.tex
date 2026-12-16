@@ -1,0 +1,266 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/2nd_semester/statistica/cheatsheet/primo_parziale/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/2nd_semester/statistica/cheatsheet/primo_parziale/cheat_sheet_statistica_1_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Probabilità e Statistica - Primo Parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Probabilità e Statistica — Primo Parziale} \\[0.5cm]
+            {\Large\itshape Formule essenziali, distribuzioni e metodi di risoluzione}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Macro locali (il preambolo degli schemi non le definisce):
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\Var}{\mathrm{Var}}
+\providecommand{\Cov}{\mathrm{Cov}}
+% Cheatsheet Statistica, primo parziale. Formule verificate in verify_stat.py.
+\section{Probabilità elementare}
+Assiomi: \(\Pr(A)\ge 0\), \(\Pr(\Omega)=1\), additività su eventi disgiunti. Conseguenze:
+\(\Pr(\emptyset)=0\), \(\Pr(A^c)=1-\Pr(A)\), \(\Pr(A\cup B)=\Pr(A)+\Pr(B)-\Pr(A\cap B)\),
+\(\Pr(A\setminus B)=\Pr(A)-\Pr(A\cap B)\), monotonia \(A\subseteq B\Rightarrow \Pr(A)\le\Pr(B)\).
+Limiti di Fréchet--Hoeffding: \(\max(0,\Pr(A)+\Pr(B)-1)\le\Pr(A\cap B)\le\min(\Pr(A),\Pr(B))\).
+Inclusione--esclusione (tre eventi):
+\(\Pr(A\cup B\cup C)=\sum\Pr(A)-\sum\Pr(A\cap B)+\Pr(A\cap B\cap C)\).
+Disuguaglianza dell'unione: \(\Pr(\bigcup_i A_i)\le\sum_i\Pr(A_i)\).
+Spazio uniforme finito: \(\Pr(A)=|A|/|\Omega|\). Conteggio: permutazioni \(n!\); disposizioni
+\(n!/(n-k)!\); combinazioni \(\binom{n}{k}=n!/(k!(n-k)!)\); coefficiente multinomiale
+\(n!/(n_1!\cdots n_r!)\). Estrazioni senza reimmissione: conteggi ipergeometrici.
+
+\section{Probabilità condizionata, Bayes, indipendenza}
+\(\Pr(A\mid B)=\Pr(A\cap B)/\Pr(B)\) per \(\Pr(B)>0\). Regola del prodotto:
+\(\Pr(A\cap B)=\Pr(A\mid B)\Pr(B)\). Probabilità totali, con \(\{B_i\}\) partizione:
+\(\Pr(A)=\sum_i\Pr(A\mid B_i)\Pr(B_i)\). Bayes:
+\(\Pr(B_j\mid A)=\Pr(A\mid B_j)\Pr(B_j)/\sum_i\Pr(A\mid B_i)\Pr(B_i)\); in forma odds,
+\(\frac{\Pr(B\mid A)}{\Pr(B^c\mid A)}=\frac{\Pr(A\mid B)}{\Pr(A\mid B^c)}\cdot\frac{\Pr(B)}{\Pr(B^c)}\).
+Indipendenza: \(\Pr(A\cap B)=\Pr(A)\Pr(B)\); per \(n\) eventi occorre la fattorizzazione di ogni
+sottofamiglia (indipendenza a coppie non basta). Indipendenza condizionata:
+\(\Pr(A\cap B\mid C)=\Pr(A\mid C)\Pr(B\mid C)\).
+
+\paragraph{Mini-esempio (Bayes).}
+Test HIV: \(\Pr(H)=7{,}4\cdot10^{-5}\), sensibilità \(0{,}999\), falso positivo \(0{,}001\).
+\(\Pr(T^+)=0{,}999\cdot 7{,}4\cdot10^{-5}+0{,}001(1-7{,}4\cdot10^{-5})=6{,}794\cdot10^{-5}\) e
+\(\Pr(H\mid T^+)\approx 0{,}897\). Con prevalenze diverse: maschi \(0{,}944\), femmine \(0{,}295\).
+
+\paragraph{Mini-esempio (totali).}
+Urne: \(\Pr(R)=0{,}55\), \(\Pr(R\mid U_1)=0{,}6\), \(\Pr(R\mid U_2)=0{,}4\) con
+\(\Pr(U_1)=0{,}75\): \(0{,}6\cdot0{,}75+0{,}4\cdot0{,}25=0{,}55\). Due dadi equi:
+\(\Pr(\text{somma}=7)=6/36=0{,}1667\).
+
+\section{Variabili aleatorie, CDF, densità, quantili}
+\(F(x)=\Pr(X\le x)\): non decrescente, continua a destra, limiti \(0\) e \(1\).
+Salto in \(x\): \(\Pr(X=x)=F(x)-F(x^-)\). Intervalli (attenzione ai limiti sinistri):
+\(\Pr(a<X\le b)=F(b)-F(a)\); \(\Pr(a\le X<b)=F(b^-)-F(a^-)\);
+\(\Pr(a\le X\le b)=F(b)-F(a^-)\); \(\Pr(X>a)=1-F(a)\); \(\Pr(X\ge a)=1-F(a^-)\).
+Discreta: pmf \(p(x)=\Pr(X=x)\), \(\sum_x p(x)=1\), \(F(x)=\sum_{u\le x}p(u)\).
+Continua: pdf \(f\ge0\), \(\int f=1\), \(F(x)=\int_{-\infty}^x f\), \(f=F'\) dove \(F\) è derivabile;
+\(\Pr(X=x)=0\) e i confini degli intervalli sono irrilevanti. Mista: salti più tratto continuo,
+\(F\) continua a destra con \(\Pr(X=x)=F(x)-F(x^-)\).
+Quantile: \(x_\alpha=\inf\{x:F(x)\ge\alpha\}\); per \(F\) continua e strettamente crescente,
+\(F(x_\alpha)=\alpha\). Simulazione per inversione: se \(U\sim\mathrm{Unif}(0,1)\) allora
+\(F^{-1}(U)\) ha CDF \(F\); per l'esponenziale, \(-\ln U/\lambda\sim\mathrm{Exp}(\lambda)\).
+
+\paragraph{Trabocchetto.}
+Con la CDF a gradini \(F=0{,}71\) su \([-0{,}037;0{,}037)\) e salto a \(0{,}94\) in \(0{,}037\):
+\(\Pr(-0{,}037\le X<0{,}037)=F(0{,}037^-)-F(-0{,}037^-)=0{,}94-0{,}71=0{,}23\): il salto
+nell'estremo sinistro incluso conta.
+
+\paragraph{Mini-esempio (mista, esame 2025-09-04).}
+\(F\) con tratti lineari e salti: \(\Pr(X=1)=1/4\), \(\Pr(X=2)=1/6\), \(\Pr(X=3)=1/12\),
+\(\Pr(1/2<X<2/3)=1/24\); massa continua \(1/2\) più atomi \(1/2\) totale \(1\): né pmf pura né
+densità pura.
+
+\section{Distribuzioni discrete notevoli}
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & pmf & \(\E[X]\) & \(\Var(X)\) \\
+\midrule
+Bernoulli\((p)\) & \(p^x(1-p)^{1-x}\) & \(p\) & \(p(1-p)\) \\
+Binomiale\((n,p)\) & \(\binom{n}{x}p^x(1-p)^{n-x}\) & \(np\) & \(np(1-p)\) \\
+Poisson\((\lambda)\) & \(e^{-\lambda}\lambda^x/x!\) & \(\lambda\) & \(\lambda\) \\
+Geometrica prove & \(p(1-p)^{x-1},\ x\ge1\) & \(1/p\) & \((1-p)/p^2\) \\
+Geometrica fallimenti & \((1-q)q^x,\ x\ge0\) & \(q/(1-q)\) & \(q/(1-q)^2\) \\
+Neg.\ bin.\ prove \((r,p)\) & \(\binom{x-1}{r-1}p^r(1-p)^{x-r}\) & \(r/p\) & \(r(1-p)/p^2\) \\
+Ipergeometrica & \(\binom{K}{x}\binom{N-K}{n-x}/\binom{N}{n}\) & \(nK/N\) & \(n\frac KN(1-\frac KN)\frac{N-n}{N-1}\) \\
+Unif.\ discreta \(\{1..n\}\) & \(1/n\) & \((n+1)/2\) & \((n^2-1)/12\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Binomiale: CDF \(F(k)=\sum_{x=0}^{k}\binom{n}{x}p^x(1-p)^{n-x}\); complemento
+\(\Pr(X\ge k)=1-F(k-1)\). Poisson: limite binomiale con \(np\to\lambda\); processo: conteggio in
+tempo \(t\) \(\sim\mathrm{Pois}(\lambda t)\). Geometrica: assenza di memoria
+\(\Pr(X>m+\ell\mid X>m)=\Pr(X>\ell)\) (prove); \(\Pr(X>k)=(1-p)^k\). Ipergeometrica: estrazioni
+senza reimmissione; con reimmissione è binomiale.
+
+\paragraph{Mini-esempi.}
+Binomiale negativa \((r=16,p=0{,}582)\): \(\Pr(X=28)=0{,}0857\), \(\Pr(X\le20)=0{,}0363\).
+\(\mathrm{Bin}(6,0{,}22)\): \(\Pr(X\ge1)=1-0{,}78^6=0{,}7748\).
+\(\mathrm{Pois}(3{,}451)\): \(\Pr(X=0)=e^{-3{,}451}=0{,}0317\).
+Geometrica \(p=0{,}059\): \(\Pr(X=28)=0{,}01142\); successo alla quinta prova aggiuntiva dopo
+\(m\) fallimenti: \(0{,}04626\).
+
+\section{Distribuzioni continue notevoli}
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & pdf & \(\E[X]\) & \(\Var(X)\) \\
+\midrule
+Uniforme\((a,b)\) & \(1/(b-a)\) & \((a+b)/2\) & \((b-a)^2/12\) \\
+Esponenziale\((\lambda)\) & \(\lambda e^{-\lambda x}\) & \(1/\lambda\) & \(1/\lambda^2\) \\
+Normale\((\mu,\sigma^2)\) & \(\frac{1}{\sqrt{2\pi}\sigma}e^{-(x-\mu)^2/2\sigma^2}\) & \(\mu\) & \(\sigma^2\) \\
+Gamma\((\alpha,\lambda)\) & \(\frac{\lambda^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\lambda x}\) & \(\alpha/\lambda\) & \(\alpha/\lambda^2\) \\
+Chi-quadro\((\nu)\) & Gamma\((\nu/2,1/2)\) & \(\nu\) & \(2\nu\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Uniforme: \(F(x)=(x-a)/(b-a)\) su \([a,b]\); \(f(x)=5x^4\) su \([0,1]\) ha \(F(x)=x^5\),
+\(F(0{,}24)=0{,}000796\). Esponenziale: \(F(x)=1-e^{-\lambda x}\),
+\(\Pr(X>s+t\mid X>s)=e^{-\lambda t}\) (assenza di memoria), quantile
+\(x_\alpha=-\ln(1-\alpha)/\lambda\), mediana \(\ln 2/\lambda\). Normale:
+\(\Pr(X\le x)=\Phi((x-\mu)/\sigma)\), \(x_\alpha=\mu+\sigma z_\alpha\);
+\(\Pr(|Z|\le1{,}96)=0{,}95\). Pareto \(f(x)=8\cdot 9^8 x^{-9}\) (\(x\ge9\)):
+\(F(x)=1-(9/x)^8\), \(F(27)=0{,}99985\). Rayleigh \(f(x)=x\sigma^{-2}e^{-x^2/2\sigma^2}\):
+mediana \(\sigma\sqrt{2\ln2}\), \(\E[X]=\sigma\sqrt{\pi/2}\).
+
+\section{Trasformazioni}
+Discreta: \(\Pr(Y=y)=\sum_{x:g(x)=y}p_X(x)\) per \(Y=g(X)\). Continua, metodo CDF:
+\(F_Y(y)=\Pr(g(X)\le y)\); per \(g\) monotona crescente \(f_Y(y)=f_X(g^{-1}(y))\,|(g^{-1})'(y)|\).
+Esempi: \(Y=X^2\) con \(X\sim\mathrm{Unif}(0,1)\): \(F_Y(y)=\sqrt y\), \(f_Y(y)=1/(2\sqrt y)\);
+\(Y=\sqrt X\) con \(X\sim\mathrm{Exp}(\lambda)\): \(F_Y(y)=1-e^{-\lambda y^2}\);
+\(Y=-\ln U/\lambda\sim\mathrm{Exp}(\lambda)\); \(Y=aX+b\): \(\E[Y]=a\E[X]+b\),
+\(\Var(Y)=a^2\Var(X)\).
+
+\section{Procedure tipo}
+\begin{itemize}
+\item Probabilità di intervallo da CDF: identificare inclusione degli estremi, usare \(F(x^-)\)
+dove l'estremo è escluso a destra o incluso a sinistra.
+\item Bayes: scrivere partizione, priori, verosimiglianze; denominatore = probabilità totali.
+\item Binomiale/Poisson: riconoscere \(n,p\) o \(\lambda\); code via complemento \(1-F(k-1)\).
+\item Normale: standardizzare, \(\Phi\) per le probabilità, \(z_\alpha\) per i quantili; sistema
+inverso per \(\mu,\sigma\) da due probabilità.
+\item Densità: normalizzazione \(\int f=1\) per la costante; CDF integrando; quantili invertendo \(F\).
+\end{itemize}
+
+\end{document}

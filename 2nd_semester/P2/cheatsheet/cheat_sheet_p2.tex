@@ -1,0 +1,524 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/2nd_semester/P2/cheatsheet/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/2nd_semester/P2/cheatsheet/cheat_sheet_p2_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\color{tocsubsec},
+    keywordstyle=\bfseries,
+    commentstyle=\itshape\color{tocsubsec},
+    columns=flexible,
+    keepspaces=true
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Programmazione 2},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Programmazione 2} \\[0.5cm]
+            {\Large\itshape Guida rapida d'esame}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Cheatsheet di Programmazione 2: frammento di corpo denso.
+% Nessuna premessa, nessun ambiente document. Tabelle booktabs, codice in verbatim.
+% Esempi C++ verificati con g++; esempi Java verificati manualmente da specifica.
+
+\section{Memoria, riferimenti e passaggio dei parametri}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{2.6cm}p{5.6cm}p{5.6cm}@{}}
+\toprule
+ & Java & C++ (recap) \\
+\midrule
+Variabile locale & slot di stack (valore o riferimento) & oggetto automatico sullo stack \\
+Oggetto & sempre su heap, raggiunto da riferimento & stack, heap (\texttt{new}) o statico \\
+Passaggio & sempre per valore (si copia il riferimento) & per valore, per riferimento (\texttt{\&}), per puntatore \\
+Fine vita & garbage collector (non deterministico) & distruttore a fine scope (RAII); \texttt{delete} per heap \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Regole operative: in Java il chiamato puo mutare l'oggetto referenziato ma non puo
+riassegnare la variabile del chiamante. \texttt{a == b} confronta riferimenti (identita);
+\texttt{a.equals(b)} confronta valori logici. Due variabili con lo stesso riferimento sono
+alias: la mutazione tramite una si vede tramite l'altra. Array: oggetto su heap, celle
+inizializzate a \texttt{0}/\texttt{false}/\texttt{null}; \texttt{clone()} copia le celle
+(copia superficiale). Campi: valori di default automatici; variabili locali: assegnazione
+definita obbligatoria, nessun default.
+
+\section{Classi, modificatori, static e final}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{2.8cm}p{1.4cm}p{1.6cm}p{4.4cm}p{1.6cm}@{}}
+\toprule
+Modificatore & Classe & Package & Sottoclasse altro package & Ovunque \\
+\midrule
+\texttt{private} & si & no & no & no \\
+(default) & si & si & no & no \\
+\texttt{protected} & si & si & solo via riferimento del sottotipo & no \\
+\texttt{public} & si & si & si & si \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item Campi \texttt{private}, mutazioni solo tramite metodi di business che
+    preservano gli invarianti; getter solo se necessari, setter solo se il dominio li
+    prevede.
+    \item \texttt{static}: appartiene alla classe (una copia per classloader); accesso
+    \texttt{Classe.membro}; niente \texttt{this} in contesto statico; metodi statici
+    nascosti, mai sovrascritti.
+    \item \texttt{final} su campo/variabile: una sola assegnazione (blank final: nel
+    costruttore); non rende immutabile l'oggetto referenziato. \texttt{final} su metodo:
+    niente override. \texttt{final} su classe: niente sottoclassi.
+    \item Costruttori: non ereditati; prima istruzione \texttt{this(...)} o
+    \texttt{super(...)}; implicito \texttt{super()} solo senza chiamata esplicita;
+    costruttore di default solo senza costruttori espliciti. Ordine: static della classe,
+    poi superclasse, poi inizializzatori d'istanza in ordine testuale, poi corpo. Mai
+    chiamare metodi sovrascrivibili da un costruttore.
+    \item \texttt{var}: inferenza del tipo statico di una locale con inizializzatore;
+    vietato per campi, parametri, ritorni, \texttt{null} e lambda senza target.
+\end{itemize}
+
+\begin{verbatim}
+public class Studente {
+    private static int contatore = 1000;  // condiviso: generatore di ID
+    private final int matricola;          // identita immutabile
+
+    public Studente() { this.matricola = contatore++; }
+    public int getMatricola() { return matricola; }
+}
+\end{verbatim}
+
+\section{Ereditarieta e dispatch: la regola in due fasi}
+
+Tipo statico: dichiarato, visto dal compilatore, decide \textit{cosa si puo chiamare}.
+Tipo dinamico: classe reale dell'oggetto, decide \textit{cosa viene eseguito}.
+
+\begin{enumerate}
+    \item \textbf{Compilazione:} sul tipo statico del ricevente e sui tipi statici degli
+    argomenti si sceglie la firma (overloading incluso). La firma e congelata.
+    \item \textbf{Esecuzione:} sul tipo dinamico del ricevente si esegue l'override piu
+    specifico di quella firma (dynamic dispatch). Gli argomenti non partecipano alla
+    scelta; ma un metodo invocato sull'argomento dentro il corpo fa dispatch sul tipo
+    dinamico dell'argomento.
+\end{enumerate}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{6.8cm}p{7.0cm}@{}}
+\toprule
+Binding statico (tipo statico) & Binding dinamico (tipo dinamico) \\
+\midrule
+metodi \texttt{static}, \texttt{final}, \texttt{private} & metodi d'istanza ordinari \\
+costruttori, chiamate \texttt{super.m()} & override in sottoclassi \\
+accesso ai campi (hiding) & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{verbatim}
+class A { void stampa(A o) { System.out.println("A stampa A"); } }
+class B extends A {
+    @Override void stampa(A o) { System.out.println("B stampa A"); }
+    void stampa(B o) { System.out.println("B stampa B"); } // overload
+}
+A var1 = new B(); B var2 = new B();
+var1.stampa(var2);  // Fase 1: firma stampa(A). Fase 2: override di B.
+                    // Output: B stampa A
+\end{verbatim}
+
+Downcasting: \texttt{(C) x} compila se i tipi sono in relazione di ereditarieta;
+a runtime solleva \texttt{ClassCastException} se il tipo dinamico non e compatibile.
+Procedura sicura: \texttt{if (x instanceof C) \{ C c = (C) x; ... \}}. Catene di
+\texttt{instanceof} = code smell: sostituire con polimorfismo, Template Method o Visitor.
+
+\section{Overloading e overriding}
+
+Overloading (ad-hoc, a compilazione): stesso nome, parametri diversi per tipo, numero o
+ordine; il ritorno non conta. Risoluzione in tre fasi: senza boxing (allargamenti), con
+boxing, varargs; vince il piu specifico; parita = ambiguita = errore.
+
+Overriding (sottotipo, a runtime): stessa firma; ritorno uguale o covariante; visibilita
+uguale o piu ampia; eccezioni checked solo ristrette; \texttt{final}/\texttt{private} mai
+sovrascrivibili; \texttt{static} nascosti. Campi omonimi: hiding, lettura per tipo
+statico.
+
+\begin{verbatim}
+class A { int x = 1; int getX() { return x; } }
+class B extends A { int x = 2; @Override int getX() { return x; } }
+A a = new B();
+a.x;      // 1 (campo: tipo statico)
+a.getX(); // 2 (metodo: tipo dinamico)
+\end{verbatim}
+
+\section{Classi astratte e interfacce}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{2.8cm}p{5.4cm}p{5.6cm}@{}}
+\toprule
+ & Classe astratta & Interfaccia \\
+\midrule
+Relazione & is-a forte, gerarchia singola & can-do, implementazione multipla \\
+Stato & campi d'istanza e costruttori & solo costanti \texttt{public static final} \\
+Metodi & concreti e astratti & astratti, \texttt{default}, \texttt{static}, \texttt{private} \\
+Istanziazione & vietata (\texttt{new} errore) & vietata \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Diamante dei \texttt{default}, precedenze: metodo di classe/superclasse vince;
+interfaccia piu specifica vince; conflitto residuo: override obbligatorio, selezione con
+\texttt{Interfaccia.super.m()}. Java e nominale: i contratti si dichiarano sempre con
+\texttt{implements}, anche a metodi coincidenti. Classe concreta che implementa
+un'interfaccia: implementa tutti i metodi astratti oppure si dichiara \texttt{abstract}.
+
+\section{Eccezioni}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{3.4cm}p{4.8cm}p{5.6cm}@{}}
+\toprule
+Tipo & Origine & Obbligo \\
+\midrule
+Checked (\texttt{Exception} senza \texttt{RuntimeException}) & condizioni recuperabili & \texttt{try-catch} o \texttt{throws} \\
+Unchecked (\texttt{RuntimeException}, \texttt{Error}) & bug o errori gravi JVM & nessun obbligo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Procedura: nel Model validare e lanciare (\texttt{throw new ...}); nella firma dichiarare
+(\texttt{throws ...}); nel Controller catturare dal piu specifico al piu generale e
+tradurre in messaggio per la View. Il Model non stampa mai. In override: checked solo
+ristrette, unchecked libere. \texttt{finally} esegue sempre (anche con \texttt{return}:
+un \texttt{return} in \texttt{finally} sostituisce quello del \texttt{try}). Multi-catch
+\texttt{catch (A | B e)}; rethrow preciso con \texttt{throw e}. Try-with-resources:
+risorse \texttt{AutoCloseable} chiuse in ordine inverso; eccezioni di chiusura soppresse
+(\texttt{getSuppressed()}). Traduzioni con causa: \texttt{new X(msg, causa)}.
+
+\begin{verbatim}
+public void startQuest(Quest q, int level) throws QuestException {
+    if (q.isDone()) throw new AlreadyCompletedException();
+    if (level < q.getMinLevel())
+        throw new InsufficientLevelException(q.getMinLevel());
+    q.start();
+}
+// Controller:
+try { model.startQuest(q, player.getLevel()); }
+catch (AlreadyCompletedException e) { view.showError(e.getMessage()); }
+catch (QuestException e) { view.showError("Errore: " + e.getMessage()); }
+\end{verbatim}
+
+\section{Generics e Collections}
+
+Erasure: controlli a compilazione, parametri cancellati a runtime. Conseguenze: niente
+\texttt{ArrayList<int>} (boxing), niente \texttt{new T()}, niente
+\texttt{instanceof List<String>}, niente overload distinti solo dal parametro. Raw type
+(\texttt{List} senza parametro): controlli spenti, heap pollution, da evitare.
+
+Invarianza: \texttt{List<B>} non e sottotipo di \texttt{List<A>}. Array covarianti e
+reificati: assegnazione lecita, \texttt{ArrayStoreException} a runtime. Wildcard PECS:
+producer \texttt{? extends T} (leggere \texttt{T}, non scrivere), consumer
+\texttt{? super T} (scrivere \texttt{T}, leggere \texttt{Object}).
+
+\begin{verbatim}
+static <T> void copy(List<? super T> dst, List<? extends T> src) {
+    for (T e : src) dst.add(e);
+}
+class QuestLog<T extends Quest> {          // bound: solo Quest e sottotipi
+    private final List<T> active = new ArrayList<>();
+    void add(T q) { if (!active.contains(q)) active.add(q); }
+}
+\end{verbatim}
+
+Collections: \texttt{List} indicizzata con duplicati; \texttt{Set} senza duplicati
+(\texttt{HashSet} via hash, \texttt{TreeSet} via \texttt{compareTo}); \texttt{Map}
+chiave-valore. Rimozione durante iterazione: \texttt{Iterator.remove()} o
+\texttt{removeIf}; rimozione in for-each: \texttt{ConcurrentModificationException}
+(fail-fast best effort). Default: \texttt{ArrayList} (get O(1), add in coda O(1)
+ammortizzato); \texttt{LinkedList} solo con iteratore gia posizionato.
+
+\section{Uguaglianza e ordinamento}
+
+\texttt{equals}: riflessiva, simmetrica, transitiva, consistente, falsa su \texttt{null}.
+\texttt{equals} veri implicano \texttt{hashCode} uguali; il viceversa e falso
+(collisioni). \texttt{hashCode} consistente finche lo stato rilevante non cambia; chiavi
+di \texttt{HashMap}/\texttt{HashSet} immutabili. Scelta del test di tipo:
+\texttt{getClass()} per classi valore concrete; \texttt{instanceof} solo con criterio
+condiviso da tutta la gerarchia.
+
+\begin{verbatim}
+@Override public boolean equals(Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+    Point2D p = (Point2D) o;
+    return x == p.x && y == p.y;
+}
+@Override public int hashCode() { return Objects.hash(x, y); }
+\end{verbatim}
+
+Ordinamento: \texttt{Comparable<T>} naturale nella classe (\texttt{compareTo});
+\texttt{Comparator<T>} esterno per alternative (\texttt{compare}), anche lambda.
+Mai sottrazioni in \texttt{compareTo}: usare \texttt{Integer.compare}. Consistenza
+\texttt{compareTo == 0} con \texttt{equals} raccomandata (\texttt{TreeSet} decide i
+duplicati con \texttt{compareTo}). Composizione:
+\texttt{comparingInt(...)} e \texttt{thenComparing(...)}.
+
+\section{Enum, switch, lambda e stream}
+
+Enum: costanti singleton; campi \texttt{final} e costruttore privato; metodi generati
+\texttt{values()}, \texttt{valueOf()}, \texttt{name()}; \texttt{ordinal()} mai per
+logica o persistenza. Metodi astratti implementati per costante eliminano gli
+\texttt{switch} di lookup. Variabile enum puo essere \texttt{null}: \texttt{switch} su
+\texttt{null} solleva \texttt{NullPointerException}.
+
+Switch expression: \texttt{->} senza fall-through, valore restituito, esaustivita
+obbligatoria (enum completi o \texttt{default}), \texttt{yield} nei blocchi.
+
+\begin{verbatim}
+String s = switch (d) {
+    case NORTH -> "Nord"; case SOUTH -> "Sud";
+    case EAST -> "Est";   case WEST -> "Ovest";
+    case UP -> "Su";      case DOWN -> "Giu";
+};
+\end{verbatim}
+
+Lambda: implementa l'unico metodo astratto di un'interfaccia funzionale
+(\texttt{@FunctionalInterface}); cattura solo variabili effectively final, per valore.
+Standard: \texttt{Predicate<T>} (\texttt{boolean test(T)}), \texttt{Consumer<T>}
+(\texttt{void accept(T)}), \texttt{Function<T,R>}, \texttt{Supplier<T>},
+\texttt{Comparator<T>}, \texttt{Runnable}. Method reference: \texttt{Classe::metodo},
+\texttt{oggetto::metodo}, \texttt{Classe::new}.
+
+Stream: pipeline pigra; intermedie \texttt{filter}/\texttt{map}/\texttt{sorted},
+terminali \texttt{collect}/\texttt{forEach}/\texttt{count}/\texttt{reduce}; sorgente non
+mutata; stream consumabile una volta.
+
+\begin{verbatim}
+List<String> nomi = items.stream()
+        .filter(i -> i.getDurability() > 0)
+        .map(Item::getName)
+        .sorted()
+        .collect(Collectors.toList());
+\end{verbatim}
+
+\section{Design pattern del corso}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{2.8cm}p{4.6cm}p{6.4cm}@{}}
+\toprule
+Pattern & Problema & Struttura minima \\
+\midrule
+Singleton & una sola istanza & campo \texttt{static} privato, costruttore privato, \texttt{getInstance()} \\
+Strategy & algoritmi intercambiabili a runtime & interfaccia + strategie concrete + contesto che delega \\
+Template Method & scheletro fisso, passi variabili & metodo \texttt{final} che chiama hook/astratti \texttt{protected} \\
+Factory statica & scelta del tipo centralizzata & metodo \texttt{static} che restituisce l'istanza \\
+Factory Method & creazione delegata alle sottoclassi & creatore astratto con \texttt{createX()} astratto \\
+State & comportamento per stato interno & interfaccia stato + stati concreti + contesto con \texttt{setState} \\
+Observer & notifica uno-a-molti & subject con lista di observer, \texttt{notify} al cambiamento \\
+Visitor & operazioni nuove su gerarchia stabile & \texttt{accept(v)} chiama \texttt{v.visit(this)} (double dispatch) \\
+Null Object & evitare \texttt{null} e controlli & implementazione vuota sicura dell'interfaccia \\
+MVC & separare dati, vista, input & Model senza JavaFX; View mostra; Controller gestisce eventi ed eccezioni \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Principio guida: composizione (has-a) e delegazione al posto di gerarchie rigide e catene
+di \texttt{if}/\texttt{instanceof}; ogni nuova variante si aggiunge con una classe nuova,
+senza modificare il contesto (Open/Closed).
+
+\section{JavaFX, eventi e MVC}
+
+Struttura: \texttt{Stage} (finestra) mostra una \texttt{Scene}; la scena contiene uno
+scene graph di \texttt{Node}. Layout: \texttt{HBox} riga, \texttt{VBox} colonna,
+\texttt{BorderPane} cinque aree, \texttt{StackPane} pila su Z. \texttt{Label} e un
+Control con stili e margini; \texttt{Text} e un nodo grafico primitivo.
+
+Eventi: dispatch chain dalla radice al target. Fase di cattura: filtri
+(\texttt{addEventFilter}) top-down. Fase di risalita: handler
+(\texttt{addEventHandler}, \texttt{setOnAction}) bottom-up. \texttt{event.consume()}
+interrompe la propagazione. Ordine tipo con VBox padre e Button target: filter VBox,
+filter Button, handler Button, handler VBox (se non consumato).
+
+MVC operativo: \texttt{Main} crea Model e View e li passa al Controller; il Controller
+registra handler sulla View (lambda che invocano metodi del Controller), invoca il Model
+in \texttt{try-catch} e comanda alla View messaggi o \texttt{Alert}. La View non legge il
+Model direttamente e non contiene logica di business; il Model non importa JavaFX. Con
+collezioni: i sotto-controller rispecchiano la struttura del Model; per riordinare la
+vista si ordinano i controller (comparatore che delega al Model), si svuota la vista e la
+si ripopola dai controller ordinati.
+
+\begin{verbatim}
+public class Controller {
+    private final Model model;
+    private final MainView view;
+
+    public Controller(Model model, MainView view) {
+        this.model = model; this.view = view;
+        this.view.onMine(() -> mine());  // la View avvisa
+    }
+    private void mine() {
+        try { model.mine(); view.refresh(model); }
+        catch (BlockAlreadyBrokenException e) {
+            view.showError(e.getMessage());
+        }
+    }
+}
+\end{verbatim}
+
+\section{Procedure d'esame}
+
+\textbf{Prevedere un output.} (1) Segnare tipo statico e dinamico di ogni variabile.
+(2) Per ogni chiamata: scegliere la firma sul tipo statico del ricevente e degli
+argomenti. (3) Eseguire l'override della firma sul tipo dinamico del ricevente.
+(4) Campi e metodi \texttt{static}: tipo statico. (5) Tracciare i campi \texttt{static}
+condivisi tra istanze. (6) Verificare \texttt{equals}/\texttt{hashCode} prima di
+prevedere \texttt{contains}, \texttt{Set}, \texttt{Map}.
+
+\textbf{Identificare un errore.} Controllare in ordine: costruttore invocato esistente e
+\texttt{super(...)} soddisfatto; eccezioni checked gestite o dichiarate; accesso
+\texttt{static} a membri d'istanza; override con visibilita ridotta, ritorno incompatibile
+o \texttt{throws} allargati; downcast senza \texttt{instanceof} (errore a runtime, non a
+compilazione); assegnazioni generiche invarianti; rimozione in for-each. Distinguere
+sempre errore di compilazione (il programma non parte) da eccezione a runtime.
+
+\textbf{Modellare un tema.} Sostantivi in classi/enum, verbi in metodi; package
+\texttt{model}/\texttt{view}/\texttt{controller}; campi \texttt{private}, identita
+\texttt{final} con contatore \texttt{static} se serve un ID; gerarchie con astratte o
+interfacce, mai \texttt{if} sui tipi; vincoli testuali in eccezioni checked di dominio
+lanciate dal Model e catturate dal Controller; collezioni generiche con
+\texttt{Comparable}/\texttt{Comparator} esterni; ordinamenti e filtri via lambda nel
+Controller, mai logica nella View.
+
+\end{document}

@@ -1,0 +1,203 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/2nd_semester/fondamenti/cheatsheet/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/2nd_semester/fondamenti/cheatsheet/cheat_sheet_fondamenti_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Fondamenti},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Fondamenti} \\[0.5cm]
+            {\Large\itshape Guida rapida d'esame}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% fond_cheat_body.tex -- corpo cheatsheet Fondamenti (frammento, senza preambolo)
+% Contenuti verificati in verify_fond.py.
+
+\section{Cheatsheet: Insiemi, Relazioni e Funzioni}
+
+\textbf{Leggi insiemistiche} ($\complement A = U \setminus A$): De Morgan $\complement(A\cup B)=\complement A\cap\complement B$, $\complement(A\cap B)=\complement A\cup\complement B$; distributività $A\cap(B\cup C)=(A\cap B)\cup(A\cap C)$, $A\cup(B\cap C)=(A\cup B)\cap(A\cup C)$; assorbimento $A\cup(A\cap B)=A$, $A\cap(A\cup B)=A$; $A\setminus B = A\cap\complement B$; $A\setminus B=\emptyset \iff A\subseteq B$; $A\mathbin{\triangle} B=(A\setminus B)\cup(B\setminus A)$. Conteggi: $|X\times Y|=|X||Y|$, $|\mathcal{P}(X)|=2^{|X|}$, $|Y^X|=|Y|^{|X|}$; $Y^\emptyset=\{\emptyset\}$, $\emptyset^X=\emptyset$ se $X\neq\emptyset$.
+
+\textbf{Relazioni:} Equivalenza = riflessiva + simmetrica + transitiva; classi $[a]=\{x \mid a\sim x\}$ partizionano $X$; $[a]=[b]\iff a\sim b$. Ordine parziale = riflessiva + antisimmetrica + transitiva; totale se in più $\forall x,y: xRy \lor yRx$. Esempi: $\le$ su $\mathbb{N}$ totale; divisibilità su $\{1,\dots,12\}$ e $\subseteq$ su $\mathcal{P}(X)$ parziali non totali. Congruenza mod $n$: equivalenza con $n$ classi.
+
+\textbf{Funzioni:} $f$ iniettiva $\iff \forall x_1,x_2: f(x_1)=f(x_2)\Rightarrow x_1=x_2$ (contropositiva della forma $x_1\neq x_2\Rightarrow f(x_1)\neq f(x_2)$); non iniettiva $\iff \exists x_1\neq x_2: f(x_1)=f(x_2)$. $f$ surgettiva $\iff f(X)=Y$; non surgettiva $\iff \exists y\,\forall x: f(x)\neq y$. Attenzione: $\forall y\,\exists x$ non equivale a $\exists x\,\forall y$.
+
+\textbf{Composizione:} $f,g$ iniettive $\Rightarrow g\circ f$ iniettiva; surgettive $\Rightarrow$ surgettiva; bigettive $\Rightarrow$ bigettiva. Conversi validi: $g\circ f$ iniettiva $\Rightarrow f$ iniettiva; $g\circ f$ surgettiva $\Rightarrow g$ surgettiva. Non validi: $g\circ f$ iniettiva $\not\Rightarrow g$ iniettiva; surgettiva $\not\Rightarrow f$ surgettiva. Bigettiva $\iff$ invertibile; $(g\circ f)^{-1}=f^{-1}\circ g^{-1}$.
+
+\textbf{Immagine/controimmagine:} $f(A\cup B)=f(A)\cup f(B)$; $f(A\cap B)\subseteq f(A)\cap f(B)$, con uguaglianza per ogni coppia $\iff f$ iniettiva (per una singola coppia può valere senza iniettività). La controimmagine conserva tutto: $f^{-1}(B\cup C)=f^{-1}(B)\cup f^{-1}(C)$, $f^{-1}(B\cap C)=f^{-1}(B)\cap f^{-1}(C)$, $f^{-1}(Y\setminus B)=X\setminus f^{-1}(B)$. Mini-esempio: $f:\{0,1,2\}\to\{0,1\}$, $f=(0,0,1)$: $f^{-1}(\{0\})=\{0,1\}$; $A=\{0\},B=\{1\}$: $f(A\cap B)=\emptyset\subsetneq\{0\}=f(A)\cap f(B)$.
+
+\textbf{Cardinalità finita:} $X\sim I_n$, $I_n=\{0,\dots,n-1\}$; $|X|=n$ unico (cassetti: $|Y|>|X|\Rightarrow$ nessuna iniettiva $Y\to X$). Se $|X|=|Y|$ finiti: iniettiva $\iff$ surgettiva $\iff$ bigettiva. Sottoinsieme proprio di un finito: cardinalità strettamente minore.
+
+\section{Cheatsheet: Induzione}
+
+\textbf{Prima forma:} base $P(0)$ + passo $P(n)\Rightarrow P(n+1)$. \textbf{Shiftata:} base $P(k)$ + passo per $n\ge k$. \textbf{Seconda forma (forte):} base $P(0)$ + passo $(\forall k<n: P(k))\Rightarrow P(n)$. Le tre forme e il buon ordinamento di $\mathbb{N}$ sono equivalenti. Nel passo: scrivere la tesi per $n+1$, isolare l'ultimo termine, sostituire l'ipotesi induttiva, chiudere l'algebra.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Somma & Forma chiusa & Base \\
+\midrule
+$\sum_{i=0}^{n} i$ & $\dfrac{n(n+1)}{2}$ & $n=0$ \\
+$\sum_{k=1}^{n} \dfrac{k}{2^k}$ & $2-\dfrac{n+2}{2^n}$ & $n=1$ \\
+$\sum_{k=0}^{m} 5^k k$ & $\dfrac{5+5^{m+1}(4m-1)}{16}$ & $m=0$ \\
+$\sum_{k=0}^{n} r^k$ ($r\neq1$) & $\dfrac{r^{n+1}-1}{r-1}$ & $n=0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Divisibilità per induzione:} $p$ primo, $p\mid n_1\cdots n_k \Rightarrow p\mid n_i$ per qualche $i$: base $k=1$; passo: $p\mid (n_1\cdots n_k)\cdot n_{k+1}$ e la caratterizzazione a due fattori.
+
+\section{Cheatsheet: Interi, MCD e Primi}
+
+\textbf{Divisione euclidea:} $n=qm+r$, $0\le r<|m|$, $q,r$ unici. Con dividendo negativo abbassare il quoziente: $-16=-4\cdot5+4$ (mai resto negativo).
+
+\textbf{MCD:} $d=(n,m)\iff d\mid n$, $d\mid m$ e ogni divisore comune divide $d$; $(n,m)=(|n|,|m|)$. Euclide: $(n,m)=(m,r)$; l'ultimo resto non nullo è il MCD. \textbf{Bézout:} $xn+ym=(n,m)$ per sostituzione a ritroso; esempio $3=-5\cdot54+7\cdot39$. \textbf{Coprimi} $(n,m)=1$: $n\mid mq\Rightarrow n\mid q$; $n\mid q$ e $m\mid q\Rightarrow nm\mid q$.
+
+\textbf{Primi:} Per $p\ge2$: $p$ primo $\iff (p\mid nm\Rightarrow p\mid n\lor p\mid m)$ (l'ipotesi $p\ge2$ è indispensabile: $p=1$ soddisfa l'implicazione). Controesempio composto: $4\mid2\cdot6$ ma $4\nmid2$, $4\nmid6$. \textbf{Teorema fondamentale:} ogni $n>1$ è prodotto di primi, unico a meno dell'ordine. Via fattorizzazione: MCD = esponenti minimi, mcm = esponenti massimi; $[n,m]=|nm|/(n,m)$; esempio $54=2\cdot3^3$, $39=3\cdot13$: $(54,39)=3$, $[54,39]=702$.
+
+\textbf{Base $b\ge2$:} divisioni iterate per $b$, cifre = resti letti al contrario; unicità per riduzione mod $b$. Esempi: $100=(202)_7$, $2025=(11111101001)_2=(7\mathrm{E}9)_{16}$.
+
+\textbf{Divisibilità:} per $3$/$9$: somma delle cifre; per $11$: somma alternata; per $7,11,13$: somma alternata dei blocchi da tre ($1001=7\cdot11\cdot13$). \textbf{Prova del 9:} $ab=c\Rightarrow ab\equiv c\pmod9$ (necessaria, non sufficiente): $123\cdot45=5535$ la supera, $5536$ no.
+
+\section{Cheatsheet: Aritmetica Modulare}
+
+$\mathbb{Z}_n=\{[0]_n,\dots,[n-1]_n\}$ è un anello commutativo con unità; $[a]_n$ invertibile $\iff \mathrm{MCD}(a,n)=1$ (inverso via Bézout: $sa+tn=1\Rightarrow [a]_n^{-1}=[s]_n$; esempio $[8]_{35}^{-1}=[22]_{35}$). $\mathbb{Z}_n$ campo $\iff n$ primo; $n$ composto $\Rightarrow$ divisori dello zero. \textbf{Cancellazione:} $ac\equiv bc\pmod n \iff a\equiv b\pmod{n/\mathrm{MCD}(c,n)}$.
+
+\textbf{Equazione $ax\equiv b\pmod n$:} $d=\mathrm{MCD}(a,n)$; soluzioni $\iff d\mid b$; se esistono sono $d$ classi: dividi per $d$, inverti $a/d$ modulo $n/d$, poi $x\equiv x_0+kn/d$. Esempi: $6x\equiv9\pmod{15}\Rightarrow x\in\{4,9,14\}$; $6x\equiv7\pmod{15}$: nessuna; $8x\equiv4\pmod{20}\Rightarrow x\in\{3,8,13,18\}$.
+
+\textbf{Teorema cinese:} $x\equiv a\pmod n$, $x\equiv b\pmod m$ compatibile $\iff \mathrm{MCD}(n,m)\mid(a-b)$; soluzione unica modulo $\mathrm{m.c.m.}(n,m)$. Costruzione: $d=sn+tm$, $a-b=kd$, $x_0=a-ksn$. Sistemi con più congruenze: iterare a coppie. Esempi: $x\equiv9\pmod{162}$, $x\equiv-9\pmod{114}$ $\Rightarrow x\equiv333\pmod{3078}$; $x\equiv2\pmod3$, $x\equiv3\pmod5$, $x\equiv2\pmod7$ $\Rightarrow x\equiv23\pmod{105}$.
+
+\textbf{Fermat-Eulero:} $\varphi(n)=n\prod_{p\mid n}(1-1/p)$; $(a,n)=1\Rightarrow a^{\varphi(n)}\equiv1\pmod n$; $a^p\equiv a\pmod p$. Potenze: ridurre l'esponente mod $\varphi(n)$; $7^{100}\equiv1\pmod{55}$. Se $\mathrm{MCD}(m,\varphi(n))=1$: radice $m$-esima unica tra le unità, con esponente inverso di $m$ mod $\varphi(n)$.
+
+\textbf{RSA:} $n=pq$, $\varphi(n)=(p-1)(q-1)$, $ed\equiv1\pmod{\varphi(n)}$; cifra $c\equiv m^e$, decifra $m\equiv c^d\pmod n$. Esempio: $p=5,q=11,n=55,e=3,d=27$: $7\mapsto13\mapsto7$.
+
+\section{Cheatsheet: Grafi e Alberi}
+
+\textbf{Base:} $\sum_v\deg(v)=2|E|$; vertici di grado dispari in numero pari. $|E(K_n)|=n(n-1)/2$; $K_{a,b}$ ha $ab$ lati. Passeggiata $\Rightarrow$ cammino (lunghezza minima); congiungibilità = equivalenza, classi = componenti. Bipartito $\iff$ nessun ciclo dispari. Isomorfismo conserva $|V|,|E|$, gradi, connessione, cicli; score uguale $\not\Rightarrow$ isomorfi ($C_6$ vs due triangoli).
+
+\textbf{Score (Havel-Hakimi):} ordina decrescente; cancella $d_1$ e sottrai $1$ dai $d_1$ successivi; ripeti. Score $\iff$ si arriva a tutti $0$ senza negativi. Necessarie: somma pari, dispari in numero pari, $d_1\le n-1$. Esempi: $(3,3,2,2,2)$ sì; $(3,3,3,1)$ no. Caso $\Delta\le2$: con $a$ uno e $b$ due, score $\iff$ $a$ pari e ($a>0$ o $b=0$ o $b\ge3$).
+
+\textbf{Connessione:} 2-connesso = connesso, $|V|\ge3$, nessun vertice di taglio $\iff$ ogni coppia su un ciclo comune $\iff$ due cammini internamente disgiunti tra ogni coppia. Hamiltoniano: $C_n$, $K_n$ sì; $K_{2,3}$ no (parti disuguali); Petersen no.
+
+\textbf{Alberi:} equivalenti: (i) connesso + aciclico; (ii) connesso + $|E|=|V|-1$; (iii) aciclico + $|E|=|V|-1$; (iv) esattamente un cammino tra ogni coppia. Foresta con $c$ componenti: $|E|=|V|-c$. Albero con $|V|\ge2$: almeno due foglie (estremi di un cammino massimo); meno una foglia resta albero. Albero di copertura esiste $\iff$ connesso. \textbf{Forzatura:} lato aggiunto a un connesso crea un ciclo; lato di un ciclo rimosso lascia connesso; lato di un albero rimosso sconnette. Esempio: quadrato con diagonale: copertura = cammino su $4$ vertici ($3$ lati).
+
+\end{document}
