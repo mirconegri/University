@@ -44,7 +44,7 @@
     colorlinks=true,
     linkcolor=lightergray,
     urlcolor=cyan,
-    pdftitle={Appunti di Probabilità - Secondo Parziale},
+    pdftitle={Appunti di Fondamenti matematici per l'informatica},
     pdfauthor={Mirco Negri}
 }
 
@@ -117,7 +117,7 @@ Dato un insieme $A$ e un elemento $x$, scriviamo:
     \item $x \in A$ per indicare che $x$ appartiene ad $A$;
     \item $x \notin A$ per indicare che $x$ non appartiene ad $A$.
 \end{itemize}
-La proprietà essenziale che caratterizza un insieme è la seguente: per ogni elemento $x$, deve essere possibile stabilire in modo inequivocabile se esso appartiene o meno all'insieme. (In riferimento al Paradosso di Russell: l'insieme di tutti gli insiemi che non appartengono a sé stessi non è un insieme ben definito).
+La proprietà essenziale che caratterizza un insieme è la seguente: per ogni elemento $x$, deve essere possibile stabilire in modo inequivocabile se esso appartiene o meno all'insieme. In riferimento al paradosso di Russell, la collezione $\{x \mid x \notin x\}$ non può essere un insieme, poiché conduce a una contraddizione: la comprensione va limitata a sottoinsiemi di un insieme già dato, nella forma $\{x \in A \mid P(x)\}$.
 
 \subsection{Operazioni tra Insiemi}
 Siano $X$ e $Y$ due insiemi. Definiamo le seguenti operazioni basilari:
@@ -159,7 +159,7 @@ Sia $f: X \to Y$ una funzione.
 \end{itemize}
 
 \subsection{Composizione di Funzioni}
-Siano $X, Y, Z$ tre insiemi non vuoti e siano $f: X \to Y$ e $g: Y \to Z$ due funzioni. Definiamo la \emph{composizione} $g \circ f: X \to Z$:
+Siano $X, Y, Z$ tre insiemi e siano $f: X \to Y$ e $g: Y \to Z$ due funzioni. Definiamo la \emph{composizione} $g \circ f: X \to Z$:
 \[ (g \circ f)(x) := g(f(x)) \]
 
 
@@ -172,17 +172,17 @@ Le proprietà di una funzione $f: X \to Y$ definiscono come gli elementi del dom
     \item \textbf{Surgettività:} $f$ si dice surgettiva se ogni elemento del codominio è immagine di almeno un elemento del dominio.
     \[ \forall y \in Y, \quad \exists x \in X \text{ tale che } f(x) = y \]
     In altre parole, l'immagine della funzione coincide con il codominio ($f(X) = Y$).
-    \item \textbf{Bigettività:} $f$ si dice bigettiva se è contemporaneamente iniettiva e surgettiva. Una funzione bigettiva è invertibile.
+    \item \textbf{Bigettività:} $f$ si dice bigettiva se è contemporaneamente iniettiva e surgettiva. Una funzione bigettiva è invertibile: la funzione inversa $f^{-1}: Y \to X$ è definita ponendo $f^{-1}(y)$ uguale all'unico $x \in X$ tale che $f(x) = y$, che esiste per surgettività ed è unico per iniettività; valgono $f^{-1} \circ f = \mathrm{id}_X$ e $f \circ f^{-1} = \mathrm{id}_Y$.
 \end{itemize}
 
 
 \subsection{Immagine di Famiglie di Insiemi}
-Siano $X$ e $Y$ due insiemi non vuoti, sia $f: X \to Y$ una funzione e sia $\{A_i\}_{i \in I}$ una famiglia di sottoinsiemi di $X$. Valgono le seguenti proprietà fondamentali che legano l'immagine della funzione alle classiche operazioni insiemistiche:
+Siano $X$ e $Y$ due insiemi, sia $f: X \to Y$ una funzione e sia $\{A_i\}_{i \in I}$ una famiglia di sottoinsiemi di $X$. Valgono le seguenti proprietà fondamentali che legano l'immagine della funzione alle classiche operazioni insiemistiche:
 
 \begin{itemize}
     \item \textbf{Immagine dell'intersezione:} L'immagine dell'intersezione di una famiglia di insiemi è sempre sottoinsieme dell'intersezione delle immagini:
     \[ f\left(\bigcap_{i \in I} A_i\right) \subseteq \bigcap_{i \in I} f(A_i) \]
-    \emph{Nota bene per l'esame:} In generale, l'uguaglianza stretta non vale a meno che non si sappia a priori che la funzione $f$ è iniettiva.
+    \emph{Nota bene per l'esame:} L'uguaglianza $f(A \cap B) = f(A) \cap f(B)$ vale per ogni coppia di sottoinsiemi $A, B \subseteq X$ se e solo se $f$ è iniettiva; per una singola coppia può valere anche senza iniettività. Ad esempio, con $f$ costante di valore $0$ su $\{0,1,2\}$ e $A = B = \{0\}$ l'uguaglianza vale pur non essendo $f$ iniettiva, mentre con $A = \{0\}$ e $B = \{1\}$ si ha $f(A \cap B) = \emptyset \subsetneq \{0\} = f(A) \cap f(B)$. Per le famiglie, la discussione dell'uguaglianza assume $I \neq \emptyset$ (con la famiglia vuota occorrerebbe $f$ bigettiva).
     \item \textbf{Immagine dell'unione:} L'immagine dell'unione di una famiglia di insiemi coincide esattamente con l'unione delle immagini:
     \[ f\left(\bigcup_{i \in I} A_i\right) = \bigcup_{i \in I} f(A_i) \]
 \end{itemize}
@@ -207,8 +207,10 @@ L'insieme $\mathbb{N}$ è costruito formalmente attraverso gli Assiomi di Peano.
 \begin{enumerate}[label=P\arabic*)]
     \item $s$ è una funzione iniettiva.
     \item $0$ non è nell'immagine di $s$ ($\forall n \in \mathbb{N}, s(n) \neq 0$).
-    \item \textbf{Assioma di Induzione:} Sia $A \subseteq \mathbb{N}$. Se $0 \in A$ e ($\forall n \in A \implies s(n) \in A$), allora $A = \mathbb{N}$.
+    \item \textbf{Assioma di Induzione:} Sia $A \subseteq \mathbb{N}$. Se $0 \in A$ e $\forall n\,(n \in A \implies s(n) \in A)$, cioè $A$ è chiuso rispetto a $s$, allora $A = \mathbb{N}$.
 \end{enumerate}
+
+Nel seguito si scrive $n+1$ per $s(n)$ (anche scritto $\text{succ}(n)$) come semplice notazione: l'addizione vera e propria è definita più avanti tramite il teorema di ricorsione.
 
 \subsection{Il Principio di Induzione}
 Il principio di induzione è lo strumento principale per risolvere il primo esercizio d'esame. Per dimostrare che una proprietà $P(n)$ è vera per ogni $n \in \mathbb{N}$ (o $n \geq n_0$), si segue il procedimento:
@@ -273,14 +275,14 @@ Sia $X$ un insieme non vuoto e $R \subseteq X \times X$ una relazione binaria su
     \item \textbf{Transitiva:} $\forall x, y, z \in X, \quad (x \mathrel{R} y \land y \mathrel{R} z) \implies x \mathrel{R} z$.
 \end{enumerate}
 Un insieme $X$ dotato di una relazione di ordinamento parziale si dice \emph{parzialmente ordinato} e la relazione si denota spesso col simbolo $\leq$.
-Se, in aggiunta, la relazione soddisfa la proprietà di \textbf{Tricotomia} (o totalità):
+Se, in aggiunta, la relazione soddisfa la proprietà di \textbf{totalità} (confrontabilità):
 \[ \forall x, y \in X, \quad x \mathrel{R} y \lor y \mathrel{R} x \]
-allora $R$ è un \textbf{ordinamento totale} e l'insieme si dice \emph{totalmente ordinato}.
+allora $R$ è un \textbf{ordinamento totale} e l'insieme si dice \emph{totalmente ordinato}. La tricotomia in senso stretto riguarda invece le relazioni strette e afferma che vale esattamente una tra $x < y$, $x = y$ e $y < x$.
 
 \subsection{L'ordinamento sui Numeri Naturali}
 Sui numeri naturali $\mathbb{N}$ si definisce la relazione $\leq$ nel seguente modo:
 \[ n \leq m \iff \exists k \in \mathbb{N} \text{ tale che } n + k = m \]
-Il teorema fondamentale associato a questa definizione afferma che la struttura $(\mathbb{N}, \leq)$ costituisce un insieme \textbf{totalmente ordinato}.
+Il teorema fondamentale associato a questa definizione afferma che la struttura $(\mathbb{N}, \leq)$ costituisce un insieme \textbf{totalmente ordinato}. \emph{Schema di dimostrazione:} la riflessività segue da $n + 0 = n$; la transitività da $n + k = m$ e $m + h = p \implies n + (k + h) = p$; l'antisimmetria dal fatto che $n + k = m$ e $m + h = n$ implicano $k + h = 0$, quindi $k = h = 0$; la totalità si dimostra per induzione su $m$: per $m = 0$ si ha $m \le n$, e nel passo, se $n \le m$ allora $n \le m+1$, mentre se $m \le n$ o $m = n$ oppure $m+1 \le n$. Le proprietà dell'addizione usate (associatività, cancellazione, $k + h = 0 \implies k = h = 0$) si dimostrano a loro volta per induzione a partire dalla definizione ricorsiva.
 
 \subsection{Principio di Induzione "Shiftato" (Generalizzato)}
 Spesso una proprietà $P(n)$ non è vera o non ha senso a partire da $0$, ma a partire da un certo intero $k \ge 0$. In questo caso si utilizza la forma shiftata dell'induzione.
@@ -296,7 +298,7 @@ Allora, il principio garantisce che $P(n)$ è vera per ogni numero naturale $n \
 \subsection{Congruenza Modulo $n$ e Classi di Resto}
 Fissato un intero $n \ge 2$, si definisce su $\mathbb{Z}$ la relazione di \emph{congruenza modulo $n$}. Dati due interi $a$ e $b$, diciamo che $a$ è congruo a $b$ modulo $n$, e scriviamo $a \equiv b \pmod n$, se $n$ divide la differenza $(a - b)$. In formule:
 \[ a \equiv b \pmod n \iff n \mid (a - b) \iff \exists k \in \mathbb{Z} \text{ tale che } a - b = k \cdot n \]
-Si dimostra facilmente che la congruenza modulo $n$ è una \textbf{relazione di equivalenza} (gode delle proprietà riflessiva, simmetrica e transitiva).
+La congruenza modulo $n$ è una \textbf{relazione di equivalenza}. Infatti: è riflessiva, poiché $n \mid (a - a) = 0$; è simmetrica, poiché $a - b = k n$ implica $b - a = (-k) n$; è transitiva, poiché $a - b = k n$ e $b - c = h n$ implicano $a - c = (k + h) n$.
 L'insieme quoziente di $\mathbb{Z}$ rispetto a questa relazione prende il nome di insieme delle \textbf{classi di resto modulo $n$}, e si denota con $\mathbb{Z}_n$.
 Per il Teorema della Divisione Euclidea, ogni intero è congruo al suo resto nella divisione per $n$. Di conseguenza, ci sono esattamente $n$ classi di equivalenza distinte:
 \[ \mathbb{Z}_n = \{[0]_n, [1]_n, \ldots, [n-1]_n\} \]
@@ -355,6 +357,7 @@ Un'equazione congruenziale lineare si presenta nella forma:
 che, nel linguaggio delle classi di resto, equivale a risolvere l'equazione $[a]_n \odot [x]_n = [b]_n$ all'interno di $\mathbb{Z}_n$.
 Questa equazione ammette soluzioni se e solo se il Massimo Comun Divisore tra il coefficiente $a$ e il modulo $n$ divide il termine noto $b$:
 \[ \exists \text{ soluzioni per } ax \equiv b \pmod n \iff \text{MCD}(a, n) \mid b \]
+Posto $d = \text{MCD}(a, n)$, quando le soluzioni esistono sono esattamente $d$ classi modulo $n$: se $x_0$ è una soluzione, tutte le soluzioni sono $x \equiv x_0 + k \cdot \frac{n}{d} \pmod n$ per $k = 0, 1, \dots, d-1$. Il metodo di risoluzione consiste nel dividere l'equazione per $d$, ottenendo $\frac{a}{d} x \equiv \frac{b}{d} \pmod{\frac{n}{d}}$ con coefficiente coprimo col modulo, calcolare l'inverso di $\frac{a}{d}$ modulo $\frac{n}{d}$ tramite l'algoritmo di Euclide esteso e riportare le $d$ soluzioni modulo $n$ (metodo completo con esempi nella sezione \emph{Equazioni Congruenziali Lineari: Metodo Completo}).
 
 \subsection{Sistemi di Congruenze e Teorema Cinese dei Resti}
 Il Teorema Cinese dei Resti (TCR) è uno strumento matematico per risolvere sistemi di equazioni congruenziali lineari.
@@ -371,8 +374,9 @@ Un sistema ammette soluzioni (è \textbf{compatibile}) se e solo se:
 Se i due moduli sono coprimi ($\text{MCD}(n, m) = 1$), la condizione è sempre verificata e il sistema ammette sempre soluzione.
 
 \subsubsection*{Risoluzione e Insieme delle Soluzioni}
-Una volta verificata la compatibilità, la soluzione si ricava tramite l'Identità di Bézout: $\text{MCD}(n, m) = s \cdot n + t \cdot m$.
-Costruita una soluzione particolare $x_0$, il teorema afferma che l'insieme di tutte le soluzioni $S$ è unico modulo $\text{m.c.m.}(n, m)$:
+Una volta verificata la compatibilità, la soluzione si ricava tramite l'Identità di Bézout: $\text{MCD}(n, m) = s \cdot n + t \cdot m$. Posto $d = \text{MCD}(n, m) = s n + t m$ e scritto $a - b = k d$ (possibile per la compatibilità), una soluzione particolare è
+\[ x_0 = a - k s n = b + k t m \]
+Infatti $x_0 \equiv a \pmod n$ e $x_0 = b + k t m \equiv b \pmod m$. Il teorema afferma che l'insieme di tutte le soluzioni $S$ è unico modulo $\text{m.c.m.}(n, m)$:
 \[ S = \{ x_0 + k \cdot \text{m.c.m.}(n, m) \mid k \in \mathbb{Z} \} \]
 
 
@@ -432,8 +436,10 @@ Un insieme $X$ si dice \textbf{finito} se esiste un numero naturale $n$ tale che
 Il Teorema noto come Lemma dei Cassetti è uno strumento cardine per la dimostrazione di proprietà sulle funzioni tra insiemi finiti.
 \textbf{Enunciato:} Siano $X$ e $Y$ due insiemi e siano $n, m \in \mathbb{N}$ tali che $X \sim I_n$ e $Y \sim I_m$. Se $n < m$ (cioè il dominio $Y$ "ha più elementi" del codominio $X$), allora \textbf{non esiste alcuna funzione iniettiva} $f: Y \to X$.
 
+\emph{Schema di dimostrazione:} si dimostra per induzione su $n$ che ogni funzione iniettiva $I_n \to I_n$ è surgettiva: per $n = 0$ è banale; dato $f: I_{n+1} \to I_{n+1}$ iniettiva, componendo con la trasposizione che scambia $f(n)$ e $n$ ci si riduce al caso $f(n) = n$, e la restrizione a $I_n$ è iniettiva, quindi surgettiva per ipotesi induttiva. Se ora $n < m$ e $f: I_m \to I_n$ fosse iniettiva, componendola con l'inclusione $I_n \hookrightarrow I_m$ si otterrebbe una funzione iniettiva ma non surgettiva $I_m \to I_m$, contro quanto appena dimostrato.
+
 \subsection{Proprietà della Cardinalità e Sottoinsiemi}
-Dal Lemma dei Cassetti discende un corollario fondamentale: se un insieme $X$ è equipotente sia a $I_n$ che a $I_m$, allora necessariamente $n = m$. Questo garantisce che il numero di elementi di un insieme finito sia unico e ci permette di definire rigorosamente la \textbf{cardinalità} di $X$:
+Dal Lemma dei Cassetti discende un corollario fondamentale: se un insieme $X$ è equipotente sia a $I_n$ che a $I_m$, allora necessariamente $n = m$. Infatti, se fosse $n < m$, componendo le due bigettive si otterrebbe una funzione iniettiva $I_m \to I_n$, esclusa dal lemma; simmetricamente è escluso $m < n$. Questo garantisce che il numero di elementi di un insieme finito sia unico e ci permette di definire rigorosamente la \textbf{cardinalità} di $X$:
 \[ |X| = n \iff X \sim I_n \]
 
 Sia $X$ un insieme finito e sia $Y$ un suo sottoinsieme ($Y \subseteq X$). Valgono i seguenti risultati:
@@ -444,7 +450,7 @@ Sia $X$ un insieme finito e sia $Y$ un suo sottoinsieme ($Y \subseteq X$). Valgo
 
 \subsubsection*{Caratterizzazione degli Insiemi Infiniti}
 Una diretta conseguenza (estremamente utile per i quesiti d'esame) della proprietà precedente è che \textbf{un insieme finito non è mai equipotente a un suo sottoinsieme proprio}. 
-Ciò evidenzia una proprietà caratteristica degli insiemi infiniti: l'insieme dei numeri naturali $\mathbb{N}$, ad esempio, è infinito proprio perché può essere messo in corrispondenza biunivoca con un suo sottoinsieme proprio (come $\mathbb{N} \setminus \{0\}$) tramite la funzione iniettiva "successivo".
+Di conseguenza $\mathbb{N}$ non è finito: la funzione successivo $s: \mathbb{N} \to \mathbb{N} \setminus \{0\}$ è infatti bigettiva, non soltanto iniettiva. L'iniettività è l'assioma P1; la surgettività segue dal fatto che $\{0\} \cup s(\mathbb{N})$ contiene $0$ ed è chiuso rispetto a $s$, quindi coincide con $\mathbb{N}$ per l'assioma di induzione P3, cioè ogni naturale non nullo è un successivo. Dunque $\mathbb{N}$ è equipotente al suo sottoinsieme proprio $\mathbb{N} \setminus \{0\}$ e non può essere finito. Il converso (ogni insieme infinito è equipotente a un suo sottoinsieme proprio, caratterizzazione di Dedekind) non è dimostrato in questi appunti e in generale richiede una forma di scelta numerabile: non va presentato come conseguenza immediata.
 
 \subsection{Risoluzione Pratica di Sistemi di Congruenze}
 Negli esercizi d'esame è spesso richiesto di determinare le soluzioni di un sistema di congruenze lineari del tipo:
@@ -466,7 +472,7 @@ Il sistema ammette soluzioni (ossia è \emph{compatibile}) se e solo se $d$ divi
 Una volta verificata la compatibilità, occorre determinare i coefficienti dell'Identità di Bézout. Si applica l'\textbf{Algoritmo di Euclide} (delle divisioni successive) ai moduli $n$ e $m$. 
 Successivamente, si procede con la \textbf{sostituzione a ritroso}: ripercorrendo l'algoritmo dal basso verso l'alto, si esprime il MCD come combinazione lineare di $n$ e $m$:
 \[ \text{MCD}(n, m) = s \cdot n + t \cdot m \quad \text{con } s, t \in \mathbb{Z} \]
-I coefficienti $s$ e $t$ così trovati permettono di costruire una soluzione particolare $x_0$ del sistema. L'insieme completo delle soluzioni sarà poi dato dalla classe di resto modulo il minimo comune multiplo tra $n$ e $m$:
+I coefficienti $s$ e $t$ così trovati permettono di costruire una soluzione particolare $x_0$ del sistema: posto $d = \text{MCD}(n, m) = s n + t m$ e scritto $a - b = k d$, si ha $x_0 = a - k s n = b + k t m$. L'insieme completo delle soluzioni sarà poi dato dalla classe di resto modulo il minimo comune multiplo tra $n$ e $m$:
 \[ x \equiv x_0 \pmod{\text{m.c.m.}(n, m)} \]
 
 \subsection{Esercizio Tipo sui Sistemi di Congruenze e Divisibilità}
@@ -541,12 +547,14 @@ Si dica inoltre se tale sistema possiede una soluzione divisibile per $17$.
 \subsection{Assioma di Buon Ordinamento}
 Sia $X$ un insieme e sia $\le$ un ordinamento parziale su $X$. Dato un sottoinsieme non vuoto $A \subseteq X$, diciamo che un elemento $z \in A$ è un \textbf{minimo} di $A$ se:
 \[ \forall x \in A, \quad z \le x \]
-Se tale minimo esiste, è unico e scriveremo $z = \min(A)$.
+Se tale minimo esiste, è unico: se $z$ e $z'$ sono entrambi minimi di $A$, allora $z \le z'$ e $z' \le z$, quindi $z = z'$ per antisimmetria. Scriveremo $z = \min(A)$.
 
 Un ordinamento totale su un insieme $X$ si dice essere un \textbf{buon ordinamento} se ogni sottoinsieme non vuoto di $X$ ammette minimo. In tal caso, l'insieme $(X, \le)$ si dice \emph{ben ordinato}.
 
 \textbf{Teorema (Buon Ordinamento dei Numeri Naturali):}
 L'insieme dei numeri naturali $(\mathbb{N}, \le)$, dotato dell'ordinamento usuale, è un insieme ben ordinato.
+
+\emph{Schema di dimostrazione:} sia $A \subseteq \mathbb{N}$ non vuoto e si supponga per assurdo che $A$ non abbia minimo. Si dimostra per induzione forte che nessun $n$ appartiene ad $A$: $0 \notin A$, altrimenti $0$ sarebbe il minimo; se $k \notin A$ per ogni $k < n$ e fosse $n \in A$, allora $n$ sarebbe il minimo di $A$, contro l'ipotesi. Dunque $A$ è vuoto, assurdo.
 
 \subsection{Principio di Induzione (Seconda Forma / Induzione Forte)}
 Sia $\{P(n)\}$ una famiglia di proposizioni indicizzate su $\mathbb{N}$. Il principio d'induzione di seconda forma (o induzione forte) stabilisce che se valgono le seguenti due condizioni:
@@ -555,7 +563,7 @@ Sia $\{P(n)\}$ una famiglia di proposizioni indicizzate su $\mathbb{N}$. Il prin
     \item \textbf{Passo induttivo forte:} Per ogni $n > 0$, supponendo per Ipotesi Induttiva che $P(k)$ sia vera per ogni $k \in \mathbb{N}$ tale che $0 \le k < n$, si dimostra che $P(n)$ è vera.
 \end{enumerate}
 Allora $P(n)$ è vera per ogni $n \in \mathbb{N}$. \\
-\emph{Nota teorica:} L'equivalenza tra le varie forme del Principio di Induzione e l'Assioma del Buon Ordinamento è una proprietà fondamentale di $\mathbb{N}$.
+\emph{Nota teorica:} Le varie forme del principio di induzione e il buon ordinamento di $\mathbb{N}$ sono equivalenti. \emph{Schema di dimostrazione:} dalla prima forma segue la seconda applicando la prima forma alla proprietà $Q(n)$: «$P(k)$ è vera per ogni $k \le n$»; dalla seconda forma segue il buon ordinamento con l'argomento per assurdo dello schema precedente; dal buon ordinamento segue la prima forma, poiché se $P(0)$ e il passo induttivo valessero ma $P(n)$ fallisse per qualche $n$, l'insieme dei controesempi avrebbe un minimo $m > 0$, con $P(m-1)$ vera e $P(m)$ falsa, contro il passo induttivo.
 
 
 \section{Divisione Euclidea negli Interi}
@@ -567,6 +575,8 @@ Siano $n, m \in \mathbb{Z}$ con $m \neq 0$. Allora esistono e sono unici due int
 con la condizione fondamentale sul resto:
 \[ 0 \le r < |m| \]
 I due interi $q$ ed $r$ prendono il nome, rispettivamente, di \textbf{quoziente} e \textbf{resto} della divisione di $n$ per $m$.
+
+\emph{Schema di dimostrazione:} per l'esistenza ci si riduce a $m > 0$ (cambiando segno a $q$ e $m$ se occorre) e si considera l'insieme $S = \{n - qm \mid q \in \mathbb{Z}, \, n - qm \ge 0\}$, che è non vuoto; per il buon ordinamento $S$ ha un minimo $r = n - qm$, e deve essere $r < m$, altrimenti $r - m \in S$ sarebbe più piccolo. Per l'unicità, da $qm + r = q'm + r'$ segue $(q - q')m = r' - r$ con $|r' - r| < |m|$, il che forza $r' = r$ e quindi $q = q'$.
 
 \subsubsection*{Calcolo di Quoziente e Resto con Numeri Negativi}
 Negli esercizi d'esame in cui è richiesto il calcolo di quoziente e resto in presenza di dividendi o divisori negativi, è cruciale ricordare che \textbf{il resto non può mai essere negativo}.
@@ -582,9 +592,11 @@ In questo caso corretto, il quoziente è $q = -4$ e il resto è $r = 4$, il qual
 \section{Aritmetica negli Interi e Numeri Primi}
 
 \subsection{Massimo Comun Divisore e Algoritmo di Euclide}
-Dati due numeri interi $n, m \in \mathbb{Z}$ non entrambi nulli, il calcolo del Massimo Comun Divisore, indicato con $\text{MCD}(n, m)$ o semplicemente $(n, m)$, si basa sul seguente principio: se $r$ è il resto della divisione euclidea di $n$ per $m$, allora l'insieme dei divisori comuni di $n$ e $m$ coincide con l'insieme dei divisori comuni di $m$ e $r$. Ne consegue che:
+Dati due numeri interi $n, m \in \mathbb{Z}$ non entrambi nulli, il \textbf{massimo comune divisore} di $n$ e $m$, indicato con $\text{MCD}(n, m)$ o semplicemente $(n, m)$, è l'unico intero $d \ge 0$ tale che: $d \mid n$ e $d \mid m$, e ogni divisore comune di $n$ e $m$ divide $d$. L'unicità segue dal fatto che due interi non negativi che si dividono a vicenda coincidono; l'esistenza è dimostrata dall'algoritmo di Euclide descritto sotto. Poiché la divisibilità dipende solo dai valori assoluti, vale $(n, m) = (|n|, |m|)$, e ci si può quindi ridurre a interi non negativi scambiando eventualmente i ruoli di $n$ e $m$.
+
+Il calcolo del MCD si basa sul seguente principio: se $m \neq 0$ e $r$ è il resto della divisione euclidea di $n$ per $m$, allora l'insieme dei divisori comuni di $n$ e $m$ coincide con l'insieme dei divisori comuni di $m$ e $r$. Ne consegue che:
 \[ (n, m) = (m, r) \]
-Questo risultato fonda l'\textbf{Algoritmo di Euclide} (o delle divisioni successive). Supponendo senza perdita di generalità $n \ge m > 0$, si procede iterativamente dividendo il divisore precedente per il resto precedente:
+Questo risultato fonda l'\textbf{Algoritmo di Euclide} (o delle divisioni successive). Riducendosi come sopra al caso $n \ge m > 0$, si procede iterativamente dividendo il divisore precedente per il resto precedente:
 \begin{align*}
     n &= q_1 m + r_1 \\
     m &= q_2 r_1 + r_2 \\
@@ -593,12 +605,12 @@ Questo risultato fonda l'\textbf{Algoritmo di Euclide} (o delle divisioni succes
     r_{k-2} &= q_k r_{k-1} + r_k \\
     r_{k-1} &= q_{k+1} r_k + 0
 \end{align*}
-L'algoritmo termina quando si ottiene resto nullo. L'ultimo resto non nullo ($r_k$) corrisponde esattamente al $\text{MCD}(n, m)$.
+L'algoritmo termina quando si ottiene resto nullo. L'ultimo resto non nullo ($r_k$) corrisponde esattamente al $\text{MCD}(n, m)$. \emph{Schema di dimostrazione:} i resti decrescono strettamente, quindi l'algoritmo termina; a ogni passo l'insieme dei divisori comuni non cambia per la proprietà $(n, m) = (m, r)$, quindi l'ultimo resto non nullo divide $n$ e $m$ ed è diviso da ogni divisore comune, cioè soddisfa la definizione di MCD.
 
 \subsection{Identità di Bézout}
 L'algoritmo di Euclide permette non solo di trovare il MCD, ma anche di esprimerlo come combinazione lineare dei due numeri di partenza. Esistono infatti sempre due interi $x, y \in \mathbb{Z}$ tali che:
 \[ x \cdot n + y \cdot m = \text{MCD}(n, m) \]
-I coefficienti $x$ e $y$ si trovano ripercorrendo a ritroso i passaggi dell'algoritmo, in un procedimento noto come \emph{sostituzione a ritroso}.
+L'esistenza di $x$ e $y$ segue dal fatto che ogni resto dell'algoritmo è una combinazione lineare di $n$ e $m$: $r_1 = n - q_1 m$, e ogni resto successivo si ottiene dai precedenti con la stessa operazione, quindi anche l'ultimo resto non nullo, cioè il MCD, è una combinazione lineare di $n$ e $m$. I coefficienti $x$ e $y$ si trovano ripercorrendo a ritroso i passaggi dell'algoritmo, in un procedimento noto come \emph{sostituzione a ritroso}.
 
 \subsubsection*{Esempio Pratico: Algoritmo di Euclide e Bézout}
 Calcoliamo il MCD tra $54$ e $39$ e la relativa identità di Bézout.
@@ -627,15 +639,15 @@ Calcoliamo il MCD tra $54$ e $39$ e la relativa identità di Bézout.
 Due numeri $n, m \in \mathbb{Z}$ si dicono \textbf{coprimi} se il loro $\text{MCD}(n, m) = 1$. In questo caso, per l'identità di Bézout, esisteranno $x, y \in \mathbb{Z}$ tali che $x \cdot n + y \cdot m = 1$.
 Se $n$ ed $m$ sono coprimi, valgono le seguenti proprietà fondamentali della divisibilità:
 \begin{itemize}
-    \item Se $n$ divide il prodotto $m \cdot q$ ($n \mid mq$), allora necessariamente $n$ divide $q$ ($n \mid q$).
-    \item Se $n$ divide $q$ e $m$ divide $q$, allora il loro prodotto divide $q$ ($(n \cdot m) \mid q$).
+    \item Se $n$ divide il prodotto $m \cdot q$ ($n \mid mq$), allora necessariamente $n$ divide $q$ ($n \mid q$). \emph{Dimostrazione:} da $x n + y m = 1$ si ottiene $q = x n q + y m q$ moltiplicando per $q$; $n$ divide entrambi gli addendi, quindi divide $q$.
+    \item Se $n$ divide $q$ e $m$ divide $q$, allora il loro prodotto divide $q$ ($(n \cdot m) \mid q$). \emph{Dimostrazione:} scritto $q = n q_1$, da $m \mid n q_1$ e $(m, n) = 1$ segue $m \mid q_1$ per la proprietà precedente, cioè $q_1 = m q_2$ e $q = n m q_2$.
 \end{itemize}
 
 \subsection{Numeri Primi}
 Un intero $p \in \mathbb{Z}$ con $p \ge 2$ si dice \textbf{primo} se i suoi unici divisori sono quelli banali (ovvero $\pm 1$ e $\pm p$).
-Un corollario fondamentale caratterizza i numeri primi unicamente attraverso la divisibilità di un prodotto:
+Sia $p \ge 2$. Allora $p$ è primo se e solo se vale la seguente proprietà di divisibilità di un prodotto:
 \[ p \text{ è primo} \iff \forall n, m \in \mathbb{Z}, \quad \big(p \mid (n \cdot m) \implies p \mid n \lor p \mid m \big) \]
-In altre parole, se un numero primo divide un prodotto, deve necessariamente dividere almeno uno dei fattori. 
+In altre parole, se un numero primo divide un prodotto, deve necessariamente dividere almeno uno dei fattori. L'ipotesi $p \ge 2$ è indispensabile: $p = 1$ soddisfa l'implicazione per ogni $n, m$, ma $1$ non è primo. 
 \emph{Nota per l'esame:} Questa implicazione fallisce miseramente se il numero non è primo. Ad esempio, $p = 4$ non è primo: $4 \mid 12$ (poiché $12 = 2 \cdot 6$), tuttavia $4 \nmid 2$ e $4 \nmid 6$.
 
 \subsection{Minimo Comune Multiplo (m.c.m.)}
@@ -653,11 +665,13 @@ Un teorema cruciale per gli esercizi d'esame stabilisce un legame diretto tra il
 
 \subsection{Il Teorema Fondamentale dell'Aritmetica}
 Il Teorema Fondamentale dell'Aritmetica è alla base dello studio delle proprietà moltiplicative di $\mathbb{Z}$.
-\textbf{Enunciato:} Ogni numero intero $n > 1$ può essere espresso come prodotto di numeri primi. Tale scomposizione è \textbf{unica} a meno dell'ordine dei fattori.
+\textbf{Enunciato:} Ogni numero intero $n > 1$ può essere espresso come prodotto di numeri primi. Tale scomposizione è \textbf{unica} a meno dell'ordine dei fattori (unicità significa che due fattorizzazioni hanno lo stesso numero di fattori e i fattori coincidono a meno di riordinamento).
 
 In termini formali, se $n > 1$, esistono dei numeri primi $p_1, p_2, \dots, p_k$ tali che:
 \[ n = p_1 \cdot p_2 \cdot \dots \cdot p_k \]
 Se supponiamo l'esistenza di un'altra fattorizzazione in primi $n = q_1 \cdot q_2 \cdot \dots \cdot q_h$, il teorema garantisce che il numero dei fattori è lo stesso ($k = h$) e che, a meno di una riorganizzazione degli indici, ogni fattore primo $p_i$ coincide con un fattore primo $q_i$.
+
+\emph{Schema di dimostrazione:} l'esistenza si dimostra per induzione forte su $n$: se $n$ è primo non c'è nulla da fare; altrimenti $n = a b$ con $1 < a, b < n$ e si applica l'ipotesi induttiva ad $a$ e $b$. Per l'unicità, date due fattorizzazioni $p_1 \dots p_k = q_1 \dots q_h$, il primo $p_1$ divide il secondo membro, quindi divide qualche $q_j$ per la caratterizzazione dei primi, e dunque coincide con $q_j$; cancellando il fattore comune si conclude per induzione su $k$.
 
 \subsubsection*{Implicazioni nelle Dimostrazioni (Passo Induttivo)}
 Negli scritti di Fondamenti, le dimostrazioni teoriche legate ai numeri primi spesso richiedono di sfruttare l'unicità di questa fattorizzazione tramite procedimenti induttivi. 
@@ -763,5 +777,237 @@ Negli esercizi sulla divisione euclidea $n = q \cdot m + r$, è fondamentale ric
     \[ -5434 + 2 \cdot 3726 = -5434 + 7452 = 2018 \]
     L'insieme di tutte le soluzioni è $S = \{ 2018 + 3726k \mid k \in \mathbb{Z} \}$.
 \end{enumerate}
+
+Le sezioni seguenti trattano gli argomenti del programma non coperti nelle sezioni precedenti.
+
+% fond_ext.tex -- frammento di estensione per schemi_fondamenti.tex
+% Argomenti del Diario (lez. 1-2, 4-7, 10-21) assenti negli schemi.
+% Esempi numerici e enunciati verificati in verify_fond.py
+% (identificativi tra parentesi nei commenti).
+
+\section{Relazioni di Equivalenza e Classi di Equivalenza}
+
+Sia $X$ un insieme non vuoto e $R \subseteq X \times X$ una relazione binaria su $X$. La relazione $R$ si dice una \textbf{relazione di equivalenza} se soddisfa le seguenti tre proprietà:
+\begin{enumerate}
+    \item \textbf{Riflessiva:} $\forall x \in X, \quad x \mathrel{R} x$.
+    \item \textbf{Simmetrica:} $\forall x, y \in X, \quad x \mathrel{R} y \implies y \mathrel{R} x$.
+    \item \textbf{Transitiva:} $\forall x, y, z \in X, \quad (x \mathrel{R} y \land y \mathrel{R} z) \implies x \mathrel{R} z$.
+\end{enumerate}
+Per una relazione di equivalenza si scrive spesso $x \sim y$ invece di $x \mathrel{R} y$. La congruenza modulo $n$ su $\mathbb{Z}$ è l'esempio fondamentale già incontrato: è riflessiva, simmetrica e transitiva, e le sue classi sono le classi di resto.
+
+\subsection{Classi di Equivalenza e Partizioni}
+Sia $\sim$ una relazione di equivalenza su $X$. Per ogni $a \in X$ si definisce la \textbf{classe di equivalenza} di $a$:
+\[ [a] := \{x \in X \mid a \sim x\} \]
+Valgono le seguenti proprietà:
+\begin{itemize}
+    \item $a \in [a]$ per ogni $a \in X$ (riflessività);
+    \item $[a] = [b]$ se e solo se $a \sim b$;
+    \item se $[a] \neq [b]$, allora $[a] \cap [b] = \emptyset$.
+\end{itemize}
+Di conseguenza le classi distinte formano una \textbf{partizione} di $X$: sono a due a due disgiunte e la loro unione è $X$. Viceversa, ogni partizione di $X$ proviene da un'unica relazione di equivalenza, ponendo $x \sim y$ se e solo se $x$ e $y$ appartengono allo stesso blocco della partizione. Questo è il \textbf{teorema fondamentale delle relazioni di equivalenza}: relazioni di equivalenza su $X$ e partizioni di $X$ si corrispondono biunivocamente. (Verificato esaustivamente su insiemi di tre elementi, controllo C5.)
+
+L'insieme delle classi distinte si dice \textbf{insieme quoziente} e si denota $X/{\sim}$. Per la congruenza modulo $n$ si ritrova $\mathbb{Z}_n = \mathbb{Z}/{\equiv_n}$, con esattamente $n$ classi.
+
+\textbf{Esempio:} Su $\mathbb{Z}$, la relazione «avere la stessa parità» ($a \sim b \iff 2 \mid (a-b)$) è la congruenza modulo $2$: le classi sono i pari $[0]_2$ e i dispari $[1]_2$, che partizionano $\mathbb{Z}$. Analogamente la congruenza modulo $3$ partiziona $\mathbb{Z}$ nelle tre classi $[0]_3, [1]_3, [2]_3$.
+
+\textbf{Osservazione per l'esame:} Per dimostrare che una relazione è di equivalenza occorre verificare tutte e tre le proprietà; la sola simmetria e transitività non implicano la riflessività (una relazione vuota su un insieme non vuoto è simmetrica e transitiva ma non riflessiva, e le sue «classi» non ricoprono l'insieme).
+
+\section{Complementi di Insiemistica e Funzioni}
+
+\subsection{Inclusione, Insieme Potenza e Differenza Simmetrica}
+Dati due insiemi $A$ e $B$, si dice che $A$ è \textbf{sottoinsieme} di $B$ (e si scrive $A \subseteq B$) se ogni elemento di $A$ appartiene a $B$:
+\[ A \subseteq B \iff \forall x, \quad x \in A \implies x \in B \]
+Si ha $A = B$ se e solo se $A \subseteq B$ e $B \subseteq A$. L'\textbf{insieme potenza} di $X$ è l'insieme di tutti i suoi sottoinsiemi:
+\[ \mathcal{P}(X) := \{A \mid A \subseteq X\} \]
+Se $X$ è finito con $|X| = n$, allora $|\mathcal{P}(X)| = 2^n$: ogni elemento di $X$ può stare dentro o fuori da un sottoinsieme, con due scelte indipendenti per elemento. La \textbf{differenza simmetrica} di $A$ e $B$ è
+\[ A \mathbin{\triangle} B := (A \setminus B) \cup (B \setminus A) = (A \cup B) \setminus (A \cap B) \]
+cioè l'insieme degli elementi che appartengono a esattamente uno tra $A$ e $B$.
+
+\subsection{Leggi Insiemistiche}
+Fissato un universo $U$ e indicato con $\complement A := U \setminus A$ il complementare, valgono le identità seguenti (verificate per brute force su tutti i sottoinsiemi di un universo di quattro elementi, controlli B1--B10; ciascuna segue dalla corrispondente equivalenza logica sulle appartenenze):
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Legge & Identità \\
+\midrule
+De Morgan & $\complement(A \cup B) = \complement A \cap \complement B$ \\
+De Morgan & $\complement(A \cap B) = \complement A \cup \complement B$ \\
+Distributività & $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$ \\
+Distributività & $A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$ \\
+Assorbimento & $A \cup (A \cap B) = A$, \quad $A \cap (A \cup B) = A$ \\
+Differenza & $A \setminus B = A \cap \complement B$ \\
+Differenza & $A \setminus (B \cup C) = (A \setminus B) \cap (A \setminus C)$ \\
+Differenza & $A \setminus (B \cap C) = (A \setminus B) \cup (A \setminus C)$ \\
+Doppio complementare & $\complement\complement A = A$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Inoltre: $A \setminus B = \emptyset \iff A \subseteq B$ e $A \setminus B = A \iff A \cap B = \emptyset$. Per i conteggi finiti valgono $|X \times Y| = |X| \cdot |Y|$ e $|Y^X| = |Y|^{|X|}$ (controllo B12).
+
+\subsection{Restrizione e Funzione Inversa}
+Sia $f: X \to Y$ una funzione e sia $A \subseteq X$. La \textbf{restrizione} di $f$ ad $A$ è la funzione $f|_A: A \to Y$ definita da $f|_A(x) = f(x)$ per $x \in A$. La restrizione può acquistare proprietà che $f$ non ha: ad esempio la funzione $f(x) = x^2$ su $\mathbb{R}$ non è iniettiva, ma la sua restrizione a $[0, +\infty)$ lo è.
+
+Se $f: X \to Y$ è bigettiva, esiste un'unica funzione $f^{-1}: Y \to X$ tale che $f^{-1} \circ f = \mathrm{id}_X$ e $f \circ f^{-1} = \mathrm{id}_Y$: si definisce $f^{-1}(y)$ come l'unico $x \in X$ con $f(x) = y$, che esiste per surgettività ed è unico per iniettività. Viceversa, se esiste una funzione con entrambe le composizioni uguali all'identità, $f$ è bigettiva (controllo D13). In particolare $(g \circ f)^{-1} = f^{-1} \circ g^{-1}$ per $f, g$ bigettive componibili.
+
+\textbf{Conversi per la composizione:} Se $g \circ f$ è iniettiva, allora $f$ è iniettiva (ma $g$ può non esserlo); se $g \circ f$ è surgettiva, allora $g$ è surgettiva (ma $f$ può non esserlo). Un unico controesempio minimo copre entrambi i casi (controllo D5): con $X = \{0,1\}$, $Y = \{0,1,2\}$, $Z = \{0,1\}$, $f(0)=0$, $f(1)=1$, $g(0)=0$, $g(1)=1$, $g(2)=0$, la composizione $g \circ f$ è l'identità su $X$ (iniettiva e surgettiva), ma $g$ non è iniettiva e $f$ non è surgettiva.
+
+\subsection{Leggi della Controimmagine}
+A differenza dell'immagine, la controimmagine conserva tutte le operazioni insiemistiche. Per $f: X \to Y$ e $B, C \subseteq Y$ (controllo D12):
+\[ f^{-1}(B \cup C) = f^{-1}(B) \cup f^{-1}(C), \qquad f^{-1}(B \cap C) = f^{-1}(B) \cap f^{-1}(C) \]
+\[ f^{-1}(Y \setminus B) = X \setminus f^{-1}(B), \qquad f^{-1}(B \setminus C) = f^{-1}(B) \setminus f^{-1}(C) \]
+Per l'immagine restano: $f(A \cup B) = f(A) \cup f(B)$ e $f(A \cap B) \subseteq f(A) \cap f(B)$, con uguaglianza per ogni coppia $A, B$ se e solo se $f$ è iniettiva (controlli D6--D10).
+
+\textbf{Esempio:} Sia $f: \{0,1,2\} \to \{0,1\}$ con $f(0)=0$, $f(1)=0$, $f(2)=1$. Allora $f^{-1}(\{0\}) = \{0,1\}$ e $f^{-1}(\{1\}) = \{2\}$. Con $A = \{0\}$, $B = \{1\}$ si ha $f(A \cap B) = \emptyset \subsetneq \{0\} = f(A) \cap f(B)$; con $A = \{0,1\}$, $B = \{1,2\}$ si ha invece $f(A \cap B) = \{0\} = f(A) \cap f(B)$, pur non essendo $f$ iniettiva: l'uguaglianza per una singola coppia non richiede l'iniettività.
+
+\section{Scrittura di un Numero in Base Arbitraria}
+
+Sia $b \ge 2$ un intero (la \textbf{base}). Ogni numero naturale $n$ si scrive in modo unico nella forma
+\[ n = c_k b^k + c_{k-1} b^{k-1} + \dots + c_1 b + c_0 \]
+con cifre $0 \le c_i < b$ e $c_k \neq 0$ (per $n = 0$ la scrittura è la sola cifra $0$). La scrittura si denota $(c_k \dots c_1 c_0)_b$.
+
+\textbf{Esistenza:} Si divide ripetutamente per $b$: $n = q_1 b + c_0$ con $0 \le c_0 < b$, poi $q_1 = q_2 b + c_1$, e così via. Poiché $b \ge 2$, i quozienti decrescono strettamente finché sono positivi, quindi il procedimento termina e le cifre prodotte, lette dall'ultima alla prima, danno la scrittura di $n$. \textbf{Unicità:} Se $n = \sum c_i b^i = \sum d_i b^i$ con cifre in $[0, b)$, riducendo modulo $b$ si ottiene $c_0 = d_0$; sottraendo $c_0$ e dividendo per $b$ si ripete l'argomento per le cifre successive. (Algoritmo verificato per $2 \le b \le 16$ e $n < 2000$, controllo G1.)
+
+\textbf{Esempio:} Scrittura di $100$ in base $7$: $100 = 14 \cdot 7 + 2$, $14 = 2 \cdot 7 + 0$, $2 = 0 \cdot 7 + 2$; le cifre sono $2, 0, 2$, cioè $100 = (202)_7$. Inoltre $2025 = (11111101001)_2 = (7\mathrm{E}9)_{16}$, dove in base $16$ le cifre $10, \dots, 15$ si scrivono $\mathrm{A}, \dots, \mathrm{F}$ (controllo G2).
+
+\section{Definizione di MCD e Calcolo tramite Fattorizzazione}
+
+Dati $n, m \in \mathbb{Z}$ non entrambi nulli, il \textbf{massimo comune divisore} $(n, m)$ è l'unico intero $d \ge 0$ tale che:
+\begin{enumerate}
+    \item $d \mid n$ e $d \mid m$;
+    \item se $c \in \mathbb{Z}$ divide sia $n$ sia $m$, allora $c \mid d$.
+\end{enumerate}
+L'unicità segue dal fatto che due interi non negativi che si dividono a vicenda coincidono; l'esistenza è dimostrata dall'algoritmo di Euclide oppure considerando il minimo elemento positivo dell'insieme $\{xn + ym \mid x, y \in \mathbb{Z}\}$, che è il MCD e fornisce subito l'identità di Bézout (controllo F4). Vale $(n, m) = (|n|, |m|)$, quindi ci si riduce a interi non negativi.
+
+Dal teorema fondamentale dell'aritmetica segue il calcolo tramite fattorizzazione: se $n = \prod p^{\alpha_p}$ e $m = \prod p^{\beta_p}$ sono le fattorizzazioni in primi (con esponenti nulli per i primi assenti), allora
+\[ (n, m) = \prod p^{\min(\alpha_p, \beta_p)}, \qquad [n, m] = \prod p^{\max(\alpha_p, \beta_p)} \]
+(controllo F13). La formula $[n,m] = |nm|/(n,m)$ ne è conseguenza, poiché $\min(\alpha,\beta) + \max(\alpha,\beta) = \alpha + \beta$.
+
+\textbf{Esempio:} $54 = 2 \cdot 3^3$ e $39 = 3 \cdot 13$, quindi $(54, 39) = 3$ e $[54, 39] = 2 \cdot 3^3 \cdot 13 = 702$; in accordo con la formula, $54 \cdot 39 / 3 = 702$.
+
+\section{Criteri di Divisibilità e Prova del 9}
+
+Scrivendo $n$ in base $10$ come $n = \sum c_i 10^i$, i criteri seguenti seguono da $10 \equiv 1 \pmod 9$, $10 \equiv -1 \pmod{11}$ e $1001 = 7 \cdot 11 \cdot 13$ (controllo G3):
+\begin{itemize}
+    \item \textbf{Divisibilità per $3$ e per $9$:} $n$ è divisibile per $3$ (risp. $9$) se e solo se la somma delle sue cifre decimali lo è.
+    \item \textbf{Divisibilità per $11$:} $n$ è divisibile per $11$ se e solo se la somma alternata delle cifre $c_0 - c_1 + c_2 - \dots$ è divisibile per $11$.
+    \item \textbf{Divisibilità per $7$, $11$, $13$:} Raggruppando le cifre in blocchi da tre ($n = B_0 + 1000 B_1 + 1000^2 B_2 + \dots$), $n$ è divisibile per $7$, $11$ o $13$ se e solo se lo è la somma alternata dei blocchi $B_0 - B_1 + B_2 - \dots$, poiché $1000 \equiv -1$ modulo ciascuno dei tre primi.
+\end{itemize}
+
+\textbf{Esempi:} $123456$ ha somma delle cifre $21$: è divisibile per $3$ ma non per $9$; la somma alternata $6-5+4-3+2-1 = 3$ mostra che non è divisibile per $11$. Invece $123123 = 123 \cdot 1001$ è divisibile per $7$, $11$ e $13$: i blocchi sono $123$ e $123$, con somma alternata $0$ (controllo G11).
+
+La \textbf{prova del 9} usa $n \equiv$ (somma delle cifre) $\pmod 9$: se $a \cdot b = c$, allora necessariamente $a \cdot b \equiv c \pmod 9$; se la congruenza fallisce, il prodotto è certamente sbagliato (la condizione è necessaria, non sufficiente). \textbf{Esempio:} $123 \cdot 45$: modulo $9$, $123 \equiv 6$ e $45 \equiv 0$, quindi il prodotto deve essere $\equiv 0 \pmod 9$; $5535$ ha somma delle cifre $18$, quindi supera la prova (ed è il prodotto corretto), mentre $5536$ la fallirebbe (controllo G4).
+
+\section{Equazioni Congruenziali Lineari: Metodo Completo}
+
+Si consideri l'equazione $ax \equiv b \pmod n$ con $n \ge 2$ e sia $d = \mathrm{MCD}(a, n)$.
+
+\textbf{Teorema:} L'equazione ammette soluzioni se e solo se $d \mid b$. In tal caso le soluzioni sono esattamente $d$ classi modulo $n$: se $x_0$ è una soluzione, tutte le soluzioni sono
+\[ x \equiv x_0 + k \cdot \frac{n}{d} \pmod n, \qquad k = 0, 1, \dots, d-1 \]
+\textbf{Metodo di risoluzione:}
+\begin{enumerate}
+    \item Calcolare $d = \mathrm{MCD}(a, n)$ con l'algoritmo di Euclide; se $d \nmid b$, non ci sono soluzioni.
+    \item Dividere per $d$: $a' x \equiv b' \pmod{n'}$ con $a' = a/d$, $b' = b/d$, $n' = n/d$. Ora $\mathrm{MCD}(a', n') = 1$.
+    \item Calcolare l'inverso $a'^{-1}$ modulo $n'$ con Euclide esteso; la soluzione è $x \equiv a'^{-1} b' \pmod{n'}$.
+    \item Riportare modulo $n$: le $d$ soluzioni sono $x_0 + k n'$, $k = 0, \dots, d-1$.
+\end{enumerate}
+(Teorema e metodo verificati per $n \le 40$, controllo F17.)
+
+\textbf{Esempi} (controllo G9):
+\begin{itemize}
+    \item $6x \equiv 9 \pmod{15}$: $d = 3 \mid 9$; dividendo, $2x \equiv 3 \pmod 5$; l'inverso di $2$ modulo $5$ è $3$, quindi $x \equiv 9 \equiv 4 \pmod 5$; le soluzioni modulo $15$ sono $4, 9, 14$.
+    \item $6x \equiv 7 \pmod{15}$: $d = 3 \nmid 7$; nessuna soluzione.
+    \item $8x \equiv 4 \pmod{20}$: $d = 4 \mid 4$; dividendo, $2x \equiv 1 \pmod 5$, $x \equiv 3 \pmod 5$; le soluzioni modulo $20$ sono $3, 8, 13, 18$.
+\end{itemize}
+
+\textbf{Cancellazione:} Da $ac \equiv bc \pmod n$ non segue in generale $a \equiv b \pmod n$ (la «divisione» in $\mathbb{Z}_n$ non è lecita). La forma corretta è (controllo F18):
+\[ ac \equiv bc \pmod n \iff a \equiv b \pmod{\frac{n}{\mathrm{MCD}(c, n)}} \]
+In particolare la cancellazione piena vale se e solo se $\mathrm{MCD}(c, n) = 1$, cioè se $[c]_n$ è invertibile.
+
+\textbf{Sistemi con più congruenze:} Un sistema di $k$ congruenze si risolve iterando il teorema cinese dei resti: si combinano le prime due in un'unica congruenza modulo il loro mcm, poi si combina il risultato con la terza, e così via; a ogni passo si verifica la compatibilità. \textbf{Esempio} (controllo G10): $x \equiv 2 \pmod 3$, $x \equiv 3 \pmod 5$, $x \equiv 2 \pmod 7$. Le prime due danno $x \equiv 8 \pmod{15}$; combinando con la terza si ottiene $x \equiv 23 \pmod{105}$.
+
+\section{Teorema di Fermat-Eulero e Crittografia RSA}
+
+La \textbf{funzione $\varphi$ di Eulero} $\varphi(n)$ conta gli interi $1 \le a \le n$ coprimi con $n$, cioè la cardinalità del gruppo $(\mathbb{Z}_n)^*$ delle classi invertibili. Se $n = \prod p^{\alpha_p}$ è la fattorizzazione in primi distinti $p$, allora
+\[ \varphi(n) = n \prod_{p \mid n} \left(1 - \frac{1}{p}\right) \]
+(controllo G5; ad esempio $\varphi(55) = 55 \cdot \frac{4}{5} \cdot \frac{10}{11} = 40$).
+
+\textbf{Teorema di Fermat-Eulero:} Se $\mathrm{MCD}(a, n) = 1$, allora $a^{\varphi(n)} \equiv 1 \pmod n$. Per $n = p$ primo si ottiene il \textbf{piccolo teorema di Fermat}: $a^{p-1} \equiv 1 \pmod p$ se $p \nmid a$, e $a^p \equiv a \pmod p$ per ogni $a$. (Verificato per $n \le 60$, controllo G6.) L'idea della dimostrazione è algebrica: la moltiplicazione per $[a]_n$ permuta le classi invertibili, quindi il prodotto di tutte le classi invertibili è invariato a meno del fattore $[a]_n^{\varphi(n)}$, da cui la tesi cancellando il prodotto, che è invertibile.
+
+\textbf{Applicazione: potenze e radici modulo $n$.} Per calcolare $a^k \bmod n$ con $(a, n) = 1$ si riduce l'esponente modulo $\varphi(n)$. \textbf{Esempio} (controllo G11): $7^{100} \bmod 55$: $\varphi(55) = 40$; $7^2 = 49 \equiv -6$, $7^4 \equiv 36$, $7^5 \equiv 32$, $7^{10} \equiv 34$, $7^{20} \equiv 1 \pmod{55}$; poiché $100 = 5 \cdot 20$, $7^{100} \equiv 1 \pmod{55}$. Inoltre, se $\mathrm{MCD}(m, \varphi(n)) = 1$, la mappa $x \mapsto x^m$ permuta le classi invertibili, quindi ogni classe invertibile ha un'unica radice $m$-esima, calcolabile con l'esponente inverso di $m$ modulo $\varphi(n)$ (controllo G7).
+
+\subsection{Crittografia RSA}
+\begin{enumerate}
+    \item Si scelgono due primi distinti $p, q$ e si pone $n = pq$, $\varphi(n) = (p-1)(q-1)$.
+    \item Si sceglie $e$ con $\mathrm{MCD}(e, \varphi(n)) = 1$ e si calcola $d$ con $ed \equiv 1 \pmod{\varphi(n)}$ (Euclide esteso).
+    \item \textbf{Cifratura:} $c \equiv m^e \pmod n$. \textbf{Decifratura:} $m \equiv c^d \pmod n$.
+\end{enumerate}
+La decifratura è corretta perché $ed = 1 + k\varphi(n)$ e, modulo $p$ e modulo $q$ separatamente, il piccolo teorema di Fermat dà $m^{ed} \equiv m$ (se il primo divide $m$ entrambi i membri sono $0$ modulo il primo); il teorema cinese dei resti combina le due congruenze modulo $n = pq$.
+
+\textbf{Esempio completo} (controllo G8): $p = 5$, $q = 11$, $n = 55$, $\varphi(n) = 40$. Con $e = 3$ si ha $d = 27$ perché $3 \cdot 27 = 81 \equiv 1 \pmod{40}$. Il messaggio $m = 7$ si cifra in $c = 7^3 = 343 \equiv 13 \pmod{55}$. Decifratura: $13^2 = 169 \equiv 4$, $13^4 \equiv 16$, $13^8 \equiv 36$, $13^{16} \equiv 31 \pmod{55}$; con $27 = 16 + 8 + 2 + 1$, $13^{27} \equiv 31 \cdot 36 \cdot 4 \cdot 13 \equiv 7 \pmod{55}$, il messaggio originale.
+
+\section{Grafi: Definizioni, Passeggiate e Componenti Connesse}
+
+Un \textbf{grafo} (semplice) è una coppia $G = (V, E)$ dove $V$ è un insieme finito di \textbf{vertici} e $E$ è un insieme di sottoinsiemi di $V$ con esattamente due elementi, detti \textbf{lati}; un lato $\{u, v\}$ si scrive anche $uv$, e $u, v$ si dicono \textbf{adiacenti}. Un \textbf{grafo diretto} ha invece lati ordinati $(u, v)$. Il \textbf{grado} $\deg(v)$ di un vertice è il numero di lati che lo contengono. La \textbf{matrice di adiacenza} $A$ ha $A_{uv} = 1$ se $uv \in E$ e $0$ altrimenti: è simmetrica, con diagonale nulla, e la somma della riga $u$ è $\deg(u)$ (controllo H15).
+
+Il grafo \textbf{completo} $K_n$ ha $n$ vertici e tutti i lati possibili: $|E(K_n)| = \frac{n(n-1)}{2}$. Un grafo è \textbf{bipartito} se $V$ si può partizionare in due parti $X, Y$ in modo che ogni lato abbia un estremo in $X$ e uno in $Y$; il bipartito completo $K_{a,b}$ ha $ab$ lati (controllo H7). Un \textbf{sottografo} $H \subseteq G$ ha $V(H) \subseteq V(G)$ e $E(H) \subseteq E(G)$; è \textbf{indotto} da $W \subseteq V(G)$ se contiene tutti i lati di $G$ con entrambi gli estremi in $W$.
+
+Una \textbf{passeggiata} è una sequenza di vertici $v_0, v_1, \dots, v_m$ con $v_{i}v_{i+1} \in E$ per ogni $i$; la sua \textbf{lunghezza} è $m$. Un \textbf{cammino} è una passeggiata senza vertici ripetuti; un \textbf{ciclo} è una passeggiata chiusa $v_0, \dots, v_m = v_0$ con $m \ge 3$ e $v_0, \dots, v_{m-1}$ distinti. Due vertici sono \textbf{congiungibili} se esiste una passeggiata che li collega.
+
+\textbf{Teorema:} Due vertici sono congiungibili con una passeggiata se e solo se lo sono con un cammino. Infatti una passeggiata di lunghezza minima tra due vertici non può ripetere vertici (eliminando il tratto tra due occorrenze dello stesso vertice si otterrebbe una passeggiata più corta). La congiungibilità è una relazione di equivalenza su $V$ (riflessiva per la passeggiata banale di lunghezza $0$, simmetrica rovesciando la passeggiata, transitiva concatenando): le sue classi sono le \textbf{componenti connesse} di $G$, e $G$ è \textbf{connesso} se ha una sola componente (controllo H5).
+
+Un \textbf{morfismo} $\varphi: G \to H$ è una funzione $\varphi: V(G) \to V(H)$ tale che $uv \in E(G)$ implica $\varphi(u)\varphi(v) \in E(H)$; un \textbf{isomorfismo} è un morfismo bigettivo il cui inverso è anch'esso un morfismo, cioè $uv \in E(G) \iff \varphi(u)\varphi(v) \in E(H)$. Un morfismo manda vertici congiungibili in vertici congiungibili; un isomorfismo conserva $|V|$, $|E|$, i gradi, la connessione e la presenza di cicli di ogni lunghezza. Lo \textbf{score} di $G$ è la lista dei gradi in ordine non crescente: è un invariante per isomorfismi, ma non li classifica: il ciclo $C_6$ e l'unione di due triangoli disgiunti hanno lo stesso score $(2,2,2,2,2,2)$ ma non sono isomorfi, perché uno è connesso e l'altro no (controllo H14).
+
+\textbf{Teorema:} Un grafo è bipartito se e solo se non contiene cicli dispari. In un senso, lungo un ciclo i vertici alternano le due parti, quindi la lunghezza è pari; nell'altro, colorando ogni componente per parità della distanza da un vertice fissato si ottiene una bipartizione, e un lato tra vertici dello stesso colore chiuderebbe un ciclo dispari (controllo H6). Ad esempio $C_6$ è bipartito, mentre un triangolo non lo è.
+
+\section{Grado, Score e Teorema dello Score}
+
+\textbf{Relazione fondamentale:} In ogni grafo finito, $\sum_{v \in V} \deg(v) = 2|E|$: contando le coppie (vertice, lato incidente) per vertice si ottiene la somma dei gradi, contandole per lato si ottiene $2$ per lato. Di conseguenza il numero di vertici di grado dispari è pari (\textbf{lemma delle strette di mano}): la somma dei gradi dispari deve essere pari, e una somma di numeri dispari è pari solo con un numero pari di addendi (controllo H1).
+
+\textbf{Esempio:} Il triangolo $123$ con un vertice pendente $4$ attaccato a $3$ ha gradi $2, 2, 3, 1$: somma $8 = 2 \cdot 4$, e i vertici di grado dispari sono $3$ e $4$, in numero pari.
+
+Una lista di interi non negativi $(d_1 \ge d_2 \ge \dots \ge d_n)$ è uno \textbf{score} (o sequenza grafica) se esiste un grafo con quei gradi. Condizioni necessarie: la somma è pari, il numero di termini dispari è pari, e $d_1 \le n-1$. Il \textbf{teorema dello score} (Havel-Hakimi) dà un criterio effettivo: $(d_1, \dots, d_n)$ con $d_1 \ge \dots \ge d_n$ è uno score se e solo se lo è la lista ottenuta cancellando $d_1$ e sottraendo $1$ dai $d_1$ termini successivi (riordinando in modo non crescente); iterando, la lista è uno score se e solo se si arriva alla lista nulla senza mai ottenere termini negativi né un primo termine maggiore del numero di termini restanti (controllo H8).
+
+\textbf{Esempi} (controlli H9, G12):
+\begin{itemize}
+    \item $(3,3,2,2,2)$ è uno score: $(3,3,2,2,2) \to (2,2,1,1) \to (1,1,0) \to (0,0)$. Un grafo con questo score ha lati $12, 13, 14, 23, 25, 45$.
+    \item $(3,3,3,1)$ non è uno score: $(3,3,3,1) \to (2,2,0) \to (1,-1)$, e compare un termine negativo (la somma $10$ è pari, quindi le condizioni necessarie elementari non bastano).
+    \item $(2,2,2,2)$ è lo score del ciclo $C_4$; $(4,1,1,1,1)$ è lo score della stella $K_{1,4}$.
+\end{itemize}
+
+\textbf{Caso $\Delta \le 2$:} Se il grado massimo è al più $2$, ogni componente è un cammino o un ciclo. Detti $a$ il numero di $1$ e $b$ il numero di $2$ nella lista, la lista è uno score se e solo se $a$ è pari e ($a > 0$ oppure $b = 0$ oppure $b \ge 3$): i cammini contribuiscono con due $1$ ciascuno, i cicli con almeno tre $2$ e nessun $1$ (controllo H17). Ad esempio $(2,2,2,1,1)$ è lo score del cammino $P_5$, mentre $(2,2,0)$ non è uno score.
+
+\section{Grafi 2-Connessi e Grafi Hamiltoniani}
+
+Un vertice $v$ è un \textbf{vertice di taglio} se $G - v$ (il grafo ottenuto rimuovendo $v$ e i suoi lati) ha più componenti di $G$. Un grafo connesso con almeno tre vertici è \textbf{2-connesso} se non ha vertici di taglio; più in generale è \textbf{$k$-connesso} se $|V| > k$ e $G - S$ resta connesso per ogni $S \subseteq V$ con $|S| < k$.
+
+Valgono due caratterizzazioni dei grafi 2-connessi (enunciate senza dimostrazione, come nel corso): un grafo con almeno tre vertici è 2-connesso se e solo se ogni coppia di vertici distinti sta su un ciclo comune; equivalentemente, se e solo se per ogni coppia di vertici distinti esistono due cammini tra essi internamente disgiunti (controllo H11 per la prima forma, verificata su $|V| \le 5$).
+
+\textbf{Esempi} (controllo H18): $C_5$ e il quadrato con una diagonale sono 2-connessi; due triangoli con un vertice in comune non lo sono (il vertice comune è di taglio), e nemmeno il cammino $P_4$.
+
+Un \textbf{ciclo hamiltoniano} è un ciclo che visita ogni vertice esattamente una volta; un grafo che ne ammette uno è \textbf{hamiltoniano}. Il ciclo $C_n$ e il completo $K_n$ ($n \ge 3$) sono hamiltoniani. Il bipartito completo $K_{2,3}$ non lo è: lungo un ciclo i vertici alternano le due parti, quindi un ciclo hamiltoniano richiede parti di uguale cardinalità, mentre $K_{2,3}$ ha parti di $2$ e $3$ vertici. Come esempio noto, il grafo di Petersen (ciclo esterno di $5$ vertici, stella interna a $5$ punte, raggi corrispondenti) non è hamiltoniano pur essendo 2-connesso (controllo H12, verifica per esaustione).
+
+\section{Alberi, Foreste e Alberi di Copertura}
+
+Un \textbf{albero} è un grafo connesso e privo di cicli; una \textbf{foresta} è un grafo privo di cicli (ogni componente è un albero). Un vertice di grado $1$ è una \textbf{foglia}.
+
+\textbf{Lemma (foglie):} Ogni albero finito con almeno due vertici ha almeno due foglie. Infatti gli estremi di un cammino di lunghezza massima sono foglie: un ulteriore vicino dell'estremo o prolungherebbe il cammino o chiuderebbe un ciclo. Rimossa una foglia, un albero resta un albero (controllo H3). Per una foresta con $c$ componenti vale $|E| = |V| - c$ (controllo H19): segue per induzione su $|V|$ rimuovendo una foglia o un vertice isolato.
+
+\textbf{Teorema (caratterizzazioni degli alberi):} Per un grafo finito $T$ con $|V| \ge 1$ le seguenti condizioni sono equivalenti (controllo H16):
+\begin{enumerate}
+    \item $T$ è connesso e privo di cicli;
+    \item $T$ è connesso e $|E| = |V| - 1$;
+    \item $T$ è privo di cicli e $|E| = |V| - 1$;
+    \item tra ogni coppia di vertici esiste esattamente un cammino.
+\end{enumerate}
+Schema della dimostrazione circolare: (i)$\Rightarrow$(ii) per induzione su $|V|$ rimuovendo una foglia, che esiste per il lemma; (ii)$\Rightarrow$(iii): dalla relazione fondamentale la somma dei gradi è $2|V|-2$, quindi esiste una foglia (altrimenti ogni grado sarebbe almeno $2$, essendo il grafo connesso), e rimuovendola si applica l'induzione per escludere i cicli; (iii)$\Rightarrow$(iv): da $|E| = |V|-1$ e $|E| = |V|-c$ segue $c = 1$, cioè la connessione, e due cammini distinti tra gli stessi vertici conterrebbero un ciclo; (iv)$\Rightarrow$(i): l'esistenza del cammino dà la connessione, e un ciclo fornirebbe due cammini distinti tra due suoi vertici.
+
+Un \textbf{albero di copertura} di $G$ è un sottografo che è un albero e contiene tutti i vertici di $G$. \textbf{Teorema:} Un grafo finito ha un albero di copertura se e solo se è connesso. La necessità è evidente; per la sufficienza si prende un sottografo che è un albero con il massimo numero di vertici (esiste: un singolo vertice è un albero): se mancasse un vertice $w$, un cammino da un vertice dell'albero a $w$ uscirebbe dall'albero con un lato $u'w'$, e aggiungendo $w'$ e quel lato si otterrebbe un albero più grande, contro la massimalità (controllo H4).
+
+\textbf{Forzatura:} In un grafo connesso, aggiungere un lato tra vertici non adiacenti crea un ciclo (il lato aggiunto e un cammino preesistente tra i suoi estremi); rimuovere un lato che sta su un ciclo lascia il grafo connesso; rimuovere un lato di un albero lo sconnette (controllo H13).
+
+\textbf{Esempio} (controllo G13): Il quadrato $1\!-\!2\!-\!3\!-\!4\!-\!1$ con la diagonale $13$ è connesso con $5$ lati; il cammino $1\!-\!2\!-\!3\!-\!4$ è un suo albero di copertura ($3 = 4-1$ lati). Togliere la diagonale lascia il grafo connesso, mentre togliere il lato $23$ dall'albero di copertura lo sconnette.
 
 \end{document}
