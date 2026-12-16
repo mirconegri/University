@@ -16,6 +16,7 @@ Built because university materials tend to accumulate across download folders, c
 - [Features](#features)
 - [Courses](#courses)
 - [Direct Links to Schemi](#direct-links-to-schemi)
+- [Direct Links to Cheatsheets](#direct-links-to-cheatsheets)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
@@ -32,8 +33,9 @@ First page of the Calcolatori schemi, in the light and dark (`_darkV`) versions.
 ## Features
 
 - Materials organized by semester and course — consistent folder structure across all subjects
-- LaTeX cheat sheets (schemi) and summaries (riassunti) compiled to PDF, one per course
-- Per-course README indexes with page-anchored links for the courses that have them — jump directly to a specific topic in a PDF (e.g. `schemi_calcolatori.pdf#page=20`)
+- LaTeX course notes (schemi) compiled to PDF for every course, with worked exercises and final formularies
+- Exam cheat sheets (cheatsheet) for every course — per-partial where the course has partial exams — each with LaTeX source, light PDF, and dark PDF
+- Per-course README indexes with page-anchored links in every course, schemi, and cheatsheet folder — jump directly to a specific topic in a PDF (e.g. `schemi_calcolatori_primo_parziale.pdf#page=20`)
 - Dual light and dark PDF variants for cheat sheets, toggled via a LaTeX conditional macro (`\islight`) — one source file, two outputs
 - Lecture slides, past exams, exercises, and lab material alongside the cheat sheets
 - Covers coursework from the 1st through the 5th semester, including:
@@ -63,25 +65,25 @@ First page of the Calcolatori schemi, in the light and dark (`_darkV`) versions.
 
 | Semester | Course | Folder | Contents |
 | --- | --- | --- | --- |
-| 1st | Analisi 1 | `1st_semester/analisi_1` | lezioni, esami, schemi |
-| 1st | Programmazione 1 | `1st_semester/prog_1` | lezioni, esami, schemi, esercizi |
-| 1st | Geometria e Algebra Lineare | `1st_semester/GAL` | lezioni, esami, schemi |
-| 2nd | Programmazione 2 | `2nd_semester/P2` | dispense, lezioni, schemi, tutor |
-| 2nd | Calcolatori | `2nd_semester/calcolatori` | dispense, esami, schemi, tutor |
-| 2nd | Fondamenti Matematici | `2nd_semester/fondamenti` | esami, schemi |
-| 2nd | Programmazione Funzionale | `2nd_semester/funzionale` | esami, esercizi, lezioni, schemi |
-| 2nd | Probabilità e Statistica | `2nd_semester/statistica` | esami, schemi |
-| 3rd | Algoritmi e Strutture Dati | `3rd_semester/algoritmi` | esami, lab, lezioni, progetti, schemi |
-| 3rd | Basi di Dati | `3rd_semester/basi_di_dati` | esami, esercizi, lezioni, schemi |
-| 3rd | Ingegneria del Software | `3rd_semester/ingegneria_del_software` | deliverable (D1–D4, pitch), lezioni |
-| 3rd | Introduction to Computer Network Security | `3rd_semester/network_security` | esami, lezioni, schemi |
-| 3rd | Reti | `3rd_semester/reti` | esami, esercizi, lezioni, schemi |
-| 3rd | Reti Logiche | `3rd_semester/reti_logiche` | esami, esercitazioni, lab, lezioni, schemi |
-| 5th | Fondamenti di Elaborazione dei Segnali | `5th_semester/elab_segnali` | esami, esercitazioni, esercizi, lezioni, schemi |
+| 1st | Analisi 1 | `1st_semester/analisi_1` | lezioni, esami, esercizi, schemi, cheatsheet |
+| 1st | Programmazione 1 | `1st_semester/prog_1` | lezioni, esami, schemi, cheatsheet, esercizi, esercitazioni, laboratorio, materiale |
+| 1st | Geometria e Algebra Lineare | `1st_semester/GAL` | lezioni, esami, esercizi, schemi, cheatsheet |
+| 2nd | Programmazione 2 | `2nd_semester/P2` | dispense, lezioni, schemi, cheatsheet, tutor |
+| 2nd | Calcolatori | `2nd_semester/calcolatori` | dispense, esami, schemi, cheatsheet, tutor |
+| 2nd | Fondamenti Matematici | `2nd_semester/fondamenti` | esami, schemi, cheatsheet |
+| 2nd | Programmazione Funzionale | `2nd_semester/funzionale` | esami, esercizi, lezioni, schemi, cheatsheet |
+| 2nd | Probabilità e Statistica | `2nd_semester/statistica` | esami, schemi, cheatsheet |
+| 3rd | Algoritmi e Strutture Dati | `3rd_semester/algoritmi` | esami, lab, lezioni, progetti, schemi, cheatsheet |
+| 3rd | Basi di Dati | `3rd_semester/basi_di_dati` | esami, esercizi, lezioni, schemi, cheatsheet |
+| 3rd | Ingegneria del Software | `3rd_semester/ingegneria_del_software` | deliverable (D1–D4, pitch), lezioni, schemi, cheatsheet |
+| 3rd | Introduction to Computer Network Security | `3rd_semester/network_security` | esami, lezioni, schemi, cheatsheet |
+| 3rd | Reti | `3rd_semester/reti` | esami, esercizi, lab, lezioni, schemi, dispensa, cheatsheet |
+| 3rd | Reti Logiche | `3rd_semester/reti_logiche` | esami, esercitazioni, lab, lezioni, schemi, cheatsheet |
+| 5th | Fondamenti di Elaborazione dei Segnali | `5th_semester/elab_segnali` | esami, esercitazioni, esercizi, lezioni, schemi, cheatsheet |
 
 ## Direct Links to Schemi
 
-Jump straight to the LaTeX cheat sheets and compiled PDFs for each course. 14 of the 15 courses have a `schemi/` folder; Ingegneria del Software does not — its folder contains project deliverables and lecture slides instead.
+Jump straight to the LaTeX notes and compiled PDFs for each course. All 15 courses have a `schemi/` folder with complete notes and a `cheatsheet/` folder with exam cheat sheets (per-partial where the course has partial exams).
 
 **1st Semester**
 
@@ -104,19 +106,50 @@ Jump straight to the LaTeX cheat sheets and compiled PDFs for each course. 14 of
 - [Introduction to Computer Network Security](./3rd_semester/network_security/schemi)
 - [Reti](./3rd_semester/reti/schemi)
 - [Reti logiche](./3rd_semester/reti_logiche/schemi)
-- [Ingegneria del software — deliverables](./3rd_semester/ingegneria_del_software/deliverable) (no cheat sheet for this course)
+- [Ingegneria del software](./3rd_semester/ingegneria_del_software/schemi) ([deliverables](./3rd_semester/ingegneria_del_software/deliverable))
 
 **5th Semester (3rd Year, 1st Semester)**
 
 - [Fondamenti di elaborazione dei segnali](./5th_semester/elab_segnali/schemi)
 
+## Direct Links to Cheatsheets
+
+Compact exam cheat sheets for every course, each with LaTeX source and light/dark PDFs. Courses with partial exams have one cheatsheet per partial.
+
+**1st Semester**
+
+- [Analisi 1](./1st_semester/analisi_1/cheatsheet)
+- [Programmazione 1](./1st_semester/prog_1/cheatsheet)
+- [Geometria e Algebra Lineare (GAL)](./1st_semester/GAL/cheatsheet)
+
+**2nd Semester**
+
+- [Programmazione 2 (P2)](./2nd_semester/P2/cheatsheet)
+- [Calcolatori](./2nd_semester/calcolatori/cheatsheet)
+- [Fondamenti Matematici](./2nd_semester/fondamenti/cheatsheet)
+- [Programmazione Funzionale](./2nd_semester/funzionale/cheatsheet)
+- [Probabilità e Statistica](./2nd_semester/statistica/cheatsheet)
+
+**3rd Semester**
+
+- [Basi di dati](./3rd_semester/basi_di_dati/cheatsheet)
+- [Algoritmi e strutture dati](./3rd_semester/algoritmi/cheatsheet)
+- [Introduction to Computer Network Security](./3rd_semester/network_security/cheatsheet)
+- [Reti](./3rd_semester/reti/cheatsheet)
+- [Reti logiche](./3rd_semester/reti_logiche/cheatsheet)
+- [Ingegneria del software](./3rd_semester/ingegneria_del_software/cheatsheet)
+
+**5th Semester**
+
+- [Fondamenti di elaborazione dei segnali](./5th_semester/elab_segnali/cheatsheet)
+
 ## Tech Stack
 
 - **Languages covered in coursework:** Java, C, C++, PolyML (Standard ML)
 - **Documentation format:** LaTeX — compiled to PDF using `pdflatex`
-- **Index format:** Markdown README files with page-anchored PDF links, where present (Analisi 1, Geometria e Algebra Lineare, Programmazione 1, Calcolatori, Fondamenti Matematici, Programmazione Funzionale, Probabilità e Statistica, and the Ingegneria del Software deliverables)
+- **Index format:** Markdown README files with page-anchored PDF links in every course, `schemi/`, and `cheatsheet/` folder
 - **LaTeX packages used:** `geometry`, `hyperref`, `booktabs`, `tocloft`, `xcolor`, `microtype`
-- **Content:** 20 LaTeX cheat-sheet sources and over 1,000 PDFs (lecture slides, past exams, exercises, and compiled cheat sheets)
+- **Content:** 69 LaTeX sources (schemi, cheatsheets, dispensa chapters) and over 1,700 PDFs (lecture slides, past exams, exercises, and compiled notes)
 
 ## Project Structure
 
@@ -167,7 +200,7 @@ No build step is required to read the existing PDFs.
 
 Browse by semester and course using the table in [Courses](#courses), or open a cheat sheet directly from [Direct Links to Schemi](#direct-links-to-schemi).
 
-Each course folder may contain a `schemi/` subfolder with a README index and compiled PDFs. Follow the page-anchored links in each index to jump directly to a topic, or open the PDFs directly.
+Each course folder contains a `schemi/` subfolder with complete notes and a `cheatsheet/` subfolder with exam cheat sheets, each with a README index and compiled PDFs. Follow the page-anchored links in each index to jump directly to a topic, or open the PDFs directly.
 
 To recompile a LaTeX source after editing:
 
