@@ -1,0 +1,1270 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true} 
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{pmboxdraw}
+\usepackage{array}
+\usepackage{float}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable, skins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{subcaption}
+
+\AtBeginDocument{%
+\ifx\islight\undefined
+    \colorlet{boxbg}{gray!15!black}%
+    \colorlet{defbg}{NavyBlue!20!black}%
+    \colorlet{thmbg}{ForestGreen!18!black}%
+    \colorlet{algbg}{Cyan!15!black}%
+    \colorlet{notebg}{Orange!18!black}%
+    \colorlet{defcol}{SkyBlue}%
+    \colorlet{thmcol}{LimeGreen}%
+    \colorlet{algcol}{Cyan}%
+    \colorlet{notecol}{YellowOrange}%
+    \tcbset{coltitle=black, coltext=white}%
+\else
+    \colorlet{boxbg}{lightergray!10}%
+    \colorlet{defbg}{RoyalBlue!6}%
+    \colorlet{thmbg}{ForestGreen!6}%
+    \colorlet{algbg}{Cyan!6}%
+    \colorlet{notebg}{Orange!7}%
+    \colorlet{defcol}{RoyalBlue}%
+    \colorlet{thmcol}{ForestGreen}%
+    \colorlet{algcol}{TealBlue}%
+    \colorlet{notecol}{BurntOrange}%
+\fi
+}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su GitHub.}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/blob/main/3rd_semester/algoritmi/schemi/}{versione Dark Mode}.}    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Appunti di Algoritmi e Strutture dati - Parte 2},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+\begingroup
+    \hypersetup{hidelinks}
+    \href{https://www.unitn.it/}{%
+        \begin{tabular}{@{}c@{}}
+            {\includegraphics[width=0.25\textwidth]{\myicon}} \\[1cm]
+            {\scshape\LARGE Università degli Studi di Trento} \\[0.4cm]
+            {\large Dipartimento di Ingegneria e Scienza dell'Informazione}
+        \end{tabular}%
+    }\par
+    \endgroup    
+    
+    \vspace{2cm}
+    
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Appunti di Algoritmi e Strutture dati -- Parte 2} \\ [0.5cm]
+            {\Large\itshape Lezioni, e Simulazioni d'esame}\\ [0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+    
+    \vspace{2.5cm}
+    
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+    
+    \vfill
+    
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+    
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+
+\section*{Presentazione}
+
+Questi appunti coprono la seconda parte del corso di Algoritmi e Strutture Dati: strutture dati speciali (code con priorit\`a, insiemi disgiunti), cammini minimi, programmazione dinamica, algoritmi greedy, ricerca locale e flusso massimo, backtracking, algoritmi probabilistici, classi P e NP e algoritmi di approssimazione. Ogni argomento \`e presentato con definizioni, pseudocodice, analisi di complessit\`a ed esempi svolti; il documento si chiude con esercizi in stile Parte B e un formulario rapido. La prima parte del corso (analisi, ordinamento, alberi, grafi, divide-et-impera, hash, analisi ammortizzata) \`e trattata negli appunti di Parte 1.
+
+\newpage
+
+\section{Strutture dati speciali: code con priorit\`a e heap}
+
+\subsection{Il principio delle strutture specializzate}
+
+Le strutture dati elementari (sequenze, insiemi, dizionari) supportano un insieme ampio di operazioni, ciascuna con un costo almeno logaritmico oppure lineare. Quando un problema richiede soltanto un sottoinsieme ristretto di operazioni, \`e possibile realizzare una struttura \textbf{specializzata} che esegue quelle operazioni in modo pi\`u efficiente, rinunciando alle altre. La Parte 2 del corso \`e dedicata a due strutture specializzate di uso pervasivo --- le \textbf{code con priorit\`a} e gli \textbf{insiemi disgiunti} --- e alle tecniche algoritmiche che le sfruttano (cammini minimi, alberi di copertura minimi, compressione, flusso massimo).
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Coda con priorit\`a}]
+Una \textbf{coda con priorit\`a} \`e una struttura dati in cui ogni elemento inserito possiede una \textbf{priorit\`a} numerica. In una \emph{min-priority queue} l'estrazione restituisce l'elemento di priorit\`a minima, in una \emph{max-priority queue} quello di priorit\`a massima. Le operazioni fondamentali sono:
+\begin{itemize}
+    \item \texttt{insert(x, p)}: inserisce l'elemento $x$ con priorit\`a $p$, restituendo un riferimento (\texttt{PRIORITYITEM}) che identifica $x$ nella coda;
+    \item \texttt{min()} / \texttt{max()}: restituisce l'elemento estremo senza rimuoverlo;
+    \item \texttt{deleteMin()} / \texttt{deleteMax()}: rimuove e restituisce l'elemento estremo;
+    \item \texttt{decrease(y, p)} (risp.\ \texttt{increase}): modifica la priorit\`a dell'elemento identificato da $y$, portandola a $p$;
+    \item \texttt{isEmpty()}: verifica se la coda \`e vuota.
+\end{itemize}
+\end{tcolorbox}
+
+L'esempio canonico \`e il \textbf{simulatore event-driven}: a ogni evento \`e associato un istante di esecuzione (\emph{timestamp}); gli eventi possono generarne altri con timestamp arbitrari, e una min-priority queue li esegue in ordine crescente di timestamp. Lo stesso schema ricorre nei cammini minimi (Sezione~\ref{sec:cammini}), negli alberi di copertura minimi (Sezione~\ref{sec:mst}) e nella compressione di Huffman (Sezione~\ref{sec:huffman}).
+
+\subsection{Realizzazioni elementari e confronto}
+
+Prima di introdurre la realizzazione efficiente, conviene confrontare le realizzazioni ovvie. Sia $n$ il numero di elementi presenti nella coda.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Realizzazione} & \texttt{insert} & \texttt{deleteMin} & \texttt{decrease} \\ \midrule
+Vettore non ordinato & $\Theta(1)$ & $\Theta(n)$ (scansione) & $\Theta(1)$ \\
+Vettore ordinato & $\Theta(n)$ (spostamenti) & $\Theta(1)$ & $\Theta(n)$ \\
+Lista non ordinata & $\Theta(1)$ & $\Theta(n)$ & $\Theta(1)$ \\
+Lista ordinata & $\Theta(n)$ & $\Theta(1)$ & $\Theta(n)$ \\
+ABR bilanciato & $\Theta(\log n)$ & $\Theta(\log n)$ & $\Theta(\log n)$ \\
+\textbf{Heap binario} & $\Theta(\log n)$ & $\Theta(\log n)$ & $\Theta(\log n)$ \\
+\bottomrule
+\end{tabular}
+\caption{Costi delle realizzazioni di una coda con priorit\`a. L'heap binario eguaglia l'ABR bilanciato ma con costanti inferiori e senza puntatori.}
+\end{table}
+
+L'ABR bilanciato supporta inoltre operazioni (ricerca per chiave, predecessore, visita ordinata) che la coda con priorit\`a non richiede: \`e questa rinuncia a rendere l'heap pi\`u semplice e veloce in pratica.
+
+\subsection{Heap binario: propriet\`a e rappresentazione}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Heap binario (max-heap)}]
+Un \textbf{max-heap} \`e un albero binario \emph{quasi completo} (tutti i livelli sono pieni tranne al pi\`u l'ultimo, riempito da sinistra) tale che per ogni nodo $u$ diverso dalla radice vale la \textbf{propriet\`a di heap}:
+$$\text{chiave}(\text{padre}(u)) \ge \text{chiave}(u).$$
+In un \textbf{min-heap} la disuguaglianza \`e invertita. La radice contiene quindi l'elemento massimo (risp.\ minimo).
+\end{tcolorbox}
+
+La quasi-completezza consente una rappresentazione compatta su vettore $A[0 \dots n-1]$ senza puntatori: la radice occupa $A[0]$ e per il nodo in posizione $i$ si ha
+$$\text{padre}(i) = \left\lfloor \frac{i-1}{2} \right\rfloor, \qquad \text{sinistro}(i) = 2i+1, \qquad \text{destro}(i) = 2i+2.$$
+L'altezza di un heap con $n$ nodi \`e $\lfloor \log_2 n \rfloor$, dunque $\Theta(\log n)$: \`e questa la ragione per cui tutte le operazioni che percorrono un cammino radice--foglia costano $\Theta(\log n)$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, level distance=1.1cm, sibling distance=2.2cm,
+  hnode/.style={draw=black, fill=white, text=black, circle, inner sep=2pt, font=\small\ttfamily}]
+\node[hnode] {10}
+  child {node[hnode] {5}
+    child {node[hnode] {4}}
+    child {node[hnode] {1}}}
+  child {node[hnode] {3}};
+\end{tikzpicture}
+\caption{Max-heap $A = [10, 5, 3, 4, 1]$: ogni padre \`e maggiore o uguale dei figli; il vettore si legge per livelli.}
+\end{figure}
+
+\subsection{Operazioni: heapify, inserimento, estrazione}
+
+Le due procedure di ripristino della propriet\`a di heap sono il cuore della struttura. \texttt{heapifyUp} fa risalire un elemento finch\'e \`e maggiore del padre; \texttt{heapifyDown} fa scendere un elemento scambiandolo con il figlio maggiore finch\'e la propriet\`a non \`e ripristinata.
+
+\begin{verbatim}
+heapifyUp(ITEM[] A, int i)
+    int p = (i - 1) / 2
+    if i > 0 and A[i] > A[p] then
+        swap(A, i, p)
+        heapifyUp(A, p)
+
+heapifyDown(ITEM[] A, int n, int i)
+    int l = 2 * i + 1
+    int r = 2 * i + 2
+    int max = i
+    if l < n and A[l] > A[max] then max = l
+    if r < n and A[r] > A[max] then max = r
+    if max != i then
+        swap(A, i, max)
+        heapifyDown(A, n, max)
+\end{verbatim}
+
+Entrambe percorrono al pi\`u un cammino di lunghezza $\Theta(\log n)$ eseguendo lavoro $\Theta(1)$ per livello: costo $\Theta(\log n)$. Le operazioni della coda con priorit\`a si esprimono direttamente:
+
+\begin{verbatim}
+insert(ITEM[] A, int n, ITEM x)     % inserisce in posizione n, poi risale
+    A[n] = x
+    heapifyUp(A, n)
+    return n + 1
+
+ITEM deleteMax(ITEM[] A, int n)     % estrae la radice
+    ITEM max = A[0]
+    A[0] = A[n - 1]
+    heapifyDown(A, n - 1, 0)
+    return max
+\end{verbatim}
+
+\textbf{Correttezza.} In \texttt{insert} l'unica possibile violazione riguarda il cammino dal nuovo nodo alla radice, perch\'e il resto dell'albero era gi\`a un heap: \texttt{heapifyUp} la elimina scambiando verso l'alto finch\'e il padre non \`e maggiore o uguale. In \texttt{deleteMax} l'ultimo elemento promosso in radice pu\`o violare la propriet\`a solo rispetto ai propri discendenti: \texttt{heapifyDown} lo fa scendere scegliendo a ogni passo il figlio maggiore, in modo che il nodo scambiato verso l'alto domini entrambi i figli. L'invariante si dimostra per induzione sui livelli attraversati.
+
+\textbf{Esempio svolto.} Sia $A = [4, 10, 3, 5, 1]$. L'inserimento di $12$ lo colloca in posizione $5$ (figlio destro di $3$): $12 > 3$, scambio $\to [4,10,12,5,1,3]$; $12 > 4$, scambio $\to [12,10,4,5,1,3]$. L'estrazione del massimo restituisce $12$, promuove $3$ in radice e lo fa scendere: il figlio maggiore di $3$ \`e $10$, scambio $\to [10,3,4,5,1]$; il figlio maggiore di $3$ \`e ora $5$, scambio $\to [10,5,4,3,1]$. Due scambi per operazione, come atteso per $n = 6$ ($\lfloor\log_2 6\rfloor = 2$).
+
+\subsection{Costruzione in tempo lineare e HeapSort}
+
+Costruire un heap inserendo gli elementi uno alla volta costa $\Theta(n \log n)$. Esiste un metodo pi\`u efficiente: si applica \texttt{heapifyDown} a tutti i nodi interni, dall'ultimo al primo. I nodi con indice $i \ge \lfloor n/2 \rfloor$ sono foglie e sono gi\`a heap banali.
+
+\begin{verbatim}
+buildHeap(ITEM[] A, int n)
+    for i = n / 2 - 1 downto 0 do
+        heapifyDown(A, n, i)
+\end{verbatim}
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Teorema --- Costruzione di un heap in tempo $\Theta(n)$}]
+La procedura \texttt{buildHeap} trasforma un vettore arbitrario di $n$ elementi in un heap in tempo $\Theta(n)$.
+\end{tcolorbox}
+\textbf{Dimostrazione (schema).} Un nodo a altezza $h$ (distanza massima da una foglia) richiede al pi\`u $O(h)$ lavoro in \texttt{heapifyDown}. In un albero quasi completo il numero di nodi di altezza $h$ \`e al pi\`u $\lceil n / 2^{h+1} \rceil$. Il costo totale \`e quindi
+$$\sum_{h=0}^{\lfloor \log_2 n \rfloor} \frac{n}{2^{h+1}} \cdot O(h) = O(n) \sum_{h \ge 0} \frac{h}{2^{h}} = O(n),$$
+poich\'e la serie $\sum h/2^h$ converge a $2$. Il limite inferiore $\Omega(n)$ \`e ovvio (occorre leggere tutti gli elementi), dunque il costo \`e $\Theta(n)$. La maggior parte dei nodi si trova vicino alle foglie e richiede pochissimo lavoro: \`e questo il motivo per cui il bound ingenuo $n \cdot \log n$ non \`e stretto.
+
+\textbf{HeapSort} si ottiene costruendo un max-heap e estraendo ripetutamente il massimo, collocandolo in fondo al vettore: costo $\Theta(n) + n \cdot \Theta(\log n) = \Theta(n \log n)$ nel caso peggiore, medio e migliore (a meno di input gi\`a ordinati in modo decrescente, dove resta $\Theta(n \log n)$ per le estrazioni), spazio ausiliario $\Theta(1)$ (\emph{in-place}), non stabile. Rispetto a Quicksort ha un caso peggiore garantito $\Theta(n \log n)$, ma costanti maggiori e peggiore localit\`a di cache.
+
+\begin{tcolorbox}[breakable, colback=notebg, colframe=notecol, title=\textbf{Nota --- Decrease-key e riferimenti}]
+L'operazione \texttt{decrease} richiede di conoscere la posizione corrente dell'elemento: si mantiene un vettore ausiliario \texttt{pos[]} aggiornato a ogni scambio in \texttt{heapifyUp}/\texttt{heapifyDown}, in modo che il riferimento \texttt{PRIORITYITEM} restituito da \texttt{insert} resti valido. Senza \texttt{pos[]} la ricerca dell'elemento costerebbe $\Theta(n)$ e annullerebbe il vantaggio dell'heap. La variante \emph{lazy} (inserire una copia con la nuova priorit\`a e ignorare le copie obsolete all'estrazione) \`e un'alternativa corretta con costo ammortizzato $\Theta(\log n)$ per operazione, spesso preferita nelle implementazioni di Dijkstra.
+\end{tcolorbox}
+
+\section{Insiemi disgiunti (MFSET)}
+
+\subsection{Specifica e applicazioni}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Struttura MFSET (insiemi disgiunti)}]
+La struttura \textbf{MFSET} mantiene una partizione di un insieme di $n$ elementi $\{0, \dots, n-1\}$ in componenti disgiunte, ciascuna identificata da un \textbf{rappresentante} (un qualunque membro della componente, restituito in modo coerente finch\'e la componente non viene fusa). Le operazioni sono:
+\begin{itemize}
+    \item \texttt{Mfset(n)}: crea $n$ componenti singoletto $\{0\}, \dots, \{n-1\}$;
+    \item \texttt{find(x)}: restituisce il rappresentante della componente contenente $x$;
+    \item \texttt{merge(x, y)}: fonde le componenti contenenti $x$ e $y$ in un'unica componente.
+\end{itemize}
+\end{tcolorbox}
+
+Le applicazioni principali sono il test di aciclicit\`a incrementale e l'algoritmo di Kruskal per gli alberi di copertura minimi (Sezione~\ref{sec:mst}), il calcolo delle componenti connesse in un grafo che cresce per inserimento di archi, e la gestione degli slot liberi nello scheduling con scadenze. La struttura \`e specializzata: non supporta cancellazioni n\'e separazioni (\emph{split}), ed \`e questa rinuncia a consentire costi quasi costanti.
+
+\subsection{Realizzazione con liste}
+
+Ogni componente \`e una lista concatenata; ogni elemento mantiene un puntatore alla testa della lista, che funge da rappresentante. \texttt{find} segue il puntatore in $\Theta(1)$; \texttt{merge} concatena le due liste aggiornando i puntatori di tutti gli elementi di una delle due: costo $\Theta(n)$ nel caso peggiore. La sequenza di $n-1$ merge che aggancia sempre la lista lunga a quella corta sposta $\Theta(n^2)$ puntatori in totale.
+
+\textbf{Euristica del peso.} Si memorizza la lunghezza di ciascuna lista e si aggancia sempre la lista pi\`u corta a quella pi\`u lunga. Ogni volta che il puntatore di un elemento viene aggiornato, la dimensione della sua componente almeno raddoppia: un elemento pu\`o quindi essere spostato al pi\`u $\log_2 n$ volte. Ne segue che $m$ operazioni costano $O(m + n \log n)$ in totale e ogni \texttt{merge} ha costo ammortizzato $O(\log n)$ nel senso che il costo complessivo delle merge \`e $O(n \log n)$.
+
+\subsection{Realizzazione con alberi ed euristiche}
+
+Nella realizzazione ad albero ogni componente \`e un albero radicato nel rappresentante: ogni nodo $x$ memorizza \texttt{parent[x]}, con \texttt{parent[r] = r} per la radice. \texttt{find} risale i puntatori fino alla radice; \texttt{merge} aggancia una radice all'altra in $\Theta(1)$ pi\`u il costo delle due \texttt{find}. Senza euristiche l'albero pu\`o degenerare in una catena e \texttt{find} costa $\Theta(n)$.
+
+\textbf{Euristica del rango} (\emph{union by rank}). Ogni radice mantiene un \texttt{rank} (limite superiore all'altezza del suo albero): la radice di rango minore diventa figlia di quella di rango maggiore; a parit\`a di rango, il rango della nuova radice aumenta di $1$. Un albero di rango $r$ contiene almeno $2^r$ nodi (induzione: il rango cresce solo fondendo due alberi di rango $r-1$, ciascuno con almeno $2^{r-1}$ nodi), quindi il rango massimo \`e $\lfloor \log_2 n \rfloor$ e \texttt{find} costa $O(\log n)$.
+
+\textbf{Compressione dei cammini} (\emph{path compression}). Durante \texttt{find(x)} si ricollegano tutti i nodi del cammino percorso direttamente alla radice, appiattendo l'albero per le ricerche future.
+
+\begin{verbatim}
+int find(int[] parent, int x)
+    if parent[x] != x then
+        parent[x] = find(parent, parent[x])
+    return parent[x]
+
+merge(int[] parent, int[] rank, int x, int y)
+    int rx = find(parent, x)
+    int ry = find(parent, y)
+    if rx == ry then return
+    if rank[rx] < rank[ry] then
+        parent[rx] = ry
+    else if rank[rx] > rank[ry] then
+        parent[ry] = rx
+    else
+        parent[ry] = rx
+        rank[rx] = rank[rx] + 1
+\end{verbatim}
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Teorema --- Costo ammortizzato con rango e compressione (Tarjan)}]
+Con euristica del rango e compressione dei cammini, una sequenza di $m$ operazioni \texttt{find}/\texttt{merge} su $n$ elementi costa $O(m \cdot \alpha(n))$, dove $\alpha$ \`e l'inversa della funzione di Ackermann. Per ogni $n$ realizzabile in pratica ($n \le 2^{65536}$) si ha $\alpha(n) \le 5$: il costo ammortizzato per operazione \`e quindi, a tutti gli effetti, costante.
+\end{tcolorbox}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Realizzazione} & \texttt{find} & \texttt{merge} & \textbf{Costo totale $m$ op.} \\ \midrule
+Liste & $\Theta(1)$ & $\Theta(n)$ & $\Theta(mn)$ pessimo \\
+Liste + peso & $\Theta(1)$ & $O(\log n)$ amm. & $O(m + n\log n)$ \\
+Alberi & $\Theta(n)$ & $\Theta(1)$ + find & $\Theta(mn)$ pessimo \\
+Alberi + rango & $O(\log n)$ & $O(\log n)$ & $O(m \log n)$ \\
+Alberi + rango + compressione & $O(\alpha(n))$ amm. & $O(\alpha(n))$ amm. & $O(m\,\alpha(n))$ \\
+\bottomrule
+\end{tabular}
+\caption{Confronto delle realizzazioni MFSET. La combinazione rango + compressione \`e la scelta standard.}
+\end{table}
+
+\textbf{Esempio svolto.} Con $n = 6$: \texttt{merge(0,1)} crea l'albero $1 \to 0$ (rango $1$); \texttt{merge(2,3)} crea $3 \to 2$; \texttt{merge(0,2)} fonde due radici di rango $1$: $2 \to 0$, rango di $0$ diventa $2$. Ora \texttt{find(3)} percorre $3 \to 2 \to 0$ e comprime: $3 \to 0$, $2 \to 0$. Una successiva \texttt{find(3)} costa un solo passo. Si osservi che il rango non \`e necessariamente l'altezza dopo la compressione: resta un limite superiore valido, ed \`e tutto ci\`o che serve alla dimostrazione.
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Checklist --- Quando usare MFSET}]
+\begin{enumerate}
+    \item Il problema mantiene una partizione che cresce solo per fusioni (mai separazioni)?
+    \item Le domande sono del tipo ``$x$ e $y$ sono nella stessa componente?''?
+    \item Gli archi/elementi arrivano in ordine e occorre decidere online se creano un ciclo o uniscono due componenti?
+\end{enumerate}
+Se le tre risposte sono affermative, MFSET con rango e compressione \`e quasi certamente la struttura giusta; il costo da dichiarare \`e $O(\alpha(n))$ ammortizzato per operazione.
+\end{tcolorbox}
+
+\section{Cammini minimi e scelta della struttura dati}
+\label{sec:cammini}
+
+Il problema dei cammini minimi \`e il caso di studio centrale per la \textbf{scelta della struttura dati come tecnica algoritmica}: uno stesso schema generico produce algoritmi con complessit\`a molto diverse a seconda della struttura usata per estrarre il prossimo nodo da elaborare. Questa sezione sviluppa lo schema, i suoi derivati (Dijkstra, Bellman--Ford, caso DAG) e il problema tra tutte le coppie (Floyd--Warshall).
+
+\subsection{Definizioni e propriet\`a fondamentali}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Cammino minimo da sorgente singola}]
+Sia $G = (V, E)$ un grafo orientato con funzione di peso $w : E \to \mathbb{R}$ e sia $s \in V$ una sorgente. Il costo di un cammino $p = \langle v_0, v_1, \dots, v_k \rangle$ \`e $w(p) = \sum_{i=1}^{k} w(v_{i-1}, v_i)$. La \textbf{distanza} $\delta(s, u)$ \`e il costo minimo tra tutti i cammini da $s$ a $u$ ($+\infty$ se $u$ non \`e raggiungibile; $-\infty$ se $u$ \`e raggiungibile da un ciclo di peso negativo raggiungibile da $s$). Il problema chiede $\delta(s, u)$ e un cammino minimo per ogni $u \in V$.
+\end{tcolorbox}
+
+Due propriet\`a governano tutti gli algoritmi della sezione.
+
+\textbf{Sottostruttura ottima.} Ogni sottocammino di un cammino minimo \`e a sua volta un cammino minimo tra i propri estremi: se esistesse un'alternativa pi\`u economica per il sottocammino, sostituendola si otterrebbe un cammino complessivo pi\`u economico, contraddizione.
+
+\textbf{Disuguaglianza triangolare.} Per ogni arco $(u, v) \in E$: $\delta(s, v) \le \delta(s, u) + w(u, v)$, poich\'e un cammino minimo verso $u$ seguito dall'arco $(u,v)$ \`e un candidato cammino verso $v$.
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Teorema --- Condizioni di Bellman}]
+Siano $d[u]$ stime di distanza con $d[s] = 0$ e $d[u] \ge \delta(s,u)$ per ogni $u$ (stime mai ottimistiche). Allora $d[u] = \delta(s,u)$ per ogni $u$ se e solo se per ogni arco $(u,v) \in E$ vale $d[v] \le d[u] + w(u,v)$.
+\end{tcolorbox}
+\textbf{Dimostrazione (schema).} ($\Rightarrow$) \`E la disuguaglianza triangolare applicata alle distanze vere. ($\Leftarrow$) Si consideri un cammino minimo $s = v_0, v_1, \dots, v_k = u$: applicando la condizione a ogni arco e sommando, $d[u] \le d[s] + \sum w(v_{i-1}, v_i) = \delta(s,u)$; con l'ipotesi $d[u] \ge \delta(s,u)$ segue l'uguaglianza.
+
+L'operazione che ripristina la condizione su un arco si chiama \textbf{rilassamento}:
+
+\begin{verbatim}
+relax(NODE u, NODE v)
+    if d[u] + G.w(u, v) < d[v] then
+        d[v] = d[u] + G.w(u, v)
+        pred[v] = u
+\end{verbatim}
+
+Ogni rilassamento mantiene l'invariante $d[v] \ge \delta(s,v)$ (il nuovo valore \`e il costo di un cammino effettivo) e fa decrescere monotonicamente le stime: un algoritmo \`e corretto se termina con tutte le condizioni di Bellman soddisfatte.
+
+\subsection{Schema generico e ruolo della struttura dati}
+
+\begin{verbatim}
+shortestPath(GRAPH G, NODE s)
+    foreach u in G.V() do
+        d[u] = +inf
+        pred[u] = nil
+    d[s] = 0
+    Q = struttura contenente tutti i nodi, chiave d[.]
+    while not Q.isEmpty() do
+        u = Q.extract()
+        foreach v in G.adj(u) do
+            if d[u] + G.w(u, v) < d[v] then
+                d[v] = d[u] + G.w(u, v)
+                pred[v] = u
+                Q.update(v)
+    return (pred, d)
+\end{verbatim}
+
+La correttezza dipende da \emph{quale} nodo viene estratto e da \emph{quante volte} un nodo pu\`o essere rielaborato:
+\begin{itemize}
+    \item se $Q$ \`e una \textbf{coda con priorit\`a} e i pesi sono non negativi, il nodo estratto con $d$ minimo ha gi\`a la distanza definitiva: \`e l'algoritmo di \textbf{Dijkstra}, ogni nodo estratto una sola volta;
+    \item se $Q$ \`e una \textbf{coda FIFO} (o un vettore riletto per intero a ogni giro), i nodi possono essere rielaborati pi\`u volte: \`e la famiglia di \textbf{Bellman--Ford}, corretta anche con pesi negativi;
+    \item se l'ordine di estrazione \`e un \textbf{ordinamento topologico}, ogni arco viene rilassato esattamente una volta nel verso giusto: \`e l'algoritmo per i \textbf{DAG}, il pi\`u efficiente dei tre.
+\end{itemize}
+
+\subsection{Algoritmo di Dijkstra (pesi non negativi)}
+
+\textbf{Invariante.} Sia $S$ l'insieme dei nodi gi\`a estratti da $Q$. Per ogni $u \in S$, $d[u] = \delta(s,u)$; per ogni $u \notin S$, $d[u]$ \`e il costo del miglior cammino da $s$ a $u$ i cui nodi interni appartengono a $S$.
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Teorema --- Correttezza di Dijkstra}]
+Se $w(u,v) \ge 0$ per ogni arco, quando Dijkstra estrae il nodo $u$ con $d[u]$ minimo tra quelli fuori da $S$, vale $d[u] = \delta(s,u)$.
+\end{tcolorbox}
+\textbf{Dimostrazione (schema).} Si supponga per assurdo $\delta(s,u) < d[u]$ e si consideri un cammino minimo $p$ da $s$ a $u$. Sia $y$ il primo nodo di $p$ fuori da $S$ e $x$ il suo predecessore su $p$ ($x \in S$, oppure $y = s$). Per l'invariante, quando $x$ \`e stato estratto l'arco $(x,y)$ \`e stato rilassato, quindi $d[y] \le d[x] + w(x,y) = \delta(s,x) + w(x,y) = \delta(s,y)$ (sottostruttura ottima), cio\`e $d[y] = \delta(s,y)$. Poich\'e i pesi sono non negativi, $\delta(s,y) \le \delta(s,u) < d[u]$, contro la scelta di $u$ come minimo. $\blacksquare$
+
+Il punto in cui la dimostrazione usa l'ipotesi \`e $\delta(s,y) \le \delta(s,u)$: con un arco negativo a valle di $y$ il cammino potrebbe ``recuperare'' costo dopo $y$, e l'estrazione definitiva non \`e pi\`u giustificata. Controesempio minimo: $s \to a$ peso $3$, $s \to b$ peso $4$, $a \to b$ peso $-2$: Dijkstra estrae $a$ ($d=3$), rilassa $b$ a $1$ --- in questo caso fortunato corregge in tempo; ma con $s \to b$ peso $2$ e $s \to a$ peso $3$, $a \to b$ peso $-2$, $b$ viene estratto con $d=2$ prima che $a$ possa migliorarlo a $1$: risultato errato.
+
+\textbf{Complessit\`a.} Ogni nodo viene estratto una volta e ogni arco rilassato una volta (quando il suo estremo iniziale viene estratto). Con coda con priorit\`a su heap binario: $n$ \texttt{deleteMin} e al pi\`u $m$ \texttt{decrease}, per un totale di $O((n+m)\log n) = O(m \log n)$. Con vettore semplice (estrazione per scansione): $O(n^2)$, preferibile per grafi densi ($m = \Theta(n^2)$). Con heap di Fibonacci: $O(m + n \log n)$.
+
+\textbf{Esempio svolto.} Grafo: $s\!\to\!a\;(2)$, $s\!\to\!b\;(5)$, $a\!\to\!b\;(1)$, $a\!\to\!c\;(4)$, $b\!\to\!c\;(1)$, $b\!\to\!d\;(7)$, $c\!\to\!d\;(2)$, $s\!\to\!d\;(10)$.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Estrazione} & $d[a]$ & $d[b]$ & $d[c]$ & $d[d]$ \\ \midrule
+$s$ (0) & 2 & 5 & $\infty$ & 10 \\
+$a$ (2) & --- & 3 & 6 & 10 \\
+$b$ (3) & --- & --- & 4 & 10 \\
+$c$ (4) & --- & --- & --- & 6 \\
+$d$ (6) & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\caption{Traccia di Dijkstra: le distanze finali sono $\delta = (0, 2, 3, 4, 6)$ con cammini $s\!a$, $s\!a\!b$, $s\!a\!b\!c$, $s\!a\!b\!c\!d$.}
+\end{table}
+
+\subsection{Algoritmo di Bellman--Ford (pesi arbitrari)}
+
+Quando i pesi possono essere negativi (ma non si vogliono cicli negativi raggiungibili), si rilassano tutti gli archi ripetutamente. Un cammino minimo semplice ha al pi\`u $n-1$ archi: dopo $k$ giri completi di rilassamento, $d[u]$ \`e il costo del miglior cammino da $s$ a $u$ con al pi\`u $k$ archi (induzione su $k$). Dopo $n-1$ giri le stime sono definitive; un ulteriore giro che migliora qualche stima certifica un ciclo negativo raggiungibile.
+
+\begin{verbatim}
+boolean bellmanFord(GRAPH G, NODE s)
+    foreach u in G.V() do d[u] = +inf; pred[u] = nil
+    d[s] = 0
+    for i = 1 to G.n - 1 do
+        foreach (u, v) in G.E() do
+            relax(u, v)
+    foreach (u, v) in G.E() do
+        if d[u] + G.w(u, v) < d[v] then
+            return false        % ciclo negativo raggiungibile
+    return true
+\end{verbatim}
+
+\textbf{Complessit\`a:} $(n-1) \cdot m$ rilassamenti, cio\`e $\Theta(nm)$ tempo e $\Theta(n)$ spazio ausiliario. La variante con coda FIFO (SPFA) rielabora solo i nodi la cui stima \`e cambiata: in pratica molto pi\`u veloce, ma il caso peggiore resta $\Theta(nm)$.
+
+\textbf{Esempio svolto.} Archi: $s\!\to\!a\;(3)$, $s\!\to\!b\;(4)$, $a\!\to\!b\;(-2)$, $b\!\to\!c\;(2)$, $a\!\to\!c\;(5)$. Giro 1 (ordine degli archi come elencati): $d[a]=3$, $d[b]=4 \to 1$, $d[c]=3$ (via $b$), il rilassamento di $a\!\to\!c$ propone $8$ e non migliora. Giro 2: nessuna variazione: $\delta = (0,3,1,3)$. Se si aggiunge l'arco $c\!\to\!a\;(-4)$, il ciclo $a\!\to\!b\!\to\!c\!\to\!a$ ha peso $-2+2-4 = -4 < 0$: al giro $n$ le stime continuano a decrescere e l'algoritmo lo segnala.
+
+\subsection{Caso speciale: grafi aciclici (DAG)}
+
+In un DAG esiste un ordinamento topologico (Parte 1): elaborando i nodi in quell'ordine, quando un nodo viene raggiunto tutte le sue stime in ingresso sono gi\`a definitive, perch\'e ogni cammino verso di esso proviene da nodi che lo precedono nell'ordine. Un singolo giro di rilassamenti in ordine topologico risolve il problema in $\Theta(n+m)$, con pesi arbitrari (i cicli negativi non esistono). \`E l'algoritmo da usare per i cammini minimi (e massimi, negando i pesi) in reti di dipendenze, scheduling e DP su DAG.
+
+\subsection{Cammini minimi tra tutte le coppie: Floyd--Warshall}
+
+Per tutte le coppie si usa la programmazione dinamica sugli insiemi di nodi intermedi. Sia $d^{(k)}[i][j]$ il costo del miglior cammino da $i$ a $j$ i cui nodi intermedi appartengono a $\{0, \dots, k-1\}$. Allora
+$$d^{(k+1)}[i][j] = \min\left( d^{(k)}[i][j],\; d^{(k)}[i][k] + d^{(k)}[k][j] \right),$$
+perch\'e un cammino ottimo o non usa il nodo $k$, oppure lo usa una sola volta (i cicli positivi possono essere rimossi) spezzandosi in due sottocammini ottimi che non lo usano come interno.
+
+\begin{verbatim}
+floydWarshall(GRAPH G)
+    D = matrice dei pesi (0 sulla diagonale, +inf se arco assente)
+    for k = 0 to n - 1 do
+        for i = 0 to n - 1 do
+            for j = 0 to n - 1 do
+                if D[i][k] + D[k][j] < D[i][j] then
+                    D[i][j] = D[i][k] + D[k][j]
+    return D
+\end{verbatim}
+
+\textbf{Complessit\`a:} $\Theta(n^3)$ tempo, $\Theta(n^2)$ spazio (la matrice si aggiorna in loco: al giro $k$ i valori $D[i][k]$ e $D[k][j]$ non cambiano, poich\'e usare $k$ come intermedio per raggiungere $k$ non migliora). Un ciclo negativo si rileva da $D[i][i] < 0$ per qualche $i$. La stessa ricorrenza con operazioni booleane ($\wedge$ al posto di $+$, $\vee$ al posto di $\min$) calcola la \textbf{chiusura transitiva} (algoritmo di Warshall): $R[i][j]$ vero se esiste un cammino da $i$ a $j$.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Pesi} & \textbf{Complessit\`a} & \textbf{Note} \\ \midrule
+DAG (topologico) & arbitrari & $\Theta(n+m)$ & richiede aciclicit\`a \\
+Dijkstra (heap) & $\ge 0$ & $O(m \log n)$ & protocolli di routing \\
+Dijkstra (vettore) & $\ge 0$ & $O(n^2)$ & grafi densi \\
+Bellman--Ford & arbitrari & $\Theta(nm)$ & rileva cicli negativi \\
+Floyd--Warshall & arbitrari & $\Theta(n^3)$ & tutte le coppie \\
+\bottomrule
+\end{tabular}
+\caption{Scelta dell'algoritmo per i cammini minimi in funzione di pesi, densit\`a e tipo di domanda (sorgente singola o tutte le coppie).}
+\end{table}
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Checklist --- Cammini minimi in sede d'esame}]
+\begin{enumerate}
+    \item Il grafo \`e un DAG? Ordinamento topologico + rilassamenti: $\Theta(n+m)$.
+    \item I pesi sono tutti non negativi? Dijkstra con heap: $O(m \log n)$; dichiarare l'invariante su $S$.
+    \item Ci sono pesi negativi? Bellman--Ford: $\Theta(nm)$; ricordare il giro di controllo per i cicli negativi.
+    \item Servono tutte le coppie? Floyd--Warshall $\Theta(n^3)$, oppure $n$ esecuzioni di Dijkstra ($O(nm \log n)$, migliore su grafi sparsi senza pesi negativi).
+    \item Cammino \emph{massimo} in grafo generale: in generale NP-hard (cammino semplice pi\`u lungo); su DAG si nega il peso e si riusa il caso 1.
+\end{enumerate}
+\end{tcolorbox}
+
+\section{Programmazione dinamica: principi e problemi monodimensionali}
+
+\subsection{Quando la programmazione dinamica si applica}
+
+La programmazione dinamica (PD) risolve problemi che si decompongono ricorsivamente in sottoproblemi, risolvendo ciascun sottoproblema una sola volta e memorizzandone la soluzione in una tabella a accesso $\Theta(1)$. Due propriet\`a devono sussistere:
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Sottostruttura ottima e sottoproblemi sovrapposti}]
+\begin{itemize}
+    \item \textbf{Sottostruttura ottima:} una soluzione ottima del problema contiene soluzioni ottime dei sottoproblemi che la compongono. \`E la propriet\`a che legittima la ricorrenza: il valore ottimo si esprime in funzione di valori ottimi pi\`u piccoli.
+    \item \textbf{Sottoproblemi sovrapposti:} la decomposizione ricorsiva genera gli stessi sottoproblemi molte volte. \`E la propriet\`a che rende conveniente la tabella: senza sovrapposizione (sottoproblemi tutti distinti) si ha il divide-et-impera, e la tabella non serve.
+\end{itemize}
+\end{tcolorbox}
+
+Il confronto con le altre tecniche \`e istruttivo: nel divide-et-impera i sottoproblemi sono disgiunti; nella PD si risolvono \emph{tutti} i sottoproblemi in ordine crescente di dimensione (\emph{bottom-up}); nella \textbf{memoization} si risolvono top-down solo i sottoproblemi effettivamente richiesti, con la stessa tabella come cache. La memoization \`e preferibile quando lo spazio degli stati raggiungibili \`e una frazione piccola dello spazio totale (si veda lo zaino, Sezione~\ref{sec:zaino}).
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Procedura --- Progettare una soluzione PD}]
+\begin{enumerate}
+    \item \textbf{Definire lo stato:} individuare i parametri che descrivono un sottoproblema (di solito prefissi, intervalli o coppie di indici) e il significato esatto di $DP[\cdot]$ (``valore ottimo \emph{considerando solo} \dots'').
+    \item \textbf{Scrivere la ricorrenza:} esprimere $DP$ in funzione di stati pi\`u piccoli, enumerando le decisioni possibili sull'ultimo elemento/posizione; giustificare la sottostruttura ottima.
+    \item \textbf{Casi base e ordine di riempimento:} individuare gli stati banali e un ordine che garantisca che ogni stato sia calcolato dopo quelli da cui dipende.
+    \item \textbf{Complessit\`a:} numero di stati $\times$ costo per stato; spazio della tabella (spesso riducibile a una o due righe se la ricorrenza guarda solo indietro di poco, ma la ricostruzione della soluzione pu\`o richiedere la tabella completa).
+    \item \textbf{Ricostruzione:} risalire la tabella seguendo le decisioni che hanno realizzato il massimo/minimo, oppure memorizzare le scelte in una tabella ausiliaria.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Domino: conteggio con ricorrenza lineare}
+
+\textbf{Problema.} Contare le piastrellature di una striscia $2 \times n$ con tessere $2 \times 1$ (domino), che possono essere collocate in verticale (occupando una colonna) o in orizzontale (occupandone due, in coppia sopra/sotto).
+
+Sia $T(n)$ il numero di piastrellature di una striscia di lunghezza $n$. Guardando la prima colonna: o \`e coperta da una tessera verticale (resta una striscia $n-1$), oppure da due tessere orizzontali sovrapposte (resta una striscia $n-2$). Le due famiglie sono disgiunte ed esaustive, quindi
+$$T(n) = T(n-1) + T(n-2), \qquad T(0) = 1,\; T(1) = 1,$$
+cio\`e $T(n) = F_{n+1}$ (Fibonacci). La ricorsione ingenua costa $\Theta(\varphi^n)$ perch\'e ricalcola gli stessi sottoproblemi; la tabella li calcola una volta ciascuno: $\Theta(n)$ tempo, $\Theta(1)$ spazio conservando gli ultimi due valori. Per $n = 5$: $T = 1, 1, 2, 3, 5, 8$. Il problema \`e il prototipo dei problemi di \emph{conteggio}: la struttura \`e identica a quella dei problemi di ottimizzazione, con la somma al posto del massimo.
+
+\subsection{Hateville: insieme indipendente pesato su un cammino}
+
+\textbf{Problema.} Lungo una strada ci sono $n$ case; l'abitante $i$ dona $D[i] \ge 0$ ma non partecipa se partecipa un vicino. Massimizzare la donazione totale scegliendo un insieme di case a due a due non adiacenti.
+
+Sia $M[i]$ il massimo ottenibile considerando le prime $i+1$ case ($0 \dots i$), con $M[-1] = 0$. Sulla casa $i$ ci sono due decisioni: non prenderla, ottenendo $M[i-1]$; prenderla, ottenendo $D[i] + M[i-2]$ (la casa $i-1$ \`e esclusa). Dunque
+$$M[i] = \max\left( M[i-1],\; D[i] + M[i-2] \right).$$
+La sottostruttura ottima \`e evidente: in entrambi i casi il resto del problema \`e dello stesso tipo su un prefisso pi\`u corto. Costo $\Theta(n)$ tempo e spazio; la ricostruzione risale da $M[n-1]$ confrontando $M[i]$ con $M[i-1]$.
+
+\textbf{Esempio svolto.} $D = [5, 1, 10, 3, 7]$: $M[-1] = 0$, $M[0] = 5$, $M[1] = \max(5, 1) = 5$, $M[2] = \max(5, 5+10) = 15$, $M[3] = \max(15, 5+3) = 15$, $M[4] = \max(15, 15+7) = 22$. Ricostruzione: $M[4] \ne M[3]$, casa $4$ presa; si salta a $M[2] \ne M[1]$, casa $2$ presa; si salta a $M[0]$, casa $0$ presa. Insieme $\{0, 2, 4\}$, totale $5 + 10 + 7 = 22$.
+
+Si osservi che la strategia greedy ``prendi la donazione maggiore'' fallisce: con $D = [4, 10, 4]$ prendere la casa centrale d\`a $10$, prendere le due laterali d\`a $8$ --- qui il greedy vince; ma con $D = [6, 10, 6]$ il greedy d\`a $10$ contro l'ottimo $12$. La PD esplora entrambe le decisioni a ogni passo senza impegno prematuro.
+
+\subsection{Lo zaino 0/1 e la pseudo-polinomialit\`a}
+\label{sec:zaino}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Zaino 0/1 (knapsack)}]
+Dati $n$ oggetti, ciascuno con peso intero $w[i] > 0$ e profitto $p[i] > 0$, e una capacit\`a $C$, selezionare un sottoinsieme di oggetti di peso totale al pi\`u $C$ che massimizzi il profitto totale. Ogni oggetto pu\`o essere preso al pi\`u una volta (da cui ``0/1'').
+\end{tcolorbox}
+
+Sia $DP[i][c]$ il massimo profitto usando solo i primi $i$ oggetti con capacit\`a $c$. Sull'oggetto $i-1$ (indice 0-based) le decisioni sono: non prenderlo, $DP[i-1][c]$; prenderlo (se $w[i-1] \le c$), $DP[i-1][c - w[i-1]] + p[i-1]$. Quindi
+$$DP[i][c] = \max\left( DP[i-1][c],\; DP[i-1][c-w[i-1]] + p[i-1] \right),$$ con casi base $DP[0][c] = DP[i][0] = 0$.
+La tabella ha $(n+1)(C+1)$ celle a costo $\Theta(1)$ ciascuna: tempo $\Theta(nC)$, spazio $\Theta(nC)$ (riducibile a $\Theta(C)$ con un vettore aggiornato da destra a sinistra, perdendo per\`o la ricostruzione diretta).
+
+\textbf{Esempio svolto (dalle lezioni).} $w = [4, 2, 3, 4]$, $p = [10, 7, 8, 6]$, $C = 9$:
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+$i \backslash c$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\ \midrule
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+1 & 0 & 0 & 0 & 0 & 10 & 10 & 10 & 10 & 10 & 10 \\
+2 & 0 & 0 & 7 & 7 & 10 & 10 & 17 & 17 & 17 & 17 \\
+3 & 0 & 0 & 7 & 8 & 10 & 15 & 17 & 18 & 18 & 25 \\
+4 & 0 & 0 & 7 & 8 & 10 & 15 & 17 & 18 & 18 & 25 \\
+\bottomrule
+\end{tabular}
+\caption{Tabella PD dello zaino: l'ottimo \`e $DP[4][9] = 25$, ottenuto dagli oggetti $\{0, 1, 2\}$ (peso $4+2+3 = 9$, profitto $10+7+8 = 25$).}
+\end{table}
+
+\begin{tcolorbox}[breakable, colback=notebg, colframe=notecol, title=\textbf{Nota --- Pseudo-polinomialit\`a}]
+Il tempo $\Theta(nC)$ \emph{non} \`e polinomiale nella dimensione dell'input: $C$ si rappresenta con $k = \lceil \log_2(C+1) \rceil$ bit, quindi $C = \Theta(2^k)$ e il tempo \`e $\Theta(n 2^k)$, esponenziale nella lunghezza in bit di $C$. Algoritmi polinomiali nei \emph{valori} numerici ma non nelle loro lunghezze in bit si dicono \textbf{pseudo-polinomiali}. Lo zaino 0/1 \`e NP-hard (Sezione~\ref{sec:pnp}): l'algoritmo PD \`e efficiente solo quando $C$ \`e moderato. La memoization top-down visita solo gli stati $(i, c)$ raggiungibili sottraendo pesi da $C$: spesso molti meno di $nC$, ed \`e la scelta migliore quando $C$ \`e grande ma $n$ \`e piccolo.
+\end{tcolorbox}
+
+\textbf{Variante illimitata (unbounded knapsack).} Se ogni oggetto pu\`o essere preso in quantit\`a arbitraria, la ricorrenza cambia in un punto decisivo: prendendo l'oggetto $i-1$ si resta sullo stesso $i$,
+$$DP[i][c] = \max\left( DP[i-1][c],\; DP[i][c-w[i-1]] + p[i-1] \right),$$
+equivalente alla forma monodimensionale $DP[c] = \max_i \left( DP[c - w[i]] + p[i] \right)$ con $DP$ aggiornato da sinistra a destra. Il verso di scansione del vettore \`e esattamente ci\`o che distingue le due varianti: da destra a sinistra (0/1, ogni oggetto una volta), da sinistra a destra (illimitata, riuso consentito). Il problema del resto con monete illimitate (Sezione~\ref{sec:greedy}) \`e lo stesso schema con minimizzazione del numero di pezzi.
+
+\section{Programmazione dinamica: problemi bidimensionali}
+
+\subsection{Sottosequenza comune massimale (LCS)}
+
+\textbf{Problema.} Date due stringhe $X$ di lunghezza $m$ e $Y$ di lunghezza $n$, trovare la pi\`u lunga stringa che sia sottosequenza (non necessariamente contigua) di entrambe.
+
+Sia $c[i][j]$ la lunghezza della LCS tra i prefissi $X[0..i-1]$ e $Y[0..j-1]$. Se gli ultimi caratteri coincidono, possono essere presi entrambi; altrimenti uno dei due prefissi si accorcia:
+$$c[i][j] = \begin{cases} c[i-1][j-1] + 1 & \text{se } X[i-1] = Y[j-1], \\ \max\left( c[i-1][j],\, c[i][j-1] \right) & \text{altrimenti}, \end{cases} \qquad c[0][j] = c[i][0] = 0.$$
+Tempo $\Theta(mn)$, spazio $\Theta(mn)$ per la ricostruzione ($\Theta(\min(m,n))$ per la sola lunghezza). La ricostruzione risale da $c[m][n]$: se $X[i-1] = Y[j-1]$ il carattere appartiene a una LCS e ci si sposta in diagonale; altrimenti ci si sposta verso il vicino che realizza il massimo.
+
+\textbf{Esempio svolto.} $X = \texttt{ABCBDAB}$, $Y = \texttt{BDCABA}$:
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & $\varepsilon$ & B & D & C & A & B & A \\ \midrule
+$\varepsilon$ & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+A & 0 & 0 & 0 & 0 & 1 & 1 & 1 \\
+B & 0 & 1 & 1 & 1 & 1 & 2 & 2 \\
+C & 0 & 1 & 1 & 2 & 2 & 2 & 2 \\
+B & 0 & 1 & 1 & 2 & 2 & 3 & 3 \\
+D & 0 & 1 & 2 & 2 & 2 & 3 & 3 \\
+A & 0 & 1 & 2 & 2 & 3 & 3 & 4 \\
+B & 0 & 1 & 2 & 2 & 3 & 4 & 4 \\
+\bottomrule
+\end{tabular}
+\caption{Tabella LCS: la lunghezza ottima \`e $4$; una ricostruzione d\`a la sottosequenza \texttt{BCBA}.}
+\end{table}
+
+\subsection{Distanza di edit e string matching approssimato}
+
+La \textbf{distanza di edit} (Levenshtein) tra $X$ e $Y$ \`e il minimo numero di inserimenti, cancellazioni e sostituzioni per trasformare $X$ in $Y$. Con $d[i][j]$ distanza tra i prefissi di lunghezze $i$ e $j$:
+$$d[i][j] = \min \begin{cases} d[i-1][j] + 1 & \text{(cancella } X[i-1]\text{)}, \\ d[i][j-1] + 1 & \text{(inserisci } Y[j-1]\text{)}, \\ d[i-1][j-1] + [X[i-1] \ne Y[j-1]] & \text{(sostituisci o copia)}. \end{cases}$$
+con $d[i][0] = i$, $d[0][j] = j$. Tempo $\Theta(mn)$. Lo \textbf{string matching approssimato} cerca un pattern $P$ in un testo $T$ tollerando al pi\`u $k$ errori: si usa la stessa tabella con prima riga inizializzata a $0$ (il pattern pu\`o iniziare in qualunque posizione del testo) e si riportano le colonne $j$ con $d[|P|][j] \le k$.
+
+\textbf{Esempio svolto.} $X = \texttt{treno}$, $Y = \texttt{torneo}$: la tabella d\`a $d[5][6] = 3$. Una sequenza ottima di operazioni: copia \texttt{t}; inserisci \texttt{o} (\texttt{toreno}); copia \texttt{r}; cancella \texttt{e} (\texttt{torno}); copia \texttt{n}; inserisci \texttt{e} (\texttt{torneo}); copia \texttt{o}. Totale: due inserimenti e una cancellazione, costo $3$. La tabella completa (righe $X$, colonne $Y$) \`e:
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & $\varepsilon$ & t & o & r & n & e & o \\ \midrule
+$\varepsilon$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\
+t & 1 & 0 & 1 & 2 & 3 & 4 & 5 \\
+r & 2 & 1 & 1 & 1 & 2 & 3 & 4 \\
+e & 3 & 2 & 2 & 1 & 1 & 2 & 3 \\
+n & 4 & 3 & 3 & 2 & 2 & 2 & 3 \\
+o & 5 & 4 & 3 & 3 & 3 & 3 & 3 \\
+\bottomrule
+\end{tabular}
+\caption{Distanza di edit tra \texttt{treno} e \texttt{torneo}: $3$.}
+\end{table}
+
+\subsection{Prodotto di una catena di matrici}
+
+\textbf{Problema.} Date $n$ matrici $A_0, \dots, A_{n-1}$ con $A_i$ di dimensioni $p_i \times p_{i+1}$, calcolare il prodotto minimizzando il numero di moltiplicazioni scalari scegliendo la parentesizzazione (il prodotto \`e associativo ma non commutativo; moltiplicare una $a \times b$ per una $b \times c$ costa $abc$).
+
+Sia $m[i][j]$ il costo ottimo per il prodotto $A_i \cdots A_j$. L'ultima moltiplicazione separa la catena in un punto $k$: $A_i \cdots A_k$ per $A_{k+1} \cdots A_j$, con costo $p_i \, p_{k+1} \, p_{j+1}$ pi\`u i costi ottimi delle due parti:
+$$m[i][j] = \min_{i \le k < j} \left( m[i][k] + m[k+1][j] + p_i \, p_{k+1} \, p_{j+1} \right), \qquad m[i][i] = 0.$$
+La tabella si riempie per lunghezza crescente degli intervalli. Numero di stati $\Theta(n^2)$, costo per stato $\Theta(n)$: tempo $\Theta(n^3)$, spazio $\Theta(n^2)$. Il numero di parentesizzazioni \`e il numero di Catalan $C_{n-1}$, esponenziale: la PD lo riduce a cubico perch\'e i sottoproblemi (intervalli) si sovrappongono massicciamente.
+
+\textbf{Esempio svolto.} $p = [5, 4, 6, 2, 7]$ (quattro matrici $5{\times}4$, $4{\times}6$, $6{\times}2$, $2{\times}7$). Intervalli di lunghezza 2: $m[0][1] = 5\cdot4\cdot6 = 120$, $m[1][2] = 4\cdot6\cdot2 = 48$, $m[2][3] = 6\cdot2\cdot7 = 84$. Lunghezza 3: $m[0][2] = \min(0 + 48 + 5\cdot4\cdot2,\; 120 + 0 + 5\cdot6\cdot2) = \min(88, 180) = 88$ (separazione dopo $A_0$); $m[1][3] = \min(0 + 84 + 4\cdot6\cdot7,\; 48 + 0 + 4\cdot2\cdot7) = \min(252, 104) = 104$ (separazione dopo $A_2$). Lunghezza 4: $m[0][3] = \min(0 + 104 + 5\cdot4\cdot7,\; 120 + 84 + 5\cdot6\cdot7,\; 88 + 0 + 5\cdot2\cdot7) = \min(244, 414, 158) = 158$. Parentesizzazione ottima: $(A_0 (A_1 A_2)) A_3$ (separazione finale dopo $A_2$, separazione interna dopo $A_0$), costo $158$ contro i $244$ della separazione finale dopo $A_0$.
+
+\subsection{Insieme indipendente di intervalli pesati}
+
+\textbf{Problema.} Dati $n$ intervalli $[s_i, f_i)$ ciascuno con peso $w_i > 0$, selezionare un sottoinsieme di intervalli a due a due disgiunti di peso totale massimo. \`E la versione pesata del problema risolto greedy nella Sezione~\ref{sec:greedy}: con pesi arbitrari la scelta greedy fallisce e serve la PD.
+
+Si ordinano gli intervalli per tempo di fine crescente e si precalcola, per ogni $i$, il \textbf{predecessore compatibile} $pred[i]$: il pi\`u grande $j < i$ con $f_j \le s_i$ (o $-1$ se non esiste), in $O(\log n)$ ciascuno con ricerca binaria sui tempi di fine. Sia $DP[i]$ il peso ottimo considerando i primi $i+1$ intervalli:
+$$DP[i] = \max\left( DP[i-1],\; w_i + DP[pred[i]] \right),$$
+con $DP[-1] = 0$. Tempo $O(n \log n)$ complessivo. La struttura \`e la stessa di Hateville, generalizzata da ``prefisso $i-2$'' a ``prefisso $pred[i]$'': Hateville \`e il caso particolare in cui gli intervalli sono unitari e consecutivi.
+
+\textbf{Esempio svolto.} Intervalli $(s, f, w)$: $(0,3,5)$, $(1,4,3)$, $(3,6,6)$, $(4,7,4)$, $(6,9,7)$ (gi\`a ordinati per fine). Predecessori: $pred = [-1, -1, 0, 1, 2]$. Tabella: $DP[0] = 5$; $DP[1] = \max(5, 3) = 5$; $DP[2] = \max(5, 6 + 5) = 11$; $DP[3] = \max(11, 4 + 5) = 11$; $DP[4] = \max(11, 7 + 11) = 18$. Ottimo $18$ con gli intervalli $\{0, 2, 4\}$ (pesi $5 + 6 + 7$). La strategia greedy per tempo di fine sceglierebbe gli stessi intervalli in questo esempio, ma basta un controesempio a separare le tecniche: intervalli $(0,10,10)$, $(0,3,1)$, $(3,6,1)$, $(6,10,1)$: il greedy raccoglie peso $3$, l'ottimo \`e $10$.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Problema PD} & \textbf{Stato} & \textbf{Tempo} & \textbf{Spazio} \\ \midrule
+Domino / conteggio & $T[n]$ & $\Theta(n)$ & $\Theta(1)$ \\
+Hateville & $M[i]$ prefisso & $\Theta(n)$ & $\Theta(n)$ \\
+Zaino 0/1 & $DP[i][c]$ & $\Theta(nC)$ pseudo-pol. & $\Theta(nC)$ \\
+Zaino illimitato & $DP[c]$ & $\Theta(nC)$ pseudo-pol. & $\Theta(C)$ \\
+LCS & $c[i][j]$ prefissi & $\Theta(mn)$ & $\Theta(mn)$ \\
+Distanza di edit & $d[i][j]$ prefissi & $\Theta(mn)$ & $\Theta(mn)$ \\
+Catena di matrici & $m[i][j]$ intervalli & $\Theta(n^3)$ & $\Theta(n^2)$ \\
+Intervalli pesati & $DP[i]$ + $pred$ & $O(n \log n)$ & $\Theta(n)$ \\
+Floyd--Warshall & $d^{(k)}[i][j]$ & $\Theta(n^3)$ & $\Theta(n^2)$ \\
+\bottomrule
+\end{tabular}
+\caption{Problemi PD trattati: la complessit\`a \`e sempre (numero di stati) $\times$ (costo per stato).}
+\end{table}
+
+\section{Algoritmi greedy}
+\label{sec:greedy}
+
+\subsection{La propriet\`a di scelta greedy}
+
+Un algoritmo \textbf{greedy} costruisce la soluzione con una sequenza di decisioni irrevocabili, scegliendo a ogni passo l'opzione localmente ottima. A differenza della PD, che valuta tutte le decisioni in modo bottom-up, il greedy ne seleziona una sola: la sua correttezza richiede quindi una dimostrazione esplicita.
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Scelta greedy e sottostruttura ottima}]
+La tecnica greedy si applica quando valgono entrambe:
+\begin{itemize}
+    \item \textbf{Propriet\`a di scelta greedy:} esiste una soluzione ottima che contiene la scelta localmente ottima (la ``scelta ingorda''). Si dimostra tipicamente con un \textbf{argomento di scambio}: si prende una soluzione ottima arbitraria e la si trasforma in una che contiene la scelta greedy senza peggiorarne il valore.
+    \item \textbf{Sottostruttura ottima:} dopo aver effettuato la scelta greedy, il problema residuo ha la stessa struttura dell'originale e la sua soluzione ottima, unita alla scelta, d\`a l'ottimo complessivo.
+\end{itemize}
+\end{tcolorbox}
+
+La procedura di progetto \`e: evidenziare i passi di decisione; individuare una scelta ingorda candidata; dimostrare la propriet\`a di scelta greedy (scambio); evidenziare la sottostruttura ottima; scrivere il codice top-down (spesso iterativo, con preelaborazione dell'input, tipicamente un ordinamento). Se la propriet\`a di scelta greedy non vale, il greedy pu\`o comunque essere un'euristica ragionevole, ma va dichiarato tale (Sezione~\ref{sec:approx}).
+
+\subsection{Insieme indipendente massimale di intervalli}
+
+\textbf{Problema.} Dati $n$ intervalli $[s_i, f_i)$, trovare il pi\`u grande sottoinsieme di intervalli a due a due disgiunti.
+
+\textbf{Scelta greedy:} prendere l'intervallo con tempo di fine minimo; scartare quelli che lo intersecano; ripetere sul resto.
+
+\begin{verbatim}
+greedyIntervals(int[] s, int[] f, int n)
+    ordina gli intervalli per f crescente
+    int count = 0
+    int lastFinish = -inf
+    for i = 0 to n - 1 do
+        if s[i] >= lastFinish then
+            seleziona i
+            count = count + 1
+            lastFinish = f[i]
+    return count
+\end{verbatim}
+
+\textbf{Dimostrazione (scambio).} Sia $A$ un insieme ottimo e sia $g$ l'intervallo con fine minima. Se $g \in A$ non c'\`e nulla da fare. Altrimenti sia $a$ il primo intervallo di $A$ (quello con fine minima in $A$): $f_g \le f_a$, quindi sostituire $a$ con $g$ non crea conflitti con gli altri intervalli di $A$ (che iniziano dopo $f_a \ge f_g$) e non cambia la cardinalit\`a. Dunque esiste un ottimo contenente $g$. Il problema residuo (intervalli che iniziano dopo $f_g$) \`e dello stesso tipo: per induzione l'algoritmo \`e ottimo. Complessit\`a $\Theta(n \log n)$ per l'ordinamento, $\Theta(n)$ per la scansione.
+
+\textbf{Esempio svolto.} Intervalli $(s,f)$: $(1,4)$, $(3,5)$, $(0,6)$, $(5,7)$, $(3,8)$, $(5,9)$, $(6,10)$, $(8,11)$, $(8,12)$, $(2,13)$, $(12,14)$. Ordinati per fine sono gi\`a in ordine: il greedy seleziona $(1,4)$, poi $(5,7)$, poi $(8,11)$, poi $(12,14)$: $4$ intervalli, ottimo. Si noti che ``inizio pi\`u presto'' e ``intervallo pi\`u corto'' sono scelte greedy \emph{sbagliate} per questo problema: un unico intervallo lunghissimo che inizia presto bloccherebbe tutto.
+
+\subsection{Problema del resto}
+
+\textbf{Problema.} Dati tagli di monete $t[0..n-1]$ (con $t$ contenente $1$) in quantit\`a illimitata e un resto $R$, dare il resto con il minimo numero di pezzi.
+
+\textbf{Scelta greedy:} usare il taglio pi\`u grande non superiore al resto residuo, ripetere. Per i sistemi monetari reali (euro: $1,2,5,10,20,50,100,200$) il greedy \`e ottimo, ma in generale \emph{non} lo \`e: con tagli $\{1, 3, 4\}$ e $R = 6$ il greedy usa $4 + 1 + 1$ (3 pezzi) mentre l'ottimo \`e $3 + 3$ (2 pezzi). La propriet\`a di scelta greedy dipende dal sistema di tagli (sistemi \emph{canonici}); in assenza di garanzie si usa la PD: $DP[0] = 0$, $DP[r] = 1 + \min_{t_i \le r} DP[r - t_i]$, tempo $\Theta(nR)$ pseudo-polinomiale. Il problema \`e un monito metodologico: una scelta greedy plausibile non \`e una scelta greedy dimostrata.
+
+\subsection{Scheduling: minimizzare il tempo di completamento medio}
+
+\textbf{Problema.} Un processore deve eseguire $n$ job con tempi di esecuzione noti $t[i]$; trovare la permutazione che minimizza il tempo di completamento medio $\frac{1}{n}\sum_h T(h)$, dove $T(h) = \sum_{i \le h} t[A[i]]$ \`e l'istante in cui termina l'$h$-esimo job.
+
+\textbf{Scelta greedy (Shortest Job First):} eseguire i job in ordine crescente di $t[i]$. \textbf{Dimostrazione (scambio a coppie adiacenti):} se in una permutazione due job adiacenti $a, b$ hanno $t[a] > t[b]$, scambiarli lascia invariati i tempi di completamento di tutti gli altri job e cambia la somma dei due tempi da $2T + 2t[a] + t[b]$ a $2T + 2t[b] + t[a]$ (dove $T$ \`e il tempo accumulato prima della coppia): la differenza \`e $t[b] - t[a] < 0$. Quindi in una permutazione ottima i tempi sono non decrescenti, cio\`e SJF \`e ottimo. Complessit\`a $\Theta(n \log n)$.
+
+\textbf{Esempio svolto.} $t = [4, 1, 6, 3]$: ordine dato, completamenti $4, 5, 11, 14$, media $8.5$; SJF $[1, 3, 4, 6]$: completamenti $1, 4, 8, 14$, media $6.75$.
+
+\subsection{Zaino frazionario}
+
+Nello \textbf{zaino frazionario} \`e consentito prendere frazioni di oggetti. La scelta greedy \`e prendere gli oggetti in ordine decrescente di \textbf{rapporto profitto/peso} $p_i / w_i$, frazionando l'ultimo oggetto che non entra intero.
+
+\textbf{Dimostrazione (schema).} Se una soluzione ottima lascia inutilizzata capacit\`a che potrebbe ospitare una frazione di un oggetto a rapporto maggiore sostituendo una frazione di oggetto a rapporto minore, lo scambio aumenta il profitto: quindi in un ottimo la capacit\`a \`e allocata in ordine di rapporto decrescente. Complessit\`a $O(n \log n)$.
+
+\textbf{Esempio svolto.} Oggetti $(p, w)$: $(60, 10)$, $(200, 40)$, $(120, 30)$; $C = 70$. Rapporti: $6, 5, 4$. Il greedy prende tutto il primo ($60$), tutto il secondo ($200$; capacit\`a residua $20$), e $20/30$ del terzo ($80$): totale $340$. Le strategie ``profitto maggiore'' ($320$) e ``peso minore'' ($330$) sono subottime. Si confronti con lo zaino 0/1 sugli stessi dati: l'ottimo intero \`e $60 + 120 = 180$ (oggetti $0$ e $2$, peso $40$) oppure $200 + 120 = 320$ (oggetti $1$ e $2$, peso $70$): $320 < 340$, perch\'e il frazionamento sfrutta tutta la capacit\`a. La soluzione frazionaria \`e un \emph{limite superiore} per quella 0/1: un fatto usato dal branch-and-bound (Sezione~\ref{sec:bb}).
+
+\subsection{Compressione di Huffman}
+\label{sec:huffman}
+
+\textbf{Problema.} Dato un alfabeto con frequenze note, assegnare a ogni simbolo un codice binario \textbf{prefisso} (nessuna parola di codice \`e prefisso di un'altra) che minimizzi la lunghezza media pesata $\sum_i f_i \cdot \ell_i$.
+
+L'algoritmo di Huffman costruisce un albero binario bottom-up: a ogni passo fonde i due nodi di frequenza minima in un supernodo con frequenza somma, usando una min-priority queue.
+
+\begin{verbatim}
+huffman(ITEM[] symbols, int[] freq, int n)
+    PRIORITYQUEUE Q = PriorityQueue(n)
+    foreach simbolo s do Q.insert(s, freq[s])
+    for i = 1 to n - 1 do
+        NODE x = Q.deleteMin()
+        NODE y = Q.deleteMin()
+        NODE z = new NODE(x, y, x.freq + y.freq)
+        Q.insert(z, z.freq)
+    return Q.deleteMin()    % radice dell'albero di codifica
+\end{verbatim}
+
+\textbf{Correttezza (schema).} Due lemmi: (1) esiste un codice ottimo in cui i due simboli meno frequenti sono fratelli alla massima profondit\`a (scambio: spostarli nelle foglie pi\`u profonde non aumenta il costo, perch\'e hanno frequenza minima; renderli fratelli non aumenta il costo perch\'e i loro genitori possono essere scambiati); (2) fondendoli in un supernodo, il problema si riduce a $n-1$ simboli con la stessa struttura (sottostruttura ottima: il costo dell'albero originale \`e il costo dell'albero ridotto pi\`u $f_x + f_y$). Per induzione Huffman \`e ottimo. Complessit\`a $O(n \log n)$ con heap.
+
+\textbf{Esempio svolto.} Frequenze $a{:}45$, $b{:}13$, $c{:}12$, $d{:}16$, $e{:}9$, $f{:}5$ (totale $100$). Fusioni: $f+e = 14$; $c+b = 25$; $14+d = 30$; $25+30 = 55$; $45+55 = 100$. Costo totale $14 + 25 + 30 + 55 + 100 = 224$, cio\`e $2.24$ bit per simbolo in media. Un codice ottenuto: $a = 0$, $b = 101$, $c = 100$, $d = 111$, $e = 1101$, $f = 1100$ (le lunghezze sono $1,3,3,3,4,4$: $45 + 39 + 36 + 48 + 36 + 20 = 224$).
+
+\subsection{Alberi di copertura di peso minimo (MST)}
+\label{sec:mst}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Albero di copertura minimo}]
+Dato un grafo non orientato connesso $G = (V, E)$ con pesi $w : E \to \mathbb{R}$, un \textbf{albero di copertura} \`e un sottoinsieme aciclico di $n-1$ archi che connette tutti i nodi. Un \textbf{MST} (minimum spanning tree) \`e un albero di copertura di peso totale minimo. Se il grafo non \`e connesso si parla di foresta di copertura minima.
+\end{tcolorbox}
+
+La correttezza di tutti gli algoritmi MST poggia su un unico lemma.
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Lemma --- Propriet\`a del taglio}]
+Sia $(S, V \setminus S)$ un taglio di $G$ e sia $e$ l'arco di peso minimo che attraversa il taglio. Allora esiste un MST che contiene $e$. (Se $e$ \`e l'unico minimo, $e$ appartiene a \emph{ogni} MST.)
+\end{tcolorbox}
+\textbf{Dimostrazione (scambio).} Sia $T$ un MST che non contiene $e$. Aggiungere $e$ a $T$ crea un ciclo, che deve attraversare il taglio almeno un'altra volta con un arco $e' \ne e$: $w(e') \ge w(e)$. Sostituendo $e'$ con $e$ si ottiene un albero di copertura di peso non superiore, quindi un MST contenente $e$. $\blacksquare$
+
+Corollario (propriet\`a del ciclo): l'arco di peso massimo su un ciclo non appartiene a nessun MST (se \`e l'unico massimo), perch\'e rimuoverlo da un eventuale MST contenente il ciclo lo spezzerebbe in un taglio attraversato da archi pi\`u leggeri.
+
+\textbf{Algoritmo di Kruskal.} Ordina gli archi per peso crescente; aggiungi un arco se collega due componenti diverse (test con MFSET, Sezione 2); fermati a $n-1$ archi. Ogni arco aggiunto \`e il minimo che attraversa il taglio tra la sua componente e il resto: per il lemma del taglio l'insieme costruito resta sempre sottoinsieme di un MST (invariante). Complessit\`a: ordinamento $O(m \log m)$ pi\`u $m$ operazioni MFSET $O(m\,\alpha(n))$: totale $O(m \log n)$.
+
+\begin{verbatim}
+kruskal(GRAPH G)
+    ordina G.E() per peso crescente
+    MFSET M = Mfset(G.n)
+    T = insieme vuoto
+    foreach (u, v) in G.E() do
+        if M.find(u) != M.find(v) then
+            T = T + {(u, v)}
+            M.merge(u, v)
+    return T
+\end{verbatim}
+
+\textbf{Algoritmo di Prim.} Fa crescere un unico albero da una radice: mantiene per ogni nodo fuori dall'albero il costo minimo di connessione $key[v] = \min_{(u,v),\, u \in T} w(u,v)$ in una coda con priorit\`a; estrae ripetutamente il nodo con $key$ minima e lo aggiunge con il suo arco di connessione. L'arco scelto \`e il minimo che attraversa il taglio $(T, V \setminus T)$: ancora il lemma del taglio. Complessit\`a $O(m \log n)$ con heap binario, $O(n^2)$ con vettore (grafi densi), $O(m + n \log n)$ con heap di Fibonacci.
+
+\textbf{Esempio svolto.} Nodi $0..5$, archi: $(0,1,4)$, $(0,2,2)$, $(1,2,1)$, $(1,3,5)$, $(2,3,8)$, $(2,4,10)$, $(3,4,2)$, $(3,5,6)$, $(4,5,3)$. Kruskal in ordine di peso: $(1,2,1)$ preso; $(0,2,2)$ preso (componente $\{0,1,2\}$); $(3,4,2)$ preso; $(4,5,3)$ preso (componente $\{3,4,5\}$); $(0,1,4)$ scartato (ciclo); $(1,3,5)$ preso: connette le due componenti. MST $= \{(1,2), (0,2), (3,4), (4,5), (1,3)\}$, peso $1+2+2+3+5 = 13$. Prim da $0$ produce lo stesso peso con ordine diverso: estrae $2$ (chiave $2$), aggiorna $1$ a $1$; estrae $1$; estrae $3$ (chiave $5$); estrae $4$ (chiave $2$); estrae $5$ (chiave $3$): totale $13$.
+
+\begin{tcolorbox}[breakable, colback=notebg, colframe=notecol, title=\textbf{Nota --- Kruskal o Prim?}]
+Kruskal \`e preferibile su grafi sparsi e quando gli archi sono gi\`a ordinati o arrivano in streaming; Prim \`e preferibile su grafi densi (versione $O(n^2)$ senza heap) e quando serve l'albero radicato in un nodo specifico. Entrambi sono greedy e la loro correttezza \`e la stessa: il lemma del taglio. Il MST \`e anche il mattone dell'algoritmo di approssimazione per il TSP metrico (Sezione~\ref{sec:approx}).
+\end{tcolorbox}
+
+\section{Ricerca locale e flusso massimo}
+
+\subsection{Lo schema della ricerca locale}
+
+Se si conosce una soluzione ammissibile a un problema di ottimizzazione, si pu\`o cercare una soluzione migliore nelle sue \textbf{vicinanze}: si definisce un \emph{vicinato} $\mathcal{N}(x)$ di soluzioni ``simili'' a $x$ e ci si sposta finch\'e esiste un vicino migliore.
+
+\begin{verbatim}
+localSearch()
+    solution = una soluzione ammissibile del problema
+    while esiste candidate in neighborhood(solution)
+          migliore di solution do
+        solution = candidate
+    return solution
+\end{verbatim}
+
+Lo schema \`e generico ma la sua efficacia dipende interamente dal vicinato: un vicinato troppo piccolo intrappola la ricerca in \textbf{minimi locali} (soluzioni migliori di tutti i loro vicini ma non globalmente ottime); un vicinato troppo grande rende costoso esplorarlo. In generale la ricerca locale \`e un'euristica senza garanzie. Esiste per\`o un caso fondamentale in cui il vicinato \`e scelto in modo che \emph{ogni minimo locale \`e un ottimo globale}: il \textbf{flusso massimo}, dove il vicinato \`e dato dai cammini aumentanti nella rete residua. \`E l'esempio che il corso sviluppa per intero.
+
+\subsection{Reti di flusso e flussi}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Rete di flusso e flusso}]
+Una \textbf{rete di flusso} \`e $G = (V, E, s, t, c)$: grafo orientato con sorgente $s$, pozzo $t$ e capacit\`a $c : V \times V \to \mathbb{R}_{\ge 0}$ ($c(x,y) = 0$ se $(x,y) \notin E$). Un \textbf{flusso} \`e $f : V \times V \to \mathbb{R}$ tale che:
+\begin{itemize}
+    \item \textbf{vincolo di capacit\`a:} $f(x,y) \le c(x,y)$ per ogni $x, y$;
+    \item \textbf{antisimmetria:} $f(x,y) = -f(y,x)$;
+    \item \textbf{conservazione:} $\sum_y f(x,y) = 0$ per ogni $x \notin \{s, t\}$.
+\end{itemize}
+Il \textbf{valore} del flusso \`e $|f| = \sum_y f(s,y)$ (flusso netto uscente dalla sorgente). Il problema del flusso massimo chiede un flusso di valore massimo.
+\end{tcolorbox}
+
+Dato un flusso $f$, la \textbf{rete residua} $G_f$ ha capacit\`a residue $c_f(x,y) = c(x,y) - f(x,y)$: rappresenta quanto flusso aggiuntivo pu\`o ancora transitare, inclusa la possibilit\`a di \emph{annullare} flusso esistente (se $f(y,x) > 0$ allora $c_f(x,y) > 0$ anche senza arco originale). Un \textbf{cammino aumentante} \`e un cammino $s \leadsto t$ in $G_f$; il suo \textbf{collo di bottiglia} \`e la capacit\`a residua minima lungo il cammino. Aumentare $f$ lungo il cammino del collo di bottiglia produce un flusso valido di valore maggiore: \`e esattamente una mossa di ricerca locale, con vicinato $=$ aumenti lungo un cammino residuo.
+
+\subsection{Algoritmo di Ford--Fulkerson e teorema del taglio minimo}
+
+\begin{verbatim}
+fordFulkerson(GRAPH G, NODE s, NODE t)
+    f = flusso nullo
+    while esiste un cammino aumentante p in G_f do
+        cf = min{ c_f(u, v) : (u, v) in p }
+        aumenta f lungo p di cf
+    return f
+\end{verbatim}
+
+Un \textbf{taglio} $(S, V \setminus S)$ con $s \in S$, $t \notin S$ ha capacit\`a $c(S, \bar{S}) = \sum_{x \in S, y \notin S} c(x,y)$. Per ogni flusso e ogni taglio, $|f| \le c(S, \bar{S})$ (il flusso netto attraverso il taglio \`e $|f|$ per conservazione, e non pu\`o superare la capacit\`a): ogni taglio certifica un limite superiore.
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Teorema --- Flusso massimo = taglio minimo (Ford--Fulkerson)}]
+Per un flusso $f$ le seguenti condizioni sono equivalenti:
+\begin{enumerate}
+    \item $f$ \`e un flusso massimo;
+    \item la rete residua $G_f$ non contiene cammini aumentanti;
+    \item $|f| = c(S, \bar{S})$ per qualche taglio $(S, \bar{S})$.
+\end{enumerate}
+\end{tcolorbox}
+\textbf{Dimostrazione (schema).} (1)$\Rightarrow$(2): un cammino aumentante migliorerebbe $f$. (2)$\Rightarrow$(3): sia $S$ l'insieme dei nodi raggiungibili da $s$ in $G_f$; $t \notin S$ per ipotesi. Ogni arco $(x,y)$ con $x \in S$, $y \notin S$ ha $c_f(x,y) = 0$, cio\`e $f(x,y) = c(x,y)$: il flusso satura il taglio, quindi $|f| = c(S,\bar{S})$. (3)$\Rightarrow$(1): nessun flusso pu\`o superare la capacit\`a di un taglio. $\blacksquare$
+
+Il teorema dice che la ricerca locale con vicinato ``cammini aumentanti'' non si blocca mai in un minimo locale subottimo: quando si ferma, il taglio residuo certifica l'ottimalit\`a. \`E la differenza tra un'euristica e un algoritmo esatto travestito da ricerca locale.
+
+\textbf{Complessit\`a.} Con capacit\`a intere, ogni aumento accresce $|f|$ di almeno $1$: al pi\`u $|f^*|$ aumenti, ciascuno $O(m)$ per trovare il cammino: $O(m |f^*|)$, pseudo-polinomiale (con capacit\`a reali l'algoritmo potrebbe non terminare). La variante di \textbf{Edmonds--Karp} sceglie sempre il cammino aumentante pi\`u corto (BFS sulla rete residua): le distanze residue crescono monotonicamente e ogni arco diventa critico $O(n)$ volte, dando $O(nm)$ aumenti e tempo totale $O(nm^2)$, fortemente polinomiale.
+
+\textbf{Esempio svolto.} Rete con $s \to a\;(10)$, $s \to b\;(8)$, $a \to b\;(3)$, $a \to c\;(4)$, $b \to c\;(6)$, $a \to t\;(5)$, $b \to t\;(4)$, $c \to t\;(9)$. Aumenti (BFS): $s\!-\!a\!-\!t$: $+5$; $s\!-\!a\!-\!c\!-\!t$: $+4$; $s\!-\!b\!-\!t$: $+4$; $s\!-\!b\!-\!c\!-\!t$: $+4$ (collo $b\!\to\!c$ residuo $6$, $c\!\to\!t$ residuo $5$, $s\!\to\!b$ residuo $4$); $s\!-\!a\!-\!b\!-\!c\!-\!t$: $+1$ ($a\!\to\!b$ residuo $3$, $b\!\to\!c$ residuo $2$, $c\!\to\!t$ residuo $1$). Totale $|f| = 18$. Nella rete residua $t$ non \`e raggiungibile: $S = \{s, a, b, c\}$, taglio $a\!\to\!t + b\!\to\!t + c\!\to\!t = 5 + 4 + 9 = 18 = |f|$: ottimalit\`a certificata.
+
+\subsection{Applicazioni: abbinamenti e riduzioni a flusso}
+
+Il flusso massimo \`e uno strumento di \textbf{modellazione}: molti problemi di assegnazione si riducono a una rete con sorgente, nodi intermedi, pozzo e capacit\`a opportune.
+
+\textbf{Abbinamento bipartito massimo.} Dato un grafo bipartito $(L \cup R, E)$: sorgente $s$ con archi $s \to \ell$ di capacit\`a $1$ per $\ell \in L$; archi $\ell \to r$ di capacit\`a $1$ per ogni $(\ell, r) \in E$; archi $r \to t$ di capacit\`a $1$. Un flusso intero di valore $k$ corrisponde a un abbinamento di cardinalit\`a $k$ (l'integralit\`a \`e garantita dal teorema: con capacit\`a intere esiste un flusso massimo intero, e Ford--Fulkerson lo costruisce). Tempo $O(nm^2)$ con Edmonds--Karp, $O(m\sqrt{n})$ con Hopcroft--Karp.
+
+\textbf{Assegnazioni con vincoli.} Il pattern generale: sorgente $\to$ risorse (capacit\`a $=$ disponibilit\`a), risorse $\to$ richieste (archi $=$ compatibilit\`a), richieste $\to$ pozzo (capacit\`a $=$ domanda). Vincoli aggiuntivi (minimi per categoria, turni, precedenze) si modellano con nodi intermedi e archi con capacit\`a inferiore/ superiore, riducibili a flusso standard con la tecnica dei limiti inferiori: un arco con domanda $[l, u]$ si sostituisce con capacit\`a $u - l$ e si correggono i bilanci dei nodi. L'esercizio svolto E2 (Sezione~\ref{sec:esercizi}) sviluppa un caso completo.
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Checklist --- Ridurre un problema a flusso massimo}]
+\begin{enumerate}
+    \item Individuare \emph{risorse} e \emph{richieste}: chi fornisce cosa, con quali capacit\`a?
+    \item Costruire la rete a strati: $s \to$ risorse $\to$ (nodi di vincolo) $\to$ richieste $\to t$.
+    \item Tradurre ogni vincolo in capacit\`a: ``al pi\`u $k$'' $\to$ capacit\`a $k$; ``esattamente $k$'' $\to$ domanda da saturare; ``almeno $k$'' $\to$ limite inferiore.
+    \item Enunciare la corrispondenza: flusso che satura la domanda $\iff$ assegnazione valida; giustificare entrambe le direzioni.
+    \item Dichiarare la complessit\`a in funzione di $n, m$ della rete costruita.
+\end{enumerate}
+\end{tcolorbox}
+
+\section{Backtracking}
+
+\subsection{Spazio delle soluzioni e albero di ricerca}
+
+Molti problemi richiedono di esplorare uno spazio di soluzioni candidate: enumerarle tutte, contarle, o trovarne una ammissibile/ottima. Il \textbf{backtracking} organizza l'esplorazione come una visita in profondit\`a di un \textbf{albero di ricerca}: ogni nodo rappresenta una soluzione parziale (un vettore di scelte $S[0..i-1]$), ogni arco una scelta per la posizione successiva, ogni foglia una soluzione completa. La chiave dell'efficienza \`e la \textbf{potatura} (\emph{pruning}): se una soluzione parziale viola gi\`a un vincolo, o non pu\`o essere estesa a una soluzione ammissibile, l'intero sottoalbero viene scartato senza esplorarlo.
+
+\begin{verbatim}
+backtrack(int i)    % S[0..i-1] gia' fissate
+    if i == n then
+        processa la soluzione completa S
+        return
+    foreach scelta c compatibile con S[0..i-1] do
+        S[i] = c
+        if puoEstendere(S, i) then     % test di potatura
+            backtrack(i + 1)
+\end{verbatim}
+
+La correttezza richiede che il test di potatura scarti solo rami che non contengono soluzioni valide (o, nei problemi di ottimizzazione, soluzioni migliori dell'incumbent): un pruning aggressivo ma errato produce risposte sbagliate, un pruning debole produce solo lentezza. La complessit\`a \`e proporzionale al numero di nodi dell'albero di ricerca effettivamente visitati: nel caso peggiore resta esponenziale (lo spazio delle soluzioni lo \`e), ma il pruning ben progettato riduce drasticamente la costante e spesso l'esponente effettivo.
+
+\textbf{Enumerazione di base.} Sottoinsiemi di un insieme di $n$ elementi: scelte binarie (dentro/fuori), $2^n$ foglie, albero di ricerca con $2^{n+1} - 1$ nodi. Permutazioni: a ogni livello si sceglie un elemento non ancora usato, $n!$ foglie. In entrambi i casi il costo per soluzione prodotta \`e $O(1)$ ammortizzato (ogni nodo interno ha almeno due figli utili, o il costo si addebita alle foglie del suo sottoalbero), quindi il tempo totale \`e $\Theta(\text{dimensione dell'output})$: ottimo, perch\'e l'output stesso ha quella dimensione.
+
+\subsection{Subset sum e potatura con limiti}
+
+\textbf{Problema.} Dati interi positivi $a[0..n-1]$ e un target $T$, determinare se esiste un sottoinsieme di somma $T$ (o enumerare quelli che lo realizzano).
+
+La ricerca decide per ogni elemento se includerlo, mantenendo la somma parziale. Due potature naturali:
+\begin{itemize}
+    \item se la somma parziale supera $T$, il ramo \`e morto (gli elementi sono positivi: aggiungere non pu\`o ridurre la somma);
+    \item se somma parziale $+$ somma di tutti gli elementi rimanenti $< T$, il ramo \`e morto (nemmeno prendendo tutto si raggiunge $T$).
+\end{itemize}
+Precalcolando le somme suffisse, entrambi i test costano $O(1)$. Nel caso peggiore l'albero resta $\Theta(2^n)$ (ad esempio con target irraggiungibile e elementi piccoli), ma in pratica le potature tagliano la maggior parte dei rami. Il problema decisionale \`e NP-completo (Sezione~\ref{sec:pnp}): il backtracking con potatura \`e, insieme alla PD pseudo-polinomiale $\Theta(nT)$, lo strumento standard quando $T$ \`e grande ma $n$ \`e moderato. Ordinare gli elementi in ordine decrescente rende la prima potatura pi\`u efficace (i rami che sforano si chiudono prima).
+
+\subsection{Il problema delle $n$ regine: effetto della modellazione}
+
+\textbf{Problema.} Collocare $n$ regine su una scacchiera $n \times n$ in modo che nessuna ne minacci un'altra (stessa riga, colonna o diagonale). Per $n = 8$ le soluzioni sono $92$.
+
+La modellazione decide l'efficienza. Approccio ingenuo: scegliere $n$ caselle tra $n^2$: $\binom{n^2}{n}$ candidate. Modellazione strutturale: esattamente una regina per riga, quindi la soluzione \`e un vettore $S[0..n-1]$ con $S[i] =$ colonna della regina in riga $i$; le candidate sono $n^n$, e il pruning ``nessuna regina in conflitto con le precedenti'' taglia quasi tutto: per $n = 8$ i nodi visitati sono poche migliaia contro le $92$ soluzioni. Il test di conflitto si rende $O(1)$ con tre vettori booleani: colonne occupate, diagonali discendenti ($i - S[i]$ costante) e ascendenti ($i + S[i]$ costante). Per $n = 4$ le soluzioni sono $2$: $S = [1, 3, 0, 2]$ e $S = [2, 0, 3, 1]$.
+
+La lezione generale: prima di potare, \textbf{modellare}. Vincoli strutturali incorporati nella rappresentazione (una regina per riga) valgono pi\`u di qualunque test di potatura aggiunto a posteriori.
+
+\subsection{Backtracking iterativo e inviluppo convesso}
+
+La ricorsione pu\`o essere sostituita da uno stack esplicito di scelte con stato (backtracking iterativo), utile quando la profondit\`a \`e grande o quando si vuole controllare l'ordine di esplorazione (ad esempio, esplorare prima i rami pi\`u promettenti). Un esempio classico di esplorazione sistematica con ritorni \`e la costruzione dell'\textbf{inviluppo convesso} di un insieme di punti (il pi\`u piccolo poligono convesso che li contiene tutti): l'algoritmo di Jarvis (\emph{gift wrapping}) parte dal punto pi\`u a sinistra e sceglie ripetutamente il prossimo vertice in senso antiorario in modo che tutti i punti restino a sinistra del lato orientato; costo $O(nh)$ con $h$ vertici dell'inviluppo. L'algoritmo di Graham ordina i punti per angolo polare ($O(n \log n)$) e li scandisce mantenendo uno stack di vertici candidati, rimuovendo (\emph{backtrack}) l'ultimo vertice ogni volta che la svolta non \`e a sinistra: costo $O(n \log n)$ totale.
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Checklist --- Progettare un backtracking}]
+\begin{enumerate}
+    \item \textbf{Rappresentazione:} la soluzione come vettore di scelte; incorporare i vincoli strutturali nella rappresentazione stessa.
+    \item \textbf{Ordine delle scelte:} decidere prima le variabili pi\`u vincolate (fail-first): i rami morti si scoprono in alto nell'albero.
+    \item \textbf{Potatura:} condizioni necessarie per l'estendibilit\`a, verificabili in $O(1)$ o poco pi\`u con precalcoli (somme suffisse, conteggi residui, limiti di capacit\`a).
+    \item \textbf{Correttezza del pruning:} dimostrare che nessun ramo potato contiene soluzioni valide (o migliori dell'incumbent).
+    \item \textbf{Complessit\`a:} dichiarare il costo come $\Theta(\text{nodi visitati})$ con il bound peggiore e, se possibile, un bound sul costo per soluzione prodotta.
+\end{enumerate}
+\end{tcolorbox}
+
+\section{Algoritmi probabilistici}
+
+Finora la casualit\`a stava nel modello di input (analisi del caso medio di Quicksort: algoritmo deterministico, permutazioni equiprobabili). Negli \textbf{algoritmi probabilistici} \`e l'algoritmo a fare scelte casuali durante l'esecuzione: la stessa istanza pu\`o produrre esecuzioni diverse.
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Monte Carlo e Las Vegas}]
+\begin{itemize}
+    \item \textbf{Monte Carlo:} il tempo di esecuzione \`e limitato, ma la correttezza dell'output \`e probabilistica: l'algoritmo pu\`o sbagliare con probabilit\`a piccola e controllata. Ripetendo le prove indipendenti, la probabilit\`a di errore decade esponenzialmente.
+    \item \textbf{Las Vegas:} l'output \`e sempre corretto, ma il tempo di esecuzione \`e una variabile aleatoria: si analizza il tempo atteso.
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Monte Carlo: espressione polinomiale nulla}
+
+\textbf{Problema.} Data un'espressione polinomiale $p(x_1, \dots, x_n)$ (come circuito aritmetico, non espansa), stabilire se \`e identicamente nulla. Espandere e semplificare simbolicamente pu\`o costare esponenzialmente.
+
+\textbf{Algoritmo.} Si estraggono valori $v_1, \dots, v_n$ uniformi e indipendenti in $\{1, \dots, 2d\}$, dove $d$ \`e il grado totale di $p$; si valuta $p(v_1, \dots, v_n)$. Se il valore \`e $\ne 0$, $p$ non \`e identicamente nulla (certezza). Se \`e $0$, si risponde ``nulla'' con possibile errore.
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Lemma --- Schwartz--Zippel}]
+Se $p \not\equiv 0$ ha grado totale $d$ e ogni $v_i$ \`e uniforme e indipendente in un insieme di $2d$ valori, allora $\Pr[p(v_1, \dots, v_n) = 0] \le d / 2d = 1/2$.
+\end{tcolorbox}
+Con $k$ prove indipendenti la probabilit\`a di dichiarare nulla una $p$ non nulla scende a $2^{-k}$: con $k = 30$ \`e sotto $10^{-9}$, a costo di $30$ valutazioni. L'errore \`e \emph{unilaterale}: un esito ``non nulla'' \`e sempre corretto.
+
+\subsection{Monte Carlo: test di primalit\`a}
+
+Il piccolo teorema di Fermat afferma che se $n$ \`e primo, $b^{n-1} \bmod n = 1$ per ogni $2 \le b < n$. Il test di Fermat estrae una base $b$ e dichiara $n$ composto se $b^{n-1} \not\equiv 1$: \`e corretto quando dichiara ``composto'', ma esistono composti (pseudoprimi in base $b$, ad esempio $341 = 11 \cdot 13$ con $2^{340} \bmod 341 = 1$) che superano il test; peggio, i numeri di Carmichael (il pi\`u piccolo \`e $561 = 3 \cdot 11 \cdot 17$) superano il test per \emph{ogni} base coprima: il test di Fermat non ha una probabilit\`a di errore uniformemente limitata.
+
+Il test di \textbf{Miller--Rabin} raffina l'idea usando le radici quadrate di $1$ modulo $n$: scritto $n - 1 = m \cdot 2^v$ con $m$ dispari, se $n$ \`e primo allora per ogni base $b$ vale $b^m \equiv 1$ oppure $b^{m 2^i} \equiv -1$ per qualche $0 \le i < v$ (in un campo, $x^2 \equiv 1$ implica $x \equiv \pm 1$). Una base che viola entrambe le condizioni \`e un \emph{testimone} della composit\`a. Per $n$ composto dispari, al pi\`u $1/4$ delle basi sono ``bugiarde'' (non testimoni): $k$ prove indipendenti danno errore al pi\`u $4^{-k}$. Ogni prova costa $O(\log^3 n)$ con esponenziazione modulare per quadrati successivi. \`E il test usato in pratica per generare primi crittografici.
+
+\subsection{Strutture dati probabilistiche: filtri di Bloom}
+
+Un \textbf{filtro di Bloom} rappresenta un insieme $S$ in modo compatto accettando falsi positivi: un vettore di $m$ bit, inizialmente $0$, e $k$ funzioni hash indipendenti. \texttt{insert(x)} pone a $1$ i bit $h_1(x), \dots, h_k(x)$; \texttt{contains(x)} risponde ``presente'' se tutti quei bit sono $1$, ``assente'' altrimenti. Un ``assente'' \`e certo (i bit di un elemento inserito restano $1$); un ``presente'' pu\`o essere un falso positivo, perch\'e i bit possono essere stati accesi da altri elementi. Non sono supportate cancellazioni n\'e l'elenco degli elementi.
+
+Dopo $n$ inserimenti, la probabilit\`a che un dato bit sia $0$ \`e $(1 - 1/m)^{kn} \approx e^{-kn/m}$, quindi la probabilit\`a di falso positivo \`e
+$$p \approx \left(1 - e^{-kn/m}\right)^k,$$
+minimizzata per $k = (m/n)\ln 2$, dove $p \approx 0.618^{m/n}$: con circa $10$ bit per elemento si ottiene $p \approx 1\%$, indipendentemente dalla dimensione delle chiavi. I filtri di Bloom sono usati come pre-filtro economico prima di consultare strutture costose (dischi, rete): un ``assente'' evita la consultazione con certezza.
+
+\subsection{Las Vegas: selezione randomizzata}
+
+\textbf{Problema (selezione).} Dato un vettore $A$ di $n$ valori e un rango $1 \le k \le n$, trovare il $k$-esimo elemento in ordine crescente (la mediana \`e il caso $k = \lceil n/2 \rceil$). Ordinare costa $\Theta(n \log n)$; si pu\`o fare in tempo lineare atteso.
+
+L'algoritmo \textbf{QuickSelect} riusa la partizione di Quicksort con pivot scelto uniformemente a caso: partiziona $A$ attorno al pivot in posizione $j$; se $j = k$ ha finito; se $k < j$ ricorre a sinistra; altrimenti ricorre a destra con rango $k - j$. L'output \`e sempre corretto (Las Vegas); il tempo \`e aleatorio.
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Teorema --- Tempo atteso di QuickSelect}]
+Il tempo atteso di QuickSelect \`e $O(n)$ (e $\Theta(n)$ nel caso peggiore atteso su $k$); il caso peggiore deterministico resta $\Theta(n^2)$ ma con probabilit\`a esponenzialmente piccola.
+\end{tcolorbox}
+\textbf{Dimostrazione (schema, argomento delle fasi).} Si chiami \emph{buono} un pivot il cui rango cade nel quartile centrale del sottovettore corrente: un pivot buono riduce la dimensione del sottoproblema ad al pi\`u $3/4$ di quella corrente. Ogni pivot \`e buono con probabilit\`a almeno $1/2$, indipendentemente dal passato. Si divida l'esecuzione in fasi: la fase $i$ comprende le partizioni eseguite mentre la dimensione \`e in $(n(3/4)^{i}, n(3/4)^{i-1}]$; ogni fase termina al primo pivot buono, quindi la sua lunghezza attesa \`e al pi\`u $2$ partizioni, ciascuna di costo $O(n(3/4)^{i-1})$. Il tempo atteso totale \`e
+$$\sum_{i \ge 1} 2c\, n \left(\tfrac{3}{4}\right)^{i-1} = 2cn \cdot \frac{1}{1 - 3/4} = 8cn = O(n).$$ $\blacksquare$
+
+Lo stesso principio rende \textbf{Quicksort randomizzato} robusto: con pivot casuale, il tempo atteso \`e $\Theta(n \log n)$ per \emph{ogni} input (la casualit\`a \`e nell'algoritmo, non nei dati), e nessun avversario pu\`o forzare il caso quadratico senza conoscere le scelte casuali. Esiste anche un algoritmo deterministico di selezione in $\Theta(n)$ nel caso peggiore (mediana delle mediane, gruppi di $5$), con costanti peggiori: in pratica QuickSelect \`e preferito.
+
+\begin{tcolorbox}[breakable, colback=notebg, colframe=notecol, title=\textbf{Nota --- Caso medio contro Las Vegas}]
+L'analisi del caso medio di Quicksort deterministico assume una distribuzione sugli \emph{input}; se l'input \`e scelto adversarialmente (vettore gi\`a ordinato), il caso peggiore si realizza. La randomizzazione sposta la probabilit\`a dall'input all'algoritmo: le garanzie valgono per ogni input fissato, in attesa sulle scelte interne. In sede d'esame, dichiarare sempre \emph{su cosa} si sta prendendo l'attesa.
+\end{tcolorbox}
+
+\section{Problemi intrattabili: le classi P e NP}
+\label{sec:pnp}
+
+\subsection{Problemi, istanze e verificatori}
+
+Un \textbf{problema decisionale} \`e una relazione tra istanze e risposte s\`\i/no (equivalentemente, un linguaggio $L \subseteq \{0,1\}^*$). I problemi di ottimizzazione hanno versioni decisionali associate (``esiste un cammino di costo $\le K$?''): risolvere la versione decisionale e quella di ottimizzazione sono compiti polinomialmente equivalenti nei casi trattati, quindi la teoria si concentra sulle decisioni.
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Classi P, NP, PSPACE}]
+\begin{itemize}
+    \item \textbf{P}: problemi decisionali risolvibili in tempo polinomiale nella dimensione dell'input: $P = \bigcup_k \text{TIME}(n^k)$.
+    \item \textbf{NP}: problemi le cui istanze positive ammettono un \textbf{certificato} (testimone) di lunghezza polinomiale verificabile in tempo polinomiale. Equivalentemente: risolvibili da una macchina non deterministica in tempo polinomiale.
+    \item \textbf{PSPACE}: problemi risolvibili in spazio polinomiale (tempo anche esponenziale). Vale $P \subseteq NP \subseteq PSPACE$.
+\end{itemize}
+\end{tcolorbox}
+
+Esempi in P: cammino minimo decisionale, circuito euleriano ($O(n+m)$: grafo connesso e tutti i gradi pari), abbinamento bipartito, 2-SAT. Esempi in NP la cui appartenenza a P \`e ignota: circuito hamiltoniano, SAT, clique. Il contrasto euleriano/hamiltoniano \`e emblematico: ``attraversare ogni arco una volta'' \`e polinomiale, ``ogni nodo una volta'' \`e NP-completo. Se $P = NP$ \`e il pi\`u famoso problema aperto dell'informatica (Millennium Prize): l'opinione prevalente \`e $P \ne NP$.
+
+\subsection{Riduzioni polinomiali}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Riduzione polinomiale (many-one)}]
+$A \le_p B$ se esiste una funzione $f$ calcolabile in tempo polinomiale tale che per ogni istanza $x$: $x \in A \iff f(x) \in B$. Intuitivamente: $A$ non \`e pi\`u difficile di $B$, perch\'e un algoritmo per $B$ risolve $A$ tramite $f$.
+\end{tcolorbox}
+
+Propriet\`a fondamentali: $\le_p$ \`e transitiva; se $A \le_p B$ e $B \in P$ allora $A \in P$; se $A \le_p B$ e $A$ \`e ``difficile'' allora $B$ \`e almeno altrettanto difficile. La direzione della freccia \`e l'errore pi\`u comune: per dimostrare che $B$ \`e difficile si riduce \emph{da} un problema difficile noto \emph{a} $B$.
+
+\subsection{NP-completezza}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- NP-completezza}]
+Un problema $B$ \`e \textbf{NP-completo} se (1) $B \in NP$ e (2) ogni problema in NP si riduce a $B$ ($A \le_p B$ per ogni $A \in NP$): $B$ \`e tra i problemi pi\`u difficili di NP. Un problema che soddisfa (2) ma non necessariamente (1) si dice \textbf{NP-hard}.
+\end{tcolorbox}
+
+Se un solo problema NP-completo ammettesse un algoritmo polinomiale, allora $P = NP$. Il primo problema dimostrato NP-completo \`e \textbf{SAT} (soddisfacibilit\`a booleana), per il teorema di Cook--Levin (1971): ogni computazione polinomiale non deterministica si codifica come formula booleana. Da SAT si dirama la catena classica di riduzioni (Karp, 1972):
+$$\text{SAT} \le_p \text{3-SAT} \le_p \text{INDEPENDENT-SET} \le_p \text{VERTEX-COVER},$$ $$\text{3-SAT} \le_p \text{CLIQUE}, \qquad \text{3-SAT} \le_p \text{HAMILTONIAN-CIRCUIT} \le_p \text{TSP},$$
+pi\`u SUBSET-SUM e KNAPSACK (decisionale) ridotti da 3-SAT. Per dimostrare che un nuovo problema $B$ \`e NP-completo basta: (i) mostrare $B \in NP$ (certificato + verificatore polinomiale); (ii) scegliere un problema NP-completo noto $A$ e costruire $A \le_p B$; (iii) dimostrare le due direzioni ($x \in A \Rightarrow f(x) \in B$ e $f(x) \in B \Rightarrow x \in A$) e la polinomialit\`a di $f$.
+
+\textbf{Esempio svolto: INDEPENDENT-SET $\le_p$ VERTEX-COVER.} Un \emph{insieme indipendente} \`e un insieme di nodi a due a due non adiacenti; una \emph{copertura dei vertici} \`e un insieme di nodi che tocca ogni arco. Dato $(G, k)$ per INDEPENDENT-SET, si produce $(G, n - k)$ per VERTEX-COVER, con $n = |V|$. Correttezza: $S$ \`e indipendente se e solo se $V \setminus S$ \`e una copertura (un arco con entrambi gli estremi fuori dalla copertura sarebbe un arco interno a $S$). Quindi $G$ ha un insieme indipendente di taglia $\ge k$ se e solo se ha una copertura di taglia $\le n - k$. La riduzione \`e l'identit\`a sul grafo: polinomiale. Poich\'e INDEPENDENT-SET \`e NP-completo (riduzione da 3-SAT con un triangolo per clausola), anche VERTEX-COVER lo \`e. La stessa complementariet\`a lega CLIQUE e INDEPENDENT-SET sul grafo complementare.
+
+\textbf{Esempio svolto: HAMILTONIAN-CIRCUIT $\le_p$ TSP decisionale.} TSP decisionale: dato un grafo completo con pesi e un limite $K$, esiste un circuito hamiltoniano di peso $\le K$? Dato $G = (V, E)$ per HAMILTONIAN-CIRCUIT, si costruisce il grafo completo sugli stessi nodi con peso $1$ sugli archi di $E$ e peso $2$ sugli altri, e si pone $K = n$. Un circuito di peso $\le n$ deve usare $n$ archi di peso $1$, cio\`e archi di $E$: \`e un circuito hamiltoniano di $G$. Viceversa un circuito hamiltoniano di $G$ ha peso $n$ nella costruzione. Quindi TSP decisionale \`e NP-completo, e TSP di ottimizzazione \`e NP-hard.
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Checklist --- Dimostrare l'NP-completezza}]
+\begin{enumerate}
+    \item $B \in NP$: esibire certificato e verificatore polinomiale.
+    \item Scegliere $A$ NP-completo noto \emph{simile} a $B$ (grafi con grafi, numeri con numeri): la riduzione sar\`a pi\`u naturale.
+    \item Costruire $f$ esplicitamente e dimostrarne la polinomialit\`a (dimensione dell'output polinomiale in quella dell'input: attenzione ai numeri scritti in binario).
+    \item Dimostrare entrambe le implicazioni, in particolare la direzione ``$f(x) \in B \Rightarrow x \in A$'', che \`e quella delicata: da una soluzione di $f(x)$ occorre \emph{estrarre} una soluzione di $x$.
+    \item Concludere: $B$ NP-completo; un algoritmo polinomiale per $B$ implicherebbe $P = NP$.
+\end{enumerate}
+\end{tcolorbox}
+
+\section{Algoritmi di approssimazione e tecniche per problemi intrattabili}
+\label{sec:approx}
+
+Di fronte a un problema NP-hard si rinuncia a qualcosa: la \textbf{formalit\`a} (euristiche: buone in pratica, senza garanzie), l'\textbf{ottimalit\`a} (approssimazione: soluzioni vicine all'ottimo con garanzia dimostrata), la \textbf{generalit\`a} (pseudo-polinomiali: efficienti solo per istanze con numeri piccoli), l'\textbf{efficienza} (branch-and-bound: esatti ma esponenziali nel caso peggiore, con potatura accurata).
+
+\subsection{Euristiche: il commesso viaggiatore}
+
+Il TSP (trovare il circuito hamiltoniano di peso minimo su grafo completo) \`e NP-hard. L'euristica \textbf{nearest neighbor} parte da una citt\`a e si sposta ripetutamente alla citt\`a non visitata pi\`u vicina, chiudendo il circuito alla fine: tempo $O(n^2)$, nessuna garanzia (esistono istanze in cui il rapporto con l'ottimo cresce come $\Theta(\log n)$ e oltre). Le euristiche di ricerca locale (2-opt: scambiare coppie di archi finch\'e il circuito migliora) migliorano in pratica ma restano senza garanzie nel caso peggiore. Sono gli strumenti giusti quando serve una soluzione buona rapidamente e l'istanza \`e ``tipica'', non quando serve un certificato di qualit\`a.
+
+\subsection{Algoritmi di approssimazione}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizione --- Rapporto di approssimazione}]
+Un algoritmo polinomiale per un problema di minimizzazione \`e una \textbf{$\rho$-approssimazione} se per ogni istanza produce una soluzione di costo $C$ con $C \le \rho \cdot C^*$, dove $C^*$ \`e l'ottimo ($\rho \ge 1$). Per la massimizzazione si richiede $C \ge C^*/\rho$. Uno schema PTAS produce $(1+\varepsilon)$-approssimazioni in tempo polinomiale per ogni $\varepsilon > 0$ fissato; uno schema FPTAS \`e polinomiale anche in $1/\varepsilon$.
+\end{tcolorbox}
+
+\textbf{Copertura dei vertici: 2-approssimazione.} Si calcola un abbinamento massimale (greedy sugli archi: prendi un arco, scarta gli archi incidenti) e si prendono \emph{entrambi} gli estremi di ogni arco scelto. La soluzione \`e una copertura (ogni arco non scelto condivide un estremo con un arco scelto, altrimenti sarebbe stato preso). Se l'abbinamento ha $k$ archi, la copertura ha $2k$ nodi; ogni copertura ottima deve contenere almeno un estremo di ciascun arco dell'abbinamento, e gli archi sono disgiunti: $C^* \ge k$. Dunque $C = 2k \le 2C^*$: \`e una 2-approssimazione in tempo $O(n+m)$. Il bound \`e stretto (su un singolo arco: $C = 2$, $C^* = 1$).
+
+\textbf{TSP metrico ($\Delta$-TSP): 2-approssimazione.} Se le distanze soddisfano la disuguaglianza triangolare, l'algoritmo \`e: calcola un MST $T$; percorri $T$ in preordine (visita DFS) ottenendo un circuito che ripete i nodi; elimina le ripetizioni (shortcut) usando la disuguaglianza triangolare, che garantisce che gli shortcut non aumentano il costo. Analisi: rimuovendo un arco da un circuito ottimo si ottiene un albero di copertura, quindi $c(T) \le C^*$; il percorso preordine attraversa ogni arco di $T$ due volte, costo $2c(T)$; gli shortcut non aumentano il costo: $C \le 2c(T) \le 2C^*$. Esiste una $1.5$-approssimazione (Christofides) e il problema resta NP-hard; inoltre il $\Delta$-TSP \`e APX-hard: un PTAS per esso implicherebbe $P = NP$.
+
+\textbf{TSP generale: inapprossimabile.} Senza disuguaglianza triangolare, nessun algoritmo polinomiale pu\`o garantire alcun rapporto costante $\rho$ (a meno che $P = NP$). Dimostrazione: data un'istanza di HAMILTONIAN-CIRCUIT su $G$ con $n$ nodi, si costruisca il TSP completo con peso $1$ sugli archi di $G$ e peso $\rho n + 1$ sugli altri. Se $G$ ha un circuito hamiltoniano, $C^* = n$ e una $\rho$-approssimazione restituirebbe un circuito di costo $\le \rho n$, che usa solo archi di peso $1$: si deciderebbe HAMILTONIAN-CIRCUIT in tempo polinomiale. La costruzione della Sezione~\ref{sec:pnp} \`e il caso $\rho n + 1 = 2$ di questa idea.
+
+\subsection{Algoritmi pseudo-polinomiali e FPTAS per lo zaino}
+
+Lo zaino 0/1 \`e NP-hard ma debolmente: ammette l'algoritmo PD $\Theta(nC)$ e, simmetricamente, una PD sul profitto totale $P = \sum p_i$ in $\Theta(nP)$. Da quest'ultima si ottiene un \textbf{FPTAS} per \emph{scaling}: si arrotondano i profitti a $\hat{p}_i = \lfloor p_i / K \rfloor$ con $K = \varepsilon p_{\max} / n$, dove $p_{\max}$ \`e il massimo profitto tra gli oggetti che entrano nello zaino (gli altri si scartano in preelaborazione, cos\`\i\ $p_{\max} \le C^*$); si risolve esattamente il problema scalato (il cui profitto totale \`e $O(n^2/\varepsilon)$) e si restituisce la soluzione trovata. L'errore per oggetto \`e al pi\`u $K$, per $n$ oggetti al pi\`u $nK = \varepsilon p_{\max} \le \varepsilon C^*$: la soluzione \`e una $(1-\varepsilon)$-approssimazione in tempo polinomiale in $n$ e $1/\varepsilon$. \`E il modello di come un algoritmo pseudo-polinomiale si converte in uno schema di approssimazione.
+
+\subsection{Branch-and-bound}
+\label{sec:bb}
+
+Il branch-and-bound \`e un backtracking per problemi di ottimizzazione con una potatura basata su \textbf{limiti} (\emph{bound}). Si mantiene la migliore soluzione completa trovata (l'\emph{incumbent}, con costo \texttt{minCost} per la minimizzazione: un limite superiore all'ottimo). Per ogni soluzione parziale si calcola un \textbf{limite inferiore} $lb$ al costo di qualunque completamento: se $lb \ge \texttt{minCost}$, il sottoalbero non pu\`o migliorare l'incumbent e viene potato. La qualit\`a dell'algoritmo dipende dal limite inferiore: deve essere valido (mai superiore al vero ottimo del sottoalbero, altrimenti si potano soluzioni buone) e stretto (vicino al vero ottimo, altrimenti non pota nulla).
+
+\textbf{Esempio: zaino 0/1.} Ordinati gli oggetti per rapporto $p_i/w_i$ decrescente, il limite superiore al profitto raggiungibile da un nodo dell'albero \`e dato dalla soluzione \emph{frazionaria} del problema residuo (Sezione~\ref{sec:greedy}): profitto gi\`a accumulato pi\`u il riempimento frazionario della capacit\`a residua. Se questo limite non supera il miglior profitto intero noto, si pota. Con oggetti $(p,w)$: $(60,10)$, $(200,40)$, $(120,30)$, $C = 70$ (rapporti $6, 5, 4$): il limite frazionario alla radice \`e $340$. Esplorando in profondit\`a ``prendi'' prima: prendi $0$ e $1$ (peso $50$, profitto $260$), l'oggetto $2$ non entra: incumbent $260$. Ramo ``prendi $0$, salta $1$'': limite $= 60 + 120 = 180 \le 260$: potato. Ramo ``salta $0$'': limite frazionario $= 200 + 120 = 320 > 260$: si esplora; prendi $1$ e $2$: profitto $320$, nuovo incumbent. Ottimo $320$ certificato senza enumerare tutte le $8$ combinazioni: il ramo ``prendi $0$, salta $1$'' \`e stato chiuso dal bound senza esplorarne i completamenti. L'ordine di esplorazione conta: una buona soluzione iniziale (ad esempio dal greedy frazionario arrotondato) pota molto di pi\`u.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Approccio} & \textbf{Garanzia} & \textbf{Costo} & \textbf{Esempio} \\ \midrule
+Euristica & nessuna & polinomiale & nearest neighbor, 2-opt \\
+Approssimazione & rapporto $\rho$ dimostrato & polinomiale & vertex cover ($2$), $\Delta$-TSP ($2$) \\
+FPTAS & $(1 \pm \varepsilon)$ & poly in $n, 1/\varepsilon$ & zaino (scaling) \\
+Pseudo-polinomiale & esatto & poly nei valori & zaino $\Theta(nC)$ \\
+Branch-and-bound & esatto & esponenziale pessimo & zaino con bound frazionario \\
+\bottomrule
+\end{tabular}}
+\caption{Le quattro rinunce di fronte a un problema NP-hard: formalit\`a, ottimalit\`a, generalit\`a, efficienza.}
+\end{table}
+
+\section{Esercizi svolti (stile Parte B)}
+\label{sec:esercizi}
+
+Gli esercizi seguenti riproducono la struttura della Parte B dell'esame scritto: un problema da modellare, un algoritmo da scrivere in pseudocodice, correttezza e complessit\`a da discutere brevemente. Ogni soluzione segue lo schema: osservazione chiave, algoritmo, correttezza, complessit\`a.
+
+\subsection{Esercizio 1 --- Transazioni in borsa (programmazione dinamica)}
+
+\textbf{Testo.} Sia $prices[0..n-1]$ il prezzo di una merce nei giorni $0..n-1$. Una transazione \`e una coppia $(b, s)$ con $b < s$ (compra il giorno $b$, vendi il giorno $s$), con guadagno $prices[s] - prices[b]$. Si devono eseguire esattamente $k$ transazioni non sovrapposte: $b_1 < s_1 < b_2 < s_2 < \dots < b_k < s_k$. Scrivere \texttt{int maxGain(int[] prices, int n, int k)} che restituisca il guadagno totale massimo (che pu\`o essere negativo se $k$ transazioni sono obbligatorie ma i prezzi calano), discutendone correttezza e complessit\`a.
+
+\textbf{Osservazione.} Lo stato deve ricordare quanti giorni sono stati considerati, quante transazioni sono state completate e se si detiene o no la merce. Siano $F[i][j]$ il massimo guadagno considerando i primi $i$ giorni, con $j$ transazioni completate e \emph{senza} merce in mano; $H[i][j]$ lo stesso ma \emph{con} merce in mano (comprata e non ancora venduta, $j$ transazioni gi\`a completate prima dell'acquisto). Le transizioni sul giorno $i$ (prezzo $prices[i-1]$ nel passaggio da $i-1$ a $i$) sono: non fare nulla; comprare (da $F$ a $H$); vendere (da $H$ a $F$, completando una transazione).
+
+\begin{verbatim}
+int maxGain(int[] prices, int n, int k)
+    % F[j], H[j] per il giorno corrente; -inf = stato impossibile
+    int[] F = vettore di k + 1 valori -inf
+    int[] H = vettore di k + 1 valori -inf
+    F[0] = 0
+    for i = 0 to n - 1 do
+        int[] F2 = copia di F
+        int[] H2 = copia di H
+        for j = 0 to k do
+            % compra oggi: da F[j] (j completate) a H2[j]
+            if F[j] > -inf then
+                H2[j] = max(H2[j], F[j] - prices[i])
+            % vendi oggi: da H[j] a F2[j+1] (transazione completata)
+            if H[j] > -inf and j + 1 <= k then
+                F2[j + 1] = max(F2[j + 1], H[j] + prices[i])
+        F = F2; H = H2
+    return F[k]
+\end{verbatim}
+
+\textbf{Correttezza.} Per induzione sui giorni: dopo l'iterazione $i$, $F[j]$ (risp.\ $H[j]$) \`e l'ottimo sui primi $i+1$ giorni con $j$ transazioni completate e senza (risp.\ con) merce. La transizione enumera esaustivamente le tre azioni possibili nel giorno $i+1$ e usa solo stati del giorno precedente (le copie $F2, H2$ impediscono di comprare e vendere lo stesso giorno, rispettando $b < s$ e $s_j < b_{j+1}$). La risposta \`e $F[k]$ dopo l'ultimo giorno: $k$ transazioni completate, merce non in mano. Il valore $-\infty$ iniziale propaga correttamente l'impossibilit\`a (ad esempio $k$ transazioni richiedono almeno $2k$ giorni).
+
+\textbf{Complessit\`a.} $n$ giorni $\times$ $k$ stati $\times$ $O(1)$ transizioni: $\Theta(nk)$ tempo, $\Theta(k)$ spazio. Con la tabella completa $\Theta(nk)$ si ricostruiscono anche i giorni di acquisto e vendita.
+
+\textbf{Verifica sull'esempio.} $prices = [2, 5, 1, 4, 6, 3, 7]$, $k = 2$: l'algoritmo restituisce $9$, realizzato da compra giorno $2$ ($1$), vendi giorno $4$ ($6$), compra giorno $5$ ($3$), vendi giorno $6$ ($7$): $(6-1) + (7-3) = 9$. La strategia greedy ``vendi a ogni picco locale'' eseguirebbe $3$ transazioni, violando il vincolo $k = 2$: \`e il vincolo di cardinalit\`a a richiedere la PD.
+
+\subsection{Esercizio 2 --- Assegnazione di volontari (riduzione a flusso)}
+
+\textbf{Testo.} Un'organizzazione ha $n_J$ volontari junior e $n_S$ senior. Ci sono $m$ servizi; il servizio $j$ richiede esattamente $vt_j$ volontari, di cui almeno $vs_j$ senior. Ogni volontario pu\`o svolgere al pi\`u un servizio, scelto tra quelli che ha dichiarato accettabili. Descrivere un algoritmo che decida se esiste un'assegnazione valida, discutendone correttezza e complessit\`a.
+
+\textbf{Osservazione.} \`E un problema di assegnazione con due tipi di risorse e domande con minimo per categoria: si riduce a flusso massimo con limiti inferiori, oppure a flusso standard separando la domanda senior da quella libera.
+
+\textbf{Costruzione.} Rete: sorgente $s$; nodi $J$ (junior) e $S$ (senior) con archi $s \to J$ capacit\`a $n_J$, $s \to S$ capacit\`a $n_S$; per ogni volontario $v$ un nodo con arco dalla categoria di $v$ di capacit\`a $1$; per ogni servizio $j$ due nodi: $j^{sen}$ (quota senior) e $j^{lib}$ (quota libera), con archi $j^{sen} \to t$ capacit\`a $vs_j$ e $j^{lib} \to t$ capacit\`a $vt_j - vs_j$. Archi volontario $\to$ servizio: un senior ha archi verso $j^{sen}$ e $j^{lib}$ per ogni servizio accettabile $j$; un junior solo verso $j^{lib}$. Si calcola il flusso massimo: l'assegnazione esiste se e solo se il flusso satura la domanda totale $\sum_j vt_j$.
+
+\textbf{Correttezza.} ($\Rightarrow$) Da un'assegnazione valida si costruisce un flusso che satura: ogni volontario assegnato invia $1$ unit\`a attraverso il proprio nodo verso la quota del servizio (i senior assegnati in numero $\ge vs_j$ riempiono prima $j^{sen}$); i vincoli di capacit\`a sono rispettati (un volontario, un servizio: capacit\`a $1$ sul suo arco; quote esatte per costruzione). ($\Leftarrow$) Da un flusso saturante, per integralit\`a (capacit\`a intere) si legge l'assegnazione: volontario $v$ assegnato al servizio $j$ se il flusso sul suo arco verso una quota di $j$ vale $1$. Le quote senior saturate garantiscono almeno $vs_j$ senior (solo i senior possono alimentare $j^{sen}$); le quote totali garantiscono esattamente $vt_j$.
+
+\textbf{Complessit\`a.} La rete ha $O(n + m)$ nodi e $O(A)$ archi, dove $A$ \`e il numero totale di disponibilit\`a dichiarate. Edmonds--Karp: $O(VE^2)$ nella rete costruita; con capacit\`a unitarie sulle sorgenti dei volontari, il numero di aumenti \`e al pi\`u $\sum_j vt_j \le n$, dando $O(n \cdot E)$ con BFS per aumento. Si noti che la separazione in quote evita i limiti inferiori: \`e il trucco standard quando il minimo riguarda una categoria distinguibile.
+
+\subsection{Esercizio 3 --- Stringhe zerabili (backtracking con potatura)}
+
+\textbf{Testo.} Una stringa binaria \`e \emph{zerabile} se contiene strettamente pi\`u zeri che uni. Scrivere \texttt{printZerable(int n)} che stampi tutte le stringhe zerabili di lunghezza $n$, discutendone correttezza e complessit\`a. Soluzioni senza potatura sono valutate al massimo al $90\%$.
+
+\textbf{Osservazione.} La costruzione procede carattere per carattere mantenendo $(\#0, \#1)$ parziali e le posizioni rimanenti $r$. Un prefisso pu\`o essere esteso a una stringa zerabile se e solo se anche riempiendo tutte le posizioni rimanenti con zeri si supera il numero di uni: $\#0 + r > \#1$. Se la condizione fallisce, l'intero sottoalbero \`e morto. Simmetricamente, non serve potare quando gli zeri sono gi\`a in maggioranza incolmabile: in quel caso entrambe le scelte restano da esplorare perch\'e le stringhe con pi\`u uni aggiuntivi sono comunque zerabili e vanno stampate tutte.
+
+\begin{verbatim}
+printZerable(int n)
+    char[] S = new char[n]
+    zerableRec(S, 0, 0, 0, n)
+
+zerableRec(char[] S, int pos, int zeros, int ones, int n)
+    int remaining = n - pos
+    if zeros + remaining <= ones then
+        return                       % potatura: irrecuperabile
+    if pos == n then
+        stampa S                     % qui zeros > ones garantito
+        return
+    S[pos] = '0'
+    zerableRec(S, pos + 1, zeros + 1, ones, n)
+    S[pos] = '1'
+    zerableRec(S, pos + 1, zeros, ones + 1, n)
+\end{verbatim}
+
+\textbf{Correttezza.} La potatura scarta solo prefissi per cui $\#0 + r \le \#1$: qualunque completamento ha al pi\`u $\#0 + r$ zeri e almeno $\#1$ uni, quindi non \`e zerabile: nessun ramo potato contiene output. Ogni foglia raggiunta ($pos = n$) ha superato il test con $r = 0$, cio\`e $\#0 > \#1$: \`e zerabile. Ogni stringa zerabile sopravvive a tutti i test lungo il suo cammino (per i suoi prefissi, $\#0 + r \ge \#0_{\text{fin}} > \#1_{\text{fin}} \ge \#1$): viene stampata esattamente una volta.
+
+\textbf{Complessit\`a.} Sia $Z_n = \sum_{i > n/2} \binom{n}{i}$ il numero di stringhe zerabili ($Z_4 = 5$: $0000$, $0001$, $0010$, $0100$, $1000$; in generale $Z_n \approx 2^{n-1}$). Ogni nodo visitato che non \`e una foglia ha almeno un discendente foglia valido oppure \`e potato in $O(1)$; il numero di nodi visitati \`e $O(n \cdot Z_n)$ nel caso peggiore e il costo di stampa domina: tempo $\Theta(n Z_n)$, spazio $\Theta(n)$ per lo stack. Senza potatura si visiterebbero tutti i $2^{n+1}$ nodi dell'albero binario completo: la potatura elimina i sottoalberi in cui gli uni hanno gi\`a vinto, circa met\`a dell'albero, e soprattutto dimostra di aver capito \emph{perch\'e} un ramo \`e morto prima di esplorarlo.
+
+\subsection{Esercizio 4 --- Greedy o PD? Intervalli con profitti}
+
+\textbf{Testo.} Un'aula pu\`o ospitare eventi non sovrapposti; ogni evento $i$ occupa $[s_i, f_i)$ e rende un profitto $w_i$. Un collega propone: ``ordina per tempo di fine e prendi ogni evento compatibile con l'ultimo preso''. Dimostrare che la proposta \`e corretta oppure fornire un controesempio e un algoritmo corretto con complessit\`a.
+
+\textbf{Soluzione.} La proposta \`e \textbf{errata}: \`e il greedy per la cardinalit\`a (Sezione~\ref{sec:greedy}), che ignora i profitti. Controesempio: eventi $A = [0, 10)$ con $w = 10$; $B = [0, 3)$, $C = [3, 6)$, $D = [6, 10)$ con $w = 1$ ciascuno. Il greedy ordina per fine ($B, C, D, A$), prende $B, C, D$: profitto $3$. L'ottimo prende $A$: profitto $10$. La propriet\`a di scelta greedy fallisce: l'intervallo che finisce prima non appartiene a nessuna soluzione ottima.
+
+L'algoritmo corretto \`e la PD degli intervalli pesati: ordina per fine crescente, precalcola $pred[i]$ (ultimo intervallo compatibile prima di $i$) con ricerca binaria, $DP[i] = \max(DP[i-1], w_i + DP[pred[i]])$. Sul controesempio: $DP$ vale $1, 2, 3$ per $B, C, D$ e $\max(3, 10 + 0) = 10$ per $A$. Complessit\`a $O(n \log n)$, spazio $\Theta(n)$; la ricostruzione risale confrontando $DP[i]$ con $DP[i-1]$. Morale: il greedy per cardinalit\`a e la PD per peso condividono l'ordinamento e la struttura, ma la scelta irrevocabile \`e giustificata solo quando tutti i pesi sono uguali.
+
+\subsection{Esercizio 5 --- Inapprossimabilit\`a del TSP generale}
+
+\textbf{Testo.} Dimostrare che se $P \ne NP$ non esiste un algoritmo polinomiale che approssimi il TSP (di minimizzazione, su grafo completo con pesi arbitrari) entro un fattore costante $\rho \ge 1$ qualunque.
+
+\textbf{Soluzione.} Si supponga per assurdo che $A$ sia una $\rho$-approssimazione polinomiale. Si mostra che $A$ deciderebbe HAMILTONIAN-CIRCUIT in tempo polinomiale. Dato $G = (V, E)$ con $n$ nodi, si costruisce l'istanza TSP completa con peso $1$ sugli archi di $E$ e peso $\rho n + 1$ sugli altri archi. Se $G$ ha un circuito hamiltoniano, il TSP ottimo vale $C^* = n$ (tutti archi di peso $1$) e $A$ restituisce un circuito di costo $\le \rho n$: tale circuito non pu\`o contenere archi di peso $\rho n + 1$ (uno solo basterebbe a superare $\rho n$), quindi usa solo archi di $E$: \`e un circuito hamiltoniano di $G$. Se $G$ non ha circuiti hamiltoniani, ogni circuito usa almeno un arco fuori da $E$, quindi $C^* \ge (n-1) + (\rho n + 1) > \rho n$ e $A$ restituisce costo $> \rho n$. Dunque: $A$ restituisce costo $\le \rho n$ se e solo se $G$ \`e hamiltoniano. La costruzione \`e polinomiale, quindi HAMILTONIAN-CIRCUIT $\in P$, contro $P \ne NP$ (il problema \`e NP-completo). $\blacksquare$
+
+Si noti dove la dimostrazione usa l'assenza di disuguaglianza triangolare: con pesi $1$ e $\rho n + 1$ la disuguaglianza triangolare \`e violata ($\rho n + 1 > 1 + 1$), e infatti per il $\Delta$-TSP esiste una 2-approssimazione. La stessa riduzione con $\rho n + 1$ sostituito da $2$ d\`a la NP-completezza del TSP decisionale: inapprossimabilit\`a e NP-completezza sono due facce della stessa costruzione.
+
+\section{Formulario rapido}
+
+\subsection{Le tecniche a confronto}
+
+\begin{table}[H]
+\centering\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Tecnica} & \textbf{Quando} & \textbf{Garanzia} & \textbf{Costo tipico} \\ \midrule
+Divide-et-impera & sottoproblemi disgiunti & esatto & ricorrenza $aT(n/b)+f(n)$ \\
+Prog. dinamica & sottostruttura + sovrapposizione & esatto & stati $\times$ transizioni \\
+Memoization & come PD, pochi stati raggiunti & esatto & stati raggiunti $\times$ trans. \\
+Greedy & scelta greedy + sottostruttura & esatto (se dimostrato) & $O(n \log n)$ \\
+Ricerca locale & vicinato ben definito & esatto solo per flusso & dipende dal vicinato \\
+Backtracking & spazio di ricerca strutturato & esatto & nodi visitati (potatura) \\
+Probabilistico & errore/tempo atteso accettabili & probabilistica & $O(n)$ atteso, $2^{-k}$ errore \\
+Approssimazione & NP-hard, serve garanzia & rapporto $\rho$ & polinomiale \\
+Branch-and-bound & NP-hard, serve l'ottimo & esatto & esponenziale pessimo \\
+\bottomrule
+\end{tabular}}
+\caption{Scelta della tecnica: la prima domanda \`e sempre se valgono sottostruttura ottima e, per il greedy, la propriet\`a di scelta greedy.}
+\end{table}
+
+\subsection{Complessit\`a degli algoritmi della Parte 2}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Tempo} & \textbf{Spazio} \\ \midrule
+Heap: insert / deleteMin / decrease & $\Theta(\log n)$ & $\Theta(n)$ \\
+buildHeap / HeapSort & $\Theta(n)$ / $\Theta(n \log n)$ & $\Theta(1)$ ausiliario \\
+MFSET find/merge (rango + compressione) & $O(\alpha(n))$ ammortizzato & $\Theta(n)$ \\
+Dijkstra (heap / vettore) & $O(m \log n)$ / $O(n^2)$ & $\Theta(n)$ \\
+Bellman--Ford & $\Theta(nm)$ & $\Theta(n)$ \\
+Cammini su DAG & $\Theta(n+m)$ & $\Theta(n)$ \\
+Floyd--Warshall & $\Theta(n^3)$ & $\Theta(n^2)$ \\
+Zaino 0/1 (PD) & $\Theta(nC)$ pseudo-pol. & $\Theta(nC)$ \\
+LCS / edit distance & $\Theta(mn)$ & $\Theta(mn)$ \\
+Catena di matrici & $\Theta(n^3)$ & $\Theta(n^2)$ \\
+Intervalli (greedy / pesati PD) & $O(n \log n)$ / $O(n \log n)$ & $\Theta(n)$ \\
+Huffman & $O(n \log n)$ & $\Theta(n)$ \\
+Kruskal / Prim (heap) & $O(m \log n)$ & $\Theta(n+m)$ \\
+Ford--Fulkerson / Edmonds--Karp & $O(m|f^*|)$ / $O(nm^2)$ & $\Theta(n+m)$ \\
+QuickSelect (atteso) & $O(n)$ atteso & $\Theta(1)$ ausiliario \\
+Vertex cover 2-approx & $O(n+m)$ & $\Theta(n+m)$ \\
+$\Delta$-TSP 2-approx & $O(m \log n)$ & $\Theta(n+m)$ \\
+\bottomrule
+\end{tabular}
+\caption{Complessit\`a di riferimento. Per i grafi $n = |V|$, $m = |E|$.}
+\end{table}
+
+\subsection{Ricorrenze PD essenziali}
+
+{\footnotesize
+\begin{align*}
+\text{Hateville:}\quad & M[i] = \max(M[i-1],\; D[i] + M[i-2]) \\
+\text{Zaino 0/1:}\quad & DP[i][c] = \max(DP[i-1][c],\; DP[i-1][c-w_{i-1}] + p_{i-1}) \\
+\text{Zaino illimitato:}\quad & DP[c] = \max_i \left( DP[c-w_i] + p_i \right) \\
+\text{LCS:}\quad & c[i][j] = \begin{cases} c[i-1][j-1]+1 & X[i-1]=Y[j-1] \\ \max(c[i-1][j], c[i][j-1]) & \text{altrimenti} \end{cases} \\
+\text{Edit:}\quad & d[i][j] = \min(d[i-1][j]+1,\; d[i][j-1]+1,\; d[i-1][j-1] + [X[i-1] \ne Y[j-1]]) \\
+\text{Matrici:}\quad & m[i][j] = \min_{i \le k < j} \left( m[i][k] + m[k+1][j] + p_i p_{k+1} p_{j+1} \right) \\
+\text{Intervalli pesati:}\quad & DP[i] = \max(DP[i-1],\; w_i + DP[pred[i]]) \\
+\text{Floyd--Warshall:}\quad & d^{(k+1)}[i][j] = \min\left( d^{(k)}[i][j],\; d^{(k)}[i][k] + d^{(k)}[k][j] \right)
+\end{align*}}
+
+\subsection{Checklist finale per la Parte B}
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Procedura --- Affrontare un esercizio di Parte B}]
+\begin{enumerate}
+    \item \textbf{Classificare:} il problema chiede enumerazione/ricerca (backtracking), ottimizzazione con scelte sequenziali (PD o greedy), assegnazione con vincoli (flusso), o una dimostrazione (riduzione, bound, controesempio)?
+    \item \textbf{Cercare la struttura:} sottostruttura ottima? Sottoproblemi sovrapposti? Una scelta greedy difendibile con scambio? Una rete naturale?
+    \item \textbf{Scrivere l'algoritmo} in pseudocodice pulito, con stato e invariante dichiarati prima del codice.
+    \item \textbf{Correttezza:} induzione sullo stato (PD), scambio (greedy), invariante di taglio (flusso/MST), potatura sicura (backtracking), entrambe le direzioni (riduzioni).
+    \item \textbf{Complessit\`a:} stati $\times$ transizioni, oppure operazioni $\times$ costo unitario; dichiarare se il bound \`e pseudo-polinomiale o atteso.
+    \item \textbf{Verificare} su un esempio piccolo calcolato a mano, inclusi i casi limite (input vuoto, vincoli saturi, valori negativi).
+\end{enumerate}
+\end{tcolorbox}
+
+\end{document}

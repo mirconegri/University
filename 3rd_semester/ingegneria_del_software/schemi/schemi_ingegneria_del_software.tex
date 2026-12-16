@@ -1,0 +1,1347 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/3rd_semester/ingegneria_del_software/schemi}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/3rd_semester/ingegneria_del_software/schemischemi_ingegneria_del_software_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Appunti di Ingegneria del Software},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Appunti di Ingegneria del Software} \\[0.5cm]
+            {\Large\itshape Ingegneria del Software}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Appunti di Ingegneria del Software -- corpo del documento (frammento)
+% Fonti: lezioni 01-Git, 02-GitWorkflows, 1-Introduzione al corso,
+% 2-Metodologie-Processi, 3-DesignThinking, 4-DesignThinking-pitch, 6-Requisiti.
+% AVVERTENZA SULLE FONTI: la lezione 5 (``5-Linguaggi-Modellazione 2.pdf'')
+% risulta presente nell'albero del repository ma NON e' stata scaricata
+% e non e' disponibile in formato testo tra le fonti consultate.
+% La Sezione 6 (UML) e' pertanto ricostruita a partire dai riferimenti
+% a UML e ai casi d'uso contenuti nelle lezioni su Requisiti e Processi
+% e dalla notazione UML standard; va integrata con la lezione 5
+% quando disponibile. Le Sezioni 7 e 8 raccolgono anche contenuti
+% generali di disciplina coerenti con le lezioni, segnalati come cenni
+% dove le slide non li sviluppano in dettaglio.
+
+\section{Introduzione e ciclo di vita del software}
+
+\subsection{Che cosa e' l'ingegneria del software}
+
+L'\textbf{ingegneria del software} (IS) e' la disciplina ingegneristica che si occupa di tutti gli aspetti
+relativi allo sviluppo del software: comprensione del problema, specifica, progettazione, realizzazione,
+verifica, rilascio ed evoluzione. Non coincide con la programmazione: scrivere codice e' solo una delle
+attivita' del processo. Tre definizioni classiche la riassumono: \textbf{Fritz Bauer (1969)}, l'impiego di
+principi ingegneristici ben fondati per ottenere in modo economico software affidabile ed efficiente;
+\textbf{Scott Whitmire}, un modo di affrontare un problema piu' che un insieme di conoscenze; \textbf{IEEE
+(1993)}, l'applicazione di una strategia sistematica, disciplinata e misurabile allo sviluppo, all'esercizio e
+alla manutenzione del software. L'IS e' una \textbf{tecnologia stratificata}: principi, metodi e tecniche,
+metodologie, strumenti. Gli strumenti cambiano nel tempo -- gli AI coding agent ne sono un esempio -- senza
+sostituire principi, metodi e processi.
+
+\textbf{Nota per l'esame:} alla domanda ``che cosa e' l'ingegneria del software'' occorre rispondere con la
+dimensione di processo, non con la sola scrittura di codice. La definizione IEEE con \textit{sistematica,
+disciplinata e misurabile} e' la formulazione piu' citabile.
+
+\subsection{La crisi del software, caratteristiche e qualita'}
+
+L'IS nasce nel \textbf{1968} con la conferenza NATO di Garmisch, come risposta alla \textbf{crisi del
+software}: progetti in ritardo, costi fuori controllo, software inaffidabile e difficile da mantenere. Le
+domande tipiche restano attuali: perche' tempi e costi sono cosi' elevati, perche' non tutti gli errori
+vengono individuati prima della consegna, perche' la manutenzione richiede tanto impegno, perche' e' difficile
+misurare i progressi? Due miti vanno smontati: aggiungere programmatori a un progetto in ritardo non
+garantisce il recupero, e il lavoro non finisce con la messa in opera ne' il programma funzionante e' l'unico
+prodotto di un progetto (contano anche specifiche, modelli, test e documentazione).
+
+Il software si sviluppa e non si fabbrica come l'hardware; non si consuma con l'uso ma si deteriora per
+effetto dei cambiamenti; e' intangibile e incorporato in sistemi di ogni tipo. La \textbf{qualita'} si
+articola in qualita' \textbf{interne} (verificabilita', manutenibilita', riusabilita', portabilita') ed
+\textbf{esterne} (correttezza, affidabilita', robustezza, efficienza, usabilita', scalabilita'). Molti difetti
+vengono introdotti in specifica e progettazione ma rilevati solo in operativita'; i costi di manutenzione
+superano in genere quelli di sviluppo. Le \textbf{leggi di Lehman} descrivono l'evoluzione: cambiamento
+continuo, complessita' crescente, crescita continua e riduzione della qualita' percepita.
+
+\subsection{Principi dell'ingegneria del software}
+
+Sette principi guidano la disciplina:
+\begin{itemize}
+\item \textbf{Rigorosita' e formalita':} complemento alla creativita' per aumentare la confidenza (prova formale, documentazione precisa).
+\item \textbf{Separazione dei problemi:} dividere i problemi per gestire la complessita' (fasi del processo, front-end e back-end).
+\item \textbf{Modularita':} dividere il sistema in moduli con alta coesione e basso accoppiamento.
+\item \textbf{Astrazione:} ignorare i dettagli rilevanti per il livello considerato; premessa per i modelli.
+\item \textbf{Previsione dei cambiamenti:} progettare per l'evoluzione (gestione delle configurazioni, versioni dei moduli).
+\item \textbf{Generalita':} risolvere il problema generale per favorire il riuso, valutandone il costo.
+\item \textbf{Incrementalita':} procedere a passi successivi, ad esempio con prototipi incrementali.
+\end{itemize}
+Questi principi restano validi anche con gli AI coding agent: la rigorosita' diventa specifica con criteri di
+accettazione e quality gate, la separazione diventa decomposizione in feature e task, la modularita' diventa
+confine tra componenti, la previsione dei cambiamenti si realizza con tracciabilita' e versionamento. La prima
+regola dell'IS resta che un problema non puo' essere delegato -- ne' a un team ne' a un agente -- senza averlo
+prima capito, specificato e reso verificabile.
+
+\textbf{Nota per l'esame:} i sette principi vanno saputi elencare e illustrare con un esempio ciascuno;
+modularita' e separazione dei problemi sono i piu' richiesti.
+
+\subsection{Il ciclo di vita del software}
+
+Il \textbf{ciclo di vita} comprende: (1) \textbf{specificazione} di requisiti e vincoli; (2) \textbf{progettazione} di architettura e componenti; (3) \textbf{implementazione} e integrazione; (4) \textbf{verifica e validazione} (V\&V); (5) \textbf{rilascio} e messa in opera; (6) \textbf{manutenzione ed evoluzione}. Un \textbf{processo software} e' un insieme di attivita' per sviluppare o far evolvere un sistema: stabilisce quando e come qualcuno fa che cosa, producendo artefatti. Un \textbf{modello di processo} definisce ordine delle attivita', feedback e iterazioni, artefatti, responsabilita' e criteri di passaggio tra fasi: la differenza tra i modelli e' il modo in cui gestiscono feedback, cambiamento e controllo. La scelta del processo dipende da problema, team e cultura aziendale e va adattata a contesto e rischio; la sua qualita' si valuta in termini di ripetibilita', controllabilita', misurabilita', verificabilita' e migliorabilita' (CMMI, SPICE, ISO 9001).
+
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+\textbf{Fase} & \textbf{Domanda guida} & \textbf{Artefatto tipico} \\
+\midrule
+Requisiti & Che cosa deve fare il sistema, per chi e perche'? & Documento dei requisiti, casi d'uso, user story \\
+Progettazione & Come e' organizzato il sistema? & Specifica, modelli UML, piano tecnico \\
+Implementazione & Come si realizza il codice? & Codice sorgente, test automatici \\
+Verifica e validazione & Il sistema e' conforme e giusto? & Rapporti di test, revisioni, tracciabilita' \\
+Manutenzione & Come evolve il sistema? & Nuove versioni, correzioni, miglioramenti \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Nota per l'esame:} \textbf{verifica} = il sistema e' costruito correttamente rispetto alle specifiche;
+\textbf{validazione} = e' costruito il sistema giusto rispetto ai bisogni del cliente. I modelli di ciclo di
+vita (cascata, incrementale, prototipi, spirale, agile) sono trattati nella Sezione 2.
+
+\section{Processi e metodologie}
+
+\subsection{Cascata, incrementale, prototipi e spirale}
+
+Nel \textbf{modello a cascata} il lavoro procede linearmente: raccolta dei requisiti, pianificazione e stima,
+modellazione, costruzione, deployment. E' adatto quando i requisiti sono noti e stabili. Punti di forza:
+controllo e chiarezza delle fasi. Limiti: i problemi scoperti tardi costano di piu' e il cliente vede il
+prodotto solo alla fine.
+
+Nel \textbf{modello incrementale} ogni incremento produce software utilizzabile e feedback anticipato: si
+parte da un prodotto base e si aggiungono incrementi successivi (ad esempio, per un elaboratore di testi:
+scrittura, poi formattazione, poi controlli ortografici). Il \textbf{modello a prototipi} si usa quando il
+cliente non riesce a fornire indicazioni precise: si sviluppa un prototipo, rappresentazione limitata
+utilizzabile a scopo di valutazione (ISO 13407), che puo' anche essere un mock-up. Si distinguono
+\textbf{wireframe} (bozza focalizzata sull'esperienza d'uso) e \textbf{mock-up} (con colore e immagini per
+l'aspetto finale). Il prototipo va in genere scartato e ricostruito, per i compromessi fatti per costruirlo
+rapidamente. Il \textbf{modello a spirale} abbina iterazione e controllo del cascata: ogni giro pianifica,
+analizza i rischi, sviluppa e valuta con il cliente. L'iterazione serve a ridurre progressivamente
+l'incertezza: requisiti incompleti, decisioni tecniche incerte, bisogni che si chiariscono vedendo risultati
+intermedi.
+
+\subsection{Agile: valori, principi e confronto con waterfall}
+
+Per \textbf{metodologia agile} si intende un metodo che coinvolge quanto piu' possibile il committente,
+ottenendo un'elevata reattivita' alle sue richieste: iterazioni brevi, feedback frequente, collaborazione con
+gli stakeholder, adattamento al cambiamento, rilascio incrementale di valore. Il \textbf{Manifesto Agile}
+(2001) enuncia quattro valori: gli individui e le interazioni piu' che i processi e gli strumenti; il software
+funzionante piu' che la documentazione esaustiva; la collaborazione con il cliente piu' che la negoziazione
+dei contratti; rispondere al cambiamento piu' che seguire un piano. I dodici principi includono rilasci
+precoci e continui, accoglienza dei cambiamenti anche a sviluppo avanzato, progresso misurato dal software
+funzionante, ritmo sostenibile, eccellenza tecnica, semplicita' e team auto-organizzati.
+
+Waterfall cerca di ridurre l'incertezza prima dello sviluppo, agile la gestisce durante lo sviluppo. Agile non
+significa assenza di documentazione ne' licenza di improvvisare: conta la documentazione ad alto valore, che
+guida le decisioni, supporta testing e verifica ed evolve con il software. L'agilita' riduce la burocrazia,
+non la disciplina. Con gli AI coding agent diventano ancora piu' importanti intento esplicito, task piccoli,
+criteri di accettazione, test, revisione umana e tracciabilita'.
+
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{5.4cm}p{5.4cm}@{}}
+\toprule
+\textbf{Aspetto} & \textbf{Waterfall} & \textbf{Agile} \\
+\midrule
+Requisiti & Completi e congelati all'inizio & Evolvono con il feedback \\
+Consegne & Una, alla fine & Frequenti, incrementali \\
+Incertezza & Ridotta prima dello sviluppo & Gestita durante lo sviluppo \\
+Adatto a & Requisiti stabili, vincoli forti & Requisiti incerti, valore da scoprire \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Scrum}
+
+\textbf{Scrum} e' un framework agile di pratiche e regole che riducono l'overhead organizzativo: piccoli team,
+frequenti incrementi, costante testing e documentazione. Il progetto e' diviso in \textbf{sprint} alla fine
+dei quali viene consegnata una versione del sistema; il lavoro futuro e' nel \textbf{backlog}; il
+\textbf{daily scrum} sincronizza quotidianamente il team. In ogni sprint si svolgono requisiti, analisi,
+design, evoluzione e consegna: non esiste una fase separata di testing finale.
+
+\textbf{Ruoli:} \textbf{Product Owner} (responsabile del valore; ordina il Product Backlog e definisce i
+criteri di accettazione), \textbf{Scrum Master} (facilita il processo e rimuove gli impedimenti),
+\textbf{Development Team} (team auto-organizzato che realizza l'incremento). \textbf{Eventi:} Sprint
+(iterazione a durata fissa, da una a quattro settimane), Sprint Planning (selezione del lavoro e Sprint Goal),
+Daily Scrum, Sprint Review (ispezione dell'incremento con gli stakeholder), Sprint Retrospective
+(miglioramento del processo). \textbf{Artefatti:} Product Backlog (elenco ordinato di tutto cio' che serve),
+Sprint Backlog (lavoro selezionato per lo sprint), Incremento (elementi completati e verificati rispetto alla
+Definition of Done).
+
+\textbf{Nota per l'esame:} ruoli (tre), eventi (sprint e sue quattro riunioni) e artefatti (Product Backlog,
+Sprint Backlog, Incremento) vanno saputi distinguere senza confonderli.
+
+\subsection{Extreme Programming e Kanban: cenni}
+
+\textbf{Extreme Programming (XP)}, di Kent Beck, Ward Cunningham e Ron Jeffries (1996), si fonda su quattro
+valori (semplicita', comunicazione, testing, coraggio) e dodici pratiche, tra cui: \textbf{planning game}
+(user story con valore del cliente e costo del team; storie oltre le tre settimane vanno divise), \textbf{pair
+programming} (due persone alla stessa workstation), \textbf{test-driven development} (unit test scritti prima
+del codice), \textbf{continuous integration} (integrazione frequente per limitare i conflitti),
+\textbf{refactoring} (miglioramento del design senza cambiare il comportamento), \textbf{small releases}
+(consegne frequenti di valore) e testing continuo con suite automatizzata quotidiana.
+
+\textbf{Kanban} gestisce il flusso di lavoro con una bacheca visuale (ad esempio da fare, in corso, in
+verifica, fatto), limiti al lavoro in corso (WIP limit) che rendono evidenti i colli di bottiglia e sistema
+\textit{pull}: un nuovo elemento viene preso in carico solo quando si libera capacita'. Non prevede sprint ne'
+ruoli prescritti; le metriche centrali sono lead time e throughput.
+
+\subsection{DevOps, CI/CD e altri approcci}
+
+\textbf{DevOps} coordina Development e Operations con cloud, automazione (infrastructure as code) e
+metodologie agili condivise. La pipeline comprende \textbf{Continuous Integration} (integrazione frequente con
+build e test automatici), \textbf{Continuous Delivery} (software sempre rilasciabile, rilascio con decisione
+esplicita) e \textbf{Continuous Deployment} (rilascio automatico a ogni controllo superato).
+
+Lo \textbf{sviluppo a componenti} usa componenti con interfacce esplicite e basso accoppiamento: la
+composizione richiede codice integratore e la sua correttezza va verificata a parte (caso Ariane 5, 1996: un
+componente di navigazione di Ariane 4 con un'eccezione di overflow non gestita distrusse il razzo dopo 37
+secondi). Le \textbf{architetture orientate ai servizi} e i \textbf{microservizi} sono trattati nella Sezione
+7; il \textbf{Model-Driven Development} fa del modello (UML) l'artefatto centrale che guida la costruzione. Lo
+\textbf{Spec-Driven Development} (SDD) fa guidare pianificazione, implementazione e verifica da specifiche
+esplicite e verificabili, in contrapposizione al \textbf{vibe coding} (idea, prompt, codice, correzioni), nel
+quale il contesto resta implicito: l'obiettivo e' delegare parte dell'implementazione senza delegare il
+controllo.
+
+\textbf{Nota per l'esame:} la scelta di un processo si motiva con incertezza dei requisiti, rischio,
+coinvolgimento del cliente e necessita' di feedback: waterfall per requisiti stabili, incrementale o agile per
+requisiti incerti, spirale quando dominano i rischi tecnici.
+
+\section{Git e workflow di collaborazione}
+
+\subsection{Versionamento: perche' serve}
+
+Un \textbf{sistema di controllo di versione} (VCS) aiuta un team a gestire i cambiamenti del codice nel tempo:
+tiene traccia di ogni modifica, permette di tornare indietro e confrontare versioni, consente il lavoro
+parallelo e aiuta a prevenire conflitti. Senza VCS compaiono file rinominati ``final'' senza sapere che cosa
+cambi, codice commentato per disabilitare funzionalita' e cartelle condivise da proteggere a voce.
+\textbf{Git} e' un VCS distribuito, gratuito e open source: ogni clone contiene l'intera storia, cosi' si puo'
+lavorare e committare senza connessione.
+
+
+\textbf{Git} e' un VCS distribuito, gratuito e open source, progettato per gestire con velocita' ed efficienza
+progetti da piccoli a molto grandi. ``Distribuito'' significa che ogni clone contiene l'intera storia del
+repository: si puo' lavorare, fare commit e consultare la storia senza connessione, sincronizzandosi con il
+remoto quando serve.
+
+\subsection{Concetti fondamentali}
+
+\begin{itemize}
+\item \textbf{Repository (repo):} la cartella di progetto insieme alla sua storia completa, conservata nella sottocartella \texttt{.git}.
+\item \textbf{Commit:} istantanea di un'unita' di lavoro con messaggio, autore e padre; la storia e' un grafo aciclico di commit.
+\item \textbf{Working tree, staging area, repository:} i tre ``alberi'' di Git: copia di lavoro, area di
+staging con le modifiche pronte per il commit e repository con la storia. Un file puo' essere untracked,
+modified, staged o committed.
+\item \textbf{Branch:} un puntatore con nome leggibile a un commit. Il branch predefinito si chiama
+\texttt{main} (in passato \texttt{master}). A ogni commit il puntatore del branch corrente avanza al nuovo
+commit.
+\item \textbf{HEAD:} puntatore al commit corrente; normalmente punta al branch corrente. Se punta direttamente
+a un commit si e' in stato di \textit{detached HEAD}.
+\item \textbf{Remote:} un repository remoto con cui sincronizzarsi, convenzionalmente \texttt{origin}; i
+branch remoti si indicano come \texttt{origin/main}.
+\item \textbf{Merge:} unione di un branch in un altro: \textit{fast-forward} se la destinazione non e'
+avanzata, \textit{three-way} con commit di merge a due genitori se i branch sono diverguti.
+\item \textbf{Rebase:} riapplicazione dei commit del branch corrente sulla punta di un altro branch, riscrivendo la storia in forma lineare.
+\end{itemize}
+
+La configurazione iniziale si imposta con \texttt{git config --global user.name} e \texttt{git config --global
+user.email} (livelli \texttt{--system}, \texttt{--global}, \texttt{--local}; elenco con \texttt{git config
+--list}). \texttt{git status} e' il riferimento quotidiano: indica branch corrente, rapporto con il remoto e
+stato dei file.
+
+\subsection{Comandi essenziali}
+
+\begin{center}
+\begin{tabular}{@{}p{5.6cm}p{8.4cm}@{}}
+\toprule
+\textbf{Comando} & \textbf{Funzione} \\
+\midrule
+\texttt{git init} & Inizializza un nuovo repository nella cartella corrente \\
+\texttt{git clone <url>} & Clona un repository remoto in locale \\
+\texttt{git status} & Mostra stato di working tree e staging area \\
+\texttt{git add <file>} / \texttt{git add .} & Porta le modifiche in staging area \\
+\texttt{git commit -m "..."} & Crea un commit con le modifiche in staging \\
+\texttt{git commit --amend} & Include le modifiche in staging nell'ultimo commit \\
+\texttt{git log --oneline --graph --all} & Mostra la storia in forma compatta e grafica \\
+\texttt{git diff} & Differenze nel working tree \\
+\texttt{git diff --staged} & Differenze in staging area \\
+\texttt{git diff HEAD} & Differenze totali rispetto all'ultimo commit \\
+\texttt{git branch <nome>} & Crea un branch \\
+\texttt{git switch <branch>} & Passa a un branch (o a un commit) \\
+\texttt{git switch -c <nome>} & Crea un branch e vi passa \\
+\texttt{git merge <branch>} & Unisce un branch nel branch corrente \\
+\texttt{git branch -d <nome>} & Elimina un branch locale gia' unito \\
+\texttt{git fetch} & Scarica i cambiamenti remoti senza unirli \\
+\texttt{git pull} & Scarica e unisce i cambiamenti remoti (fetch + merge) \\
+\texttt{git pull --rebase} & Scarica e riapplica i commit locali (niente merge commit superfluo) \\
+\texttt{git push origin <branch>} & Pubblica i commit locali sul remoto \\
+\texttt{git remote -v} & Elenca i remoti configurati \\
+\texttt{git restore <file>} & Ripristina un file dalla storia o dallo staging \\
+\texttt{git stash} / \texttt{git stash pop} & Mette da parte le modifiche e le ripristina \\
+\texttt{git tag -a v1.0 -m "..."} & Crea un tag annotato (versione pubblica) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Il commit avviene in due fasi: \texttt{git add} porta le modifiche in staging, \texttt{git commit} ne crea
+l'istantanea (l'opzione \texttt{-a} prepara automaticamente i file tracciati modificati). Si committa quando
+un'unita' di lavoro e' completa o si vogliono modifiche annullabili; un buon messaggio e' breve (circa 50
+caratteri) e descrive il cambiamento. La notazione relativa \texttt{main\string^}, \texttt{main\string~2},
+\texttt{main\string^2} indica commit precedenti e genitori di merge; \texttt{git switch} sposta HEAD,
+\texttt{git restore} ripristina i file. Il file \texttt{.gitignore} elenca i file da ignorare (artefatti di
+build, \texttt{.env}, \texttt{node\_modules}); per smettere di tracciare un file committato si usa \texttt{git
+rm --cached}.
+
+La navigazione nella storia usa la notazione relativa: \texttt{main\string^} e \texttt{main\string~} indicano
+il commit precedente a \texttt{main}, \texttt{main\string~2} due commit prima, \texttt{main\string^2} il
+secondo genitore di un commit di merge. \texttt{git switch} sposta HEAD su un branch o un commit, mentre
+\texttt{git restore} ripristina i file: i due comandi separano le due funzioni un tempo riunite in \texttt{git
+checkout}.
+
+Il file \texttt{.gitignore} elenca i file da ignorare (artefatti di build, file generati, \texttt{.env},
+\texttt{.DS\_Store}, cartelle come \texttt{node\_modules}): non esiste un comando \texttt{git ignore}, il file
+si modifica e si committa a mano. Per smettere di tracciare un file gia' committato si usa \texttt{git rm
+--cached <file>}, che lo rimuove dal repository lasciandolo nella copia di lavoro.
+
+\subsection{Branch, merge e conflitti}
+
+Il \textbf{branching} permette di sviluppare una funzionalita' in isolamento: si crea un branch, vi si passa,
+si committa e infine lo si unisce al branch principale con \texttt{git merge}. Nel \textit{fast-forward merge}
+il branch principale non e' avanzato e il puntatore avanza semplicemente; nel \textit{three-way merge} i
+branch sono diverguti e Git crea un commit di merge con due genitori.
+
+Un \textbf{conflitto} nasce quando due branch modificano le stesse righe in modo incompatibile. Git segnala le
+zone in conflitto con marcatori (\texttt{<<<<<<< HEAD}, \texttt{=======}, \texttt{>>>>>>> branch}): la
+risoluzione consiste nel modificare il file combinando le due versioni, rimuovere i marcatori, eseguire i
+test, mettere in staging e completare il merge. I conflitti si riducono con branch brevi, integrazione
+frequente e comunicazione nel team.
+\begin{center}
+\begin{tabular}{@{}l@{}}
+\toprule
+\texttt{<<<<<<< HEAD} \\
+\texttt{"name": "branch-master",} \\
+\texttt{=======} \\
+\texttt{"name": "new-feature",} \\
+\texttt{>>>>>>> newFeature} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Riscrivere la storia: rebase, reset, revert}
+
+\begin{itemize}
+\item \textbf{Rebase} (\texttt{git rebase main}): i commit del branch corrente vengono riapplicati sulla punta
+di \texttt{main}, ottenendo una storia lineare. Il rebase interattivo (\texttt{git rebase -i}) permette di
+riordinare, riformulare (reword), modificare (edit), fondere (squash, fixup) o eliminare (drop) commit. Regola
+fondamentale: non riscrivere mai la storia gia' pubblicata e condivisa.
+\item \textbf{Reset} (\texttt{git reset}): sposta il puntatore del branch a un commit precedente. Con
+\texttt{--soft} staging e working tree restano intatti; con \texttt{--mixed} (predefinito) lo staging viene
+riallineato al commit scelto ma il working tree no; con \texttt{--hard} entrambi vengono riallineati, perdendo
+le modifiche non committate.
+\item \textbf{Revert} (\texttt{git revert}): crea un nuovo commit che inverte le modifiche di un commit
+precedente, senza cancellare la storia. E' l'annullamento sicuro per la collaborazione, perche' preserva
+l'integrita' della storia.
+\end{itemize}
+
+
+\textbf{Nota per l'esame:} occorre saper distinguere merge e rebase (il merge preserva la storia con un commit
+di unione, il rebase la linearizza riscrivendola) e reset e revert (il reset sposta il puntatore e puo'
+perdere commit, il revert aggiunge un commit inverso ed e' sicuro sui branch condivisi). Il comando
+\texttt{git pull --rebase} evita merge commit superflui in sincronizzazione.
+
+\subsection{Workflow di collaborazione}
+
+Un \textbf{workflow} Git stabilisce come il team usa branch e remoto. I modelli principali sono:
+\begin{itemize}
+\item \textbf{Centralized Workflow:} un solo branch principale (\texttt{main}); tutti committano li'.
+Semplice, adatto a team piccoli; si sincronizza con \texttt{git pull --rebase} per evitare merge commit
+superflui.
+\item \textbf{Feature Branch Workflow:} ogni funzionalita' si sviluppa in un branch dedicato; il branch
+principale non contiene mai codice rotto, vantaggio decisivo per l'integrazione continua. E' la base degli
+altri modelli.
+\item \textbf{Gitflow:} modello rigoroso orientato alle release: \texttt{main} conserva la storia ufficiale
+(con tag), \texttt{develop} integra le funzionalita'; le feature partono da \texttt{develop}; un
+\texttt{release} branch (solo correzioni) viene unito in \texttt{main} e riportato in \texttt{develop}; gli
+\texttt{hotfix} correggono la produzione. Adatto a progetti grandi con rilasci pianificati.
+\item \textbf{Forking Workflow:} ogni sviluppatore crea una copia server-side (\textit{fork}) del repository
+ufficiale, lavora sulla propria copia e propone le modifiche con pull request. Il fork non e' un'operazione
+Git speciale: e' un clone server-side gestito dal servizio di hosting. E' il modello tipico dell'open source.
+\item \textbf{GitHub Flow:} modello leggero centrato sulle pull request: issue, feature branch, pull request
+con revisione assegnata, merge dopo approvazione. \texttt{main} resta sempre rilasciabile.
+\item \textbf{Trunk-based development:} integrazione frequente in un unico tronco (\texttt{main}), branch
+brevissimi, feature flag per le funzionalita' incomplete e CI rigorosa. Richiede test automatici solidi.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Workflow} & \textbf{Struttura} & \textbf{Quando conviene} \\
+\midrule
+Centralizzato & Solo \texttt{main} & Team piccoli, progetti semplici \\
+Feature branch & Branch per funzionalita' & Default per team di sviluppo \\
+Gitflow & \texttt{main}, \texttt{develop}, release, hotfix & Release pianificate, versioni supportate \\
+Forking & Copia personale + pull request & Open source, contributori esterni \\
+GitHub Flow & \texttt{main} + branch brevi + PR & Rilascio continuo, team agili \\
+Trunk-based & Integrazione continua sul tronco & CI matura, test automatici forti \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Pull request e code review}
+
+La \textbf{pull request} (PR) e' la proposta di unire un branch in un altro, con discussione allegata: si
+descrivono le modifiche (con \texttt{closes} o \texttt{fixes} seguiti dal numero dell'issue per chiuderla
+automaticamente) e si assegna un revisore. La \textbf{code review} e' uno dei modi migliori per garantire la
+qualita': il revisore esamina i file modificati, commenta le righe e approva o richiede modifiche; l'autore
+corregge con nuovi commit sullo stesso branch. Dopo il merge si elimina il branch. In un team di tre persone:
+A crea l'issue, B apre la PR con C revisore, C chiede modifiche, B corregge, C approva, A unisce la PR.
+
+
+
+\textbf{Nota per l'esame:} la pull request non e' un comando Git ma una funzionalita' della piattaforma
+(GitHub): Git fornisce branch e merge, la piattaforma aggiunge discussione, revisione e regole di protezione
+del branch principale. Confondere i due livelli e' un errore frequente.
+
+\section{Design thinking}
+
+\subsection{Il problema prima della soluzione}
+
+Il \textbf{design thinking} e' una metodologia per affrontare problemi complessi attraverso esplorazione,
+ideazione e progettazione, partendo dai bisogni reali di utenti, clienti e stakeholder. Combina pensiero
+analitico (dati, evidenze) e pensiero creativo (esplorazione, intuizione): l'innovazione puo' essere
+affrontata in modo disciplinato, attraverso sperimentazione, feedback e iterazione. Nel progetto del corso,
+con il Comune di Trento come partner e stakeholder di riferimento, serve a comprendere il problema prima di
+definire requisiti e soluzione: prima il problema e il valore per l'utente, poi la soluzione tecnologica
+(\textit{problem first, service second, technology third}); l'AI va usata dove produce un valore
+riconoscibile, non perche' ``deve esserci AI''.
+
+Il percorso va dall'esigenza reale al servizio: si individua un bisogno vissuto da cittadini, visitatori,
+imprese o altri stakeholder e lo si trasforma in un'idea di servizio che produca un valore riconoscibile.
+Occorre rispondere a tre domande: quale bisogno soddisfa il servizio, quali evidenze lo supportano
+(osservazioni, interviste, feedback, dati) e quali informazioni servono al servizio per funzionare. Vanno
+sempre distinti evidenze, ipotesi e assunzioni; in questa fase si definiscono valore e funzionamento dal punto
+di vista dell'utente, non database, API o architettura.
+
+\subsection{Le cinque fasi}
+
+\begin{enumerate}
+\item \textbf{Empathize:} comprendere utenti e contesto con osservazioni e interviste, raccogliendo evidenze
+su bisogni e comportamenti reali.
+\item \textbf{Define:} sintetizzare le evidenze nel \textbf{problem statement}: chi ha il problema, in quale
+situazione, con quali conseguenze e perche' conta.
+\item \textbf{Ideate:} generare molte idee senza giudicarle subito, poi selezionare quelle promettenti.
+\item \textbf{Prototype:} costruire rappresentazioni rapide e a basso costo (schizzi, wireframe, mock-up) per rendere l'idea verificabile.
+\item \textbf{Test:} mettere il prototipo davanti a utenti e stakeholder, raccogliere feedback e tornare alle fasi precedenti.
+\end{enumerate}
+Il ciclo si ripete: formulare ipotesi, raccogliere evidenze, rivedere l'idea, confrontandosi con persone
+esterne al gruppo e distinguendo osservazioni e assunzioni.
+
+\subsection{Utenti, stakeholder, interviste e personas}
+
+Occorre identificare chi interagisce con il servizio, chi ne beneficia e chi ne influenza il funzionamento:
+\textbf{utenti primari} (usano direttamente il servizio), \textbf{utenti secondari o producer} (forniscono
+dati e contenuti), \textbf{stakeholder} (hanno interesse o impatto senza usare direttamente il sistema). Le
+domande chiave sono: chi crea valore, chi riceve valore, chi puo' ostacolare o abilitare il servizio? Le
+\textbf{interviste} raccolgono esperienze concrete con domande aperte su episodi reali; le \textbf{personas}
+sono profili archetipici costruiti sulle evidenze (obiettivi, contesto, frustrazioni) che mantengono il design
+ancorato a utenti concreti.
+
+Il servizio e' il cuore del progetto: l'applicazione deve realizzare una parte significativa e coerente della
+visione emersa, con front-end web o mobile e back-end per logica, dati e integrazioni; l'AI, se presente, deve
+avere un ruolo funzionale riconoscibile. I dati sono ingredienti della soluzione, non il punto di partenza:
+gli open data si usano quando sono funzionali al bisogno, i dati necessari ma non disponibili vanno dichiarati
+come gap (con dati sintetici dichiarati per la dimostrazione) e per l'AI vanno valutati provenienza, qualita',
+privacy e controllo umano. Sicurezza e accesso vanno calibrati per ruoli e permessi, raccogliendo solo cio'
+che serve.
+
+\textbf{Nota per l'esame:} il problem statement deve descrivere il problema dal punto di vista di chi lo vive,
+senza contenere gia' la soluzione: ``i cittadini non sanno quando passa l'autobus'' e' un problema, ``serve
+un'app con notifiche push'' e' una soluzione travestita da problema.
+
+\subsection{Il pitch: presentare l'idea}
+
+L'\textbf{elevator pitch} presenta l'idea facendo capire prima il problema e il valore, poi la tecnologia:
+team e titolo; problema o opportunita'; idea di servizio; valore prodotto; ruolo dell'AI se presente. La
+sintesi in tre slide -- problema, soluzione, benefici, circa un minuto per slide -- richiede di selezionare i
+punti chiave, usare un linguaggio diretto senza tecnicismi eccessivi, sostituire il testo con grafici e schemi
+dove possibile e provare la presentazione per rispettare i tempi. La slide del problema descrive situazione
+attuale, attori, dati ed evidenze e impatto; quella della soluzione illustra la proposta, gli aspetti
+innovativi e la realizzabilita'; quella dei benefici mostra vantaggi immediati, opportunita' a lungo termine e
+valore aggiunto.
+
+\textbf{Nota per l'esame:} nel pitch l'ordine problema, soluzione, benefici non e' decorativo: chi ascolta
+deve prima condividere che il problema esiste e conta, altrimenti la soluzione appare arbitraria.
+
+\section{Ingegneria dei requisiti}
+
+\subsection{Scopi, funzioni e definizione di requisito}
+
+I bisogni di un cliente possono essere espressi come \textbf{scopi} (obiettivi di business): per conseguirli
+occorre specificare una serie di \textbf{funzioni}, e la relazione tra scopi e funzioni e' l'oggetto
+dell'analisi dei requisiti. La relazione di Michael Jackson riassume il problema: $A + S \rightarrow R$, dove
+$A$ sono le assunzioni sull'ambiente, $S$ la specifica e $R$ i requisiti: la specifica garantisce i requisiti
+solo se le assunzioni sull'ambiente sono corrette.
+
+La relazione di Michael Jackson riassume il problema: $A + S \rightarrow R$, dove $A$ sono le assunzioni
+sull'ambiente, $S$ la specifica del sistema e $R$ i requisiti. La specifica da sola non garantisce i
+requisiti: occorre che le assunzioni sull'ambiente in cui il sistema operera' siano corrette.
+
+Secondo IEEE 830-1993, un \textbf{requisito} e' una condizione o capacita' necessaria a un utente per
+risolvere un problema o raggiungere un obiettivo, oppure che un sistema deve soddisfare per adempiere a un
+contratto, uno standard o altro documento formalmente imposto. Descrivere un requisito significa stabilire che
+cosa deve fare il software, quali interfacce ha, quali prestazioni deve esibire e quali vincoli deve
+soddisfare. Non sono requisiti l'architettura, i vincoli tecnologici come il linguaggio (salvo che siano
+imposti dal cliente), il processo e l'ambiente di sviluppo.
+
+Si distinguono:
+\begin{itemize}
+\item \textbf{definizione dei requisiti:} descrizione in linguaggio naturale dei bisogni e dei vincoli
+operativi del sistema; si scrive per i clienti;
+\item \textbf{specifica dei requisiti:} documento strutturato che dettaglia i servizi attesi dal sistema, con
+specifiche tecniche e funzionali; funge da contratto tra cliente e contraente e si scrive per gli
+sviluppatori.
+\end{itemize}
+
+\subsection{Elicitazione dei requisiti}
+
+L'\textbf{elicitazione} e' il processo di acquisizione di informazioni sul sistema da sviluppare: stabilire
+che cosa richiede il cliente senza definire come il sistema verra' costruito, coinvolgendo gli
+\textbf{stakeholder} (utenti finali, manager, esperti di dominio). I problemi tipici sono: stakeholder senza
+un'idea chiara di che cosa vogliono, linguaggio di dominio ignoto all'analista, richieste in conflitto e
+cambiamenti durante l'analisi. Gli errori nei requisiti sono costosi: il 45\% dei progetti supera il budget,
+il 43\% delle funzionalita' rilasciate non viene mai utilizzato e il costo di correzione cresce in modo
+esponenziale lungo il ciclo di vita.
+
+Le tecniche principali sono:
+\begin{itemize}
+\item \textbf{interviste:} colloqui per bisogni, vincoli e linguaggio di dominio; deboli sui dettagli dati per scontati;
+\item \textbf{workshop:} sessioni di gruppo per far emergere e negoziare requisiti in conflitto;
+\item \textbf{osservazione:} studio del lavoro reale per scoprire pratiche tacite;
+\item \textbf{analisi di documenti e sistemi esistenti:} regolamenti, procedure, sistemi legacy e dati reali;
+\item \textbf{prototipi e mock-up:} rappresentazioni concrete per elicitare reazioni (Sezione 2);
+\item \textbf{scenari e casi d'uso:} descrizioni di interazioni concrete che rendono i bisogni discutibili e verificabili (Sezioni 5.5 e 6).
+\end{itemize}
+
+I problemi tipici dell'analisi sono: gli stakeholder difficilmente hanno un'idea chiara di che cosa vogliono,
+soprattutto all'inizio; usano un linguaggio di dominio spesso ignoto all'analista; stakeholder diversi pongono
+requisiti in conflitto; i requisiti possono dipendere da fattori esterni (organizzativi, politici,
+legislativi); requisiti e stakeholder possono cambiare durante l'analisi stessa.
+
+Gli errori nei requisiti sono costosi: il 45\% dei progetti supera il budget, il 43\% delle funzionalita'
+rilasciate non viene mai utilizzato, il costo di correzione cresce in modo esponenziale lungo il ciclo di vita
+e il 32\% dei difetti deriva da errori nei requisiti rilevati solo in operativita'.
+
+\textbf{Nota per l'esame:} l'elicitazione stabilisce il \textit{che cosa} e il \textit{perche'}, non il
+\textit{come}: requisiti che prescrivono tecnologie o strutture interne senza un vincolo imposto dal cliente
+confondono il dominio del problema con quello della soluzione.
+
+\subsection{Requisiti funzionali e non funzionali}
+
+I \textbf{requisiti funzionali} descrivono le funzionalita' del sistema in termini di servizi forniti,
+reazioni a specifici input e comportamento in situazioni particolari; determinano lo sviluppo del codice e il
+testing rispetto a essi costituisce la verifica. Esempi: un visualizzatore per i documenti memorizzati;
+ricerche sull'intero insieme di basi di dati o su un sottoinsieme; un identificatore unico per ogni nuovo
+ordine. Le specifiche devono essere \textbf{complete} (tutti i servizi definiti) e \textbf{coerenti} (nessuna
+contraddizione), traguardi difficili per sistemi grandi e complessi.
+
+Le specifiche dei requisiti funzionali devono essere \textbf{complete} (tutti i servizi richiesti dagli utenti
+sono definiti) e \textbf{coerenti} (nessuna definizione contraddittoria): completezza e coerenza sono
+difficili da raggiungere per sistemi grandi e complessi, per errori e omissioni e per stakeholder con
+necessita' differenti e spesso incoerenti.
+
+I \textbf{requisiti non funzionali} descrivono proprieta' del sistema: del prodotto (efficienza,
+affidabilita', sicurezza, usabilita'), del processo (standard e metodi imposti) ed esterne (interoperabilita',
+vincoli legislativi). Sono critici: un requisito non funzionale non soddisfatto puo' rendere il sistema
+inutilizzabile (ad esempio, la certificazione di un sistema di traffico aereo). Esempi: risposta alla password
+entro 10 secondi; deliverable conformi allo standard XYZ-ABC-12345.
+\begin{itemize}
+\item caratteristiche del prodotto: efficienza, affidabilita', sicurezza (security e safety), usabilita', portabilita';
+\item caratteristiche del processo di sviluppo: standard di processo, uso di ambienti CASE, linguaggi di programmazione, metodi di sviluppo;
+\item caratteristiche esterne: interoperabilita' con sistemi di altre organizzazioni, vincoli legislativi.
+\end{itemize}
+
+\textbf{Esempio (bancomat).} Nel testo ``il servizio deve mettere a disposizione prelievo, saldo ed estratto
+conto; il sistema deve essere disponibile a persone portatrici di handicap, garantire un tempo di risposta
+inferiore al minuto ed essere sviluppato su architettura x86 compatibile con quella della banca; i prelievi
+richiedono autenticazione con codice segreto; il sistema deve essere facilmente espandibile'' si distinguono:
+requisiti funzionali (prelievo, saldo, estratto conto, autenticazione), requisiti non funzionali
+(accessibilita', tempo di risposta, espandibilita'), vincoli imposti (architettura x86) e obiettivi vaghi da
+rendere verificabili (``facilmente espandibile'').
+
+\subsection{Qualita' dei requisiti: verificabilita' e misure}
+
+I requisiti non funzionali formulati come obiettivi vaghi (facilita' d'uso, risposta rapida) sono difficili da
+verificare e generano discussioni alla consegna. Un obiettivo come ``semplice da usare per i controllori
+esperti'' va reso verificabile: ``i controllori esperti usano tutte le funzioni dopo un addestramento di due
+ore e non superano in media i 2 errori al giorno''. Un buon requisito e' inoltre non ambiguo, completo,
+coerente, tracciabile (con identificatore univoco, ad esempio RF12), verificabile e modificabile.
+
+\begin{center}
+\begin{tabular}{@{}p{3.6cm}p{10.4cm}@{}}
+\toprule
+\textbf{Proprieta'} & \textbf{Misure quantitative} \\
+\midrule
+Velocita' & Transazioni elaborate al secondo; tempi di risposta a utenti ed eventi; tempo di refresh dello schermo \\
+Dimensione & Kbyte, Mbyte, Gbyte; numero di circuiti di memoria \\
+Facilita' d'uso & Tempo di addestramento; numero di maschere di aiuto \\
+Affidabilita' & Tempo medio tra malfunzionamenti; probabilita' di indisponibilita'; tasso di malfunzionamento \\
+Robustezza & Tempo per il riavvio dopo il malfunzionamento; percentuale di eventi causanti malfunzionamento; probabilita' di corruzione dei dati \\
+Portabilita' & Percentuale di dichiarazioni dipendenti dall'architettura; numero di architetture di destinazione \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\subsection{Specifica, validazione e gestione dei cambiamenti}
+
+Il documento di analisi dei requisiti del corso (D1) raccoglie requisiti, casi d'uso, user story, criteri di
+accettazione, mock-up e user flow: descrive che cosa il sistema deve fornire (dominio del problema) e non come
+deve essere sviluppato. La struttura classica di una specifica (SRS, nello spirito di IEEE 830) comprende
+introduzione, descrizione generale (prodotto, utenti, vincoli, assunzioni), requisiti specifici (funzionali,
+di interfaccia, non funzionali) e appendici.
+
+La \textbf{validazione} controlla che il documento definisca il sistema che il cliente desidera davvero, con
+revisioni con gli stakeholder, prototipi e generazione di casi di test dai requisiti (se un requisito non
+consente di scrivere un test, e' probabilmente ambiguo). La \textbf{gestione dei cambiamenti} mantiene i
+requisiti sotto controllo di versione e ne valuta l'impatto grazie alla \textbf{tracciabilita'}, che collega
+requisiti, feature, specifiche, piano, task, codice, test e verifica.
+
+La \textbf{tracciabilita'} collega requisiti, feature, specifiche, piano, task, codice, test e verifica:
+permette di rispondere a ``perche' esiste questa funzionalita'?'' e ``che cosa si rompe se cambia questo
+requisito?''. Nel percorso del corso la catena e': requisiti, feature, specifica, piano, task, codice, test,
+verifica, con controllo umano in ogni passaggio.
+
+\subsection{User story e criteri di accettazione}
+
+Nei modelli agili i requisiti si scrivono mediante \textbf{user story}: ``Come <tipo di utente> voglio <fare
+qualcosa> per <ottenere un valore>''. Ad esempio: ``come studente voglio richiedere l'autorizzazione per
+andare a lezione, per poter accedere all'aula''. Il Product Owner scrive le storie e la loro Definition of
+Done; le storie devono essere realizzabili in una o due settimane. I \textbf{criteri di accettazione} rendono
+la storia verificabile, ad esempio in forma Given/When/Then: \textit{Given} un libro senza copie disponibili,
+\textit{When} un utente autenticato lo prenota, \textit{Then} viene creata una prenotazione e l'utente entra
+nella coda. Le proprieta' di una buona storia si riassumono in INVEST: indipendente, negoziabile, di valore,
+stimabile, piccola, verificabile.
+\begin{center}
+\begin{tabular}{@{}l@{}}
+\toprule
+Come \textit{<tipo di utente>} (ruolo) \\
+Voglio \textit{<fare qualcosa>} (scopo o funzione) \\
+Per \textit{<ottenere un valore>} (valore ottenuto) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\subsection{Casi d'uso e scenari}
+
+I \textbf{casi d'uso} (use case) descrivono i modi in cui il sistema puo' essere utilizzato: rappresentano un
+requisito funzionale, esplicitano che cosa ci si aspetta dal sistema (what) nascondendone il comportamento
+interno (how) e descrivono una sequenza di azioni che producono un risultato osservabile da un attore. Ogni
+sequenza, detta \textbf{scenario}, rappresenta l'interazione di entita' esterne (\textbf{attori}) con il
+sistema; la descrizione separa il flusso principale dalle varianti alternative e si concentra
+sull'interazione, non sulle attivita' interne. Servono a descrivere i requisiti d'utente e a controllare il
+sistema in testing e verifica.
+
+\textbf{Esempio (ordine di prodotti).} Il cliente richiede l'elenco dei prodotti; il sistema propone i
+prodotti disponibili; il cliente sceglie i prodotti desiderati; il sistema fornisce il costo totale; il
+cliente conferma l'ordine; il sistema comunica l'accettazione dell'ordine.
+
+\textbf{Esempio (apertura conto corrente).} Flusso principale: il cliente si presenta in banca; l'addetto lo
+riceve e fornisce spiegazioni; se il cliente accetta, fornisce i propri dati; l'addetto verifica se e' censito
+in anagrafica; l'addetto crea il conto e segnala il numero al cliente. Varianti: se il cliente non accetta, il
+caso d'uso termina; se il conto va intestato a piu' persone vanno forniti i dati di tutte; se il cliente non
+e' censito, l'addetto lo registra richiedendo la firma. Il passo di creazione si raffina in un sotto-scenario
+con il sistema (codici degli intestatari, anagrafiche, condizioni, stampa del contratto).
+
+Una descrizione completa di caso d'uso include nome, attori, obiettivo, precondizioni, flusso principale
+numerato, flussi alternativi ed eccezioni, postcondizioni e requisiti collegati (rappresentazione UML nella
+Sezione 6).
+
+\textbf{Nota per l'esame:} user story e caso d'uso non sono sinonimi: la storia e' una promessa breve
+orientata al valore, da raffinare in conversazione e criteri di accettazione; il caso d'uso e' una descrizione
+strutturata dell'interazione completa, con flussi alternativi ed eccezioni. Il requisito classico (``l'app
+permettera' di gestire le autorizzazioni'') e' la terza forma possibile dello stesso contenuto.
+
+\section{Linguaggi di modellazione: UML}
+
+\textit{Nota sulle fonti: questa sezione è ricostruita dai riferimenti a UML contenuti nelle lezioni su requisiti e processi e dalla notazione UML standard; la lezione dedicata ai linguaggi di modellazione va integrata quando disponibile.}
+
+% AVVERTENZA: la lezione 5 (Linguaggi-Modellazione) non era disponibile
+% tra le fonti scaricate; questa sezione usa i riferimenti a UML e ai
+% casi d'uso delle lezioni su Requisiti e Processi e la notazione UML
+% standard. I diagrammi sono rappresentati con tabelle e notazione
+% testuale, senza pacchetti grafici dedicati.
+
+\subsection{Modelli e diagrammi UML}
+
+Un \textbf{modello} e' una rappresentazione astratta del sistema che ne evidenzia alcuni aspetti ignorandone
+altri. \textbf{UML} (Unified Modeling Language) e' il linguaggio standard di modellazione visuale: i diagrammi
+\textbf{strutturali} descrivono gli elementi statici e le loro relazioni (classi, oggetti, componenti,
+deployment), quelli \textbf{comportamentali} il comportamento dinamico (casi d'uso, attivita', stato,
+interazioni). Qui i diagrammi sono rappresentati con tabelle e notazione testuale equivalenti.
+
+I diagrammi UML si dividono in:
+\begin{itemize}
+\item \textbf{diagrammi strutturali:} descrivono gli elementi statici del sistema e le loro relazioni
+(diagramma delle classi, degli oggetti, dei componenti, di deployment, dei package, delle strutture composte,
+dei profili);
+\item \textbf{diagrammi comportamentali:} descrivono il comportamento dinamico (diagramma dei casi d'uso, di
+attivita', di stato, e i diagrammi di interazione: sequenza, comunicazione, temporizzazione, panoramica delle
+interazioni).
+\end{itemize}
+Nelle sezioni seguenti i diagrammi sono rappresentati con tabelle e notazione testuale equivalenti:
+compartimenti per le classi, elenchi numerati per le sequenze, tabelle di transizione per gli stati.
+
+\begin{center}
+\begin{tabular}{@{}p{3.8cm}p{5.1cm}p{5.1cm}@{}}
+\toprule
+\textbf{Diagramma} & \textbf{Che cosa descrive} & \textbf{Uso tipico} \\
+\midrule
+Casi d'uso & Funzioni viste dagli attori & Requisiti, ambito del sistema \\
+Classi & Tipi, attributi, operazioni, relazioni & Struttura statica, progetto dati e oggetti \\
+Sequenza & Messaggi tra oggetti nel tempo & Scenari, interazioni, protocolli \\
+Attivita' & Flusso di controllo e di oggetti & Processi, algoritmi, workflow \\
+Stato & Stati di un oggetto ed eventi & Comportamento reattivo, cicli di vita \\
+Componenti & Parti software e interfacce & Architettura, deployment \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Diagramma dei casi d'uso}
+
+Il diagramma dei casi d'uso rappresenta il confine del sistema, gli \textbf{attori} (ruoli esterni: utenti,
+sistemi esterni, dispositivi; un attore e' un ruolo, non una persona) e i \textbf{casi d'uso} (funzionalita'
+complete con risultato osservabile). Le relazioni sono: \textbf{associazione} (l'attore partecipa),
+\textbf{include} (passo obbligatorio fattorizzato, ad esempio ``autenticarsi''), \textbf{extend} (passo
+opzionale condizionato in un punto di estensione, ad esempio ``applica sconto'') e \textbf{generalizzazione}
+(specializzazione con ereditarieta' delle associazioni).
+\begin{itemize}
+\item \textbf{associazione:} l'attore partecipa al caso d'uso;
+\item \textbf{include:} il caso d'uso base incorpora obbligatoriamente il comportamento del caso incluso
+(riuso di passi comuni, ad esempio ``autenticarsi'');
+\item \textbf{extend:} il caso estendente aggiunge opzionalmente comportamento al caso base in un punto di
+estensione, a certe condizioni (ad esempio ``applica sconto'' estende ``effettua ordine'');
+\item \textbf{generalizzazione:} un attore o un caso d'uso specializza un altro ereditandone le associazioni.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{@{}p{4.2cm}p{9.8cm}@{}}
+\toprule
+\textbf{Elemento} & \textbf{Significato ed esempio} \\
+\midrule
+Attore primario & Avvia l'interazione per un obiettivo (Cliente) \\
+Attore secondario & Supporta il caso d'uso (Sistema di pagamento) \\
+Caso d'uso & Funzionalita' completa (Effettua ordine) \\
+Include & Passo sempre eseguito (Effettua ordine include Autenticati) \\
+Extend & Passo opzionale condizionato (Applica codice sconto estende Effettua ordine) \\
+Confine del sistema & Delimita che cosa e' dentro il sistema in esame \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Nota per l'esame:} \texttt{include} e' obbligatorio e fattorizza comportamento comune, \texttt{extend}
+e' opzionale e condizionato: la freccia di \texttt{include} va dal caso base al caso incluso, quella di
+\texttt{extend} dal caso estendente al caso base. Invertire le due relazioni e' l'errore piu' comune.
+
+\subsection{Diagramma delle classi}
+
+Il diagramma delle classi descrive la struttura statica: \textbf{classi} con \textbf{attributi} (nome, tipo,
+valore iniziale) e \textbf{operazioni} (firma con parametri e tipo di ritorno), e le relazioni tra classi. La
+visibilita' si indica con \texttt{+} pubblico, \texttt{-} privato, \texttt{\#} protetto, \texttt{\string~}
+package. Una classe si rappresenta con tre compartimenti (nome, attributi, operazioni), come nell'esempio
+seguente.
+
+\begin{center}
+\begin{tabular}{@{}l@{}}
+\toprule
+\textbf{Libro} \\
+\midrule
+\texttt{- isbn: String} \\
+\texttt{- titolo: String} \\
+\texttt{- copieDisponibili: int} \\
+\midrule
+\texttt{+ prenota(utente: Utente): Prenotazione} \\
+\texttt{+ restituisci(): void} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Le relazioni principali sono:
+\begin{itemize}
+\item \textbf{associazione:} collegamento strutturale con \textbf{molteplicita'} (\texttt{1}, \texttt{0..1},
+\texttt{*}, \texttt{1..*}), letta dal lato opposto: ``un Utente ha 0..* Prenotazioni'' si scrive con
+\texttt{1} lato Utente e \texttt{0..*} lato Prenotazione.
+\item \textbf{generalizzazione:} ereditarieta' (``e' un''): la sottoclasse eredita attributi e operazioni della superclasse.
+\item \textbf{aggregazione:} relazione parte-tutto debole: le parti esistono indipendentemente dal tutto (un Dipartimento aggrega Docenti).
+\item \textbf{composizione:} relazione parte-tutto forte: le parti non esistono senza il tutto e ne
+condividono il ciclo di vita (un Ordine compone RigheOrdine); la molteplicita' dal lato del tutto e' al piu'
+1.
+\item \textbf{dipendenza:} uso temporaneo di un'altra classe, senza riferimento strutturale.
+\item \textbf{realizzazione:} una classe realizza un'interfaccia, implementandone le operazioni.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Relazione} & \textbf{Significato} & \textbf{Esempio} \\
+\midrule
+Associazione & Collegamento strutturale & Utente -- Prenotazione (1 a 0..*) \\
+Generalizzazione & Ereditarieta' (e' un) & Studente e' un Utente \\
+Aggregazione & Parte-tutto debole & Dipartimento -- Docente \\
+Composizione & Parte-tutto forte, stesso ciclo di vita & Ordine -- RigaOrdine \\
+Dipendenza & Uso temporaneo & Controller usa ServizioEmail \\
+Realizzazione & Implementa un'interfaccia & PagamentoCarta realizza Pagamento \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Nota per l'esame:} aggregazione e composizione si distinguono per il ciclo di vita: se distruggendo il
+tutto le parti devono sparire, e' composizione. La molteplicita' va sempre giustificata dai requisiti (``un
+utente puo' avere piu' prenotazioni attive su libri diversi, ma al piu' una sullo stesso libro'' richiede un
+vincolo esplicito, non solo molteplicita').
+
+\subsection{Diagrammi di sequenza}
+
+Il diagramma di sequenza descrive un'interazione mostrando gli oggetti partecipanti (lifeline) e i
+\textbf{messaggi} scambiati in ordine temporale. Un messaggio sincrono attende la risposta, uno asincrono no;
+i frammenti combinati esprimono alternative (\texttt{alt}), opzioni (\texttt{opt}) e cicli (\texttt{loop}). Il
+diagramma realizza uno scenario di un caso d'uso e deve essere coerente con le operazioni del diagramma delle
+classi.
+
+In notazione testuale, la prenotazione di un libro non disponibile si descrive cosi':
+\begin{enumerate}
+\item Utente $\rightarrow$ Interfaccia: \texttt{prenota(libroId)}
+\item Interfaccia $\rightarrow$ ServizioPrenotazioni: \texttt{creaPrenotazione(utente, libro)}
+\item ServizioPrenotazioni $\rightarrow$ Catalogo: \texttt{copieDisponibili(libro)}
+\item Catalogo $\rightarrow$ ServizioPrenotazioni: \texttt{0}
+\item ServizioPrenotazioni $\rightarrow$ CodaPrenotazioni: \texttt{aggiungiInCoda(utente, libro)}
+\item ServizioPrenotazioni $\rightarrow$ Interfaccia: \texttt{conferma(posizioneInCoda)}
+\item Interfaccia $\rightarrow$ Utente: mostra conferma con posizione in coda.
+\end{enumerate}
+Il diagramma di sequenza realizza uno scenario di un caso d'uso: deve essere coerente con le operazioni
+dichiarate nel diagramma delle classi (ogni messaggio corrisponde a un'operazione della classe ricevente).
+
+\subsection{Diagrammi di attivita'}
+
+Il diagramma di attivita' descrive un flusso di controllo e di oggetti: \textbf{azioni}, \textbf{flussi}, nodo
+iniziale e nodi finali, \textbf{decisioni} con guardie sulle uscite, \textbf{fork e join} per flussi paralleli
+e \textbf{partizioni} (swimlane) per i responsabili. E' adatto a processi di business, workflow e algoritmi
+con parallelismo; le guardie sulle uscite di una decisione devono essere mutuamente esclusive e coprire tutti
+i casi.
+
+In forma testuale, l'attivita' ``gestisci restituzione'' si descrive come: inizio; registra la restituzione;
+decisione: esistono prenotazioni in coda? Se si': assegna la copia alla prima prenotazione valida e notifica
+l'utente; se no: rendi la copia disponibile; fine. Le guardie sulle uscite della decisione devono essere
+mutuamente esclusive e coprire tutti i casi.
+
+\subsection{Diagrammi di stato}
+
+Il diagramma di stato descrive il ciclo di vita di un oggetto reattivo: \textbf{stati} e \textbf{transizioni}
+scatenate da \textbf{eventi}, con \textbf{guardie} e \textbf{azioni} nella forma \texttt{evento [guardia] /
+azione}. Gli stati possono avere azioni di ingresso, uscita e attivita' interne. Da ogni stato le transizioni
+devono coprire gli eventi rilevanti e le guardie sullo stesso evento devono essere disgiunte.
+
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{4.6cm}p{3.2cm}p{3.0cm}@{}}
+\toprule
+\textbf{Stato} & \textbf{Evento [guardia]} & \textbf{Nuovo stato} & \textbf{Azione} \\
+\midrule
+Disponibile & prenota [copie = 0] & Prenotato & crea prenotazione \\
+Disponibile & presta & InPrestito & registra prestito \\
+InPrestito & restituisci [coda vuota] & Disponibile & aggiorna copie \\
+InPrestito & restituisci [coda non vuota] & Prenotato & notifica utente \\
+Prenotato & ritira & InPrestito & registra prestito \\
+Prenotato & scade & Disponibile & cancella prenotazione \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La tabella descrive il ciclo di vita di una copia di libro: da ogni stato le transizioni devono coprire gli
+eventi rilevanti, e le guardie sulle transizioni con lo stesso evento devono essere disgiunte.
+
+\textbf{Nota per l'esame:} i tre diagrammi comportamentali rispondono a domande diverse: il diagramma di
+sequenza mostra \textit{chi parla con chi e in che ordine} in uno scenario, quello di attivita' mostra
+\textit{il flusso del processo}, quello di stato mostra \textit{come un singolo oggetto reagisce agli eventi
+nel tempo}. Scegliere il diagramma sbagliato per la domanda posta e' un errore di modellazione, non di
+notazione.
+
+\section{Progettazione e architetture software}
+
+\subsection{Principi di progettazione}
+
+La \textbf{progettazione} trasforma i requisiti in una struttura realizzabile: architettura, componenti,
+interfacce e dati. Il criterio centrale per valutare una decomposizione e' la coppia \textbf{coesione} (quanto
+le responsabilita' di un modulo sono correlate: un modulo coeso fa una cosa sola) e \textbf{accoppiamento}
+(quanto i moduli dipendono l'uno dall'altro): l'obiettivo e' alta coesione e basso accoppiamento, con
+interfacce piccole e stabili e informazioni nascoste dietro le interfacce. La progettazione procede per
+raffinamenti: dalla specifica (che cosa deve succedere) al piano tecnico (come realizzarlo) ai task (quali
+attivita' eseguire). Confondere specifica e progettazione, decidendo il ``come'' prima di aver chiarito il
+``che cosa'', e' una causa frequente di gap scoperti tardi.
+
+\subsection{Architetture layered, MVC e client-server}
+
+Un'\textbf{architettura a strati} (layered) organizza il sistema in livelli con responsabilita' distinte, in
+cui ogni strato usa solo i servizi dello strato sottostante. Per le applicazioni web si distinguono
+presentazione (front-end), logica applicativa (back-end, con regole di business e integrazioni) e dati. Il
+pattern \textbf{MVC} separa Model (dati e regole di dominio), View (presentazione) e Controller
+(interpretazione degli input e coordinamento). Nell'architettura \textbf{client-server} il client richiede
+servizi e il server li fornisce, tipicamente tramite API REST documentate con OpenAPI: il contratto esplicito
+rende le parti sviluppabili e verificabili indipendentemente.
+
+\subsection{Componenti, servizi e microservizi}
+
+Lo sviluppo a componenti compone il sistema con parti a interfacce ben definite: la composizione richiede
+codice integratore e la sua correttezza va verificata a parte (caso Ariane 5). Le architetture orientate ai
+servizi (SOA) portano l'idea su rete, al prezzo di maggiore complessita' di integrazione.
+L'\textbf{architettura a microservizi} ne e' l'evoluzione leggera: servizi indipendenti e distribuiti con
+sviluppo, rilascio e scalabilita' indipendenti, adatta a grandi applicazioni sul cloud; i costi sono
+complessita' distribuita, contratti stabili e osservabilita'. Per sistemi piccoli un monolite ben
+modularizzato resta spesso la scelta piu' semplice.
+
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Architettura} & \textbf{Idea centrale} & \textbf{Costo principale} \\
+\midrule
+Layered & Strati con responsabilita' separate & Rischio di strati passacarte \\
+MVC & Separazione modello, vista, controllo & Coordinamento tra le parti \\
+Client-server & Client chiede, server fornisce & Contratti e rete da gestire \\
+Microservizi & Servizi indipendenti distribuiti & Complessita' distribuita, osservabilita' \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Nota per l'esame:} coesione e accoppiamento sono il criterio per giudicare qualsiasi decomposizione:
+occorre dire quali responsabilita' stanno insieme e perche', e attraverso quali interfacce i moduli si
+parlano.
+
+\section{Verifica, validazione e testing}
+
+\subsection{Verifica e validazione}
+
+La \textbf{verifica} controlla che il software sia conforme alle specifiche (prodotto costruito nel modo giusto); la \textbf{validazione} controlla che sia cio' che il cliente richiede davvero (prodotto giusto). Un sistema puo' superare i test derivati da una specifica sbagliata e restare inutile. Le tecniche di V\&V sono \textbf{dinamiche} (testing: esecuzione con input selezionati) e \textbf{statiche} (revisioni, analisi statica, verifica formale). La verifica comincia dai requisiti: un requisito non verificabile rende impossibile la verifica a valle, e la tracciabilita' collega ogni test al requisito che verifica.
+
+\subsection{Livelli di test}
+
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Livello} & \textbf{Oggetto} & \textbf{Scopo} \\
+\midrule
+Unit test & Singola unita' in isolamento & Correttezza locale, regressioni rapide \\
+Integration test & Interazioni tra componenti & Contratti, formati, coordinamento \\
+System test & Sistema completo & Comportamento end-to-end, requisiti non funzionali \\
+Acceptance test & Sistema per il cliente & Conformita' ai criteri di accettazione \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Gli \textbf{unit test} usano sostituti controllati (mock e stub) e sono rapidi e numerosi; gli
+\textbf{integration test} verificano la composizione, dove emergono i problemi tipici dello sviluppo a
+componenti; i \textbf{system test} esercitano il sistema intero, inclusi prestazioni e robustezza; gli
+\textbf{acceptance test} verificano i criteri di accettazione delle storie. La distribuzione segue la piramide
+dei test (molti unit test, pochi end-to-end) e i test di regressione rieseguono la suite a ogni cambiamento.
+
+\subsection{Black-box, white-box, TDD e analisi statica}
+
+Nel testing \textbf{black-box} i casi si derivano dalle specifiche (classi di equivalenza, valori limite); nel
+\textbf{white-box} dalla struttura del codice (copertura di istruzioni, decisioni e cammini): il primo scopre
+funzioni mancanti, il secondo rami rari e codice irraggiungibile. Un caso di test completo specifica
+precondizioni, input, passi, risultato atteso e requisito verificato. Il \textbf{test-driven development}
+(TDD) scrive prima un test che fallisce, poi il codice minimo per farlo passare, quindi rifattorizza. Code
+review e analisi statica automatica completano la verifica e vanno integrate nella pipeline CI; con gli AI
+coding agent diventano decisivi criteri di accettazione, test automatici e quality gate.
+
+\textbf{Nota per l'esame:} il testing puo' mostrare la presenza di difetti ma non dimostrarne l'assenza: un
+test che passa aumenta la confidenza, non certifica la correttezza.
+
+\section{Gestione del progetto}
+
+\subsection{Pianificazione, stime e rischi}
+
+La gestione del progetto coordina persone, tempi, costi e qualita'. La \textbf{pianificazione} decompone il
+lavoro in attivita' con dipendenze e responsabili; le \textbf{stime} si raffinano a ogni iterazione usando la
+velocita' osservata. La \textbf{gestione dei rischi} valuta probabilita' e impatto di cio' che puo' andare
+storto e definisce contromisure (il modello a spirale ne fa il motore delle iterazioni). Il progresso si
+misura con artefatti verificabili -- incrementi funzionanti, test verdi, deliverable -- e non con percentuali
+dichiarate. Nel corso i gruppi sono di tre studenti con un team leader; il lavoro va distribuito uniformemente
+e tracciato per il report finale.
+
+\subsection{I deliverable D1--D4 e il pitch come esempio di processo}
+
+Il percorso del corso realizza in piccolo un processo completo di IS, con tracciabilita' e controllo umano:
+requisiti, feature, specifica, piano, task, codice, test, verifica. Le fasi sono: (1) problema e requisiti;
+(2) progettazione e pianificazione (feature, specifica AI-ready, UML, piano tecnico); (3) implementazione con
+AI (Git, API REST, Node.js, MongoDB, CI/CD); (4) testing e verifica (Jest, conformita' alla specifica).
+
+I quattro deliverable scandiscono il processo: \textbf{D1 -- Requirements Engineering} (design thinking, RF e RNF, storie, casi d'uso, mock-up); \textbf{D2 -- AI-Ready Software Specification} (specifica verificabile con feature, regole, scenari e gap espliciti); \textbf{D3 -- Technical Plan, Tasks, Implementation \& Testing}; \textbf{D4 -- Report finale, Verification \& Spec Compliance}. Il \textbf{pitch} iniziale presenta problema, soluzione e benefici al Comune di Trento (progetto ``100 progetti per il Comune di Trento''), con challenge finale. I deliverable hanno scadenze fisse ma possono essere rivisti.
+
+La distinzione tra D1 e D2 riassume la differenza tra requisiti e specifica: il Requirements Engineering
+risponde a che cosa e perche'; la specifica AI-ready la trasforma in una descrizione precisa per
+implementazione e verifica, senza decidere ancora come implementarla. La feature discovery individua le unita'
+significative di comportamento (un requisito non equivale a una feature); la clarification segnala i gap
+invece di inventare dettagli. Il \textbf{quality gate} chiede completezza, chiarezza, coerenza,
+verificabilita' e tracciabilita'.
+
+\textbf{Nota per l'esame:} D1--D4 sono un processo a fasi con feedback, non un waterfall rigido: i deliverable
+possono essere rivisti e la tracciabilita' collega ogni fase alla precedente.
+
+\section{Esercizi svolti}
+
+\subsection{Esercizio 1: dai requisiti ai casi d'uso e alle classi}
+
+\textbf{Testo.} Un sistema di biblioteca universitaria deve permettere agli studenti autenticati di cercare
+libri, prendere in prestito copie disponibili e prenotare libri senza copie disponibili. Un utente puo' avere
+al massimo tre prestiti attivi e una sola prenotazione attiva sullo stesso libro. Le prenotazioni seguono un
+ordine FIFO; quando una copia torna disponibile viene assegnata alla prima prenotazione valida, che puo'
+essere ritirata entro tre giorni. Il bibliotecario registra restituzioni e puo' annullare prenotazioni
+scadute. Il sistema deve rispondere alle ricerche entro due secondi e conservare lo storico dei prestiti per
+cinque anni. Si chiede di: (a) classificare i requisiti; (b) scrivere due user story con criteri di
+accettazione; (c) descrivere il caso d'uso ``Prenota libro''; (d) costruire il diagramma delle classi in forma
+testuale.
+
+\textbf{Soluzione (a): classificazione.}
+\begin{itemize}
+\item Requisiti funzionali: ricerca di libri; prestito di copie disponibili; prenotazione di libri senza
+copie; limite di tre prestiti attivi; al piu' una prenotazione attiva per utente e libro; coda FIFO;
+assegnazione automatica alla prima prenotazione valida; ritiro entro tre giorni; registrazione delle
+restituzioni da parte del bibliotecario; annullamento delle prenotazioni scadute.
+\item Requisiti non funzionali: tempo di risposta alle ricerche inferiore a due secondi (prestazioni,
+verificabile con misure); conservazione dello storico per cinque anni (vincolo sui dati); autenticazione degli
+studenti (sicurezza, con funzionalita' di login associata).
+\item Regole di business: limite di tre prestiti, unicita' della prenotazione, ordine FIFO, scadenza a tre giorni.
+\end{itemize}
+
+\textbf{Soluzione (b): user story.}
+\begin{itemize}
+\item \textit{Come studente autenticato voglio prenotare un libro senza copie disponibili per poterlo ritirare
+appena una copia torna.} Criteri di accettazione: Given un libro senza copie disponibili, When lo studente lo
+prenota, Then viene creata una prenotazione e lo studente entra nella coda FIFO; Given uno studente con gia'
+una prenotazione attiva sullo stesso libro, When tenta una seconda prenotazione, Then il sistema rifiuta con
+messaggio esplicito; Given un libro con copie disponibili, When lo studente lo prenota, Then il sistema
+propone il prestito diretto invece della prenotazione.
+\item \textit{Come bibliotecario voglio registrare la restituzione di una copia per renderla disponibile o
+assegnarla alla coda.} Criteri: Given una copia in prestito e una coda non vuota, When il bibliotecario
+registra la restituzione, Then la copia e' assegnata alla prima prenotazione valida e l'utente e' notificato;
+Given una copia in prestito e coda vuota, When la restituzione e' registrata, Then la copia torna disponibile.
+\end{itemize}
+
+\textbf{Soluzione (c): caso d'uso ``Prenota libro''.}
+\begin{itemize}
+\item Attore primario: Studente autenticato. Attori secondari: nessuno. Precondizioni: lo studente e'
+autenticato; il libro esiste nel catalogo. Postcondizioni di successo: esiste una prenotazione attiva dello
+studente per il libro, in coda FIFO.
+\item Flusso principale: (1) lo studente cerca il libro; (2) il sistema mostra il dettaglio con copie
+disponibili pari a zero; (3) lo studente richiede la prenotazione; (4) il sistema verifica che lo studente non
+abbia gia' una prenotazione attiva sullo stesso libro; (5) il sistema crea la prenotazione in coda e mostra la
+posizione; (6) il caso d'uso termina con successo.
+\item Flussi alternativi: al passo 2, se esistono copie disponibili il sistema propone il prestito diretto e
+il caso d'uso termina; al passo 4, se esiste gia' una prenotazione attiva il sistema segnala l'errore e
+termina senza creare nulla; in qualsiasi momento lo studente puo' annullare la propria prenotazione, che viene
+rimossa dalla coda.
+\end{itemize}
+
+\textbf{Soluzione (d): classi.} Le classi principali con compartimenti e relazioni sono:
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{5.4cm}p{5.4cm}@{}}
+\toprule
+\textbf{Classe} & \textbf{Attributi} & \textbf{Operazioni} \\
+\midrule
+Utente & \texttt{- id, nome, email} & \texttt{+ autentica()} \\
+Studente & eredita da Utente & \texttt{+ prenota(libro)} \\
+Bibliotecario & eredita da Utente & \texttt{+ registraRestituzione()} \\
+Libro & \texttt{- isbn, titolo} & \texttt{+ copieDisponibili()} \\
+Copia & \texttt{- codice, stato} & \texttt{+ presta(), restituisci()} \\
+Prestito & \texttt{- dataInizio, dataScadenza} & \texttt{+ chiudi()} \\
+Prenotazione & \texttt{- data, posizione, stato} & \texttt{+ annulla(), ritira()} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Relazioni: Studente e Bibliotecario sono generalizzazioni di Utente; Libro compone Copia (1 a 1..*); Studente
+ha al massimo tre Prestiti attivi (vincolo esplicito, oltre alla molteplicita' 0..* sullo storico); Prestito
+collega Studente e Copia; Prenotazione si riferisce a un Libro con unicita' della coppia (studente, libro) tra
+le attive; la coda FIFO e' l'ordinamento per data. Lo stato di Copia segue la macchina a stati della Sezione
+6.
+
+\subsection{Esercizio 2: scelta del processo per uno scenario}
+
+\textbf{Testo.} Si considerino due progetti. (A) Un sistema di controllo per un dispositivo medico
+impiantabile, con requisiti di sicurezza fissati da normative, cliente istituzionale e necessita' di
+certificazione. (B) Una web app per servizi ai cittadini di un Comune, con bisogni da scoprire con gli utenti,
+uso di AI da valutare e feedback frequente degli stakeholder. Si indichi per ciascuno il processo piu' adatto,
+motivando la scelta e indicando come gestire documentazione, feedback e rischi.
+
+\textbf{Soluzione.} Per (A) conviene un processo plan-driven, a cascata o a spirale con forte enfasi su
+verifica e tracciabilita': i requisiti sono stabili e imposti da normative, il costo di un errore e' altissimo
+e la certificazione richiede documentazione completa e prove di conformita'. La spirale e' preferibile se
+esistono rischi tecnici rilevanti, perche' li affronta in iterazioni controllate; la documentazione e' parte
+del prodotto e il feedback del cliente avviene a milestone formali. Un processo agile leggero sarebbe
+inadatto: rilasci frequenti e requisiti evolutivi confliggono con certificazione e stabilita'.
+
+Per (B) conviene un processo agile e iterativo, ad esempio Scrum con sprint brevi preceduti da design
+thinking: i bisogni sono incerti e vanno scoperti con evidenze (interviste, prototipi, test con utenti), il
+valore dell'AI va verificato sul campo e gli stakeholder devono vedere incrementi funzionanti per correggere
+la rotta. La documentazione si limita a quella ad alto valore, il feedback arriva a ogni sprint review e i
+rischi principali (bisogno sbagliato, dati non disponibili, AI senza valore) si riducono con prototipi e
+iterazioni precoci. In entrambi i casi la scelta si motiva con incertezza, rischio e necessita' di feedback.
+
+\subsection{Esercizio 3: scenario di collaborazione con Git}
+
+\textbf{Testo.} Un team di tre persone (A, B, C) lavora con GitHub Flow. B deve implementare la prenotazione
+dei libri (issue \#12). Si descrivano i passi completi, inclusi la gestione di un conflitto con un lavoro di C
+sullo stesso file e la correzione di un commit gia' pubblicato su \texttt{main} che ha introdotto un difetto.
+
+\textbf{Soluzione.} Passi principali:
+\begin{enumerate}
+\item B aggiorna il clone: \texttt{git switch main}, \texttt{git pull}.
+\item B crea il branch di lavoro: \texttt{git switch -c feature/prenotazione-libri}.
+\item B implementa la funzionalita' a piccoli commit con messaggi descrittivi: \texttt{git add}, \texttt{git
+commit -m "Add book reservation queue"}, controllando \texttt{git status} e \texttt{git diff} prima di ogni
+commit.
+\item B pubblica il branch: \texttt{git push origin feature/prenotazione-libri} e apre una pull request verso
+\texttt{main} con descrizione e riferimento \texttt{Closes \#12}, assegnando C come revisore.
+\item C revisiona i file modificati, commenta le righe critiche e richiede modifiche; B corregge con nuovi
+commit sullo stesso branch e li pubblica; C approva.
+\item Conflitto: nel frattempo C ha unito in \texttt{main} una modifica allo stesso file. B aggiorna il branch
+con \texttt{git fetch} e \texttt{git rebase origin/main} (oppure un merge di \texttt{main} nel branch): Git
+segnala il conflitto con i marcatori \texttt{<<<<<<<}, \texttt{=======}, \texttt{>>>>>>>}; B modifica il file
+combinando correttamente le due versioni, rimuove i marcatori, esegue i test, mette in staging e continua con
+\texttt{git rebase --continue}; quindi aggiorna la PR con \texttt{git push --force-with-lease} (lecito perche'
+il branch e' personale e non condiviso).
+\item A unisce la pull request, elimina il branch e verifica la chiusura dell'issue \#12; tutti aggiornano con
+\texttt{git pull} e \texttt{git branch -d feature/prenotazione-libri}.
+\item Correzione su \texttt{main}: se un commit gia' pubblicato introduce un difetto, non si usa \texttt{git
+reset --hard} ne' il rebase, perche' riscriverebbero storia condivisa; si crea un branch di correzione, si
+applica \texttt{git revert <hash>} per generare il commit inverso (oppure si corregge il difetto con un nuovo
+commit), si apre una PR con revisione e la si unisce. La storia resta integra e tracciabile.
+\end{enumerate}
+La sequenza rispetta le regole del GitHub Flow: \texttt{main} sempre rilasciabile, lavoro su branch brevi,
+discussione e revisione in pull request, conflitti risolti sul branch prima del merge e annullamenti su storia
+pubblica solo tramite revert.
+
+\section{Formulario}
+
+\subsection{Comandi Git essenziali}
+
+\begin{center}
+\begin{tabular}{@{}p{5.8cm}p{8.2cm}@{}}
+\toprule
+\textbf{Comando} & \textbf{Uso} \\
+\midrule
+\texttt{git init} / \texttt{git clone <url>} & Crea o clona un repository \\
+\texttt{git status} & Stato di working tree e staging \\
+\texttt{git add <file>} / \texttt{git add .} & Prepara le modifiche (staging) \\
+\texttt{git commit -m "..."} & Registra un'istantanea del lavoro \\
+\texttt{git log --oneline --graph --all} & Storia compatta e grafica \\
+\texttt{git diff} / \texttt{git diff --staged} & Differenze non preparate / preparate \\
+\texttt{git branch} / \texttt{git switch -c <nome>} & Elenca o crea e attiva un branch \\
+\texttt{git merge <branch>} & Unisce un branch nel corrente \\
+\texttt{git rebase <branch>} & Riapplica i commit su un'altra base \\
+\texttt{git fetch} / \texttt{git pull} / \texttt{git push} & Scarica, scarica e unisce, pubblica \\
+\texttt{git restore <file>} & Ripristina un file \\
+\texttt{git reset --soft/--mixed/--hard} & Sposta il puntatore del branch \\
+\texttt{git revert <hash>} & Annulla con un commit inverso \\
+\texttt{git stash} / \texttt{git stash pop} & Parcheggia e ripristina modifiche \\
+\texttt{git tag -a v1.0 -m "..."} & Marca una versione \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Scrum in sintesi}
+
+\begin{center}
+\begin{tabular}{@{}p{3.6cm}p{10.4cm}@{}}
+\toprule
+\textbf{Elemento} & \textbf{Contenuto} \\
+\midrule
+Ruoli & Product Owner (valore e backlog), Scrum Master (processo), Development Team (incremento) \\
+Eventi & Sprint, Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective \\
+Artefatti & Product Backlog, Sprint Backlog, Incremento \\
+Definition of Done & Criteri che un elemento deve soddisfare per dirsi completato e verificato \\
+User story & Come <ruolo> voglio <scopo> per <valore>, con criteri di accettazione \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Tipi di requisiti}
+
+\begin{center}
+\begin{tabular}{@{}p{3.6cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+\textbf{Tipo} & \textbf{Definizione} & \textbf{Esempio} \\
+\midrule
+Funzionale & Servizi, reazioni a input, comportamenti & A ogni ordine e' associato un identificatore unico \\
+Non funzionale di prodotto & Proprieta' come prestazioni, affidabilita', usabilita' & Risposta alla password entro 10 secondi \\
+Non funzionale di processo & Standard, metodi, strumenti imposti & Deliverable conformi allo standard XYZ-ABC-12345 \\
+Non funzionale esterno & Interoperabilita', vincoli legislativi & Nessun dato personale oltre a nome e identificatore \\
+Vincolo imposto & Scelta tecnica dettata dal cliente & Architettura x86 compatibile con la banca \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Notazioni UML}
+
+\begin{center}
+\begin{tabular}{@{}p{3.8cm}p{10.2cm}@{}}
+\toprule
+\textbf{Notazione} & \textbf{Significato} \\
+\midrule
+\texttt{+ - \# \string~} & Visibilita': pubblica, privata, protetta, package \\
+\texttt{1}, \texttt{0..1}, \texttt{*}, \texttt{1..*} & Molteplicita': uno, zero o uno, zero o piu', uno o piu' \\
+\texttt{include} & Passo obbligatorio fattorizzato (base verso incluso) \\
+\texttt{extend} & Passo opzionale condizionato (estendente verso base) \\
+Generalizzazione & Ereditarieta' ``e' un'', freccia a triangolo verso la superclasse \\
+Aggregazione / Composizione & Parte-tutto debole / forte con stesso ciclo di vita \\
+\texttt{evento [guardia] / azione} & Transizione in un diagramma di stato \\
+\texttt{alt}, \texttt{opt}, \texttt{loop} & Frammenti combinati in un diagramma di sequenza \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Livelli di test e concetti chiave}
+
+\begin{center}
+\begin{tabular}{@{}p{3.8cm}p{10.2cm}@{}}
+\toprule
+\textbf{Concetto} & \textbf{Sintesi} \\
+\midrule
+Unit test & Singola unita' in isolamento; rapidi e numerosi \\
+Integration test & Interazioni tra componenti e contratti \\
+System test & Sistema completo e requisiti non funzionali \\
+Acceptance test & Criteri di accettazione dal punto di vista del cliente \\
+Black-box / White-box & Dalle specifiche / dalla struttura del codice \\
+Verifica / Validazione & Prodotto costruito bene / prodotto giusto \\
+Coesione / Accoppiamento & Da massimizzare / da minimizzare \\
+Tracciabilita' & Collegamenti requisiti, specifica, codice, test, verifica \\
+D1--D4 & Requisiti; specifica; piano e codice; verifica \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Nota per l'esame:} il formulario riassume, non sostituisce: ogni voce va espansa con
+definizione ed esempio. Le coppie da non confondere sono verifica/validazione, merge/rebase,
+reset/revert, include/extend, aggregazione/composizione.
+
+\end{document}

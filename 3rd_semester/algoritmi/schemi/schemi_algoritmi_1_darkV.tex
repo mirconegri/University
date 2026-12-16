@@ -334,14 +334,14 @@ Estendendo l'algoritmo, \`e possibile restituire anche gli indici $(\mathit{star
 def maxsum4_slice(A):
     maxSoFar = 0   # Massimo globale trovato finora
     maxHere = 0    # Somma massima terminante nella posizione corrente
-    start = end = 0 # Estremi della sottosequenza ottima
+    start = end = -1 # Estremi della sottosequenza ottima (-1: vuota)
     last = 0       # Inizio della sottosequenza corrente
     for i in range(0, len(A)):
         maxHere = maxHere + A[i]
         if maxHere <= 0:
             maxHere = 0
             last = i + 1
-        if maxHere > maxSoFar:
+        if maxHere > maxSoFar or (maxHere == 0 and start == -1 and A[i] == 0):
             maxSoFar = maxHere
             start, end = last, i
     return (start, end)
@@ -534,7 +534,8 @@ Sfruttando l'ordinamento di $A$, si ispeziona l'elemento centrale di indice $m$:
 \end{figure}
 
 \begin{verbatim}
-% Ricerca binaria ricorsiva - Al piu' 2*ceil(log n) confronti
+% Ricerca binaria ricorsiva - Al piu' 2*(floor(log2 n)+1) confronti binari
+% (al piu' floor(log2 n)+1 confronti a tre vie)
 int bsRec(int[] A, int v, int start, int end)
     if start > end then
         return -1                              % Vettore vuoto
@@ -686,13 +687,13 @@ $f(n)$ & $n = 10^1$ & $n = 10^2$ & $n = 10^3$ & $n = 10^4$ & \textbf{Tipo} \\
 $\log n$ & $3$ & $6$ & $9$ & $13$ & Logaritmico \\
 $\sqrt{n}$ & $3$ & $10$ & $31$ & $100$ & Sublineare \\
 $n$ & $10$ & $100$ & $1000$ & $10000$ & Lineare \\
-$n \log n$ & $30$ & $664$ & $9965$ & $132877$ & Loglineare \\
+$n \log n$ & $33$ & $664$ & $9966$ & $132877$ & Loglineare \\
 $n^2$ & $10^2$ & $10^4$ & $10^6$ & $10^8$ & Quadratico \\
 $n^3$ & $10^3$ & $10^6$ & $10^9$ & $10^{12}$ & Cubico \\
 $2^n$ & $1024$ & $\approx 10^{30}$ & $\approx 10^{300}$ & $\approx 10^{3000}$ & Esponenziale \\
 \bottomrule
 \end{tabular}
-\caption{Ordini di grandezza delle principali funzioni di complessit\`a (con $\log = \log_2$ troncato).}
+\caption{Ordini di grandezza delle principali funzioni di complessit\`a (con $\log = \log_2$; la riga $\log n$ riporta la parte intera, la riga $n \log n$ i valori esatti arrotondati).}
 \end{table}
 
 \subsection{Notazione asintotica: $O$, $\Omega$, $\Theta$}
@@ -846,7 +847,7 @@ boolean[] karatsuba(boolean[] X, boolean[] Y, int n)
         spezza X in a, b e Y in c, d
         boolean[] A1 = karatsuba(a, c, n/2)
         boolean[] A3 = karatsuba(b, d, n/2)
-        boolean[] m  = karatsuba(a + b, c + d, n/2)
+        boolean[] m  = karatsuba(a + b, c + d, n/2 + 1)  % a+b puo' avere n/2+1 bit
         boolean[] A2 = m - A1 - A3
         return A1 * 2^n + A2 * 2^(n/2) + A3
 \end{verbatim}
@@ -929,7 +930,7 @@ Fine  & \textcolor{ForestGreen}{1} & \textcolor{ForestGreen}{2} & \textcolor{For
 \end{table}
 
 \textbf{Complessit\`a (caso pessimo, medio e ottimo):} poich\'e \texttt{argmin} scansiona sempre tutto il suffisso indipendentemente dai valori, il costo \`e identico in ogni caso:
-$$ T(n) = \sum_{i=0}^{n-2} (n - i) = \sum_{i=2}^{n} i = \left(\sum_{i=1}^{n} i\right) - 1 = \frac{n(n+1)}{2} - 1 = \Theta(n^2). $$
+$$ T(n) = \sum_{i=0}^{n-2} (n - 1 - i) = \frac{n(n-1)}{2} = \Theta(n^2) $$ (confronti eseguiti da \texttt{argmin}: per $i$ fissato sono $n-1-i$; contando anche l'inizializzazione di \texttt{argmin} si ottiene $n(n+1)/2 - 1$).
 
 \subsubsection{Insertion Sort}
 Efficiente per piccoli insiemi di dati; imita l'ordinamento di una mano di carte inserendo ciascun elemento \texttt{temp = A[i]} nella posizione corretta dentro al prefisso gi\`a ordinato $A[0 \dots i-1]$, facendo scorrere verso destra gli elementi maggiori di \texttt{temp}.
@@ -1176,7 +1177,7 @@ int main(void) {
       S[i][j] = sumr;
     }
   }
-  int sol = -1;
+  int sol = INT_MIN; // sottovettore non vuoto: con sol = -1 una matrice tutta negativa con massimo < -1 darebbe -1 (errato)
 
   // per ogni coppia di colonne c1 <= c2
   for (int c1 = 1; c1 <= C; c1++)
@@ -1274,8 +1275,8 @@ Transitivit\`a & $f=O(g),\, g=O(h) \implies f=O(h)$ & $f \le c_1 g \le c_1 c_2 h
 \begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Definizioni --- Notazioni $o$ (\emph{o piccolo}) e $\omega$ (\emph{omega piccolo})}]
 Sia $g(n)$ una funzione di costo.
 \begin{itemize}
-    \item $f(n) = o(g(n)) \iff \forall c > 0,\ \exists m \ge 0 : f(n) < c\,g(n) \quad \forall n \ge m$ (limite superiore \emph{non stretto}: $f$ cresce strettamente meno di $g$).
-    \item $f(n) = \omega(g(n)) \iff \forall c > 0,\ \exists m \ge 0 : f(n) > c\,g(n) \quad \forall n \ge m$ (limite inferiore \emph{non stretto}: $f$ cresce strettamente pi\`u di $g$).
+    \item $f(n) = o(g(n)) \iff \forall c > 0,\ \exists m \ge 0 : f(n) < c\,g(n) \quad \forall n \ge m$ (limite superiore \emph{stretto}: $f$ cresce strettamente meno di $g$, $f/g \to 0$).
+    \item $f(n) = \omega(g(n)) \iff \forall c > 0,\ \exists m \ge 0 : f(n) > c\,g(n) \quad \forall n \ge m$ (limite inferiore \emph{stretto}: $f$ cresce strettamente pi\`u di $g$, $f/g \to \infty$).
 \end{itemize}
 \textbf{Criterio del limite:}
 \begin{gather*}
@@ -1457,7 +1458,7 @@ $$ T(n) = d a^k + c b^{k\beta} \sum_{i=0}^{k-1} \left(\frac{a}{b^\beta}\right)^i
 Siano $a \ge 1, b > 1$, $f(n)$ asintoticamente positiva e $T(n) = aT(n/b) + f(n)$ per $n > 1$, $T(n) = d$ per $n \le 1$. Posto $\alpha = \log_b a$:
 \begin{enumerate}
     \item Se $\exists \epsilon > 0 : f(n) = O(n^{\alpha - \epsilon}) \implies T(n) = \Theta(n^\alpha)$.
-    \item Se $f(n) = \Theta(n^\alpha) \implies T(n) = \Theta(f(n)\log n) = \Theta(n^\alpha \log n)$.
+    \item Se $f(n) = \Theta(n^\alpha) \implies T(n) = \Theta(f(n)\log n) = \Theta(n^\alpha \log n)$. Pi\`u in generale, per $f(n) = \Theta(n^\alpha \log^k n)$: se $k > -1$, $T(n) = \Theta(n^\alpha \log^{k+1} n)$; se $k = -1$, $T(n) = \Theta(n^\alpha \log \log n)$; se $k < -1$, $T(n) = \Theta(n^\alpha)$ (esempio: $2T(n/2) + n/\log n = \Theta(n \log \log n)$).
     \item Se $\exists \epsilon > 0 : f(n) = \Omega(n^{\alpha + \epsilon})$ e vale la condizione di regolarit\`a $\exists c \in (0,1),\, \exists m \ge 0 : a f(n/b) \le c f(n)\ \forall n \ge m \implies T(n) = \Theta(f(n))$.
 \end{enumerate}
 \end{tcolorbox}
@@ -1480,13 +1481,14 @@ $$
 Posto $a = \sum_{i=1}^{h} a_i$, allora:
 \begin{enumerate}
     \item $T(n) = \Theta(n^{\beta+1})$ se $a = 1$ (andamento polinomiale);
-    \item $T(n) = \Theta(a^n n^\beta)$ se $a \ge 2$ (andamento esponenziale).
+    \item $T(n) = O(a^n)$ se $a \ge 2$ (andamento esponenziale). Il limite \`e generale e in generale non stretto: la base esponenziale precisa \`e la radice reale dominante $r$ dell'equazione caratteristica $x^h = \sum_i a_i x^{h-i}$, e $T(n) = \Theta(r^n)$ se $r > 1$ (il termine $c\,n^\beta$ viene dominato dalla parte omogenea).
 \end{enumerate}
 \end{tcolorbox}
 \emph{Esempi:}
 \begin{itemize}
     \item (A) $T(n) = T(n-10) + n^2$: $a = 1, \beta = 2 \implies$ Caso 1: $T(n) = \Theta(n^3)$.
-    \item (B) $T(n) = T(n-2) + T(n-1) + 1$: $a = 2, \beta = 0 \implies$ Caso 2: $T(n) = \Theta(2^n)$ (nella slide viene riportato sinteticamente $T(n)=2^n$).
+    \item (B) $T(n) = 2T(n-1) + 1$: $a = 2, \beta = 0 \implies$ Caso 2: $T(n) = O(2^n)$ dal teorema, e $T(n) = \Theta(2^n)$ dall'albero delle chiamate (equazione caratteristica $x = 2$, radice $r = 2$).
+    \item (C) $T(n) = T(n-1) + T(n-2) + 1$ (tipo Fibonacci): $a = 2$, ma l'equazione caratteristica $x^2 = x + 1$ ha radice dominante $r = \varphi = (1+\sqrt{5})/2 \approx 1.618$, quindi $T(n) = \Theta(\varphi^n)$, non $\Theta(2^n)$: il limite $O(2^n)$ del teorema non \`e stretto.
 \end{itemize}
 
 \begin{tcolorbox}[breakable, colback=boxbg, colframe=tocsec, title=\textbf{Esercizio 4 --- Confronto asintotico tramite Master Theorem}]
@@ -1507,8 +1509,8 @@ Il massimo valore intero che rende $A'$ \emph{strettamente} pi\`u veloce asintot
 Possiamo ora dimostrare formalmente la complessit\`a delle quattro versioni di \texttt{maxsum}:
 \begin{enumerate}
     \item \textbf{\texttt{maxsum1}:} $T(n) = \sum_{i=0}^{n-1} \sum_{j=i}^{n-1} (j - i + 1) \le \sum_{i=0}^{n-1} \sum_{j=0}^{n-1} n = n^3 \implies O(n^3)$. Per il limite inferiore (con $n$ pari per semplicit\`a), restringendo la somma a $i \in [0, n/2]$ e $j \in [i, i + n/2 - 1]$:
-    $$ T(n) \ge \sum_{i=0}^{n/2} \sum_{j=i}^{i+n/2-1} (j-i+1) \stackrel{\text{o limitando }(j-i+1)\ge n/2\text{?}}{\ge} \dots $$
-    \textit{Nota sulle slide:} la slide 74 scrive $\sum_{i=0}^{n/2}\sum_{j=i}^{i+n/2-1}(j-i+1) \ge \sum_{i=0}^{n/2}\sum_{j=i}^{i+n/2-1} (n/2)$ (dove in realt\`a l'indice interno varia fino a $j-i+1=n/2$, quindi il valore medio \`e $\approx n/4$, ma scegliendo $i \in [0, n/4]$ e $j \in [i+n/2-1, n-1]$ ciascuno ha almeno $n/2$ elementi) ottenendo comunque un termine proporzionale a $n^3/8$, per cui $T(n) = \Omega(n^3)$ (con $c_1 \le 1/8$; la slide riporta il refuso $c_1 \le 8$) e quindi $\Theta(n^3)$.
+    Il conteggio esatto per lunghezza $\ell = j-i+1$ d\`a $T(n) = \sum_{\ell=1}^{n} (n-\ell+1)\,\ell = \frac{n(n+1)(n+2)}{6} \sim \frac{n^3}{6}$, quindi $T(n) = \Theta(n^3)$ (in particolare $\Omega(n^3)$ con $c_1 = 1/8$).
+    \textit{Nota sulle slide:} la slide 74 scrive $\sum_{i=0}^{n/2}\sum_{j=i}^{i+n/2-1}(j-i+1) \ge \sum_{i=0}^{n/2}\sum_{j=i}^{i+n/2-1} (n/2)$ e riporta il refuso $c_1 \le 8$.
     \item \textbf{\texttt{maxsum2}:} $T(n) = \sum_{i=0}^{n-1} (n - i) = \sum_{i=1}^{n} i = \frac{n(n+1)}{2} = \Theta(n^2)$.
     \item \textbf{\texttt{maxsum3}:} $T(n) = 2T(n/2) + n$; dal Master Theorem ($\alpha = \log_2 2 = 1 = \beta$) segue $\Theta(n\log n)$.
     \item \textbf{\texttt{maxsum4} (Kadane):} un solo ciclo lineare $\implies \Theta(n)$.
@@ -2373,7 +2375,7 @@ Per inserire una chiave in un albero RB:
 \begin{enumerate}
     \item si cerca la posizione con la medesima procedura degli ABR (\texttt{insertNode});
     \item si colora il nuovo nodo \texttt{new} di \textcolor{red}{\textbf{rosso}} (mantenendo subito invariata l'altezza nera --- Vincolo 4);
-    \item si invoca \texttt{balanceInsert(new)} per risalire lungo il percorso di inserimento eliminando eventuali conflitti di due nodi rossi consecutivi (Vincolo 3) o radice rossa (Vincolo 1), rispettando sempre il Vincolo (4). Al termine la radice \`e nera.
+    \item si invoca \texttt{T = balanceInsert(T, new)} per risalire lungo il percorso di inserimento eliminando eventuali conflitti di due nodi rossi consecutivi (Vincolo 3) o radice rossa (Vincolo 1), rispettando sempre il Vincolo (4). Al termine la radice \`e nera.
 \end{enumerate}
 
 \begin{tcolorbox}[breakable, colback=notebg, colframe=notecol, title=\textbf{Nota sulle slide (refuso in \texttt{insertNode} RB)}]
@@ -2418,7 +2420,7 @@ Indicando con $t$ il nodo corrente in conflitto (inizialmente \texttt{new}), $p 
 \end{figure}
 
 \begin{verbatim}
-balanceInsert(Tree t)
+Tree balanceInsert(Tree T, Tree t)   % restituisce la nuova radice
     t.color = RED
     while t != nil do
         Tree p = t.parent                  % Padre
@@ -2444,11 +2446,14 @@ balanceInsert(Tree t)
             else
                 if (t == p.left) and (p == n.left) then    % Caso (5a)
                     rotateRight(n)
+                    if n == T then T = p   % rotazione alla radice
                 else if (t == p.right) and (p == n.right) then % (5b)
                     rotateLeft(n)
+                    if n == T then T = p   % rotazione alla radice
                 p.color = BLACK
                 n.color = RED
                 t = nil
+    return T
 \end{verbatim}
 \emph{Nota:} l'unico caso in cui si procede a ripristinare verso l'alto nel \texttt{while} \`e il \textbf{Caso (3)}; in tutti gli altri casi si esce e si termina con al pi\`u due rotazioni. La sentinella \texttt{Nil} nera permette inoltre di valutare sempre \texttt{z.color} anche in assenza di uno zio interno.
 
@@ -2513,6 +2518,8 @@ La cancellazione in un albero RB si appoggia a \texttt{removeNode} degli ABR, de
 
 \begin{verbatim}
 balanceDelete(Tree T, Tree t)
+    % t: nodo che sostituisce quello cancellato (o la sentinella Nil,
+    % con parent aggiornato da link/transplant)
     while t != T and t.color == BLACK do
         Tree p = t.parent                  % Padre
         if t == p.left then
@@ -2541,6 +2548,7 @@ balanceDelete(Tree T, Tree t)
                     t = T                  % Termina
         else
             % Casi (5)-(8) speculari ai casi (1)-(4)
+    t.color = BLACK   % assorbe il "nero extra" se t e' rosso
 \end{verbatim}
 
 La cancellazione mantiene anch'essa complessit\`a $O(\log n)$:
@@ -2550,7 +2558,7 @@ La cancellazione mantiene anch'essa complessit\`a $O(\log n)$:
     \item dal \textbf{Caso (3)} si passa al Caso (4);
     \item nel \textbf{Caso (4)} si termina immediatamente.
 \end{itemize}
-Vengono quindi visitati al massimo $O(\log n)$ casi, ciascuno gestito in tempo $O(1)$.
+Vengono quindi visitati al massimo $O(\log n)$ casi, ciascuno gestito in tempo $O(1)$. L'istruzione finale \texttt{t.color = BLACK} \`e indispensabile: se il ciclo termina perch\'e $t$ \`e rosso (ad esempio dopo il Caso (2) con padre rosso), il nero extra va assorbito annerendo $t$, altrimenti l'altezza nera resta violata. Le rotazioni che coinvolgono la radice devono aggiornare $T$ (come in \texttt{balanceInsert}).
 
 % ==============================================================================
 \section{Laboratorio 2 (22/10/2026): Calcolo Combinatorio e Problemi Ad-Hoc}
@@ -2817,7 +2825,7 @@ Un grafo \`e una coppia $G = (V, E)$ dove $V$ \`e un insieme di \textbf{nodi} (o
 Un vertice $v$ si dice \textbf{adiacente} a $u$ se esiste l'arco $(u, v) \in E$; tale arco si dice \textbf{incidente da $u$ a $v$}. Nei grafi non orientati la relazione di adiacenza \`e simmetrica.
 \end{tcolorbox}
 
-Si indicano con $n = |V|$ il numero di nodi e $m = |E|$ il numero di archi (esprimendo quindi le complessit\`a in funzione di entrambi, ad es.\ $O(n+m)$). Per grafi semplici (privi di autoanelli):
+Si indicano con $n = |V|$ il numero di nodi e $m = |E|$ il numero di archi (esprimendo quindi le complessit\`a in funzione di entrambi, ad es.\ $O(n+m)$). Nel seguito i grafi sono \textbf{semplici} (niente autoanelli n\'e archi multipli), come nelle slide: un autoanello sarebbe un ciclo di lunghezza $1$ e richiederebbe casi dedicati nella classificazione degli archi e nel rilevamento dei cicli. Per grafi semplici:
 $$m \le \frac{n(n-1)}{2} = O(n^2) \text{ (non orientato)}, \qquad m \le n^2 - n = O(n^2) \text{ (orientato)}.$$
 \begin{itemize}
     \item \textbf{Grafo completo:} contiene un arco tra ogni coppia di nodi.
@@ -3081,7 +3089,7 @@ dfs(Graph G, Node r)
 \end{verbatim}
 \emph{Note sulla DFS iterativa:}
 \begin{itemize}
-    \item Un medesimo nodo pu\`o essere inserito nella pila pi\`u volte; per preservare l'ordine depth-first corretto il controllo su \texttt{visited[u]} va eseguito all'\textbf{estrazione} e non all'inserimento. La complessit\`a rimane $O(m+n)$ ($O(n)$ visite di nodi, $O(m)$ esami d'arco e inserimenti/estrazioni).
+    \item Un medesimo nodo pu\`o essere inserito nella pila pi\`u volte; il controllo su \texttt{visited[u]} va eseguito all'\textbf{estrazione} e non all'inserimento. L'ordine ottenuto \`e depth-first ma i vicini vengono visitati in ordine inverso rispetto alla versione ricorsiva con la stessa lista di adiacenza; per riprodurre l'ordine ricorsivo occorre impilare i vicini in ordine inverso. La complessit\`a rimane $O(m+n)$ ($O(n)$ visite di nodi, $O(m)$ esami d'arco e inserimenti/estrazioni).
     \item \textbf{Variante iterativa post-order:} alla scoperta si inserisce il nodo con tag \texttt{discovery}; quando estratto con \texttt{discovery}, lo si reinserisce con tag \texttt{finish} e si impilano i suoi vicini; quando estratto con \texttt{finish}, si esegue la post-visita.
 \end{itemize}
 
@@ -3170,6 +3178,9 @@ Implementazione del \emph{Merge Sort} su \texttt{vector<int>} con sentinelle (\t
 
 \begin{verbatim}
 // Lab02/mergesort.cpp - Merge Sort con valori guardia (INT_MAX)
+// Attenzione: la guardia INT_MAX e' valida solo per valori < INT_MAX;
+// con INT_MAX in input il merge accede fuori dal vettore (usare long long
+// con guardia LLONG_MAX, oppure controlli di fine vettore senza sentinella)
 #include <fstream>
 #include <vector>
 #include <climits>
@@ -3220,7 +3231,7 @@ Dati $N$ intervalli semiaperti $\{[\text{Inizio}_i, \text{Fine}_i)\}_{i=1}^N$, d
 \begin{enumerate}
     \item \textbf{Simulazione su array booleano --- $O(NM)$ (\texttt{intervalli\_simulazione.cpp}):} se gli istanti arrivano fino a $M$ (partendo dal minimo $m$), si alloca un vettore booleano di dimensione $M-m+1$, si marca ogni istante coperto dai singoli intervalli e si cerca la sequenza contigua pi\`u lunga di valori \texttt{false} (Figura~\ref{fig:lab03_int1}). Inefficiente se gli istanti sono numeri grandi.
     \item \textbf{Sweep line sugli eventi --- $O(N \log N)$ (\texttt{intervalli\_simulazione\_efficiente.cpp}):} si estraggono i $2N$ estremi come eventi $(t, \text{isStart})$, li si ordina e li si analizza con un contatore \texttt{active}: quando \texttt{active == 0} prima di un evento di inizio (e con $R \neq -1$), $[R, \text{cur.time})$ \`e un buco (Figura~\ref{fig:lab03_int2}).
-    \item \textbf{Ordinamento degli intervalli (\texttt{LongestHole}) --- $O(N \log N)$ (\texttt{intervalli.cpp}):} si ordinano direttamente le coppie $(\text{start}_i, \text{end}_i)$ per estremo iniziale e si mantiene l'estremo destro massimo $R$ incontrato finora. L'intervallo $i$ chiude un buco se $\text{start}_i > R$ (poich\'e tutti gli intervalli $j < i$ hanno $\text{end}_j \le R$). Richiede la met\`a degli elementi e delle operazioni della sweep line.
+    \item \textbf{Ordinamento degli intervalli (\texttt{LongestHole}) --- $O(N \log N)$ (\texttt{intervalli.cpp}):} si ordinano direttamente le coppie $(\text{start}_i, \text{end}_i)$ per estremo iniziale e si mantiene l'estremo destro massimo $R$ incontrato finora (si presuppongono intervalli non vuoti, $\text{start}_i < \text{end}_i$: un intervallo vuoto spezzerebbe un buco in due). L'intervallo $i$ chiude un buco se $\text{start}_i > R$ (poich\'e tutti gli intervalli $j < i$ hanno $\text{end}_j \le R$). Richiede la met\`a degli elementi e delle operazioni della sweep line.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -3473,12 +3484,12 @@ int ceil_stl(vector<int> const& vec, int value) {
 \textbf{Regime delle dimensioni} &
 \begin{tabular}{@{}l@{}}\textbf{Ricerca binaria}\\$(N_v \log N + N + N_v)$\end{tabular} &
 \begin{tabular}{@{}l@{}}\textbf{Ordinamento $V$}\\$(N_v \log N_v + 2N + 2N_v)$\end{tabular} \\ \midrule
-$N \ll N_v = M$ & $\Theta(M)$ \emph{(meglio!)} & $\Theta(M \log M)$ \\
+$N = O(1)$ (o $\log N = o(\log N_v)$), $N_v = M$ & $\Theta(M)$ \emph{(meglio!)} & $\Theta(M \log M)$ \\
 $N \sim N_v = M$ & $\Theta(M \log M)$ & $\Theta(M \log M)$ \\
-$M = N \gg N_v$ & $\Theta(M)$ & $\Theta(M)$ \\
+$M = N$, $N_v \log N = O(N)$ & $\Theta(M)$ & $\Theta(M)$ \\
 \bottomrule
 \end{tabular}
-\caption{Confronto asintotico tra ricerca binaria e ordinamento di $V$ per \texttt{CEIL} al variare di $N$ e $N_v$.}
+\caption{Confronto asintotico tra ricerca binaria e ordinamento di $V$ per \texttt{CEIL} al variare di $N$ e $N_v$. In generale i costi sono $\Theta(N + N_v \log N)$ e $\Theta(N + N_v \log N_v)$: la sola ipotesi $N \ll N_v$ non basta a garantire $\Theta(M)$ per la ricerca binaria (con $N = \sqrt{M}$ il costo \`e $\Theta(M \log M)$); la ricerca binaria conviene quando $\log N \ll \log N_v$.}
 \end{table}
 
 \subsection{Problema \texorpdfstring{\texttt{SORTPESATO}}{SORTPESATO}: decomposizione in cicli di permutazione}
@@ -3701,6 +3712,8 @@ Un grafo orientato $G$ \`e aciclico (DAG) $\iff$ una visita DFS di $G$ non indiv
 
 \begin{verbatim}
 % Rilevamento cicli in grafo orientato (O(m + n))
+% Driver: dt/ft inizializzati a 0; per ogni u con dt[u] == 0:
+%     if hasCycleRec(G, u, time, dt, ft) then return true
 boolean hasCycleRec(Graph G, Node u, int &time, int[] dt, int[] ft)
     time = time + 1; dt[u] = time
     foreach v in G.adj(u) do
@@ -4071,21 +4084,21 @@ swap(ITEM[] A, int i, int j)
     \node[nodebox] (l1) at (-3.3, 2.4) {\textbf{[13]}, 14, 15, 12};
     \node[nodebox] (r1) at (3.3, 2.4) {\textbf{[27]}, 29, 30, 21, 25, 28};
     \node[nodebox] (l2) at (-4.6, 1.3) {12};
-    \node[nodebox] (lr2) at (-2.0, 1.3) {\textbf{[14]}, 15};
-    \node[nodebox] (lr3) at (-1.2, 0.3) {15};
-    \node[nodebox] (rl2) at (1.5, 1.3) {\textbf{[21]}, 25};
+    \node[nodebox] (lr2) at (-2.0, 1.3) {\textbf{[15]}, 14};
+    \node[nodebox] (lr3) at (-1.2, 0.3) {14};
+    \node[nodebox] (rl2) at (1.5, 1.3) {\textbf{[25]}, 21};
     \node[nodebox] (rr2) at (4.9, 1.3) {\textbf{[29]}, 30, 28};
-    \node[nodebox] (rl3) at (2.1, 0.3) {25};
+    \node[nodebox] (rl3) at (2.1, 0.3) {21};
     \node[nodebox] (rrl3) at (4.0, 0.3) {28};
     \node[nodebox] (rrr3) at (5.8, 0.3) {30};
     \draw[->] (r) -- (l1) node[midway, left, font=\scriptsize] {$j=4$};
     \draw[->] (r) -- (r1);
     \draw[->] (l1) -- (l2) node[midway, left, font=\scriptsize] {$13$};
     \draw[->] (l1) -- (lr2);
-    \draw[->] (lr2) -- (lr3) node[midway, right, font=\scriptsize] {$14$};
+    \draw[->] (lr2) -- (lr3) node[midway, right, font=\scriptsize] {$15$};
     \draw[->] (r1) -- (rl2) node[midway, right, font=\scriptsize] {$27$};
     \draw[->] (r1) -- (rr2);
-    \draw[->] (rl2) -- (rl3) node[midway, right, font=\scriptsize] {$21$};
+    \draw[->] (rl2) -- (rl3) node[midway, right, font=\scriptsize] {$25$};
     \draw[->] (rr2) -- (rrl3) node[midway, left, font=\scriptsize] {$29$};
     \draw[->] (rr2) -- (rrr3);
 \end{tikzpicture}
@@ -4600,7 +4613,7 @@ $16$ & \texttt{1 0 0 0 0} & $5$ & $31$ & $1$ \\
 \begin{itemize}
     \item \textbf{Aggregazione:} partendo da $0$, il bit $A[0]$ commuta a ogni passo ($n$ volte), $A[1]$ ogni $2$ passi ($\lfloor n/2 \rfloor$ volte), e in generale $A[j]$ commuta $\lfloor n/2^j \rfloor$ volte:
     $$T(n) = \sum_{j=0}^{k-1} \left\lfloor \frac{n}{2^j} \right\rfloor < n \sum_{j=0}^{\infty} \frac{1}{2^j} = 2n \implies \frac{T(n)}{n} < 2 = O(1).$$
-    \item \textbf{Accantonamenti:} fissiamo $a_i = 2$. Ad ogni incremento, almeno un bit passa da $0$ a $1$: si spende $1$ unit\`a per impostarlo a $1$ e si accantona l'altra unit\`a come credito su quel bit; ogni futuro azzeramento $1 \to 0$ spende il credito gi\`a depositato su quel bit. Poich\'e ogni bit a $1$ detiene $1$ credito, la riserva totale \`e sempre $\ge 0$.
+    \item \textbf{Accantonamenti:} fissiamo $a_i = 2$. Ad ogni incremento senza overflow, almeno un bit passa da $0$ a $1$: si spende $1$ unit\`a per impostarlo a $1$ e si accantona l'altra unit\`a come credito su quel bit; ogni futuro azzeramento $1 \to 0$ spende il credito gi\`a depositato su quel bit. Nell'incremento di overflow ($2^k - 1 \to 0$) nessun bit viene impostato a $1$, ma gli $k$ azzeramenti sono pagati dagli $k$ crediti sui bit a $1$ e le $2$ unit\`a dell'operazione restano come surplus. Poich\'e ogni bit a $1$ detiene $1$ credito, la riserva totale \`e sempre $\ge 0$.
     \item \textbf{Potenziale:} scegliamo $\Phi(D_i) = b_i$, numero di bit a $1$ dopo l'$i$-esimo incremento ($\Phi(D_0) = 0$, $\Phi(D_i) \ge 0$). Se l'operazione azzera $t$ bit inizialmente a $1$ e imposta al pi\`u un bit da $0$ a $1$, il costo reale \`e $c_i \le t + 1$ mentre $b_i \le b_{i-1} - t + 1$, ossia $\Delta\Phi_i \le 1 - t$:
     $$a_i = c_i + \Phi(D_i) - \Phi(D_{i-1}) \le (t + 1) + (1 - t) = 2 = O(1).$$
 \end{itemize}
@@ -4673,9 +4686,9 @@ $N$ & $2^{10}$ & $2^{11}$ & $2^{12}$ & $2^{13}$ & $2^{14}$ & $2^{15}$ & $2^{16}$
 \end{table}
 
 \subsubsection[\texorpdfstring{Contrazione ($\alpha < 1/4$) e potenziale a tratti}{Contrazione (alpha < 1/4) e potenziale a tratti}]{Contrazione del vettore dinamico: soglia \texorpdfstring{$\alpha < 1/4$}{alpha < 1/4} e potenziale a tratti}
-Se dimezzassimo la capacit\`a appena il vettore scende a met\`a ($\alpha < 1/2$), una sequenza alternata attorno a una potenza di $2$ (es.\ \texttt{I I I I I R I R I R I R I} partendo da $n=4$) provocherebbe continui raddoppi e dimezzamenti di costo $\Theta(n)$ ciascuno (\emph{thrashing}), portando il costo ammortizzato a $\Theta(n)$.
+Se dimezzassimo la capacit\`a appena il vettore scende a met\`a ($\alpha \le 1/2$), una sequenza alternata attorno a una potenza di $2$ (es.\ \texttt{I I I I I R I R I R I R I} partendo da $n=4$: dopo le $5$ \texttt{I} si ha $\texttt{dim} = 9$, $\texttt{cap} = 16$, e la \texttt{R} porta a $\alpha = 1/2$) provocherebbe continui raddoppi e dimezzamenti di costo $\Theta(n)$ ciascuno (\emph{thrashing}), portando il costo ammortizzato a $\Theta(n)$.
 
-La strategia ottima dimezza la capacit\`a soltanto quando \textbf{$\alpha < 1/4$} ($\texttt{dim} < \texttt{cap}/4$, o $\texttt{dim} = \texttt{cap}/4$ con $\texttt{cap} > 1$): subito dopo ogni riallocazione (espansione o contrazione) il fattore di carico torna esattamente a $\alpha = 1/2$, imponendo almeno $\Omega(\texttt{cap})$ operazioni prima del resize successivo.
+La strategia ottima dimezza la capacit\`a soltanto quando \textbf{$\alpha < 1/4$} ($\texttt{dim} < \texttt{cap}/4$, o $\texttt{dim} = \texttt{cap}/4$ con $\texttt{cap} > 1$): subito dopo ogni contrazione il fattore di carico torna a $\alpha = 1/2$; dopo un'espansione vale $\alpha = 1/2 + 1/(2\,\texttt{cap})$ (ad esempio $\texttt{cap} = 8 \to 16$: $\alpha = 0.5625$). In entrambi i casi servono almeno $\Omega(\texttt{cap})$ operazioni prima del resize successivo. Per la tabella vuota si pone $\Phi = 0$ (con $\texttt{cap} = 1$, $\texttt{dim} = 0$ la formula a tratti darebbe $\Phi = 1/2 \neq 0$).
 
 \begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Analisi ammortizzata tramite Potenziale a tratti ($a_i \le 3$)}]
 Sia il potenziale definito sullo stato $D_i = (\text{dim}_i, \text{cap}_i)$ con $\alpha_i = \text{dim}_i / \text{cap}_i$:
@@ -4954,7 +4967,7 @@ Esempio 2 (laser spenti, w_i=1) input.txt | output.txt
 1 0 1 0 1000000 1                         | 1
 2 5 1 0 1000000 1                         | 4
 2 7 1 0 1000000 1                         | 9
-3 4 1 0 1000000 1                         | 6
+3 4 1 0 1000000 1                         |
 4 1 1 0 1000000 1                         |
 4 5 1 0 1000000 1                         |
 4 9 1 0 1000000 1                         |
