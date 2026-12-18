@@ -46,7 +46,7 @@
     \definecolor{tocsec}{gray}{0.35}
     \definecolor{tocsubsec}{gray}{0.45}
     \renewcommand{\myicon}{logo_unitn_chiaro.png}
-    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/blob/main/3rd_semester/basi_di_dati/cheatsheet/primo_parziale/cheat_sheet_bdd_1_parziale_darkV.pdf}{versione Dark Mode}.}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la versione Dark Mode.}
     \pagecolor{white}
     \color{black}
 \fi
@@ -55,8 +55,7 @@
     colorlinks=true,
     linkcolor=lightergray,
     urlcolor=cyan,
-    pdftitle={Cheat Sheet di Basi di dati -- Primo parziale},
-    pdfauthor={Mirco Negri}
+    pdftitle={Cheat Sheet di Basi di dati -- Primo parziale}
 }
 
 \renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
@@ -97,22 +96,20 @@
 
     \begingroup
     \hypersetup{hidelinks}
-    \href{https://github.com/mirconegri/University}{%
-        \begin{tabular}{@{}c@{}}
+    \begin{tabular}{@{}c@{}}
             {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
             {\Huge\bfseries Cheat Sheet di Basi di dati} \\ [0.5cm]
             {\Large\itshape Guida al primo parziale}\\[0.15cm]
             {\large\itshape Modello relazionale, algebra relazionale e SQL}\\[0.4cm]
             {\color{cyan}\rule{\textwidth}{1pt}}
-        \end{tabular}%
-    }\par
+        \end{tabular}\par
     \endgroup
 
     \vspace{2.5cm}
 
     {\Large A cura di: \par}
     \vspace{0.3cm}
-    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+    {\Large \textbf{Mirco Negri} \par}
 
     \vfill
 
@@ -822,57 +819,6 @@ $/$ (divisione) & \texttt{NOT EXISTS} doppio \\
 \bottomrule
 \end{tabular}
 \end{center}
-
-\section{Piano di Studio di 7 Giorni}
-
-\subsection{Giorno 1 -- Modello Relazionale}
-\begin{itemize}
-\item \textbf{Teoria (2h)}: sezione 1 di questa guida + slide Argomento02.
-\item \textbf{Esercizi (2h)}: Argomento02.E Modello Relazionale - Autoverifica.ppt.
-\item \textbf{Pratica (1h)}: aprire sailors.sql in DBeaver e provare a violare i vincoli.
-\end{itemize}
-
-\subsection{Giorno 2 -- Algebra Relazionale}
-\begin{itemize}
-\item \textbf{Teoria (2h)}: sezione 2 + slide Argomento03.
-\item \textbf{Esercizi (2h)}: le 14 query di esercitazione\_AR.pdf (sezione 4).
-\item \textbf{Pratica (1h)}: tradurre 5 query da algebra a SQL.
-\end{itemize}
-
-\subsection{Giorno 3 -- SQL Base e JOIN}
-\begin{itemize}
-\item \textbf{Teoria (1.5h)}: sezione 3 + slide Argomento04 (fino a JOIN).
-\item \textbf{Esercizi (2h)}: esercizi 1--8 da Argomento04.1 (NorthWind).
-\item \textbf{Pratica (1h)}: scrivere 5 query con JOIN su northwind.
-\end{itemize}
-
-\subsection{Giorno 4 -- SQL Aggregazioni e Subquery}
-\begin{itemize}
-\item \textbf{Teoria (2h)}: sezione 3 (aggregazioni, subquery, operatori insiemistici).
-\item \textbf{Esercizi (2h)}: le 5 query di sailors\_esercizi\_1\_senza\_soluzioni.txt (sezione 5).
-\item \textbf{Pratica (1h)}: esercizi 9--15 da Argomento04.1.
-\end{itemize}
-
-\subsection{Giorno 5 -- Esercizi Integrati}
-\begin{itemize}
-\item \textbf{Ripasso (1h)}: rilettura della cheat sheet.
-\item \textbf{Esercizi (3h)}: tutte le query di esercitazione\_AR.pdf e sailors\_esercizi\_1.
-\item \textbf{Autovalutazione}: segnare gli errori e rivederli.
-\end{itemize}
-
-\subsection{Giorno 6 -- Consolidamento}
-\begin{itemize}
-\item \textbf{Ripasso (2h)}: revisione degli esercizi sbagliati.
-\item \textbf{Esercizi (2h)}: inventare 5 query complesse e risolverle in algebra e SQL.
-\item \textbf{Mappa mentale (1h)}: disegnare uno schema con tutti gli operatori e le regole.
-\end{itemize}
-
-\subsection{Giorno 7 -- Simulazione Finale}
-\begin{itemize}
-\item \textbf{Simulazione (2h)}: sezione 8 senza guardare le soluzioni.
-\item \textbf{Correzione (1h)}: confronto con le soluzioni e revisione degli errori.
-\item \textbf{Ripasso leggero (1h)}: rilettura di cheat sheet e mappa mentale.
-\end{itemize}
 
 \section{Simulazione d'Esame}
 

@@ -46,7 +46,7 @@
     \definecolor{tocsec}{gray}{0.35}
     \definecolor{tocsubsec}{gray}{0.45}
     \renewcommand{\myicon}{logo_unitn_chiaro.png}
-    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/blob/main/3rd_semester/basi_di_dati/cheatsheet/secondo_parziale/cheat_sheet_bdd_2_parziale_darkV.pdf}{versione Dark Mode}.}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la versione Dark Mode.}
     \pagecolor{white}
     \color{black}
 \fi
@@ -55,8 +55,7 @@
     colorlinks=true,
     linkcolor=lightergray,
     urlcolor=cyan,
-    pdftitle={Cheat Sheet di Basi di dati -- Secondo parziale},
-    pdfauthor={Mirco Negri}
+    pdftitle={Cheat Sheet di Basi di dati -- Secondo parziale}
 }
 
 \renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
@@ -114,22 +113,20 @@
 
     \begingroup
     \hypersetup{hidelinks}
-    \href{https://github.com/mirconegri/University}{%
-        \begin{tabular}{@{}c@{}}
+    \begin{tabular}{@{}c@{}}
             {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
             {\Huge\bfseries Cheat Sheet di Basi di dati} \\ [0.5cm]
             {\Large\itshape Guida al secondo parziale}\\[0.15cm]
             {\large\itshape Modello ER, normalizzazione, indici e costi}\\[0.4cm]
             {\color{cyan}\rule{\textwidth}{1pt}}
-        \end{tabular}%
-    }\par
+        \end{tabular}\par
     \endgroup
 
     \vspace{2.5cm}
 
     {\Large A cura di: \par}
     \vspace{0.3cm}
-    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+    {\Large \textbf{Mirco Negri} \par}
 
     \vfill
 
@@ -1381,17 +1378,6 @@ Index NLJ & $P_R + |R| \cdot EqSearch_S$ (indice sulla inner) \\
 \item Usare SELECT * o DISTINCT come cerotto, funzioni sulla colonna nel WHERE, tipi diversi tra colonna e costante.
 \end{itemize}
 
-\section{Piano di Studio di 7 Giorni}
-\begin{itemize}
-\item \textbf{Giorno 1 -- ER}: Sezioni 2 e 9 (inclusi Teaches, galleria d'arte e il DDL Emp/Works/Dept, Esercizi 6-8). Rifare gli esercizi 1-5 di ER-SQL (giocatore, biblioteca, università, e-commerce, hotel, palestra) disegnando il diagramma prima di consultare la soluzione.
-\item \textbf{Giorno 2 -- Mapping e reverse engineering}: Sezione 3. Rifare l'Esercizio 2 della Sezione 9 e il mapping di Dependents e Manages (soluzioni A e B) a memoria.
-\item \textbf{Giorno 3 -- DF}: Sezioni 4 e 10.1-10.2. Esercitarsi sulle chiusure a tempo: schema riciclato, $R(A,B,C,D,E)$, $(DA)^+$, copertura minimale.
-\item \textbf{Giorno 4 -- Normalizzazione}: Sezioni 5, 10.3-10.6. Bernstein su Esami e Turni; BCNF diretta su Noleggi e Conferimenti; INSEGNA spiegato a voce alta in 2 minuti.
-\item \textbf{Giorno 5 -- Costi e indici}: Sezioni 6-7 e 11.1-11.6. Rifare i conti PERSON, update hash, soglia scan/indice, scelta indice (W,X,Y,Z) e design Emp/Dept.
-\item \textbf{Giorno 6 -- Join e piani}: Sezioni 8 e 11.7-11.9. Piano Sailors completo, piano con materializzazione, tabella di scelta algoritmo ripassata con esempi numerici tuoi.
-\item \textbf{Giorno 7 -- Simulazione}: Sezione 14 in condizioni d'esame (penalità inclusa: segnare ``non so'' dove non è possibile eliminare almeno due opzioni). Correzione con le soluzioni; rifare a mano, senza guardare, i diagrammi ER degli Esercizi 1 e 6 della Sezione 9 (frecce, linee spesse e vincoli non esprimibili si fissano solo disegnando). Chiusura con le Regole Rapide (Sezione 12) e il ripasso lampo del primo parziale (Sezione 11.11).
-\end{itemize}
-
 \section{Simulazione d'Esame}
 Stile Moodle: 2 punti a risposta corretta, $-0{,}5$ errata, 0 ``non so''. Seguono due esercizi aperti. Le soluzioni sono riportate nella sezione successiva.
 
@@ -1479,9 +1465,5 @@ Discrepanze trovate nelle fonti, risolte a favore della teoria corretta:
 \item \textbf{Chiavi trascritte dell'esame 2024}: due risposte commentate non reggono alla verifica con il libro di testo. Per Teaches la chiave dice ``nessuna'' (vincolo temporale non rappresentato): con la notazione Ramakrishnan la risposta è la freccia spessa da Professor (Sezione~9.6). Per la galleria d'arte la chiave dice ``Sì, il diagramma cattura i requisiti'': mancano freccia e linea spessa su Creates, quindi la risposta corretta è No (Sezione~9.7). Le altre risposte dell'esame 2024 sono state verificate e sono corrette.
 \end{itemize}
 
-\vspace{1cm}
-\begin{center}
-\textit{Buono studio.}
-\end{center}
 
 \end{document}
