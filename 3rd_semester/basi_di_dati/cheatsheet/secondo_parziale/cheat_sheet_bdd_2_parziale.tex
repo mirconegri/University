@@ -333,9 +333,8 @@ Si introduce una gerarchia per aggiungere attributi specifici di una sottoclasse
 \draw (sup) -- (isa);
 \draw (h.north) -- (isa.south west);
 \draw (c.north) -- (isa.south east);
-\node[clab] at (-1.1,-1.95) {O};
-\node[clab] at (1.1,-1.95) {D};
-\node[clab] at (0,-3.9) {O = overlap ammesso (di default no),\\ D = coverage totale};
+\node[clab] at (0,-1.95) {d};
+\node[clab] at (0,-3.9) {d = disjoint (default: sottoclassi disgiunte),\\ o = overlap ammesso. Coverage totale: linea spessa\\ dalla superclasse al triangolo ISA};
 % --- pannello aggregazione ---
 \node[cent] (proj) at (6.6,0) {Project};
 \node[crel] (sp) at (6.6,-1.5) {Sponsors};
@@ -344,10 +343,10 @@ Si introduce una gerarchia per aggiungere attributi specifici di una sottoclasse
 \draw (sp) -- (dept);
 \draw[dashed, rounded corners] (5.5,0.5) rectangle (7.7,-3.5);
 \node[crel] (mon) at (9.4,-1.5) {Monitors};
-\draw[ckey] (mon) -- (7.7,-1.5);
+\draw[ckey] (7.7,-1.5) -- (mon);
 \node[cent] (emp2) at (11.9,-1.5) {Employee};
 \draw (mon) -- (emp2);
-\node[clab] at (6.6,-4.3) {aggregazione: l'intero relationship set\\ Sponsors diventa un'entit\`a. La freccia da Monitors\\ impone ``al massimo un monitor per sponsorizzazione''};
+\node[clab] at (7.3,-4.3) {aggregazione: l'intero relationship set\\ Sponsors diventa un'entit\`a. La freccia dall'aggregazione\\ a Monitors impone ``al massimo un monitor\\ per sponsorizzazione''};
 \end{tikzpicture}
 \figcap{A sinistra la gerarchia ISA con i due vincoli da dichiarare; a destra l'aggregazione, cio\`e l'unico modo di mettere una relazione in relazione con un'altra entit\`a.}
 \end{center}
@@ -363,7 +362,7 @@ Definizioni che l'esame usa come distrattori reciproci: \textbf{aggregazione} $\
 
 \textbf{Binarie vs ternarie}: con 3 tipi di entità va stabilito se è \textbf{una} relazione a 3 vie o \textbf{due} binarie. Test decisivo: i vincoli. Esempio POLICIES: una polizza è posseduta da un solo impiegato e copre più familiari; una ternaria con vincolo di chiave da POLICIES implicherebbe erroneamente che copre un solo familiare. Due binarie sono corrette. Regola: se un vincolo di chiave su un partecipante deve valere \textbf{indipendentemente} dagli altri, servono relazioni binarie separate.
 
-\textbf{Aggregazione vs ternaria}: l'aggregazione serve quando la relazione interna deve avere attributi propri o vincoli propri (es. ``ogni sponsorizzazione è monitorata da al massimo un impiegato'': vincolo di chiave da MONITORS verso SPONSORS, inesprimibile con una ternaria unica).
+\textbf{Aggregazione vs ternaria}: l'aggregazione serve quando la relazione interna deve avere attributi propri o vincoli propri (es. ``ogni sponsorizzazione è monitorata da al massimo un impiegato'': freccia dall'aggregazione SPONSORS verso MONITORS, inesprimibile con una ternaria unica).
 
 \subsection{Dai requisiti al diagramma: metodo in 6 passi}
 \begin{enumerate}
@@ -435,16 +434,17 @@ CREATE TABLE Contract_Emps (ssn CHAR(11), contract_id INTEGER,
 }
 
 \subsection{Aggregazioni}
-Si mappa la relazione interna come normale relazione; per l'aggregazione si crea una tabella con le chiavi delle entità coinvolte + attributi descrittivi, con FK \textbf{composta} verso la tabella della relazione interna:
+Si mappa la relazione interna come normale relazione; per l'aggregazione si crea una tabella con le chiavi delle entità coinvolte + attributi descrittivi, con FK \textbf{composta} verso la tabella della relazione interna. La PK segue i vincoli di chiave dell'aggregazione: con ``al massimo un monitor per sponsorizzazione'' (freccia da Sponsors a Monitors) la PK è la chiave della sponsorizzazione, \texttt{(did, pid)}, e \texttt{ssn} è un semplice attributo FK:
 {\footnotesize\begin{verbatim}
 CREATE TABLE Monitors (
     ssn CHAR(11), did INTEGER, pid INTEGER, until DATE,
-    PRIMARY KEY (ssn, did, pid),
+    PRIMARY KEY (did, pid),
     FOREIGN KEY (ssn) REFERENCES Employees,
     FOREIGN KEY (did, pid) REFERENCES Sponsors(did, pid)
 );
 \end{verbatim}
 }
+Senza quel vincolo di chiave la PK sarebbe \texttt{(ssn, did, pid)}: è la freccia nel diagramma a decidere.
 \textbf{Semplificazione}: se la relazione interna non ha attributi descrittivi \textbf{e} l'aggregazione ha partecipazione totale, la tabella della relazione interna si può eliminare (le sue istanze si ricavano dalle colonne $\langle pid,did\rangle$ di Monitors).
 
 \subsection{Tabella riassuntiva del mapping}
@@ -824,6 +824,24 @@ Per una selezione con $N$ tuple qualificate e indice unclustered: costo indice $
 \item Rivedi gli indici nel tempo: query lente senza indice, indici inutilizzati, indici con manutenzione troppo costosa.
 \end{itemize}
 
+\subsection{B+-tree: inserimento, split, merge e altezza esatta}
+Le domande di costo usano $L_b$ come dato; gli esercizi inediti possono chiedere la \textbf{procedura}. Con ordine $d$: nodo interno con al massimo $2d$ chiavi ($2d+1$ puntatori), minimo $d$ chiavi (radice esclusa); foglia con $d$--$2d$ entry. Il riempimento è sempre $\geq 50\%$.
+
+\textbf{Inserimento}: si scende alla foglia giusta; se c'è spazio, si inserisce. Se la foglia è piena ($2d$ entry), si \textbf{splitta}: le entry si dividono tra vecchia e nuova foglia ($d$ e $d+1$), la \textbf{chiave più piccola della nuova foglia si copia} nel padre. Se anche il padre è pieno, split ricorsivo: la chiave mediana viene \textbf{spinta su} (promoted, non copiata: nei nodi interni le chiavi sono solo separatori). Se splitta la radice, l'altezza cresce di 1.
+
+\textbf{Esempio} ($d=2$, foglie da 2--4 entry). Inserire 10, 20, 30, 40: foglia $[10,20,30,40]$. Inserire 25: split in $[10,20]$ e $[25,30,40]$, copia 25 nella radice. Inserire 15, 12: prima foglia $[10,12,15,20]$. Inserire 18: split in $[10,12]$ e $[15,18,20]$, copia 15 nella radice: radice $[15,25]$, tre foglie.
+
+\textbf{Cancellazione}: si rimuove l'entry; se la foglia scende sotto $d$ entry: \textbf{redistribution} (si prende in prestito un'entry da una foglia sorella con più di $d$ entry, aggiornando il separatore nel padre) oppure \textbf{merge} con una sorella (se insieme stanno in una foglia), rimuovendo il separatore dal padre e risalendo ricorsivamente se il padre scende sotto il minimo.
+
+\textbf{Altezza esatta}: con fanout $F = 2d+1$ e riempimento $f$, il fanout efficace è $fF$ e le foglie necessarie sono $\lceil N/(f \cdot 2d) \rceil$ per $N$ entry. Un albero di $h$ livelli contiene al massimo $(fF)^{h-1}$ foglie; $L_b = h$. Esempio: $N = 10^7$ entry, foglia da 100 entry, $F = 101$. Pieno ($f=1$): 100000 foglie; $101^2 = 10201 < 100000 \leq 101^3 \Rightarrow L_b = 4$. Al 50\% ($f=0{,}5$): 200000 foglie, fanout efficace 51; $51^3 = 132651 < 200000 \leq 51^4 \Rightarrow L_b = 5$. Morale: il default $L_b = 3$ regge fino a circa $10^6$ entry; oltre, l'altezza va calcolata.
+
+\subsection{Extendible hashing}
+Hash dinamico che cresce senza riorganizzare tutto il file. Struttura: una \textbf{directory} di $2^g$ puntatori ($g$ = \textbf{global depth}) e bucket con \textbf{local depth} $l \leq g$. Per cercare: si prendono i primi $g$ bit di $h(k)$, si segue il puntatore della directory, si legge \textbf{una} pagina di bucket.
+
+\textbf{Inserimento in bucket pieno} (split): se $l < g$, si crea un bucket gemello, $l$ cresce di 1 per entrambi, le entry si ridistribuiscono in base al bit $l$-esimo e metà dei puntatori della directory che puntavano al vecchio bucket ora puntano al nuovo. Se $l = g$, prima si \textbf{raddoppia la directory} ($g \to g+1$: ogni puntatore si duplica), poi si splitta come sopra.
+
+\textbf{Esempio} (bucket da 2 entry, $h(k)$ = binario di $k$, si usano i bit da sinistra). $g=1$: directory $0 \to A$, $1 \to B$. Inserire 0 (000) e 2 (010): $A = [0,2]$, pieno. Inserire 1 (001): $B = [1]$. Inserire 4 (100): $A$ pieno e $l = g = 1$ $\Rightarrow$ raddoppio: $g=2$, directory $00 \to A$, $01 \to B$, $10 \to A$, $11 \to B$; split di $A$ sul secondo bit: $A_1(00) = [0]$, $A_2(10) = [2,4]$. Costo di ricerca: 1 pagina di bucket (directory in RAM), come l'hash statico, ma senza overflow chains e con crescita graduale. In cancellazione, due bucket gemelli si fondono se insieme stanno in un bucket; la directory si dimezza quando tutti gli $l < g$.
+
 \section{Algoritmi di JOIN e Piani di Esecuzione}
 
 \subsection{Stima di cardinalità (serve prima dei costi)}
@@ -851,6 +869,8 @@ $M=3$ $\Rightarrow$ NLJ standard. Se $P_R \leq M-2$ ($R$ sta in RAM): costo $P_R
 \textbf{Hash Join}: partiziona $R$ e $S$ in bucket con la stessa $h$ sull'attributo di join (stesso valore $\Rightarrow$ stesso bucket), poi join bucket per bucket in RAM.
 $$Costo = \underbrace{2(P_R+P_S)}_{\text{partizionamento}} + \underbrace{(P_R+P_S)}_{\text{probing}} = 3(P_R+P_S)$$
 Se già partizionate: $P_R+P_S$. Solo per join di \textbf{uguaglianza}.
+
+\textbf{Esempi numerici (passaggi e soglie)}. Ordinamento esterno di $R$ con $P_R = 1000$ e $B = 10$ buffer: run iniziali $\lceil 1000/10 \rceil = 100$; passaggi di merge $\lceil \log_{9} 100 \rceil = 3$ ($9^2 = 81 < 100$); costo $2 \cdot 1000 \cdot (3+1) = 8000$. Con $B = 50$: 20 run, $\lceil \log_{49} 20 \rceil = 1$ passaggio, costo $4000$. Hash join in 2 passate: la partizione della relazione più piccola deve stare in RAM: con $B$ buffer si creano $B-1$ partizioni, ciascuna di al massimo $B-2$ pagine, quindi serve $P_{small} \leq (B-1)(B-2) \approx B^2$. Esempio: $B = 12$, $P_R = 100$, $P_S = 500$: $100 \leq 11 \cdot 10 = 110$ $\Rightarrow$ 2 passate bastano, costo $3(100+500) = 1800$. Se $P_{small} = 200 > 110$: partizionamento ricorsivo sulle partizioni troppo grandi, una passata in più ($+2(P_R+P_S)$).
 
 \textbf{Index Nested Loop Join}: indice sull'attributo di join della \textbf{inner} table $S$; scandisci l'outer $R$ e per ogni tupla fai una equality search su $S$:
 $$Costo = P_R + |R| \cdot Costo_{EqSearch}(S)$$
@@ -952,7 +972,7 @@ Index NLJ & $P_R + |R|\cdot EqSearch_S$ & indice sulla inner, outer piccola \\
 \begin{esercizio}{Esercizio 1 (simulazione d'esame, 5 punti)}
 Clienti con carta fedeltà identificati da CardID, con nome, cognome, data di iscrizione. Clienti Premium: data di registrazione Premium e punti Premium accumulati. Prodotti: ProdID (identificativo), nome, P.IVA del produttore, prezzo. Per ogni cliente si registra la lista dei prodotti acquistati; ogni acquisto è registrato separatamente con data e ora, quantità e prezzo del singolo articolo (il prezzo può variare nel tempo). Un acquisto è identificato da cliente, prodotto, data e ora. Solo i clienti Premium possono comprare a prezzo promozionale: per gli acquisti promozionali si registrano anche sconto percentuale e punti Premium guadagnati (il prezzo originale resta registrato). Fornire: (a) diagramma ER; (b) schema relazionale con le FK.
 \end{esercizio}
-\sol \textbf{Ragionamento.} ``Acquisto identificato da cliente, prodotto, data e ora'' $\Rightarrow$ la terna è una chiave: modello l'acquisto come relazione ternaria, e per farlo servono tre partecipanti: Cliente, Prodotto e un'entità \textbf{Momento} (Data, Ora) con chiave (Data, Ora). ``Solo i Premium comprano in promozione'' va imposto \textbf{strutturalmente}: due relazioni ternarie separate, una per i clienti regolari e una per i Premium, così un acquisto promozionale con un cliente regolare è impossibile da rappresentare. Premium è una sottoclasse ISA di Cliente (attributi propri: DataPremium, Punti); anche Regolare è sottoclasse, con coverage totale e no overlap (ogni cliente è o regolare o Premium).
+\sol \textbf{Ragionamento.} ``Acquisto identificato da cliente, prodotto, data e ora'' $\Rightarrow$ la terna è una chiave: modello l'acquisto come relazione ternaria, e per farlo servono tre partecipanti: Cliente, Prodotto e un'entità \textbf{Momento} (Data, Ora) con chiave (Data, Ora). ``Solo i Premium comprano in promozione'' va imposto \textbf{strutturalmente}: due relazioni ternarie separate, AcquistoRegolare aperta a \textbf{tutti} i clienti e AcquistoPromo collegata alla sottoclasse Premium, così un acquisto promozionale con un cliente non Premium è impossibile da rappresentare. Premium è una sottoclasse ISA di Cliente (attributi propri: DataPremium, Punti), con coverage parziale: il testo vieta le promozioni ai non Premium, non gli acquisti regolari ai Premium.
 
 \begin{center}
 \resizebox{0.92\textwidth}{!}{%
@@ -961,15 +981,13 @@ Clienti con carta fedeltà identificati da CardID, con nome, cognome, data di is
   rel/.style={diamond, draw, aspect=2, minimum width=2.4cm, minimum height=0.9cm},
   att/.style={ellipse, draw, inner sep=2pt}]
 \node[ent] (cli) {Cliente};
-\node[ent, below left=1.6cm and 0.4cm of cli] (reg) {ClienteRegolare};
 \node[ent, below right=1.6cm and 0.4cm of cli] (pre) {ClientePremium};
-\draw (reg) -- (cli) node[midway,left]{ISA};
 \draw (pre) -- (cli) node[midway,right]{ISA};
-\node[rel, below=1.2cm of reg] (ar) {AcquistoReg};
+\node[rel, below left=1.6cm and 0.4cm of cli] (ar) {AcquistoReg};
 \node[rel, below=1.2cm of pre] (ap) {AcquistoPromo};
 \node[ent, below=2.6cm of cli] (mom) {Momento};
 \node[ent, below=3.4cm of mom] (prod) {Prodotto};
-\draw (reg) -- (ar); \draw (pre) -- (ap);
+\draw (cli) -- (ar); \draw (pre) -- (ap);
 \draw (mom) -- (ar); \draw (mom) -- (ap);
 \draw (prod) -- (ar); \draw (prod) -- (ap);
 \node[att, left=0.7cm of cli] (a1) {\underline{CardID}}; \draw (cli)--(a1);
@@ -994,7 +1012,7 @@ AcquistoPromo(CardID FK->ClientePremium, ProdID FK->Prodotto, Data, Ora,
               PK(CardID,ProdID,Data,Ora))
 \end{verbatim}
 }
-Nota: Momento non diventa tabella (è solo un artificio per la chiave ternaria: Data e Ora entrano nella PK degli acquisti). La FK di AcquistoPromo verso ClientePremium è ciò che impone ``solo Premium in promozione''. Alternativa accettabile: Acquisto come entità debole con proprietari Cliente e Prodotto e chiave parziale (Data, Ora), più sottoclasse AcquistoPromo; in quel caso il vincolo ``solo Premium'' richiede un controllo aggiuntivo e va dichiarato.
+Nota: Momento non diventa tabella (è solo un artificio per la chiave ternaria: Data e Ora entrano nella PK degli acquisti). La FK di AcquistoPromo verso ClientePremium è ciò che impone ``solo Premium in promozione''; AcquistoRegolare ha FK verso Cliente perché anche i Premium fanno acquisti a prezzo pieno. Se il testo dicesse che i Premium \emph{non} possono fare acquisti regolari, servirebbero la sottoclasse ClienteRegolare (disjoint, coverage totale), la sua tabella e la FK di AcquistoRegolare verso ClienteRegolare: diagramma e schema devono sempre raccontare la stessa cosa. Alternativa accettabile: Acquisto come entità debole con proprietari Cliente e Prodotto e chiave parziale (Data, Ora), più sottoclasse AcquistoPromo; in quel caso il vincolo ``solo Premium'' richiede un controllo aggiuntivo e va dichiarato.
 
 \subsection{Reverse engineering: dalle CREATE TABLE all'ER}
 \begin{esercizio}{Esercizio 2 (simulazione d'esame, 4 punti)}
@@ -1078,7 +1096,7 @@ Alternativa senza surrogato: Prestito come entità debole con PK (ID\_Socio, ISB
 \begin{esercizio}{Esercizio 5}
 Un impiegato può monitorare un progetto sponsorizzato da uno o più dipartimenti. Ogni sponsorizzazione è monitorata da al massimo un impiegato, e il monitoraggio ha una data di fine (until). ER + mapping.
 \end{esercizio}
-\sol SPONSORS è una relazione M:N tra PROJECT e DEPARTMENT con attributo since. MONITORS mette in relazione EMPLOYEE con l'intera SPONSORS: è un'\textbf{aggregazione}. Il vincolo ``al massimo un impiegato per sponsorizzazione'' è un vincolo di chiave da MONITORS verso SPONSORS (freccia). Una ternaria unica EMPLOYEE--PROJECT--DEPARTMENT non esprimerebbe quel vincolo (il vincolo di chiave su PROJECT varrebbe per dipartimento, non per sponsorizzazione). Mapping: Sponsors(pid, did, since) PK (pid,did); Monitors(ssn, pid, did, until) PK (pid,did) per il vincolo di chiave, FK (pid,did) $\to$ Sponsors. Se Sponsors non avesse since e ogni sponsorizzazione dovesse essere monitorata (partecipazione totale), Sponsors si potrebbe eliminare.
+\sol SPONSORS è una relazione M:N tra PROJECT e DEPARTMENT con attributo since. MONITORS mette in relazione EMPLOYEE con l'intera SPONSORS: è un'\textbf{aggregazione}. Il vincolo ``al massimo un impiegato per sponsorizzazione'' è un vincolo di chiave sull'aggregazione: freccia da SPONSORS (aggregazione) verso MONITORS. Una ternaria unica EMPLOYEE--PROJECT--DEPARTMENT non esprimerebbe quel vincolo (il vincolo di chiave su PROJECT varrebbe per dipartimento, non per sponsorizzazione). Mapping: Sponsors(pid, did, since) PK (pid,did); Monitors(ssn, pid, did, until) PK (pid,did) per il vincolo di chiave, FK (pid,did) $\to$ Sponsors. Se Sponsors non avesse since e ogni sponsorizzazione dovesse essere monitorata (partecipazione totale), Sponsors si potrebbe eliminare.
 
 \subsection{Scegliere il diagramma giusto: Teaches}
 \begin{esercizio}{Esercizio 6 (esame 2024)}
@@ -1256,7 +1274,7 @@ Variante senza indici (stesso schema, query con color='red', piano NLJ Reserves 
 \begin{esercizio}{Esercizio 8 (simulazione, stile esame)}
 $R$: 10000 tuple da 50 byte; $S$: 500 tuple da 350 byte; $T$: 100000 tuple da 1000 byte; pagina 750 byte. $a$ chiave di $R$, $b$ FK di $S$ verso $R.a$; B+-tree su $R.a$ ($L_b=4$). Piano: $C_1$ = INLJ $S \bowtie R$ (outer $S$); $C_2$ = selezione su $T$ con $f(c)=25\%$ (scan); $C_3$ = block NLJ tra i due risultati \textbf{materializzati} su disco (nessun attributo comune); $C_4$ = proiezione on-the-fly. Scrivi costi e cardinalità come formule.
 \end{esercizio}
-\sol Pagine: $P_R = \lceil 10000/15 \rceil = 667$, $P_S = \lceil 500/2 \rceil = 250$, $P_T = 100000/0{,}5 = 200000$ (tupla da 1000 byte in pagine da 750: occupa 2 pagine). $C_1 = P_S + |S|\cdot(4+1) = 250 + 2500 = 2750$; $T_1 = 500$ (join FK$\to$PK: una tupla per tupla di $S$). $C_2 = P_T = 200000$; $T_2 = 100000 \cdot 0{,}25 = 25000$. Materializzazione: le tuple di $T_1$ sono larghe $350+50=400$ byte $\Rightarrow$ 1/pagina $\Rightarrow$ 500 pagine; $T_2$: 2 pagine/tupla $\Rightarrow$ 50000 pagine. $C_3 = \underbrace{500 + 50000}_{\text{scrittura materializzazioni}} + \underbrace{500 + 500 \cdot 50000}_{\text{block NLJ: outer } T_1, \text{ inner riletta per blocco}}$ (con $M$ buffer: $500 + \lceil 500/(M-2)\rceil \cdot 50000$). $T_3 = T_1 \cdot T_2 = 12\,500\,000$ (prodotto cartesiano). $C_4 = 0$ (on-the-fly), $T_4 = T_3$. Morale: la materializzazione si paga in scrittura + riletture; il prodotto cartesiano esplode la cardinalità: un piano così va evitato se esiste una condizione di join.
+\sol Pagine: $P_R = \lceil 10000/15 \rceil = 667$, $P_S = \lceil 500/2 \rceil = 250$, $P_T = 100000/0{,}5 = 200000$ (tupla da 1000 byte in pagine da 750: occupa 2 pagine; qui le tuple di $T$ superano la pagina, quindi i record sono \textbf{spanned}: è l'eccezione all'assunzione ``record non estesi'' della Sezione~6.1, da dichiarare quando la tupla è più grande della pagina). $C_1 = P_S + |S|\cdot(4+1) = 250 + 2500 = 2750$; $T_1 = 500$ (join FK$\to$PK: una tupla per tupla di $S$). $C_2 = P_T = 200000$; $T_2 = 100000 \cdot 0{,}25 = 25000$. Materializzazione: le tuple di $T_1$ sono larghe $350+50=400$ byte $\Rightarrow$ 1/pagina $\Rightarrow$ 500 pagine; $T_2$: 2 pagine/tupla $\Rightarrow$ 50000 pagine. $C_3 = \underbrace{500 + 50000}_{\text{scrittura materializzazioni}} + \underbrace{500 + 500 \cdot 50000}_{\text{block NLJ: outer } T_1, \text{ inner riletta per blocco}}$ (con $M$ buffer il solo block NLJ diventa $500 + \lceil 500/(M-2)\rceil \cdot 50000$, quindi $C_3 = 50500 + 500 + \lceil 500/(M-2)\rceil \cdot 50000$: le scritture delle materializzazioni si pagano in ogni caso). $T_3 = T_1 \cdot T_2 = 12\,500\,000$ (prodotto cartesiano). $C_4 = 0$ (on-the-fly), $T_4 = T_3$. Morale: la materializzazione si paga in scrittura + riletture; il prodotto cartesiano esplode la cardinalità: un piano così va evitato se esiste una condizione di join.
 
 \subsection{Domande secche di costi e ottimizzazione}
 \begin{itemize}
@@ -1279,6 +1297,20 @@ L'esame 2024 mescola alle domande ER alcune basi di SQL e vincoli: sono domande 
 \item \textbf{SUM con GROUP BY e NULL}: \texttt{SELECT SUM(B), C FROM R GROUP BY C} su $(1,NULL,2)$, $(1,NULL,3)$, $(NULL,NULL,NULL)$, $(NULL,1,2)$, $(3,4,5)$, $(1,2,NULL)$: i NULL di $C$ formano \textbf{un unico gruppo}; SUM ignora i NULL di $B$ ma su un gruppo di soli NULL restituisce NULL. Risultato: $(1,2)$, $(NULL,3)$, $(2,NULL)$, $(4,5)$.
 \item \textbf{FK e chiavi candidate}: se $R.B$ è FK verso $S(B)$, allora $B$ è \textbf{chiave primaria o candidata} di $S$ (una FK può referenziare solo colonne UNIQUE/PK). E la FK sta nella dichiarazione di $R$, non di $S$.
 \item \textbf{Partecipazione parziale nel mapping}: vero, non richiede nulla (niente NOT NULL): è la totale a richiedere NOT NULL sulla FK (Sezione~9.8 per il DDL completo).
+\end{itemize}
+
+\subsection{Ripasso lampo: basi del primo parziale}
+Gli appelli recenti pescano a volte 1--2 domande dal programma del primo parziale. I punti che ricorrono:
+\begin{itemize}
+\item \textbf{Divisione} $R/S$ con $R(A,B)$, $S(B)$: $\pi_A(R) - \pi_A\big((\pi_A(R) \times S) - R\big)$: i valori di $A$ associati a \textbf{tutti} i valori di $B$ in $S$ (pattern ``per tutti'' = doppia negazione).
+\item \textbf{Stesso schema}: se $A$ e $B$ hanno lo stesso schema (chiave inclusa), $A \bowtie B \equiv A \cap B$, quindi $A - (A \bowtie B) \equiv A - (A \cap B)$ (le tuple di $A$ che non sono in $B$). Distrattore classico: la risposta segnata è quella con $\bowtie$.
+\item \textbf{$\pi$ contro SELECT}: $\pi$ elimina i duplicati (insieme), SELECT no (multinsieme): $\pi_A(R) \equiv$ \texttt{SELECT DISTINCT A}. Senza DISTINCT il risultato può avere duplicati.
+\item \textbf{Regola del GROUP BY}: nel SELECT possono comparire solo colonne in GROUP BY o dentro aggregati. \texttt{SELECT A, B, COUNT(*) ... GROUP BY A} è \textbf{errore} ($B$ non è né raggruppata né aggregata).
+\item \textbf{WHERE contro HAVING}: WHERE filtra le righe \textbf{prima} del raggruppamento (niente aggregati); HAVING filtra i gruppi \textbf{dopo} (aggregati ammessi). Filtro su aggregato nel WHERE = errore.
+\item \textbf{Full Outer Join}: tuple con match da entrambe le parti \textbf{più} quelle senza match da entrambe le parti (con NULL nelle colonne mancanti). Semi-join: solo le tuple della prima con match, senza duplicati e senza colonne della seconda.
+\item \textbf{VIEW}: tabella virtuale definita da una query, ricalcolata a ogni uso; aggiornabile solo in casi semplici (una tabella base, niente aggregati/DISTINCT/join complessi). Una vista non memorizza dati: non ``velocizza'' nulla.
+\item \textbf{Subquery correlate}: \texttt{NOT EXISTS} con doppia negazione per ``per tutti''; \texttt{> ALL} (maggiore di ogni valore: equivale a $>$ MAX), \texttt{> ANY} (maggiore di almeno uno: $>$ MIN). Attenzione: con NULL nella subquery, \texttt{NOT IN} può dare UNKNOWN e svuotare il risultato; \texttt{NOT EXISTS} è la forma sicura.
+\item \textbf{DDL}: \texttt{CREATE/ALTER/DROP TABLE}; vincoli inline o di tabella; \texttt{ON DELETE CASCADE/SET NULL/NO ACTION} sulle FK; un INSERT può violare dominio, chiave, integrità referenziale e integrità delle entità (Sezione~11.10).
 \end{itemize}
 
 \section{Cheat Sheet -- Regole Rapide}
@@ -1357,7 +1389,7 @@ Index NLJ & $P_R + |R| \cdot EqSearch_S$ (indice sulla inner) \\
 \item \textbf{Giorno 4 -- Normalizzazione}: Sezioni 5, 10.3-10.6. Bernstein su Esami e Turni; BCNF diretta su Noleggi e Conferimenti; INSEGNA spiegato a voce alta in 2 minuti.
 \item \textbf{Giorno 5 -- Costi e indici}: Sezioni 6-7 e 11.1-11.6. Rifare i conti PERSON, update hash, soglia scan/indice, scelta indice (W,X,Y,Z) e design Emp/Dept.
 \item \textbf{Giorno 6 -- Join e piani}: Sezioni 8 e 11.7-11.9. Piano Sailors completo, piano con materializzazione, tabella di scelta algoritmo ripassata con esempi numerici tuoi.
-\item \textbf{Giorno 7 -- Simulazione}: Sezione 14 in condizioni d'esame (penalità inclusa: segnare ``non so'' dove non è possibile eliminare almeno due opzioni). Correzione con le soluzioni, poi ripasso leggero solo delle Regole Rapide (Sezione 12).
+\item \textbf{Giorno 7 -- Simulazione}: Sezione 14 in condizioni d'esame (penalità inclusa: segnare ``non so'' dove non è possibile eliminare almeno due opzioni). Correzione con le soluzioni; rifare a mano, senza guardare, i diagrammi ER degli Esercizi 1 e 6 della Sezione 9 (frecce, linee spesse e vincoli non esprimibili si fissano solo disegnando). Chiusura con le Regole Rapide (Sezione 12) e il ripasso lampo del primo parziale (Sezione 11.11).
 \end{itemize}
 
 \section{Simulazione d'Esame}
@@ -1405,6 +1437,12 @@ Stile Moodle: 2 punti a risposta corretta, $-0{,}5$ errata, 0 ``non so''. Seguon
 
 \textbf{21.} $R(A,B)$ con PRIMARY KEY(A) e UNIQUE(B): (a) $A$ e $B$ non possono essere NULL; (b) $A$ non può essere NULL, $B$ sì; (c) $B$ non può essere NULL, $A$ sì; (d) entrambi possono essere NULL.
 
+\textbf{22.} $R(A,B)$, $S(B)$: la divisione $R/S$ equivale a: (a) $\pi_B(R) - \pi_B(S - (\pi_B(R) \times S))$; (b) $\pi_A(R) - \pi_A((\pi_A(R) \times S) - R)$; (c) $\pi_A(R) - \pi_A(R - (\pi_A(R) \times S))$; (d) $R - S$.
+
+\textbf{23.} Quale query è corretta? (a) \texttt{SELECT A, B, COUNT(*) FROM R GROUP BY A}; (b) \texttt{SELECT A, COUNT(*) FROM R WHERE COUNT(*) > 2 GROUP BY A}; (c) \texttt{SELECT A, COUNT(*) FROM R GROUP BY A HAVING COUNT(*) > 2}; (d) \texttt{SELECT DISTINCT A, COUNT(*) FROM R}.
+
+\textbf{24.} $R(A,B)$ chiave $A$, $S(B,C)$ chiave $B$, B+-tree di ordine $d=2$ su $R.A$ (foglie da 2--4 entry), inizialmente vuoto. Dopo gli inserimenti 10, 20, 30, 40, 25: (a) una foglia $[10,20,25,30,40]$; (b) due foglie $[10,20]$ e $[25,30,40]$, radice $[25]$; (c) due foglie $[10,20,25]$ e $[30,40]$, radice $[30]$; (d) due foglie $[10,20]$ e $[30,40]$, radice $[25,30]$.
+
 \textbf{Esercizio aperto A (ER + mapping).} Sistema di prenotazione aule studio: studenti (matricola, nome, corso di laurea); aule (codice, edificio, posti); ogni prenotazione riguarda uno studente e un'aula, con data, ora di inizio e ora di fine; uno studente può avere al massimo 2 prenotazioni attive; un'aula può essere prenotata da più studenti in orari diversi; la stessa aula può essere prenotata dallo stesso studente in giorni diversi. Disegna l'ER (con notazione (min,max) dove serve) e dai lo schema relazionale.
 
 \textbf{Esercizio aperto B (piano e costi).} $R(A,B)$: $|R|=5000$, $t_R=40$; $S(B,C)$: $|S|=20000$, $t_S=60$; pagina 1000 byte. B+-tree unclustered su $S.B$, $L_b=3$, $|S.B|=500$ valori distinti, $|R.B|=500$. Join $R \bowtie_{R.B=S.B} S$: calcola cardinalità stimata e costo di NLJ, hash join, sort-merge (non ordinate) e INLJ; scegli il piano migliore.
@@ -1412,7 +1450,7 @@ Stile Moodle: 2 punti a risposta corretta, $-0{,}5$ errata, 0 ``non so''. Seguon
 \section{Soluzioni della Simulazione}
 \textbf{1.} (c). \textbf{2.} (b): PK = chiave proprietario + parziale; Quantity (attributo della relazione identificante) nella tabella; CASCADE. \textbf{3.} (c): FK non in chiave $\Rightarrow$ N:1 fusa; non ISA (PK diversa) né debole (PK senza FK). \textbf{4.} (a): $A^+ = ABCDE$ ($A\to BC$, $B\to D$, $CD\to E$); $E^+ = ABCDE$ (via $E\to A$); $(BC)^+ = ABCDE$ ($B\to D$, $CD\to E$, $E\to A$); $(CD)^+ = ABCDE$; chiavi $A,E,BC,CD$; ogni attributo è primo $\Rightarrow$ 3NF; $B\to D$ viola BCNF ($B$ non è superchiave). \textbf{5.} (b): intersezione $B$; $B^+ = BC$: $B$ non determina $R_2$ (manca $D$) né $R_1$ (manca $A$) $\Rightarrow$ non lossless. \textbf{6.} (d): chiavi $AB,BC$; $D$ non-primo dipende da $C$, parte propria della chiave $BC$ $\Rightarrow$ dipendenza parziale $\Rightarrow$ non 2NF. \textbf{7.} (a): chiave $A$; $B\to C$ viola BCNF; decomponi in $(B,C)$ e $(A,B)$, entrambe BCNF, DF conservate. \textbf{8.} (b): $B=2$ compare con $C=3$ e $C=4$ $\Rightarrow$ $B\to C$ violata; $A\to B$ vale ($1\to2,2\to2,3\to5$) e $A\to C$ vale ($1\to3,2\to4,3\to6$). \textbf{9.} (a): $A\to C$ ridondante (via $B$); in $AC\to D$, $C$ è estraneo ($A^+ \ni C$ via $A\to B\to C$) $\Rightarrow$ $A\to D$. \textbf{10.} (b): $3 + 0{,}02\cdot5000 = 103$. \textbf{11.} (b): prefisso fisso $\Rightarrow$ range $[\text{'7085'},\text{'7086'})$. \textbf{12.} (b): EqSearch $= 3 + \lceil 5/10 \rceil = 4$; costo $100 + 2000\cdot4 = 8100$. \textbf{13.} (b): ogni disgiunto ha un indice che lo copre $\Rightarrow$ unione dei RID. \textbf{14.} (c): chiave-chiave + selezione su un valore $\Rightarrow$ al massimo 1. \textbf{15.} (b): risultati equivalenti, costi diversi (pushdown). \textbf{16.} (b): $90 + \lceil 90/10 \rceil \cdot 400 = 3690$. \textbf{17.} (c): hash $3\cdot2000=6000$; sort-merge $5\cdot2000=10000$; NLJ $1000+10^6$.
 
-\textbf{18.} (b): ``esattamente uno'' = freccia (al massimo uno) + linea spessa (almeno uno) da Professor; la coppia unica del relationship set tiene solo l'offerta più recente. \textbf{19.} (b): senza freccia e linea spessa da Artwork, un'opera potrebbe avere più artisti o nessuno. \textbf{20.} (b): i NULL di $C$ formano un gruppo; SUM su soli NULL dà NULL, non 0. \textbf{21.} (b): la PK implica NOT NULL; UNIQUE ammette NULL.
+\textbf{18.} (b): ``esattamente uno'' = freccia (al massimo uno) + linea spessa (almeno uno) da Professor; la coppia unica del relationship set tiene solo l'offerta più recente. \textbf{19.} (b): senza freccia e linea spessa da Artwork, un'opera potrebbe avere più artisti o nessuno. \textbf{20.} (b): i NULL di $C$ formano un gruppo; SUM su soli NULL dà NULL, non 0. \textbf{21.} (b): la PK implica NOT NULL; UNIQUE ammette NULL. \textbf{22.} (b): formula standard della divisione (tutti gli $A$ meno quelli a cui manca almeno un $B$). \textbf{23.} (c): in (a) $B$ non è raggruppata né aggregata; in (b) l'aggregato sta nel WHERE; in (d) manca il GROUP BY. \textbf{24.} (b): la foglia piena $[10,20,30,40]$ splitta in $[10,20]$ e $[25,30,40]$ (il nuovo 25 va nella foglia destra), chiave 25 copiata nella radice.
 
 \textbf{Aperto A.} Entità: Studente(\underline{Matricola}, Nome, CorsoLaurea), Aula(\underline{Codice}, Edificio, Posti). Prenotazione: storia multipla (stesso studente, stessa aula, giorni diversi) $\Rightarrow$ entità Prenotazione (debole con chiave parziale (Data, OraInizio) e proprietari Studente e Aula, oppure entità con ID proprio). Vincolo ``max 2 prenotazioni attive'': notazione (min,max) sul lato Studente: (0,2). Relazionale: Prenotazione(Matricola FK, Codice FK, Data, OraInizio, OraFine, PK(Matricola,Codice,Data,OraInizio)) -- il vincolo max 2 non è esprimibile con PK/FK: richiede un controllo applicativo o un'asserzione, va dichiarato. Anche il divieto di sovrapposizione oraria sulla stessa aula non è esprimibile in ER/relazionale puro: dichiararlo.
 
