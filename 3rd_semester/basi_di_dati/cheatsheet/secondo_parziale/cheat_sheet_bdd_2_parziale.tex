@@ -73,6 +73,23 @@
 
 \tikzset{every path/.append style={draw=\fgcolor}, every node/.append style={text=\fgcolor}}
 
+% Stili condivisi dei diagrammi (adattivi light/dark tramite \fgcolor)
+\tikzset{
+  fign/.style={font=\footnotesize},
+  cent/.style={rectangle, draw, minimum width=1.9cm, minimum height=0.55cm, align=center, font=\footnotesize},
+  centw/.style={cent, double, double distance=1.2pt},
+  crel/.style={diamond, draw, aspect=2, inner sep=1pt, minimum width=1.6cm, align=center, font=\footnotesize},
+  crelw/.style={crel, double, double distance=1.2pt},
+  catt/.style={ellipse, draw, inner sep=1.5pt, align=center, minimum height=0.5cm, font=\footnotesize},
+  cattm/.style={catt, double, double distance=1.2pt},
+  cattd/.style={catt, dashed},
+  cthick/.style={line width=1.6pt},
+  ckey/.style={line width=1.6pt, -{Stealth[length=2.6mm]}},
+  cpage/.style={rectangle, draw, font=\scriptsize, align=center, inner sep=2pt},
+  clab/.style={font=\scriptsize, align=center}
+}
+\newcommand{\figcap}[1]{\par\smallskip\noindent{\footnotesize\itshape #1}}
+
 \newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
 \newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
 \newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
@@ -188,6 +205,36 @@ Nelle prove Moodle in repo: ogni domanda vale \textbf{2 punti}, risposta errata 
 \item \textbf{Relazione} (\textit{relationship}, rombo): associazione tra entità; il \textbf{grado} è il numero di tipi di entità partecipanti (binaria, ternaria\ldots). Può avere \textbf{attributi descrittivi} propri (es. \texttt{since} su LAVORA\_PER).
 \end{itemize}
 
+\begin{center}
+\begin{tikzpicture}[fign]
+\node[cent]  (e)  at (0,0)    {Impiegato};
+\node[catt]  (a)  at (3.0,0)  {Nome};
+\node[catt]  (k)  at (6.0,0)  {\underline{SSN}};
+\node[cattm] (m)  at (9.1,0)  {Figli};
+\node[cattd] (d)  at (12.1,0) {Et\`a};
+\node[clab] at (0,-0.95)   {tipo di entit\`a};
+\node[clab] at (3.0,-0.95) {attributo};
+\node[clab] at (6.0,-0.95) {attributo chiave\\(sottolineato)};
+\node[clab] at (9.1,-0.95) {multi-valore\\(bordo doppio)};
+\node[clab] at (12.1,-0.95){derivato\\(tratteggio)};
+%
+\node[catt]  (c0) at (0,-2.7)   {Indirizzo};
+\node[catt]  (c1) at (-1.5,-3.9){Via};
+\node[catt]  (c2) at (1.5,-3.9) {CAP};
+\draw (c0) -- (c1);
+\draw (c0) -- (c2);
+\node[clab] at (0,-4.6) {attributo composto\\(si appiattisce nel mapping)};
+%
+\node[cent] (e2)  at (3.6,-3.0) {Impiegato};
+\node[crel] (r)   at (6.6,-3.0) {LAVORA\_PER};
+\node[cent, minimum width=2.4cm] (dip) at (10.6,-3.0) {Dipartimento};
+\draw (e2) -- (r);
+\draw (r) -- (dip);
+\node[clab] at (6.6,-4.6) {relazione (rombo): collega due tipi\\ di entit\`a; gli attributi del legame\\ (from, to, since) stanno sul rombo};
+\end{tikzpicture}
+\figcap{Elementi di base del modello ER. Nel diagramma d'esame i nomi vanno scritti esattamente come nei requisiti; le chiavi si sottolineano sempre.}
+\end{center}
+
 \begin{regola}
 Un'istanza di relazione è identificata \textbf{unicamente dalle entità partecipanti}, non dai suoi attributi descrittivi. Quindi la stessa coppia (impiegato, dipartimento) \textbf{non può comparire due volte} in WORKS\_IN: con attributi \texttt{from}/\texttt{to} puoi registrare \textbf{un solo periodo} per coppia (l'ultimo), mai ``tutti i periodi''. Per registrare una storia multipla serve un nuovo tipo di entità (o un'aggregazione): è una domanda uscita tale e quale (Sezione~9.3).
 \end{regola}
@@ -217,11 +264,55 @@ Tre famiglie, da saper leggere e scrivere in entrambe le notazioni del corso (Ra
 \end{tabular}
 \end{center}
 
+\begin{center}
+\begin{tikzpicture}[fign]
+% 1: vincolo di chiave
+\node[cent] (d1) at (0,0) {Dipartimento};
+\node[crel] (r1) at (3.0,0) {MANAGES};
+\draw[ckey] (d1) -- (r1);
+\node[clab] at (1.5,-0.9) {freccia:\\ max 1};
+% 2: partecipazione totale
+\node[cent] (d2) at (5.6,0) {Impiegato};
+\node[crel] (r2) at (8.6,0) {LAVORA};
+\draw[cthick] (d2) -- (r2);
+\node[clab] at (7.1,-0.9) {linea spessa:\\ min 1};
+% 3: (min,max)
+\node[cent] (d3) at (11.2,0) {Cliente};
+\node[crel] (r3) at (14.0,0) {Affitta};
+\draw (d3) -- (r3);
+\node[clab] at (11.8,0.6) {(1,5)};
+\node[clab] at (12.6,-0.9) {(min,max)};
+\end{tikzpicture}
+\figcap{Le tre notazioni di vincolo. \textbf{Freccia} = vincolo di chiave (al massimo una partecipazione); \textbf{linea spessa} = partecipazione totale (almeno una); coppia \textbf{(min,max)} = numero esplicito di partecipazioni. Freccia spessa $=$ entrambe (``esattamente una'').}
+\end{center}
+
 \subsection{Relazioni ricorsive, entità deboli, ISA, aggregazione}
 
 \textbf{Relazioni ricorsive}: stesso tipo di entità in \textbf{ruoli distinti} (es. REPORTS\_TO: Supervisore / Subordinato). I ruoli vanno etichettati sul diagramma e diventano nomi diversi nel mapping.
 
 \textbf{Entità debole}: non ha chiave propria sufficiente; è identificata da \textbf{chiave parziale} (sottolineata tratteggiata) + chiave dell'\textbf{entità identificante}, tramite una \textbf{relazione identificante} (rombo con bordo doppio / freccia spessa). Proprietà fisse: relazione 1:N con l'identificante, vincolo di chiave, partecipazione totale. Esempi: DEPENDENT (pname + ssn dell'impiegato), ORDER\_DETAILS (OrderID + ProductID), CHILD (nome + genitore).
+
+\begin{center}
+\begin{tikzpicture}[fign]
+\node[cent] (emp) at (0,0) {Employees};
+\node[catt] (ssn) at (0,1.2) {\underline{ssn}};
+\draw (emp) -- (ssn);
+%
+\node[crelw] (has) at (3.4,0) {Ha};
+\node[centw] (dep) at (6.8,0) {Dependents};
+\draw[ckey] (emp) -- (has);
+\draw[cthick] (dep) -- (has);
+%
+\node[catt] (pn) at (6.0,1.3) {\textit{pname}};
+\draw[dashed] (5.55,1.10) -- (6.45,1.10);
+\draw (dep) -- (pn);
+\node[catt] (age) at (9.0,-0.9) {age};
+\draw (dep) -- (age);
+%
+\node[clab] at (3.0,-2.4) {rettangolo doppio = entit\`a debole;\\ rombo doppio = relazione identificante;\\ linea spessa = partecipazione totale;\\ \textit{pname} con linea tratteggiata = chiave parziale};
+\end{tikzpicture}
+\figcap{Entit\`a debole. Nel mapping: \texttt{PRIMARY KEY (pname, ssn)} (mai \texttt{pname} da solo) e \texttt{FOREIGN KEY (ssn) \ldots ON DELETE CASCADE}.}
+\end{center}
 
 \textbf{Gerarchie ISA}: specializzazione/generalizzazione. Due vincoli da dichiarare sempre:
 \begin{itemize}
@@ -231,6 +322,35 @@ Tre famiglie, da saper leggere e scrivere in entrambe le notazioni del corso (Ra
 Si introduce una gerarchia per aggiungere attributi specifici di una sottoclasse o per isolare il sottoinsieme che partecipa a una relazione.
 
 \textbf{Aggregazione}: tratta un \textbf{intero relationship set come un'entità}, per metterlo in relazione con altre entità. Esempio: MONITORS aggrega SPONSORS (PROJECT--DEPARTMENT): un impiegato monitora una \textit{sponsorizzazione}, non un progetto da solo.
+
+\begin{center}
+\begin{tikzpicture}[fign]
+% --- pannello ISA ---
+\node[cent] (sup) at (0,0) {Employees};
+\node[regular polygon, regular polygon sides=3, draw, inner sep=1pt, font=\scriptsize, minimum size=0.8cm] (isa) at (0,-1.4) {ISA};
+\node[cent] (h) at (-2.1,-2.8) {Hourly\_Emps};
+\node[cent] (c) at (2.1,-2.8) {Contract\_Emps};
+\draw (sup) -- (isa);
+\draw (h.north) -- (isa.south west);
+\draw (c.north) -- (isa.south east);
+\node[clab] at (-1.1,-1.95) {O};
+\node[clab] at (1.1,-1.95) {D};
+\node[clab] at (0,-3.9) {O = overlap ammesso (di default no),\\ D = coverage totale};
+% --- pannello aggregazione ---
+\node[cent] (proj) at (6.6,0) {Project};
+\node[crel] (sp) at (6.6,-1.5) {Sponsors};
+\node[cent] (dept) at (6.6,-3.0) {Department};
+\draw (proj) -- (sp);
+\draw (sp) -- (dept);
+\draw[dashed, rounded corners] (5.5,0.5) rectangle (7.7,-3.5);
+\node[crel] (mon) at (9.4,-1.5) {Monitors};
+\draw[ckey] (mon) -- (7.7,-1.5);
+\node[cent] (emp2) at (11.9,-1.5) {Employee};
+\draw (mon) -- (emp2);
+\node[clab] at (6.6,-4.3) {aggregazione: l'intero relationship set\\ Sponsors diventa un'entit\`a. La freccia da Monitors\\ impone ``al massimo un monitor per sponsorizzazione''};
+\end{tikzpicture}
+\figcap{A sinistra la gerarchia ISA con i due vincoli da dichiarare; a destra l'aggregazione, cio\`e l'unico modo di mettere una relazione in relazione con un'altra entit\`a.}
+\end{center}
 
 \begin{trabocchetto}
 Definizioni che l'esame usa come distrattori reciproci: \textbf{aggregazione} $\neq$ funzioni aggregate SQL (SUM/AVG, attributo derivato) $\neq$ gerarchia ISA (generalizzazione). La risposta giusta per l'aggregazione è sempre quella che dice ``trattare una relazione/gruppo di entità correlate come un'unica entità''.
@@ -489,6 +609,22 @@ Ripeti finché ogni schema è in BCNF: trova una DF $X \to Y$ che viola la BCNF 
 $$R_{i1} = X^+ \cap R_i \qquad R_{i2} = (R_i - X^+) \cup X$$
 (versione per singolo attributo $X \to A$: $R_{i1} = XA$ esteso con la chiusura, $R_{i2} = R_i - A$). La decomposizione è sempre lossless (l'intersezione è $X$ e $X \to R_{i1}$). Alla fine \textbf{verifica la conservazione}: se una DF di $F_{min}$ non è più implicata, la BCNF ha un costo.
 
+\begin{center}
+\begin{tikzpicture}[fign]
+\node[cent, minimum width=4.4cm] (r) at (0,0) {Tutoraggio(Matricola, Materia, Tutor)};
+\node[clab] at (0,-0.75) {DF: (Matricola, Materia) $\to$ Tutor \quad Tutor $\to$ Materia};
+\tikzset{tree/.style={rectangle, draw, minimum height=0.55cm, align=center, font=\footnotesize, inner sep=3pt}}
+\node[tree] (r1) at (-3.4,-2.3) {R1(\underline{Tutor}, Materia)};
+\node[tree] (r2) at (3.4,-2.3) {R2(\underline{Matricola, Tutor})};
+\draw[->] (r) -- (r1);
+\draw[->] (r) -- (r2);
+\node[clab] at (-3.4,-3.15) {violazione Tutor $\to$ Materia\\ $\Rightarrow$ in BCNF (Tutor \`e chiave)};
+\node[clab] at (3.4,-3.15) {in BCNF (nessuna DF non banale)};
+\node[clab] at (0,-4.4) {lossless: l'intersezione Tutor \`e chiave di R1\\ ma la DF (Matricola, Materia) $\to$ Tutor \`e \textbf{persa}};
+\end{tikzpicture}
+\figcap{Una decomposizione BCNF in due righe. Ogni schema prodotto \`e in BCNF, ma se una DF sparisce, la risposta d'esame corretta \`e ``converrebbe fermarsi alla 3NF'' (la 3NF conserva sempre le DF).}
+\end{center}
+
 \begin{regola}
 \textbf{Quando la BCNF non è raggiungibile senza perdere DF}: il pattern è sempre lo stesso -- una DF $Y \to Z$ con $Z$ primo (quindi 3NF ok, BCNF no) e una DF $XZ \to Y$ (o simile) che coinvolge tutti gli attributi. Esempio canonico INSEGNA: (STUDENTE, INSEGNAMENTO) $\to$ DOCENTE e DOCENTE $\to$ INSEGNAMENTO. Decomporre su DOCENTE $\to$ INSEGNAMENTO perde la prima DF: nessuna decomposizione BCNF la conserva. Scelta prudente all'esame: \textbf{fermarsi alla 3NF} e dichiarare esplicitamente quale DF si perderebbe e perché è un problema (es. uno studente potrebbe risultare con due docenti per lo stesso insegnamento).
 \end{regola}
@@ -529,6 +665,22 @@ DELETE ($A=c$) & $P_R + (\text{pagine riscritte}) \approx P_R + |R_{A=c}|$ \\
 \end{center}
 Nota sulla DELETE: le pagine riscritte sono al massimo $\min(P_R, |R_{A=c}|)$ (una per tupla qualificata nel caso peggiore, già lette durante lo scan). Alcune tabelle riassuntive del corso scrivono $P_R + 2|R_{A=c}|$ contando lettura+scrittura per tupla: la derivazione dell'Argomento~9 dà $P_R + |R_{A=c}|$. All'esame, dichiara l'assunzione: scan $P_R$ più riscrittura delle pagine toccate.
 
+\begin{center}
+\begin{tikzpicture}[fign]
+% heap
+\node[cpage, minimum width=2.1cm, minimum height=1.6cm] (h1) at (0,0) {7\\2\\5};
+\node[cpage, minimum width=2.1cm, minimum height=1.6cm] (h2) at (2.2,0) {1\\9\\3};
+\node[cpage, minimum width=2.1cm, minimum height=1.6cm] (h3) at (4.4,0) {4\\6\\8};
+\node[clab] at (2.2,-1.15) {\textbf{heap}: ordine di inserimento,\\ nessun ordinamento};
+% sorted
+\node[cpage, minimum width=2.1cm, minimum height=1.6cm] (s1) at (8.6,0) {1\\2\\3};
+\node[cpage, minimum width=2.1cm, minimum height=1.6cm] (s2) at (10.8,0) {4\\5\\6};
+\node[cpage, minimum width=2.1cm, minimum height=1.6cm] (s3) at (13.0,0) {7\\8\\9};
+\node[clab] at (10.8,-1.15) {\textbf{sorted file}: pagine contigue e ordinate\\ sull'attributo $\Rightarrow$ ricerca binaria};
+\end{tikzpicture}
+\figcap{Ogni riquadro \`e una pagina, ogni riga una tupla (valore dell'attributo di ricerca). Il sorted file paga l'ordinamento in INSERT/DELETE, ma rende la ricerca $O(\log_2 P_R)$ invece di $P_R$.}
+\end{center}
+
 \subsection{Sorted file}
 Tuple ordinate sull'attributo di ricerca: si usa la \textbf{ricerca binaria} sulle pagine.
 \begin{center}
@@ -555,6 +707,28 @@ Un indice è una struttura ausiliaria (index file) sul data file. Tipi: \textbf{
 Albero bilanciato: i \textbf{nodi interni} guidano la ricerca, i \textbf{nodi foglia} contengono i puntatori ai dati e sono collegati tra loro (\textit{sequence set}: scansioni ordinate e range). Occupazione $\geq 50\%$ per nodo (tranne la radice); altezza raramente $>3$-$4$.
 
 \textbf{Costo di lookup} $L_b$: pagine da aprire per arrivare alla foglia. Con $B$ = max figli di un nodo interno: $L_b = \lceil \log_B(|R.A|) \rceil$. Se $B$ o $|R.A|$ non sono noti: \textbf{default $L_b = 3$} (negli esercizi spesso $L_b$ è dato, es. 3 o 4).
+
+\begin{center}
+\begin{tikzpicture}[fign]
+\node[cpage, minimum width=2.4cm] (root) at (0,0) {10 $\mid$ 20};
+\node[clab] at (0,0.8) {nodo interno: solo chiavi che guidano la ricerca};
+\node[cpage, minimum width=2.6cm] (l1) at (-3.9,-1.9) {1\quad 5\quad 7};
+\node[cpage, minimum width=2.6cm] (l2) at (0,-1.9) {10\quad 12};
+\node[cpage, minimum width=2.6cm] (l3) at (3.9,-1.9) {20\quad 30\quad 35};
+\draw[->] (root.south) -- (l1.north);
+\draw[->] (root.south) -- (l2.north);
+\draw[->] (root.south) -- (l3.north);
+\draw[->] (l1.east) -- (l2.west);
+\draw[->] (l2.east) -- (l3.west);
+\node[cpage, minimum width=2.0cm] (d1) at (-3.9,-3.5) {pagina\\dati};
+\node[cpage, minimum width=2.0cm] (d2) at (0,-3.5) {pagina\\dati};
+\node[cpage, minimum width=2.0cm] (d3) at (3.9,-3.5) {pagina\\dati};
+\draw[->] (l1.south) -- (d1.north);
+\draw[->] (l2.south) -- (d2.north);
+\draw[->] (l3.south) -- (d3.north);
+\end{tikzpicture}
+\figcap{Struttura di un B+-tree. Le foglie contengono i \textbf{RID} (puntatori alle tuple) e sono collegate tra loro (sequence set): le frecce orizzontali servono per range e scan ordinati. $L_b$ = pagine aperte per arrivare alla foglia ($=1$ qui; default 3).}
+\end{center}
 
 \begin{center}
 \resizebox{\textwidth}{!}{%
@@ -593,6 +767,32 @@ SCAN & $P_R$ (l'indice non aiuta, e non dà ordine) \\
 \end{tabular}
 \end{center}
 Nel tempo i bucket accumulano overflow: serve riorganizzazione (\textbf{extendible hashing}: nuovi bucket, ridistribuzione). Adatto a dati volatili e a sole ricerche di uguaglianza.
+
+\begin{center}
+\begin{tikzpicture}[fign]
+\node[draw, rounded corners, minimum width=3.2cm, font=\scriptsize] (h) at (2.0,1.2) {$h(x) = x \bmod 4$};
+\node[cpage, minimum width=2.4cm] (b0) at (0,0)   {bucket 0};
+\node[cpage, minimum width=2.4cm] (b1) at (0,-1.0){bucket 1};
+\node[cpage, minimum width=2.4cm] (b2) at (0,-2.0){bucket 2};
+\node[cpage, minimum width=2.4cm] (b3) at (0,-3.0){bucket 3};
+\draw (h.west) -- (-1.8,1.2) -- (-1.8,-3.0);
+\draw (-1.8,0) -- (b0.west);
+\draw (-1.8,-1.0) -- (b1.west);
+\draw (-1.8,-2.0) -- (b2.west);
+\draw (-1.8,-3.0) -- (b3.west);
+\node[cpage, minimum width=2.1cm] (d0) at (5.0,0)    {pag.\ dati 58};
+\node[cpage, minimum width=2.1cm] (d2) at (5.0,-2.0) {pag.\ dati 60};
+\node[cpage, minimum width=2.1cm] (d3) at (5.0,-3.0) {pag.\ dati 61};
+\node[cpage, minimum width=1.15cm] (ov) at (2.55,-1.0) {overflow};
+\node[cpage, minimum width=2.1cm] (d1) at (5.0,-1.0) {pag.\ dati 59 e 62};
+\draw[->] (b0.east) -- (d0.west);
+\draw[->] (b1.east) -- (ov.west);
+\draw[->] (ov.east) -- (d1.west);
+\draw[->] (b2.east) -- (d2.west);
+\draw[->] (b3.east) -- (d3.west);
+\end{tikzpicture}
+\figcap{Hash index su \texttt{age}. Il valore cercato si manda in $h$ (gratis, in RAM) e si legge \textbf{una} pagina di bucket, pi\`u le eventuali pagine di overflow ($L_h$: default 1,2). Per un range servirebbe un lookup per ogni valore: \`e il motivo per cui l'hash non va bene per \texttt{BETWEEN}, \texttt{>}, \texttt{ORDER BY}.}
+\end{center}
 
 \subsection{Index matching}
 Un indice \textbf{matcha} (soddisfa) una selezione se può essere usato per valutarla.
@@ -657,6 +857,44 @@ $$Costo = P_R + |R| \cdot Costo_{EqSearch}(S)$$
 con $Costo_{EqSearch} = L + |S_{B=c}|$ (unclustered) o $L + \lceil |S_{B=c}|/\lfloor P/t_S \rfloor \rceil$ (clustered); se l'attributo è chiave in $S$, $|S_{B=c}| \leq 1$. L'outer è la relazione \textbf{senza} indice utile; l'indice sull'outer non aiuta. Se l'unico indice è hash su $(B,D)$ e il join è su $B$: inutilizzabile $\Rightarrow$ ricadi su NLJ, costo $P_R + P_R P_S$.
 
 \begin{center}
+\begin{tikzpicture}[fign]
+% --- NLJ ---
+\node[cpage, minimum width=0.9cm] (r1) at (0,0.45)  {pag R};
+\node[cpage, minimum width=0.9cm] (r2) at (0,-0.45) {pag R};
+\node[cpage, minimum width=0.7cm] (s1) at (2.7,0.75) {S};
+\node[cpage, minimum width=0.7cm] (s2) at (2.7,0.15) {S};
+\node[cpage, minimum width=0.7cm] (s3) at (2.7,-0.45){S};
+\draw (0.55,0.45) -- (0.55,-0.45);
+\draw[->] (0.55,0.0) -- (2.25,0.0);
+\node[clab] at (1.3,-1.35) {\textbf{NLJ}: per ogni pagina di R\\ si rilegge tutto S};
+% --- Block NLJ ---
+\node[cpage, minimum width=2.7cm] (g) at (4.7,0.2) {gruppo di\\ $M-2$ pagine di R};
+\node[cpage, minimum width=2.6cm] (s) at (8.5,0.2) {S, una sola\\ lettura per gruppo};
+\draw[->] (g.east) -- (s.west);
+\node[clab] at (6.6,-1.35) {\textbf{Block NLJ}: R a gruppi,\\ S letta una volta per gruppo};
+% --- Sort-Merge ---
+\node[clab] at (-0.5,-2.5) {R};
+\node[clab] at (0.35,-2.5) {$2$};
+\node[clab] at (1.05,-2.5) {$5$};
+\node[clab] at (1.75,-2.5) {$9$};
+\node[clab] at (-0.5,-3.3) {S};
+\node[clab] at (0.35,-3.3) {$3$};
+\node[clab] at (1.05,-3.3) {$5$};
+\node[clab] at (1.75,-3.3) {$9$};
+\draw[->] (1.05,-2.35) ++(0.12,0) -- ++(0,-0.6);
+\node[clab] at (1.1,-4.0) {\textbf{Sort-Merge}: due puntatori\\ che avanzano, mai riletture};
+% --- Hash Join ---
+\node[cpage, minimum width=0.7cm] (rh) at (4.6,-2.5) {R};
+\node[cpage, minimum width=0.7cm] (sh) at (4.6,-3.3) {S};
+\node[cpage, minimum width=1.9cm] (bk) at (6.6,-2.9) {bucket $k$ di R\\ + bucket $k$ di S};
+\draw[->] (rh.east) -- (bk.west);
+\draw[->] (sh.east) -- (bk.west);
+\node[clab] at (6.4,-4.0) {\textbf{Hash Join}: partiziona con la\\ stessa $h$, poi join bucket per bucket};
+\end{tikzpicture}
+\figcap{Le quattro idee. Il costo si conta sempre \textbf{in pagine di I/O}; il confronto delle tuple dentro una pagina \`e gratis (RAM). Da qui le formule: $P_R+P_R P_S$, $P_R+\lceil P_R/(M-2)\rceil P_S$, $P_R+P_S$, $3(P_R+P_S)$.}
+\end{center}
+
+\begin{center}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -674,6 +912,22 @@ Index NLJ & $P_R + |R|\cdot EqSearch_S$ & indice sulla inner, outer piccola \\
 
 \subsection{Piani di esecuzione}
 \textbf{Piano logico}: cosa fare (selezioni, proiezioni, join in un certo ordine). \textbf{Piano fisico}: come (scan/indice per ogni foglia, algoritmo per ogni join). L'ottimizzatore genera piani alternativi, ne stima cardinalità intermedie e costi I/O con le statistiche (cardinalità, valori distinti, min/max, indici disponibili, pagine), e sceglie il minimo. In pratica si legge con \texttt{EXPLAIN ANALYZE}.
+
+\begin{center}
+\begin{tikzpicture}[fign]
+\tikzset{plan/.style={rectangle, draw, minimum height=0.55cm, align=center, font=\scriptsize, inner sep=3pt}}
+\node[plan, minimum width=3.0cm] (top) at (0,0) {Nested Loop su s.sid\\ \textbf{3 righe}};
+\node[plan, minimum width=2.8cm] (nlj) at (-3.0,-1.4) {Nested Loop su r.bid\\ 3 prenotazioni};
+\node[plan, minimum width=2.8cm] (il) at (3.4,-1.4) {index lookup Sailors (s.sid)\\ costo $3+3$};
+\node[plan, minimum width=3.0cm] (scan) at (-6.2,-2.9) {table scan Boats\\ filtro Clipper $\to$ 1 riga};
+\node[plan, minimum width=2.8cm] (ir) at (-1.0,-2.9) {index lookup Reserves (r.bid)\\ costo $1+3$};
+\draw[->] (top) -- (nlj);
+\draw[->] (top) -- (il);
+\draw[->] (nlj) -- (scan);
+\draw[->] (nlj) -- (ir);
+\end{tikzpicture}
+\figcap{Albero di esecuzione (Argomento 12). Si legge \textbf{dal basso}: scan Boats (2) $\to$ 1 sola tupla ``Clipper'' $\Rightarrow$ i due join costano 4 e 6, totale $2+4+6=12$ pagine. \`E l'\textit{early filtering}: partire dal filtro pi\`u selettivo.}
+\end{center}
 
 \textbf{Regole di riscrittura che abbassano il costo} (risultato equivalente, costo diverso):
 \begin{itemize}
@@ -775,6 +1029,37 @@ Diagramma: Employees(ssn, name, lot) -- Works\_In (attributi from, to) -- Depart
 \end{esercizio}
 \sol (c). Una coppia (impiegato, dipartimento) compare una sola volta nel relationship set e from/to sono a valore singolo: si registra un solo periodo per coppia. (a) richiederebbe un'entità Periodo o un'aggregazione; (b) richiederebbe partecipazione totale di Employees (linea spessa), assente.
 
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[fign]
+% diagramma dell'esame
+\node[cent] (emp) at (0,0) {Employees};
+\node[crel] (w) at (3.3,0) {Works\_In};
+\node[cent] (dep) at (6.6,0) {Departments};
+\draw (emp) -- (w);
+\draw (w) -- (dep);
+\node[catt] (f) at (3.3,1.2) {from};
+\node[catt] (t) at (3.3,-1.3) {to};
+\draw (w) -- (f);
+\draw (w) -- (t);
+\node[clab] at (3.3,-2.2) {cos\`i com'\`e (quiz): nessuna freccia,\\ nessuna linea spessa $\Rightarrow$ \textbf{un solo} periodo\\ per coppia (impiegato, dipartimento)};
+% correzione
+\node[cent] (e2) at (8.8,0) {Employees};
+\node[crel] (ha) at (11.2,0) {Ha};
+\node[cent] (per) at (13.5,0) {Periodo};
+\node[catt] (dd) at (13.5,1.2) {DataInizio, DataFine};
+\draw (e2) -- (ha);
+\draw (ha) -- (per);
+\draw (per) -- (dd);
+\node[crel] (di) at (13.5,-1.6) {Di};
+\node[cent] (d2) at (13.5,-3.1) {Departments};
+\draw (per) -- (di);
+\draw (di) -- (d2);
+\node[clab] at (10.4,-3.0) {per (a) serve un'entit\`a\\ (o un'aggregazione): ogni\\ periodo \`e un'istanza};
+\end{tikzpicture}}
+\figcap{A sinistra il diagramma del quiz (risposta: ``registra l'ultimo periodo per coppia''). A destra come andrebbe ridisegnato se il requisito fosse ``tutti i periodi''.}
+\end{center}
+
 \subsection{Biblioteca: prestiti multipli e storia}
 \begin{esercizio}{Esercizio 4 (esercitazione del corso, esteso)}
 Un socio può prendere in prestito più libri; ogni prestito registra data di prestito e data di restituzione prevista. Lo stesso socio può prendere in prestito lo stesso libro più volte in periodi diversi. ER + schema relazionale.
@@ -825,6 +1110,29 @@ Requisiti: ogni opera ha artista, anno, titolo univoco, tipo e prezzo; le opere 
 \item \textbf{Attributi derivati}: Artist.age si ricava da birthdate (memorizzarli entrambi crea ridondanza e rischio di incoerenza: tieni birthdate, calcola age); analogamente Customer.total\_spent è derivabile dagli acquisti se gli acquisti fossero modellati (qui non lo sono, quindi conservarlo è accettabile, ma va dichiarato come dato derivato da mantenere).
 \end{enumerate}
 Il resto è corretto: Classify M:N senza frecce (un'opera in più gruppi, un gruppo con più opere), Like\_Artist e Like\_Group M:N, chiavi title/gname/name come da requisiti. Morale generale: nella valutazione di un diagramma, vanno cercati prima i vincoli ``esattamente uno'' nascosti nel singolare (``l'artista'', ``il manager''), verificando che freccia e linea spessa siano presenti.
+
+\begin{center}
+\begin{tikzpicture}[fign]
+\node[cent] (art) at (0,0) {Artist};
+\node[crel] (cre) at (2.8,0) {Creates};
+\node[cent] (aw)  at (5.6,0) {Artwork};
+\node[crel] (cls) at (8.6,0) {Classify};
+\node[cent] (grp) at (11.4,0) {Group};
+\draw[ckey] (aw) -- (cre);
+\draw (cre) -- (art);
+\draw (aw) -- (cls);
+\draw (cls) -- (grp);
+\node[catt] (an) at (0,1.25) {\underline{name}, style,\\ birthdate, \textit{age}};
+\node[catt] (at2) at (5.6,1.25) {\underline{title}, year,\\ type, price};
+\node[catt] (gn) at (11.4,1.25) {\underline{gname}};
+\draw (art) -- (an);
+\draw (aw) -- (at2);
+\draw (grp) -- (gn);
+\node[clab] at (2.6,-1.5) {freccia spessa da Artwork: ogni\\ opera ha \textbf{esattamente un} artista\\(la versione proposta aveva linee semplici)};
+\node[clab] at (10.0,-1.5) {Classify M:N senza frecce: un'opera\\ in pi\`u gruppi, un gruppo con pi\`u opere};
+\end{tikzpicture}
+\figcap{Il diagramma corretto dell'esercizio della galleria: la correzione da fare \`e quasi sempre ``aggiungi la freccia spessa dove il requisito dice \textit{il/l'unico}''. \textit{age} \`e derivato da birthdate: si tiene solo birthdate.}
+\end{center}
 
 \subsection{Dal mapping al DDL: Emp, Works, Dept}
 \begin{esercizio}{Esercizio 8 (esame 2024)}
