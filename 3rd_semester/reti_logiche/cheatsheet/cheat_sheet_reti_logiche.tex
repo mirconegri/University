@@ -1,0 +1,311 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/3rd_semester/reti_logiche/cheatsheet}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/3rd_semester/reti_logiche/cheatsheetcheat_sheet_reti_logiche_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\lstset{
+    language=VHDL,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\color{tocsubsec},
+    keywordstyle=\bfseries,
+    commentstyle=\itshape\color{tocsubsec},
+    columns=flexible,
+    keepspaces=true
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheatsheet di Reti Logiche},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheatsheet di Reti Logiche} \\[0.5cm]
+            {\Large\itshape Appunti di Reti Logiche}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+%% Cheatsheet Reti Logiche: frammento di corpo, stessa struttura a
+%% \section degli schemi. Richiede listings nel preambolo (vedi
+%% extension.tex). Contenuto verificato con verify.py.
+
+\section{Algebra di Boole e semplificazione}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|}
+\hline
+\colorbox{gray!25}{\color{black}\textbf{Proprietà}} & \colorbox{gray!25}{\color{black}\textbf{Forma 1}} & \colorbox{gray!25}{\color{black}\textbf{Duale}} \\ \hline
+Identità & $x + 0 = x$ & $x \cdot 1 = x$ \\ \hline
+Elemento nullo & $x + 1 = 1$ & $x \cdot 0 = 0$ \\ \hline
+Idempotenza & $x + x = x$ & $x \cdot x = x$ \\ \hline
+Complementazione & $x + x' = 1$ & $x \cdot x' = 0$ \\ \hline
+Assorbimento & $x + xy = x$ & $x(x + y) = x$ \\ \hline
+Adiacenza & $xy + xy' = x$ & $(x + y)(x + y') = x$ \\ \hline
+Semplificazione & $x + x'y = x + y$ & $x(x' + y) = xy$ \\ \hline
+De Morgan & $(x + y)' = x'y'$ & $(xy)' = x' + y'$ \\ \hline
+Consenso & $xy + x'z + yz = xy + x'z$ & $(x + y)(x' + z)(y + z) = (x + y)(x' + z)$ \\ \hline
+\end{tabular}}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Shannon}: $f = x f(1, \dots) + x' f(0, \dots)$; forma duale $f = (x + f(0, \dots))(x' + f(1, \dots))$.
+    \item \textbf{Prima forma canonica (SOP)}: somma dei minterm delle righe con $f = 1$ (variabile affermata se vale $1$, negata se vale $0$). \textbf{Seconda (POS)}: prodotto dei maxterm delle righe con $f = 0$ (affermata se vale $0$, negata se vale $1$).
+    \item \textbf{Karnaugh}: righe e colonne in codice Gray; gruppi di $2^k$ uni eliminano $k$ variabili; la prima colonna è vicina all'ultima (e la prima riga all'ultima). Procedimento: implicanti primi (i più grandi), essenziali (coprono un 1 coperto da nessun altro primo), poi copertura minima dei restanti.
+    \item \textbf{Don't care}: valgono $1$ quando si cercano gli implicanti, $0$ quando si scelgono; mai aggiungere un implicante solo per coprire indifferenze.
+    \item \textbf{NAND--NAND}: da SOP, AND $\to$ NAND, OR $\to$ NAND, ingressi diretti alla OR negati. \textbf{NOR--NOR}: duale da POS.
+    \item \textbf{Alee statiche}: salto tra due implicanti adiacenti senza implicante di collegamento (consenso). Si eliminano aggiungendo l'implicante che copre le due caselle.
+\end{itemize}
+
+\section{Circuiti combinatori fondamentali}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|l|}
+\hline
+\colorbox{gray!25}{\color{black}\textbf{Blocco}} & \colorbox{gray!25}{\color{black}\textbf{Funzione}} & \colorbox{gray!25}{\color{black}\textbf{Equazioni}} \\ \hline
+Mux 2 a 1 & sceglie $a$ ($s = 0$) o $b$ ($s = 1$) & $m = s'a + sb$ \\ \hline
+Mux 4 a 1 & $sel = s_1 s_0$: $00 \to a$, $01 \to b$, $10 \to c$, $11 \to d$ & $m = s_1's_0'a + s_1's_0b + s_1s_0'c + s_1s_0d$ \\ \hline
+Decoder $n$ a $2^n$ & un'uscita attiva (one-hot) & $y_i = $ minterm $i$ degli ingressi \\ \hline
+Demux 1 a 4 & dato $x$ sull'uscita scelta & $y_i = x \cdot $ minterm $i$ della selezione \\ \hline
+Encoder 8 a 3 & indice dell'ingresso attivo & $A_2 = D_4{+}D_5{+}D_6{+}D_7$, $A_1 = D_2{+}D_3{+}D_6{+}D_7$, $A_0 = D_1{+}D_3{+}D_5{+}D_7$ \\ \hline
+Priority encoder 4 & indice massimo attivo + valid & $A_1 = D_2 + D_3$, $A_0 = D_3 + D_1D_2'$, $V = D_3{+}D_2{+}D_1{+}D_0$ \\ \hline
+Conta uni (3 in) & numero di uni in binario & $s_1 = ab + bc + ac$, $s_0 = a \oplus b \oplus c$ \\ \hline
+\end{tabular}}
+\end{center}
+
+\section{Circuiti aritmetici}
+
+\begin{itemize}
+    \item \textbf{Half adder}: $s = a \oplus b$, $c = ab$. \textbf{Full adder}: $s = a \oplus b \oplus c_{in}$, $c_{out} = ab + c_{in}(a \oplus b)$ (maggioranza).
+    \item \textbf{Ripple carry}: ritardo $\sim 2n\,\Delta t$. \textbf{Carry lookahead}: $g_i = a_i b_i$, $p_i = a_i \oplus b_i$, $c_{i+1} = g_i + p_i c_i$, $s_i = p_i \oplus c_i$; gruppo di 4: $G = g_3 + p_3g_2 + p_3p_2g_1 + p_3p_2p_1g_0$, $P = p_3p_2p_1p_0$, $c_4 = G + Pc_0$.
+    \item \textbf{Complemento a 2}: intervallo $[-2^{n-1}, 2^{n-1}-1]$; $-x = \bar{x} + 1$; somma con lo stesso sommatore, riporto finale scartato.
+    \item \textbf{Overflow} (somma): segni degli addendi uguali e segno del risultato diverso; oppure riporto nel bit di segno $\neq$ riporto uscente. Il riporto finale da solo non è overflow.
+    \item \textbf{Sommatore-sottrattore}: $B$ in XOR con $sub$, $c_0 = sub$: $sub = 0 \Rightarrow A + B$; $sub = 1 \Rightarrow A - B$.
+    \item \textbf{Moltiplicatore}: prodotti parziali $a_i b_j$ sommati a matrice; prodotto di $2n$ bit.
+    \item \textbf{Sommatore BCD}: se la somma binaria $> 9$ o c'è riporto, sommare $0110$; condizione $c_4 + s_3(s_2 + s_1)$.
+    \item \textbf{ALU}: flag $Z$ = NOR dei bit del risultato, $N$ = bit di segno, $C$ = riporto, $V$ = overflow.
+\end{itemize}
+
+\section{Elementi di memoria e tempistiche}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|l|cc|cc|}
+\hline
+\colorbox{gray!25}{\color{black}\textbf{FF}} & \colorbox{gray!25}{\color{black}\textbf{Caratteristica}} & \multicolumn{2}{c|}{\colorbox{gray!25}{\color{black}\textbf{Eccitazione}}} & \multicolumn{2}{c|}{\colorbox{gray!25}{\color{black}\textbf{Note}}} \\ \hline
+D & $Q^+ = D$ & $D = Q^+$ & & \multicolumn{2}{l|}{campiona sul fronte} \\ \hline
+JK & $Q^+ = JQ' + K'Q$ & $J$: $0,1,x,x$ & $K$: $x,x,1,0$ & \multicolumn{2}{l|}{$11$: toggle} \\ \hline
+T & $Q^+ = T \oplus Q$ & $T = Q \oplus Q^+$ & & \multicolumn{2}{l|}{$T = 1$: toggle} \\ \hline
+\end{tabular}
+\end{center}
+
+Eccitazioni JK per $Q \to Q^+$: $0 \to 0$: $J = 0, K = x$; $0 \to 1$:
+$J = 1, K = x$; $1 \to 0$: $J = x, K = 1$; $1 \to 1$: $J = x, K = 0$.
+
+\begin{itemize}
+    \item \textbf{Latch D}: trasparente con $C = 1$ ($Q$ segue $D$), memoria con $C = 0$. \textbf{Latch SR}: combinazione $S = R$ attiva vietata ($Q = Q'$).
+    \item \textbf{Flip-flop}: campiona solo sul fronte (master--slave); preset/clear asincroni forzano $Q$.
+    \item \textbf{Vincoli}: $T \ge t_{cq} + t_{comb} + t_{su}$ (fissa $f_{max}$); $t_{cq,min} + t_{comb,min} \ge t_h$ (hold, indipendente dalla frequenza). Violazioni $\Rightarrow$ metastabilità.
+\end{itemize}
+
+\section{Macchine a stati finiti}
+
+\begin{itemize}
+    \item \textbf{Mealy}: $O = G(X, I)$ (uscita anche dagli ingressi, reazione nello stesso ciclo). \textbf{Moore}: $O = G(X)$ (uscite sincronizzate col clock).
+    \item \textbf{Sintesi}: 1) diagramma degli stati (stati = storia rilevante); 2) tabella di transizione; 3) minimizzazione (partizione per uscita, raffinamento per transizioni, fino a stabilità); 4) codifica (binaria $\lceil \log_2 N \rceil$ FF, one-hot $N$ FF, Gray; codici inutilizzati = indifferenze); 5) Karnaugh sugli ingressi dei FF (D: colonne dello stato futuro; JK/T: eccitazioni) e sulle uscite; 6) verifica per simulazione.
+    \item \textbf{Analisi}: equazioni dei FF $\to$ equazioni $Q^+$ $\to$ tabella $\to$ diagramma degli stati, cicli e punti fissi $\to$ diagramma temporale.
+    \item \textbf{Esempio (riconoscitore 101, Mealy, $S_0 = 00$, $S_1 = 01$, $S_2 = 10$)}: $D_1 = q_0 x'$, $D_0 = x$, $z = q_1 x$.
+\end{itemize}
+
+\section{Registri e contatori}
+
+\begin{itemize}
+    \item \textbf{Registro}: FF D in parallelo; load enable con multiplexer di ricircolo ($en = 0$: ricarica $Q$); clear asincrono immediato.
+    \item \textbf{Shift register}: scorrimento a ogni colpo; SISO/SIPO/PISO/PIPO; anello (periodo $n$), Johnson (periodo $2n$).
+    \item \textbf{Contatore binario sincrono}: $T_0 = 1$, $T_i = q_{i-1} \cdots q_0$; $D_i = q_i \oplus (q_{i-1} \cdots q_0)$; $TC = q_{n-1} \cdots q_0$.
+    \item \textbf{Modulo $m$}: tabella con stati $\ge m$ indifferenti; esempio modulo 6 con enable: $D_0 = q_0 \oplus en$, $D_1 = q_1 \oplus (en\, q_0 q_2')$, $D_2 = q_2 (en\, q_0)' + en\, q_1 q_0$, $TC = q_2 q_0\, en$.
+    \item \textbf{BCD (modulo 10)}: $D_0 = q_0'$, $D_1 = q_3' q_1' q_0 + q_1 q_0'$, $D_2 = q_2' q_1 q_0 + q_2 q_1' + q_2 q_0'$, $D_3 = q_3 q_0' + q_2 q_1 q_0$.
+    \item \textbf{Asincrono (ripple)}: clock a cascata, ritardo $n\, t_{cq}$, valori transitori spuri; modulo $m$ con decodifica dello stato $m$ che azzera (impulso spurio). Divisore di frequenza: $q_i$ ha frequenza $f / 2^{i+1}$.
+\end{itemize}
+
+\section{VHDL: pattern essenziali}
+
+\begin{lstlisting}
+-- processo combinatorio: uscite assegnate in TUTTI i rami
+process (a, b, sel) is
+begin
+  case sel is
+    when "00"   => y <= a;
+    when "01"   => y <= b;
+    when others => y <= '0';
+  end case;
+end process;
+
+-- registro / contatore: fronte + reset asincrono attivo basso
+process (clk, rst_n) is
+begin
+  if rst_n = '0' then
+    cnt <= (others => '0');
+  elsif rising_edge(clk) then
+    if en = '1' then
+      cnt <= cnt + 1;          -- unsigned (numeric_std)
+    end if;
+  end if;
+end process;
+
+-- FSM a due processi
+-- 1) registro di stato
+process (clk, rst_n) is
+begin
+  if rst_n = '0' then
+    present_state <= S0;
+  elsif rising_edge(clk) then
+    present_state <= next_state;
+  end if;
+end process;
+-- 2) stato futuro e uscite (default prima del case)
+process (present_state, x) is
+begin
+  next_state <= present_state;
+  z <= '0';
+  case present_state is
+    when S0 => if x = '1' then next_state <= S1; end if;
+    when S1 => if x = '0' then next_state <= S2; end if;
+    when S2 => if x = '1' then next_state <= S1; z <= '1';
+               else next_state <= S0; end if;
+  end case;
+end process;
+\end{lstlisting}
+
+\begin{itemize}
+    \item Reset \textbf{asincrono}: nella sensitivity list, priorità sul fronte. Reset \textbf{sincrono}: dentro il ramo \texttt{rising\_edge}.
+    \item Processo combinatorio senza assegnazione in un ramo $\Rightarrow$ latch inferito: usare valori di default.
+    \item \texttt{signal}: aggiornato a fine processo; \texttt{variable}: aggiornato subito.
+    \item Testbench: entity senza porte, clock e stimoli con \texttt{wait for}, controlli con \texttt{assert}; non si sintetizza.
+\end{itemize}
+
+\end{document}

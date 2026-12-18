@@ -1,0 +1,257 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/5th_semester/elab_segnali/cheatsheet/secondo_parziale/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/5th_semester/elab_segnali/cheatsheet/secondo_parziale/cheat_sheet_elab_2_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Elaborazione dei Segnali -- Secondo parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Elaborazione dei Segnali} \\[0.5cm]
+            {\Large\itshape Guida al secondo parziale}\\[0.15cm]
+            {\large\itshape Distorsione, campionamento, filtri digitali, DFT}\\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+\section*{Presentazione}
+Guida operativa per la seconda prova parziale di Fondamenti di Elaborazione dei Segnali (DISI, Università di Trento): distorsione ed equalizzazione, campionamento e quantizzazione, sistemi discreti e filtri FIR/IIR, DFT/FFT e segnali in più dimensioni, con esempi svolti e formulario finale. Convenzioni del corso: frequenze in Hz, sinc normalizzata sin(pi x)/(pi x).
+
+\section{Distorsione ed equalizzazione}
+
+\begin{itemize}
+    \item Un sistema LTI con risposta in frequenza $H(f)$ introduce \textbf{distorsione lineare} se $|H(f)|$ non è costante o $\arg H(f)$ non è lineare in $f$ nella banda del segnale.
+    \item \textbf{Condizioni di non distorsione}: $H(f)=K\,e^{-j2\pi f t_0}$ con $K$ costante reale (guadagno) e ritardo puro $t_0$: l'uscita è $K\,x(t-t_0)$.
+    \item \textbf{Distorsione di ampiezza}: $|H(f)|$ non costante $\Rightarrow$ le componenti frequenziali sono pesate in modo diverso.
+    \item \textbf{Distorsione di fase}: fase non lineare $\Rightarrow$ ritardo di gruppo $\tau_g(f)=-\frac{1}{2\pi}\frac{d\arg H(f)}{df}$ non costante: le componenti arrivano con ritardi diversi e la forma d'onda si deforma.
+    \item \textbf{Equalizzazione}: si cascata un filtro $H_{eq}(f)$ tale che $H(f)H_{eq}(f)=K e^{-j2\pi f t_0}$ nella banda di interesse; in banda dove $|H(f)|\approx 0$ l'equalizzazione è impraticabile (amplifica il rumore).
+\end{itemize}
+
+\begin{regola}
+Per verificare l'assenza di distorsione: modulo costante \textbf{e} fase lineare con pendenza $-2\pi t_0$ (intercetta $0$ o $\pi$). Basta che una delle due condizioni manchi per avere distorsione.
+\end{regola}
+
+\section{Campionamento e teorema di Nyquist}
+
+\begin{itemize}
+    \item Campioni: $x[n]=x(nT_c)$, frequenza di campionamento $f_c=1/T_c$. Lo spettro del segnale campionato è periodico di periodo $f_c$:
+    $$X_c(f)=\frac{1}{T_c}\sum_{k=-\infty}^{+\infty} X(f-kf_c)$$
+    \item \textbf{Condizione di Nyquist}: per ricostruire esattamente un segnale con $X(f)=0$ per $|f|>f_{max}$ occorre $f_c>2f_{max}$ (in pratica $f_c=2f_{max}+\varepsilon$, banda di guardia).
+    \item \textbf{Aliasing}: se $f_c\le 2f_{max}$ le repliche si sovrappongono; la componente a frequenza $f$ si ripiega a $|f-kf_c|$ nella banda $[0,f_c/2]$.
+    \item \textbf{Ricostruzione ideale}: filtro passa-basso con taglio in $[f_{max},\,f_c-f_{max}]$, equivalentemente interpolazione sinc:
+    $$x(t)=\sum_{n=-\infty}^{+\infty} x[n]\,\mathrm{sinc}\!\left(\frac{t-nT_c}{T_c}\right)$$
+    \item \textbf{Sample \& Hold}: trattenimento rettangolare di durata $T_c$; in frequenza moltiplica per $T_c\,\mathrm{sinc}(fT_c)e^{-j\pi fT_c}$: introduce distorsione di ampiezza (droop) da correggere con equalizzazione $\propto 1/\mathrm{sinc}(fT_c)$ in banda base.
+    \item Segnali non limitati in banda: pre-filtrare con LPF a $f_{max}$ prima del campionamento (anti-aliasing), accettando la perdita fuori banda.
+\end{itemize}
+
+\begin{esercizio}{Frequenza alias}
+Un segnale contiene una componente a $f_0=900$ Hz e viene campionato a $f_c=1000$ Hz. La replica $k=1$ cade a $|900-1000|=100$ Hz: dopo la ricostruzione compare una componente spuria a 100 Hz, indistinguibile da una vera componente a 100 Hz. Con $f_c=2000$ Hz ($>2\cdot900$) non c'è aliasing.
+\end{esercizio}
+
+\section{Quantizzazione e codifica PCM}
+
+\begin{itemize}
+    \item $M=2^B$ livelli, passo $\Delta$: per segnale in $[-A/2,A/2]$, $\Delta=A/M$; errore massimo $\pm\Delta/2$, potenza del rumore $\sigma_q^2=\Delta^2/12$ (errore uniforme in $[-\Delta/2,\Delta/2]$).
+    \item \textbf{SNR del quantizzatore uniforme} (segnale uniforme in $[-A/2,A/2]$): $SNR=10\log_{10}2^{2B}\approx 6{,}02\,B$ dB. Ogni bit in più: $+6$ dB circa. Per una sinusoide a fondo scala: $SNR\approx 6{,}02B+1{,}76$ dB.
+    \item \textbf{Bitrate PCM}: $R_b = f_c \cdot B$ bit/s. Esempio telefonico: $8000\times 8=64$ kbit/s. CD-Audio: $44100\times16\times2\approx1{,}41$ Mbit/s.
+    \item Quantizzazione non uniforme: più livelli dove il segnale è più probabile; ottimo di Lloyd-Max: soglie a metà tra livelli adiacenti, livelli uguali ai centroidi delle celle (iterativo).
+    \item \textbf{Delta/DPCM}: si codifica la variazione o l'errore di predizione; il codificatore contiene un decodificatore interno perché la predizione usa campioni ricostruiti. Difetti della modulazione Delta: slope overload (variazioni rapide) e rumore granulare (zone piatte).
+\end{itemize}
+
+\begin{esercizio}{Bit richiesti}
+Si vuole $SNR\ge 48$ dB con quantizzatore uniforme: $B\ge 48/6{,}02\approx7{,}97$, quindi $B=8$ bit (256 livelli), $SNR\approx48{,}2$ dB.
+\end{esercizio}
+
+\section{Sistemi discreti e convoluzione}
+
+\begin{itemize}
+    \item Impulso di Kronecker $\delta[n]$; risposta impulsiva $h[n]$; uscita di un sistema LTI discreto: convoluzione
+    $$y[n]=x[n]*h[n]=\sum_{k=-\infty}^{+\infty} x[k]\,h[n-k]$$
+    con ribaltamento di $h$ (a differenza della correlazione).
+    \item Lunghezza della convoluzione lineare di sequenze lunghe $N_x,N_h$: $N_x+N_h-1$. Costo diretto: $O(N_xN_h)$, ovvero $O(K)$ per campione con kernel di $K$ coefficienti.
+    \item Energia discreta $E_x=\sum_n |x[n]|^2$; potenza media $P_x=\lim_{K\to\infty}\frac1K\sum_{n=-K/2}^{K/2}|x[n]|^2$.
+\end{itemize}
+
+\begin{regola}
+Procedura convoluzione: ribalta $h$, trasla, moltiplica punto a punto con $x$, somma. I primi e gli ultimi campioni hanno sovrapposizione parziale: è lì che si commettono gli errori.
+\end{regola}
+
+\section{Filtri FIR e IIR}
+
+\begin{itemize}
+    \item \textbf{FIR}: $h[n]$ di lunghezza finita $K$; sempre stabili; fase lineare se i coefficienti sono simmetrici ($h[k]=h[K-1-k]$).
+    \item \textbf{Media mobile} (LPF): $h[k]=1/K$; risposta in frequenza $H(f)=\frac{\sin(\pi fKT_c)}{K\sin(\pi fT_c)}e^{-j\pi f(K-1)T_c}$, primo zero a $f=1/(KT_c)$.
+    \item \textbf{Gradiente} (HPF): $h=[1,-1]$; \textbf{Laplaciano}: $h=[1,-2,1]$; somma dei coefficienti nulla $\Rightarrow$ $H(0)=0$.
+    \item \textbf{Progetto FIR per finestratura}: dal filtro ideale (risposta impulsiva infinita, es. sinc) si tronca a $K$ campioni: compaiono banda di transizione e ripple (fenomeno di Gibbs); finestre dolci (Hann, Hamming) riducono il ripple allargando la transizione.
+    \item \textbf{IIR}: risposta impulsiva infinita realizzata con equazione alle differenze ricorsiva
+    $$y[n]=\sum_{k=0}^{M} b_k x[n-k]-\sum_{k=1}^{N} a_k y[n-k]$$
+    Il sistema resta LTI a coefficienti costanti; va verificata la stabilità (poli dentro il cerchio unitario, se si usa la trasformata Z).
+    \item \textbf{Filtri di rango}: mediano, massimo, minimo su finestra scorrevole; non lineari, nessuna risposta impulsiva; il mediano elimina outlier impulsivi preservando i fronti.
+\end{itemize}
+
+\section{DFT e FFT}
+
+\begin{itemize}
+    \item \textbf{DFT} di $x[n]$, $n=0,\dots,N-1$:
+    $$X[k]=\sum_{n=0}^{N-1} x[n]\,e^{-j2\pi kn/N},\qquad x[n]=\frac1N\sum_{k=0}^{N-1} X[k]\,e^{j2\pi kn/N}$$
+    \item Risoluzione in frequenza: $\Delta f=f_c/N=1/(NT_c)$; il bin $k$ corrisponde a $f_k=k\Delta f$ per $k\le N/2$, a frequenze negative $f_k=(k-N)\Delta f$ per $k>N/2$.
+    \item \textbf{Parseval}: $\sum_n |x[n]|^2=\frac1N\sum_k |X[k]|^2$.
+    \item \textbf{Convoluzione circolare}: il prodotto delle DFT corrisponde alla convoluzione circolare di periodo $N$; per ottenere la convoluzione lineare serve zero padding a $M\ge N_x+N_h-1$.
+    \item \textbf{FFT}: complessità $O(N\log N)$ contro $O(N^2)$ della DFT diretta; richiede (nell'algoritmo radix-2) $N$ potenza di 2.
+    \item Filtraggio in frequenza: si campiona $H(f)$ su $M$ punti e si moltiplica; la risposta impulsiva realizzata è quella desiderata periodizzata e troncata a $M$ campioni (FIR approssimante): risposte a gradino producono ripple e ringing.
+\end{itemize}
+
+\begin{esercizio}{Convoluzione via DFT}
+$x$ lunga 5, $h$ lunga 3: la convoluzione lineare è lunga $5+3-1=7$. Con DFT di lunghezza $M=8$ (zero padding di entrambe) il prodotto in frequenza e la IDFT danno la convoluzione lineare seguita da uno zero. Con $M=5$ si otterrebbe invece la convoluzione circolare, con rientro dei campioni di coda.
+\end{esercizio}
+
+\section{Segnali e sistemi in più dimensioni}
+
+\begin{itemize}
+    \item Segnale 2D $x[m,n]$ (immagine); convoluzione 2D con maschera $h$: $y[m,n]=\sum_{k,l} x[k,l]\,h[m-k,n-l]$; maschere separabili ($h[k,l]=h_1[k]h_2[l]$) riducono il costo da $O(K^2)$ a $O(K)$ per pixel.
+    \item DFT 2D separabile: si applica la DFT 1D prima sulle righe poi sulle colonne; il bin $(k,l)$ rappresenta frequenze spaziali $(k\Delta f_x,\,l\Delta f_y)$.
+    \item Filtri 2D tipici: media e gaussiano (LPF, sfocatura), gradiente di Sobel e Laplaciano (HPF, bordi), mediano (rumore sale e pepe).
+    \item Campionamento 2D: Nyquist vale per ciascuna dimensione (frequenze spaziali massime $f_{x,max},f_{y,max}$).
+\end{itemize}
+
+\section{Formulario rapido}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Grandezza} & \textbf{Formula} & \textbf{Note} \\
+\midrule
+Nyquist & $f_c>2f_{max}$ & più banda di guardia \\
+Alias & $f_a=|f-kf_c|$ & ripiegamento in $[0,f_c/2]$ \\
+Passo quantizzazione & $\Delta=A/2^B$ & errore $\le\Delta/2$ \\
+Rumore quantizzazione & $\sigma_q^2=\Delta^2/12$ & uniforme \\
+SNR uniforme & $\approx6{,}02B$ dB & sinusoide: $+1{,}76$ dB \\
+Bitrate PCM & $R_b=f_c B$ & bit/s \\
+Convoluzione & $y[n]=\sum_k x[k]h[n-k]$ & lunghezza $N_x+N_h-1$ \\
+Media mobile & primo zero $1/(KT_c)$ & $K$ coefficienti $1/K$ \\
+DFT & $X[k]=\sum_n x[n]e^{-j2\pi kn/N}$ & $\Delta f=f_c/N$ \\
+Parseval & $\sum|x[n]|^2=\frac1N\sum|X[k]|^2$ & \\
+FFT & $O(N\log N)$ & DFT diretta $O(N^2)$ \\
+Padding lineare & $M\ge N_x+N_h-1$ & evita il rientro circolare \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

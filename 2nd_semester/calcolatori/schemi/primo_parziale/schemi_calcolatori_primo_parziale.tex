@@ -205,7 +205,7 @@ Dovendo rappresentare numeri interi $z \in \mathcal{Z}$, si utilizzano diverse t
 \subsubsection*{Overflow nell'Aritmetica Intera}
 \begin{itemize}
     \item L'overflow si verifica quando il risultato di un'operazione non è rappresentabile sui $k$ bit disponibili. 
-    \item Avviene solo se si sommano o sottraggono due numeri con lo stesso segno. 
+    \item In somma l'overflow richiede addendi dello stesso segno e risultato di segno opposto; in sottrazione $a-b$ richiede $a$ e $b$ di segno opposto e risultato di segno opposto ad $a$ (es. su 8 bit: $-100-50$ trabocca a $106$ e $-128-1$ trabocca a $127$, pur con operandi di segno opposto). 
     \item Più precisamente, c'è overflow se la somma $a+b > 2^{k-1} - 1$ (overflow positivo) oppure se $a+b < -2^{k-1}$ (overflow negativo). 
     \item Questi comportamenti si basano sull'aritmetica modulare (classi di equivalenza modulo $2^k$), simile ai numeri sul quadrante di un orologio. 
 \end{itemize}
@@ -230,7 +230,7 @@ Non essendo sempre possibile rappresentare un numero reale con un numero finito 
         \item \textit{Esempio concettuale:} Il numero $6.5_{10}$ si può scrivere in base 2 come $110.1_2$, che normalizzato diventa $1.101_2 \cdot 2^2$. In questo caso, la mantissa $M$ è $1.101$ e l'esponente $E$ è $2$.
     \end{itemize}
     
-    \item Lo standard IEEE 754 utilizza una codifica normalizzata in C per esponenti traslati $E' = E + \textit{bias}$, dove il bias per la precisione singola (32 bit, con $e=8$ bit di esponente) è $2^{8-1} - 1 = 127$.
+    \item Lo standard IEEE 754 utilizza una codifica normalizzata con esponenti traslati $E' = E + \textit{bias}$, dove il bias per la precisione singola (32 bit, con $e=8$ bit di esponente) è $2^{8-1} - 1 = 127$.
     \begin{itemize}
         \item \textit{Esempio di traslazione:} Se l'esponente reale $E$ è $2$, l'esponente codificato $E'$ sarà $2 + 127 = 129_{10}$, che in binario si scrive \texttt{10000001}.
     \end{itemize}
@@ -278,6 +278,102 @@ Non essendo sempre possibile rappresentare un numero reale con un numero finito 
 \end{itemize}
 
 Per i \texttt{float} a singola precisione, il massimo valore normalizzato rappresentabile è di circa $3.4 \cdot 10^{38}$, mentre il minimo numero positivo denormalizzato rappresentabile è circa $1.4 \cdot 10^{-45}$. 
+
+\subsubsection*{Arrotondamento IEEE 754 e Precisione Doppia}
+
+La conversione di un numero decimale in virgola mobile richiede quasi sempre
+un arrotondamento, perche' la mantissa dispone di un numero finito di bit.
+Lo standard IEEE 754 prevede quattro modalita' di arrotondamento; quella
+predefinita e' l'arrotondamento al piu' vicino, con pareggio al pari
+(\textit{round to nearest, ties to even}).
+
+\paragraph{Regola di Arrotondamento al Piu' Vicino}
+
+Sia $p$ il numero di bit di significando (bit implicito incluso: $p=24$ in
+singola precisione, $p=53$ in doppia). Il risultato esatto viene confrontato
+con i due numeri rappresentabili adiacenti:
+\begin{itemize}
+    \item se il risultato esatto e' piu' vicino al rappresentabile superiore,
+    si arrotonda per eccesso; se e' piu' vicino a quello inferiore, per
+    difetto;
+    \item in caso di esatta meta' strada (pareggio), si sceglie il
+    rappresentabile con bit meno significativo della mantissa pari a $0$
+    (``pari'').
+\end{itemize}
+In hardware la decisione usa i bit scartati: il bit di guardia (\textit{guard}),
+il bit di arrotondamento (\textit{round}) e il bit \textit{sticky} (OR di
+tutti i bit successivi). Esempi in singola precisione, dove la distanza tra
+$1.0$ e il successivo rappresentabile (1 ULP) vale $2^{-23}$:
+\begin{itemize}
+    \item $1 + 2^{-24}$ e' esattamente a meta' tra $1.0$ e $1+2^{-23}$:
+    il pareggio si risolve verso $1.0$, il cui bit meno significativo e' $0$;
+    \item $1 + 3 \cdot 2^{-24}$ e' a meta' tra $1+2^{-23}$ e $1+2^{-22}$:
+    il pareggio si risolve verso $1+2^{-22}$, il cui bit meno significativo
+    e' $0$;
+    \item $1 + 2^{-25}$ e' sotto la meta' strada: si arrotonda a $1.0$;
+    \item $1 + 3 \cdot 2^{-25}$ e' sopra la meta' strada: si arrotonda a
+    $1+2^{-23}$.
+\end{itemize}
+La conseguenza pratica e' che la maggior parte dei decimali non e'
+rappresentabile esattamente. Il valore $0.1$ in singola precisione ha bit
+\texttt{0x3DCCCCCD} e vale esattamente $0.100000001490116119384765625$;
+in doppia precisione ha bit \texttt{0x3FB999999999999A}. Per questo in
+doppia precisione $0.1 + 0.2 \neq 0.3$: la somma vale $0.30000000000000004$.
+
+\paragraph{Precisione Doppia: Esempio Completo}
+
+Il formato \texttt{double} usa $1$ bit di segno, $11$ bit di esponente e
+$52$ bit di mantissa, con bias $2^{10}-1 = 1023$. L'epsilon macchina
+(distanza da $1.0$ al successivo rappresentabile) vale $2^{-52}$, contro
+$2^{-23}$ della singola precisione. Il massimo normalizzato e'
+$(2-2^{-52}) \cdot 2^{1023} = 1.7976931348623157 \cdot 10^{308}$ e il
+minimo denormalizzato positivo e' $2^{-1074} \approx 4.9 \cdot 10^{-324}$.
+
+\textbf{Esempio.} Codifica di $-1313.3125$ in doppia precisione. In binario
+$1313.3125 = 10100100001.0101_2 = 1.01001000010101_2 \cdot 2^{10}$.
+\begin{itemize}
+    \item Segno: $1$ (negativo);
+    \item Esponente: $1023 + 10 = 1033$, in binario \texttt{10000001001};
+    \item Mantissa: \texttt{01001000010101} seguita da zeri fino a $52$ bit;
+    \item Bit completi: \texttt{0xC094854000000000}.
+\end{itemize}
+Per confronto, $6.5$ in doppia precisione ha bit \texttt{0x401A000000000000}:
+esponente $1023+2 = 1025$ e mantissa \texttt{101} seguita da zeri.
+
+\subsubsection*{Virgola Fissa e Rilevamento dell'Overflow}
+
+\paragraph{Formato Q e Risoluzione}
+
+In un formato a virgola fissa con $f$ bit frazionari, la risoluzione
+(distanza tra due valori adiacenti) e' $2^{-f}$. Nel formato con segno su
+$8$ bit con $f=4$ (notazione Q4.4: $4$ bit interi compreso il segno e $4$
+frazionari) la risoluzione vale $2^{-4} = 0.0625$ e l'intervallo
+rappresentabile va da $-8$ a $7.9375$ (cioe' $127/16$). Esempi:
+$3.5$ si codifica \texttt{0011.1000} e $-1.25$ si codifica
+\texttt{1110.1100}. Il decimale $0.1$ non e' rappresentabile: il valore
+piu' vicino con $f=4$ e' $0.125$ (\texttt{0000.0010}), con errore $0.025$.
+
+\paragraph{Overflow in Complemento a 2}
+
+L'overflow in una somma in complemento a 2 si verifica solo quando gli
+addendi hanno lo stesso segno e il risultato ha segno opposto. In una
+sottrazione $a-b$ l'overflow si verifica quando $a$ e $b$ hanno segni
+opposti e il risultato ha segno opposto ad $a$. Esempi su $8$ bit:
+\begin{itemize}
+    \item $120 + 50 = 170$: supera $127$, il risultato troncato e' $-86$
+    (overflow: addendi positivi, risultato negativo);
+    \item $-100 - 50 = -150$: scende sotto $-128$, il risultato troncato
+    e' $106$ (overflow);
+    \item $100 + 27 = 127$: nessun overflow;
+    \item $-128 - 1$: il risultato troncato e' $127$ (overflow);
+    \item la negazione di $-128$ su $8$ bit resta $-128$: e' l'unico valore
+    il cui opposto non e' rappresentabile.
+\end{itemize}
+Il riporto (\textit{carry}) in uscita dal bit piu' significativo non
+coincide con l'overflow: $200 + 100$ su $8$ bit senza segno produce
+riporto e risultato $44$, ma la nozione di overflow riguarda
+l'interpretazione con segno.
+
 \section{Esercizi di Aritmetica e Rappresentazione}
 % --- INTESTAZIONE: DEFINIZIONE CONTATORE E COMANDO ---
 \newcounter{numdomanda}
@@ -410,7 +506,7 @@ Usando la rappresentazione binaria, svolgere la somma $623+412$
     \item[$\square$] $623_{10}+412_{10} = 10111110011_2$
     \item[$\square$] Nessuna delle altre risposte
     \item[$\square$] $623_{10}+412_{10} = 101100000100_2$
-    \item[$\blacksquare$] $623_{10}+412_{10} = 01000001011_2$
+    \item[$\blacksquare$] $623_{10}+412_{10} = 010000001011_2$
 \end{itemize}
 
 \textbf{Svolgimento conversioni:}
@@ -443,7 +539,7 @@ Usando la rappresentazione binaria, svolgere la somma $8494+7726$
     \item[$\square$] $8494_{10}+7726_{10} = 1111010111000011_2$
     \item[$\square$] Nessuna delle altre risposte
     \item[$\square$] $8494_{10}+7726_{10} = 010111000011111_2$
-    \item[$\blacksquare$] $8494_{10}+7726_{10} = 001111101011100_2$
+    \item[$\blacksquare$] $8494_{10}+7726_{10} = 0011111101011100_2$
 \end{itemize}
 
 \textbf{Risposta}: $(8494+7726)_{10} = 0011111101011100_2 \rightarrow$ Opzione \#5.
@@ -774,9 +870,9 @@ $S=1$ | $e=10000101$ | $m=11101101010000000000000$
 \begin{enumerate}
     \item \textbf{Segno:} $1 \rightarrow$ Negativo.
     \item \textbf{Esponente:} $10000101_2 = 133_{10}$. Quindi l'esponente reale è $133 - 127 = 6$.
-    \item \textbf{Mantissa:} Scostando la virgola di 6 posizioni $\rightarrow 111011.0101_2$
+    \item \textbf{Mantissa:} Spostando la virgola di 6 posizioni $\rightarrow 1111011.0101_2$
     \begin{align*}
-    111011.0101_2 &= 32 + 16 + 8 + 2 + 1 + 0.25 + 0.0625 \\
+    1111011.0101_2 &= 64 + 32 + 16 + 8 + 2 + 1 + 0.25 + 0.0625 \\
     &= 123.3125
     \end{align*}
 \end{enumerate}
@@ -794,8 +890,8 @@ Rappresentare il decimale $5462.875$ secondo lo standard IEEE754.
     \item[$\square$] Nessuna delle altre risposte
     \item[$\square$] 0100 0101 1101 0101 0101 1011 1000 0000
     \item[$\square$] 0100 0101 0101 0101 0110 1110 0000 0000
-    \item[$\square$] 0100 0101 1010 1010 1011 0111 0000 0000
-    \item[$\blacksquare$] 0100 0101 0110 1010 1011 0111 0000 0000
+    \item[$\blacksquare$] 0100 0101 1010 1010 1011 0111 0000 0000
+    \item[$\square$] 0100 0101 0110 1010 1011 0111 0000 0000
 \end{itemize}
 
 \textbf{Svolgimento:}
@@ -1073,7 +1169,7 @@ Trasferimento dati & \texttt{sb x5, 40(x6)} & $\text{Memoria}[x6+40] = x5$ & Spo
 \addlinespace
 Trasferimento dati & \texttt{lr.d x5, (x6)} & $x5 = \text{Memoria}[x6]$ & Caricamento di una parola come prima fase di un'operazione atomica sulla memoria. \\
 Trasferimento dati & \texttt{sc.d x7, x5, (x6)} & $\text{Memoria}[x6] = x5$; $x7=0/1$ & Memorizzazione di una parola come seconda fase di un'operazione atomica sulla memoria. \\
-Trasferimento dati & \texttt{lui x5, 0x12345} & $x5 = 0x12345000$ & Caricamento di una costante su 20 bit nei 12 bit più significativi di una parola. \\
+Trasferimento dati & \texttt{lui x5, 0x12345} & $x5 = 0x12345000$ & Caricamento di una costante su 20 bit nei bit 31:12 di una parola, con i 12 bit bassi azzerati. \\
 \bottomrule
 \end{tabular}%
 }
@@ -1142,8 +1238,56 @@ Sposta i bit a destra mantenendo il bit di segno (estensione del segno).
 \textbf{Trucchi comuni:}
 \begin{itemize}
     \item Azzerare un registro: \texttt{xor x9, x9, x9} $\Rightarrow x9 = 0$.
-    \item Operazione NOT: $NOT(A) = A \oplus 1$ (eseguito bit a bit).
+    \item Operazione NOT: su $k$ bit, $NOT(A) = A \oplus M$ dove $M$ è la maschera di $k$ bit a $1$ (in RISC-V: \texttt{xori rd, rs, -1}). Lo XOR con il solo intero $1$ inverte unicamente il bit meno significativo: su 8 bit, $\texttt{0x0F} \oplus \texttt{0x01} = \texttt{0x0E}$, mentre $\overline{\texttt{0x0F}} = \texttt{0xF0}$.
 \end{itemize}
+
+\subsubsection{RISC-V: Estensione M e Costruzione di Costanti}
+
+\subsubsection{Moltiplicazione e Divisione Intera}
+
+L'estensione M aggiunge le istruzioni di moltiplicazione e divisione
+intera, tutte di formato R con \texttt{funct7} $= 0000001$:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{llll}
+        \toprule
+        \textbf{Istruzione} & \textbf{funct3} & \textbf{Significato} & \textbf{Esempio} \\
+        \midrule
+        \texttt{mul} & 000 & 64 bit bassi del prodotto & $6 \times 7 = 42$ \\
+        \texttt{mulh} & 001 & 64 bit alti del prodotto & $2^{62} \times 4 = 2^{64}$, parte alta $1$ \\
+        \texttt{div} & 100 & quoziente, troncamento verso zero & $17/5 = 3$, $-17/5 = -3$ \\
+        \texttt{rem} & 110 & resto, segno del dividendo & $-17 \bmod 5 = -2$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Istruzioni principali dell'estensione M (RV64).}
+\end{table}
+La divisione per zero non genera eccezione in RISC-V: il quoziente vale
+$-1$ (tutti i bit a $1$) e il resto vale il dividendo. L'unico caso di
+overflow, $-2^{63} / -1$, produce quoziente $-2^{63}$ e resto $0$.
+Attenzione alla differenza tra divisione e shift aritmetico per potenze
+di due: $-17/4$ vale $-4$ con \texttt{div} (troncamento verso zero) ma
+$-5$ con \texttt{srai} di $2$ posizioni (arrotondamento verso
+$-\infty$). Per le potenze di due positive resta valida l'ottimizzazione
+con shift: $9 \times 8 = 9 \ll 3 = 72$.
+
+\subsubsection{Costanti a 32 Bit con lui e addi}
+
+L'istruzione \texttt{lui} carica l'immediato a $20$ bit nei bit
+$31{:}12$ del registro destinazione (i $12$ bit bassi diventano zero; in
+RV64 il risultato a $32$ bit viene esteso in segno). La coppia
+\texttt{lui}/\texttt{addi} costruisce qualsiasi costante a $32$ bit:
+\begin{verbatim}
+lui  x5, 0x12345        # x5 = 0x12345000
+addi x5, x5, 0x678      # x5 = 0x12345678  (0x678 = 1656 < 2048)
+\end{verbatim}
+Se i $12$ bit bassi, interpretati con segno, sono negativi, occorre
+compensare incrementando l'immediato di \texttt{lui}: per
+\texttt{0x12345F78} l'immediato basso \texttt{0xF78} vale $-136$, quindi
+si usa \texttt{lui x5, 0x12346} seguito da \texttt{addi x5, x5, -136}.
+L'istruzione \texttt{auipc} calcola invece un indirizzo relativo al PC:
+\texttt{auipc x5, 0x1} con $PC = \texttt{0x400000}$ produce
+$\texttt{0x400000} + (1 \ll 12) = \texttt{0x401000}$, ed e' la base
+dell'indirizzamento PC-relative per dati lontani.
 
 \subsection{Istruzioni per il Controllo del Flusso (Decisioni)}
 Il RISC-V utilizza salti condizionati e incondizionati per implementare strutture di controllo come \texttt{if}, \texttt{loops} e \texttt{switch}.
@@ -1831,7 +1975,7 @@ sll x5, x5, x6
         \item $\texttt{x8} = \texttt{0000 0000 0000 0000 0000 0000 1110 0000}$
     \end{enumerate}
     \textbf{Risposta corretta: (F)} \\
-    \textbf{Perché è corretta:} Il suffisso "w" tronca le operazioni ai 32 bit bassi (che inizialmente sono \texttt{0000000E} in hex). \texttt{slliw x8, x8, 4} shifta a sinistra di 4 bit, facendo diventare i 32 bit bassi di \texttt{x8} pari a \texttt{000000E0}. \texttt{srliw x5, x8, 8} shifta a destra \texttt{x8} di 8 posizioni, inserendo in \texttt{x5} solo zeri (\texttt{00000000}). Infine, \texttt{xor x8, x8, x5} applica uno XOR con zero, lasciando il valore di \texttt{x8} invariato a \texttt{000000E0} (ovvero sedici zeri, e poi \texttt{1110 0000}). \\
+    \textbf{Perché è corretta:} Il suffisso "w" tronca le operazioni ai 32 bit bassi (che inizialmente sono \texttt{E000000E} in hex). \texttt{slliw x8, x8, 4} shifta a sinistra di 4 bit con troncamento a 32 bit (il nibble alto \texttt{E} viene perso), facendo diventare i 32 bit bassi di \texttt{x8} pari a \texttt{000000E0}. \texttt{srliw x5, x8, 8} shifta a destra \texttt{x8} di 8 posizioni, inserendo in \texttt{x5} solo zeri (\texttt{00000000}). Infine, \texttt{xor x8, x8, x5} applica uno XOR con zero, lasciando il valore di \texttt{x8} invariato a \texttt{000000E0} (ovvero ventiquattro zeri, e poi \texttt{1110 0000}). \\
     \textbf{Perché scartare le altre:} Le altre opzioni non tengono conto del troncamento a 32 bit (eseguendo lo shift sull'intera word a 64 bit e riportando l'1 iniziale) o omettono lo shift logico finale.
     
     % --- DOMANDA 5 ---

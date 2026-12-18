@@ -147,11 +147,37 @@ Una funzione è:
 \end{itemize}
 Se $f$ è biiettiva, esiste la \textbf{funzione inversa} $f^{-1}\colon B\to A$ definita da $f^{-1}(y)=x\iff f(x)=y$. Il grafico di $f^{-1}$ si ottiene da quello di $f$ per riflessione rispetto alla bisettrice $y=x$. Anche se $f$ non è iniettiva su tutto il dominio, può esserlo su un intervallo ristretto: è così che si definiscono $\arcsin$, $\arccos$ e $\arctan$.
 
-\textbf{Definizione (monotonia).} $f$ è \textbf{crescente} (strettamente) su un intervallo $I$ se $x_1<x_2$ implica $f(x_1)<f(x_2)$; è \textbf{decrescente} se $x_1<x_2$ implica $f(x_1)>f(x_2)$. Una funzione strettamente monotona è iniettiva, quindi invertibile sul suo insieme immagine.
+\textbf{Definizione (monotonia).} $f$ è \textbf{crescente} su un intervallo $I$ se $x_1<x_2$ implica $f(x_1)\le f(x_2)$; è \textbf{strettamente crescente} se vale la disuguaglianza stretta $f(x_1)<f(x_2)$. Analogamente per decrescente e strettamente decrescente. Una funzione strettamente monotona è iniettiva, quindi invertibile sul suo insieme immagine. La stessa distinzione vale per le successioni: crescente se $a_{n+1}\ge a_n$, strettamente crescente se $a_{n+1}>a_n$.
 
 \textbf{Definizione (parità).} Se il dominio è simmetrico rispetto a $0$, $f$ è \textbf{pari} se $f(-x)=f(x)$ per ogni $x$ (grafico simmetrico rispetto all'asse $y$) e \textbf{dispari} se $f(-x)=-f(x)$ (grafico simmetrico rispetto all'origine).
 
 \textbf{Definizione (periodicità).} $f$ è \textbf{periodica} di periodo $T>0$ se $f(x+T)=f(x)$ per ogni $x$ nel dominio. Il più piccolo $T$ con questa proprietà è il \textbf{periodo fondamentale}.
+
+\subsection{Funzioni composte, immagine e discussione grafica}
+
+\subsubsection{Composizione e immagine}
+
+\textbf{Definizione (funzione composta).} Date $g\colon A\to\mathbb{R}$ e $f\colon B\to\mathbb{R}$, la \textbf{composta} $f\circ g$ è definita da $(f\circ g)(x)=f(g(x))$ per gli $x\in A$ tali che $g(x)\in B$. Il dominio della composta è quindi
+\[
+\operatorname{dom}(f\circ g)=\{x\in\operatorname{dom} g:g(x)\in\operatorname{dom} f\}.
+\]
+L'\textbf{immagine} di $f$ si determina studiando i valori assunti ramo per ramo: per una funzione definita a tratti l'immagine è l'unione delle immagini dei singoli rami, ciascuna calcolata con monotonia e limiti agli estremi del ramo. $\sup_{\mathbb{R}} f$ e $\inf_{\mathbb{R}} f$ sono sup e inf dell'immagine; sono massimo/minimo solo se il valore è assunto.
+
+\textbf{Esempio svolto.} Siano $f(t)=1/(t+1)$ e $g(x)=\arctan(x^2-1)$. Determinare dominio ed espressione di $f\circ g$. Si ha $g(\mathbb{R})=[-\pi/4,\pi/2)$ (perché $x^2-1\ge-1$ e $\arctan$ è crescente, con $\arctan(-1)=-\pi/4$ e limite $\pi/2$ per $x\to\pm\infty$). Poiché $-1\notin[-\pi/4,\pi/2)$, la condizione $g(x)\ne-1$ è sempre soddisfatta: il dominio è tutto $\mathbb{R}$ e $(f\circ g)(x)=1/(\arctan(x^2-1)+1)$; in particolare $(f\circ g)(0)=1/(1-\pi/4)$.
+
+\textbf{Esempio svolto (immagine).} Determinare l'immagine di $f(x)=3+4\sin|x|$. Poiché $\sin|x|$ assume tutti i valori di $[-1,1]$ (per $x\ge 0$, $|x|=x$ e $\sin$ su $[0,+\infty)$ copre $[-1,1]$), l'immagine è $[3-4,3+4]=[-1,7]$, con $\min f=-1$ e $\max f=7$ entrambi assunti.
+
+\subsubsection{Inversa esplicita e restrizioni iniettive}
+
+Per invertire $f$ su un intervallo dove è strettamente monotona: si risolve $y=f(x)$ rispetto a $x$ scegliendo il ramo coerente con l'intervallo, e il dominio dell'inversa è l'immagine di $f$ su quell'intervallo. Per trovare il più grande intervallo su cui una parabola è iniettiva si usa il vertice: $f(x)=x^2-4x+3=(x-2)^2-1$ è strettamente decrescente su $(-\infty,2]$ e crescente su $[2,+\infty)$; dentro $[0,+\infty)$ la restrizione iniettiva massimale contenente il ramo crescente è $[2,+\infty)$ (e simmetricamente $[0,2]$ per il ramo decrescente: l'esame chiede in genere il ramo dalla parte indicata).
+
+\subsubsection{Discussione grafica del numero di soluzioni}
+
+Per contare le soluzioni di $f(x)=g(x)$ si disegnano i due grafici (o il grafico di $f-g$): ogni intersezione è una soluzione. Il conteggio diventa rigoroso combinando: continuità (teorema degli zeri: cambio di segno $\Rightarrow$ almeno una soluzione), monotonia stretta su intervalli (al più una soluzione per intervallo), comportamento agli estremi. Lo stesso schema prova l'unicità: se $h(x)=f(x)-g(x)$ è strettamente monotona, l'equazione ha al più una soluzione.
+
+\textbf{Esempio svolto.} Discutere il numero di soluzioni di $1-|x|=\arctan x$. Sia $h(x)=1-|x|-\arctan x$. Per $x\ge 0$: $h(x)=1-x-\arctan x$, strettamente decrescente (somma di funzioni decrescenti), con $h(0)=1>0$ e $h(x)\to-\infty$: esattamente una soluzione in $(0,+\infty)$. Per $x<0$: $h(x)=1+x-\arctan x$; $h'(x)=1-1/(1+x^2)=x^2/(1+x^2)\ge 0$, quindi $h$ è crescente su $(-\infty,0]$; $h(x)\to-\infty$ per $x\to-\infty$ (domina $x$) e $h(0)=1>0$: esattamente una soluzione in $(-\infty,0)$. Totale: due soluzioni.
+
+\textbf{Nota per l'esame:} «dal grafico si vede» non è una dimostrazione: servono i tre ingredienti continuità, monotonia, limiti. Il grafico serve a decidere dove cercarle.
 
 \subsection{Funzioni elementari}
 
@@ -182,8 +208,8 @@ Se $f$ è biiettiva, esiste la \textbf{funzione inversa} $f^{-1}\colon B\to A$ d
 \toprule
 Funzione & Dominio & Immagine & Note \\
 \midrule
-$x^n$ ($n$ pari) & $\mathbb{R}$ & $[0,+\infty)$ & pari, minimo in $0$ \\
-$x^n$ ($n$ dispari) & $\mathbb{R}$ & $\mathbb{R}$ & dispari, strettamente crescente \\
+$x^n$ ($n$ pari, $n\ge 2$) & $\mathbb{R}$ & $[0,+\infty)$ & pari, minimo in $0$ \\
+$x^n$ ($n$ dispari, $n\ge 1$) & $\mathbb{R}$ & $\mathbb{R}$ & dispari, strettamente crescente \\
 $e^x$ & $\mathbb{R}$ & $(0,+\infty)$ & strettamente crescente \\
 $\ln x$ & $(0,+\infty)$ & $\mathbb{R}$ & strettamente crescente \\
 $\sin x,\ \cos x$ & $\mathbb{R}$ & $[-1,1]$ & periodo $2\pi$ \\
@@ -199,6 +225,66 @@ $\arctan x$ & $\mathbb{R}$ & $(-\pi/2,\pi/2)$ & asintoti $y=\pm\pi/2$ \\
 \textbf{Esempio (dominio).} Determinare il dominio di $f(x)=\sqrt{1-x^2}+\ln(x+1)$. La radice richiede $1-x^2\ge 0$, cioè $-1\le x\le 1$; il logaritmo richiede $x+1>0$, cioè $x>-1$. Il dominio è l'intersezione: $(-1,1]$.
 
 \textbf{Nota per l'esame:} il dominio è quasi sempre la prima cosa da scrivere in uno studio di funzione. Le condizioni da imporre sono: denominatori diversi da zero, argomenti dei logaritmi strettamente positivi, radicandi di radici di indice pari non negativi, basi di potenze con esponente reale non intero positive.
+
+\subsection{Funzioni iperboliche: completamento}
+
+Con $\sinh x=\frac{e^x-e^{-x}}{2}$, $\cosh x=\frac{e^x+e^{-x}}{2}$, $\tanh x=\sinh x/\cosh x$:
+\begin{itemize}
+    \item $\cosh^2 x-\sinh^2 x=1$, $\cosh x\ge 1$, $\sinh$ è dispari e strettamente crescente con immagine $\mathbb{R}$, $\cosh$ è pari con immagine $[1,+\infty)$, $\tanh$ è dispari con immagine $(-1,1)$ e $\lim_{x\to\pm\infty}\tanh x=\pm 1$;
+    \item derivate: $(\sinh x)'=\cosh x$, $(\cosh x)'=\sinh x$, $(\tanh x)'=1/\cosh^2 x=1-\tanh^2 x$;
+    \item integrali: $\int\sinh x\,dx=\cosh x+c$, $\int\cosh x\,dx=\sinh x+c$, $\int dx/\cosh^2 x=\tanh x+c$;
+    \item sviluppi in $0$: $\sinh x=x+\frac{x^3}{6}+\frac{x^5}{120}+o(x^5)$, $\cosh x=1+\frac{x^2}{2}+\frac{x^4}{24}+o(x^4)$, $\tanh x=x-\frac{x^3}{3}+o(x^3)$;
+    \item inverse: $\operatorname{arsinh} x=\ln\big(x+\sqrt{x^2+1}\big)$ (dominio $\mathbb{R}$), $\operatorname{arcosh} x=\ln\big(x+\sqrt{x^2-1}\big)$ (dominio $[1,+\infty)$), $\operatorname{artanh} x=\frac12\ln\frac{1+x}{1-x}$ (dominio $(-1,1)$).
+\end{itemize}
+L'uso principale negli integrali è la sostituzione $x=\sinh t$ per $\sqrt{1+x^2}$: $\sqrt{1+\sinh^2 t}=\cosh t$ e $dx=\cosh t\,dt$, quindi $\int\sqrt{1+x^2}\,dx=\int\cosh^2 t\,dt$, elementare. Con $x=\cosh t$ ($t\ge 0$) si tratta $\sqrt{x^2-1}$ in modo analogo.
+
+\section{Insiemi, disequazioni e caratterizzazione di sup e inf}
+
+\subsection{Prodotto cartesiano e insiemi nel piano}
+
+\textbf{Definizione (prodotto cartesiano).} Dati due insiemi $A,B$, il \textbf{prodotto cartesiano} è
+\[
+A\times B=\{(a,b):a\in A,\ b\in B\}.
+\]
+Se $A$ è un intervallo e $B=\{b_1,\dots,b_k\}$ è finito, $A\times B$ è l'unione di $k$ segmenti orizzontali $A\times\{b_j\}$; se $A$ è finito e $B$ è un intervallo, è l'unione di segmenti verticali. Un insieme del tipo $\{(x,y)\in\mathbb{R}^2:\text{condizione}\}$ si rappresenta disegnando le curve di bordo (incluse se la disuguaglianza è larga, escluse se è stretta) e tratteggiando la regione che soddisfa la condizione: per una condizione $y\ge g(x)$ la regione è sopra il grafico di $g$; per $g_1(x)\le y\le g_2(x)$ è la striscia tra i due grafici, definita solo dove $g_1(x)\le g_2(x)$.
+
+\textbf{Esempio.} Rappresentare $A\times B$ con $A=[0,3]$ e $B=\{-2,1\}$: sono i due segmenti orizzontali $[0,3]\times\{-2\}$ e $[0,3]\times\{1\}$.
+
+\textbf{Esempio.} L'insieme $\{(x,y)\in\mathbb{R}^2:x^2-1\le y\le x+1\}$ è la regione compresa tra la parabola $y=x^2-1$ e la retta $y=x+1$; le curve si incontrano dove $x^2-1=x+1$, cioè $x^2-x-2=0$, $x=-1$ e $x=2$: la regione è non vuota per $-1\le x\le 2$ e i bordi sono inclusi.
+
+\subsection{Disequazioni con valori assoluti, radicali e funzioni inverse}
+
+Le disequazioni si risolvono riportandosi a condizioni elementari, sempre con il dominio come prima riga:
+\begin{itemize}
+    \item $|A(x)|>k$ con $k\ge 0$: $A(x)>k$ oppure $A(x)<-k$. $|A(x)|\le k$: $-k\le A(x)\le k$. Se $k<0$, $|A(x)|>k$ è sempre vera e $|A(x)|\le k$ è impossibile.
+    \item $|A(x)|\le |B(x)|$: elevando al quadrato (entrambi i membri sono $\ge 0$) si ottiene $A(x)^2\le B(x)^2$, cioè $(A-B)(A+B)\le 0$.
+    \item $\sqrt{A(x)}\le B(x)$: richiede $A(x)\ge 0$, $B(x)\ge 0$ e $A(x)\le B(x)^2$. $\sqrt{A(x)}\ge B(x)$: richiede $A(x)\ge 0$ e ($B(x)<0$ oppure $A(x)\ge B(x)^2$).
+    \item $\arcsin A(x)<c$: prima $-1\le A(x)\le 1$; se $c\ge\pi/2$ la disequazione è vera su tutto il dominio, se $c\le-\pi/2$ è falsa, altrimenti equivale a $A(x)<\sin c$ perché $\arcsin$ è crescente. Analogamente per $\arccos$ (decrescente: la disuguaglianza si rovescia) e $\arctan$ (crescente, senza condizione di dominio).
+    \item $e^{A(x)}<k$ con $k>0$: equivale a $A(x)<\ln k$; $\ln A(x)<k$: equivale a $0<A(x)<e^k$.
+\end{itemize}
+
+\textbf{Esempio svolto.} Risolvere $|x^2-3|>6$. Le due condizioni sono $x^2-3>6$, cioè $x^2>9$, e $x^2-3<-6$, cioè $x^2<-3$ (impossibile). Soluzione: $x<-3$ oppure $x>3$.
+
+\textbf{Esempio svolto.} Determinare $A=\{x\in\mathbb{R}:|x-3|/|x+2|\le 1\}$ e $\sup A$, $\inf A$, $\max A$, $\min A$. Il dominio esclude $x=-2$. Elevando al quadrato: $(x-3)^2\le(x+2)^2$, cioè $x^2-6x+9\le x^2+4x+4$, cioè $-10x\le-5$, $x\ge 1/2$. Quindi $A=[1/2,+\infty)$: è un intervallo, non è limitato superiormente, $\inf A=\min A=1/2$, $\sup A=+\infty$ e non ha massimo.
+
+\textbf{Nota per l'esame:} in una disequazione con radicali o logaritmi il dominio non è un optional: una soluzione fuori dal dominio è un errore anche se i passaggi algebrici sono giusti.
+
+\subsection{Caratterizzazione di estremo superiore e inferiore}
+
+\textbf{Teorema (caratterizzazione del sup).} Sia $A\subseteq\mathbb{R}$ non vuoto e limitato superiormente e sia $\lambda\in\mathbb{R}$. Allora $\lambda=\sup A$ se e solo se valgono entrambe:
+\begin{enumerate}
+    \item $\lambda$ è un maggiorante: $a\le\lambda$ per ogni $a\in A$;
+    \item nessun numero minore di $\lambda$ è un maggiorante: per ogni $\varepsilon>0$ esiste $a\in A$ con $a>\lambda-\varepsilon$.
+\end{enumerate}
+Equivalentemente, esiste una successione di elementi di $A$ che converge a $\lambda$. La caratterizzazione dell'inf è duale: $\lambda$ è un minorante e per ogni $\varepsilon>0$ esiste $a\in A$ con $a<\lambda+\varepsilon$.
+
+Per determinare sup e inf di un insieme definito da una successione si separano i termini secondo il segno o la parità dell'indice e si studia ciascuna sottosuccessione.
+
+\textbf{Esempio svolto.} Sia $A=\{x_n=(-1)^n/(n+1):n\in\mathbb{N},\,n\ge 0\}$. Determinare $\min A$ e $\max A$. Per $n$ pari, $x_n=1/(n+1)$: i valori sono $1,1/3,1/5,\dots$, tutti $\le 1$ con massimo $1$ per $n=0$. Per $n$ dispari, $x_n=-1/(n+1)$: i valori sono $-1/2,-1/4,\dots$, tutti $\ge-1/2$ con minimo $-1/2$ per $n=1$. Quindi $\max A=\sup A=1$ e $\min A=\inf A=-1/2$.
+
+\textbf{Esempio svolto.} Verificare con la caratterizzazione che $\sup A=1/2$ per $A=\{x_n=n/(2n+1):n\ge 1\}$ (forma tipica d'esame). Maggiorante: $n/(2n+1)<n/(2n)=1/2$ per ogni $n$. Ottimalità: dato $\varepsilon>0$, serve $n/(2n+1)>1/2-\varepsilon$, cioè $1/(2(2n+1))<\varepsilon$ (perché $1/2-n/(2n+1)=1/(2(2n+1))$), vera per $n$ abbastanza grande. Quindi $\sup A=1/2$, e $1/2\notin A$: $A$ non ha massimo.
+
+\textbf{Nota per l'esame:} «$\sup A=1/2$ perché $x_n\to 1/2$» non basta: il limite della successione è il sup solo se i termini stanno tutti da una parte; in generale sup e limite possono differire (nell'esempio precedente il limite è $0$, ma $\sup A=1$).
 
 \section{Numeri complessi}
 
@@ -256,6 +342,48 @@ z_0=2e^{i\pi/6}=\sqrt{3}+i,\qquad z_1=2e^{i5\pi/6}=-\sqrt{3}+i,\qquad z_2=2e^{i3
 \textbf{Teorema fondamentale dell'algebra.} Ogni polinomio non costante a coefficienti complessi di grado $n$ ha esattamente $n$ radici complesse contate con molteplicità. Se i coefficienti sono reali, le radici non reali compaiono in coppie coniugate.
 
 \textbf{Nota per l'esame:} per somme e sottrazioni si usa la forma algebrica; per prodotti, potenze e radici la forma esponenziale è obbligatoria. Attenzione al quadrante nel calcolo dell'argomento: $\arctan(b/a)$ da solo non basta.
+
+\subsection{Equazioni complesse con modulo e coniugato}
+
+Le equazioni che contengono $|z|$ o $\bar z$ non si risolvono con la sola algebra in $z$: si pone $z=x+iy$ con $x,y\in\mathbb{R}$ e si separano parte reale e parte immaginaria, ottenendo un sistema reale. In alternativa, per equazioni del tipo $z^n=k\bar z$ si usano modulo e argomento: da $|z|^n=|k|\,|z|$ si ricava $|z|$, e da $n\arg z\equiv\arg k-\arg z\pmod{2\pi}$ si ricavano gli argomenti, senza dimenticare la soluzione $z=0$ quando è ammessa.
+
+\textbf{Esempio svolto.} Risolvere in $\mathbb{C}$ l'equazione $|z|^2+z^2-2-2i=0$. Posto $z=x+iy$: $|z|^2=x^2+y^2$ e $z^2=(x^2-y^2)+2ixy$. Separando:
+\[
+\begin{cases}
+2x^2-2=0,\\
+2xy-2=0,
+\end{cases}
+\qquad\text{cioè}\qquad x^2=1,\quad xy=1.
+\]
+Da $x=1$ segue $y=1$; da $x=-1$ segue $y=-1$. Le soluzioni sono $z=1+i$ e $z=-1-i$, simmetriche rispetto all'origine nel piano di Gauss.
+
+\textbf{Esempio svolto.} Risolvere $z^4=2\bar z$ e rappresentare le soluzioni. $z=0$ è soluzione. Per $z\ne 0$, posto $z=\rho e^{i\theta}$: i moduli danno $\rho^4=2\rho$, cioè $\rho^3=2$, $\rho=\sqrt[3]{2}$; gli argomenti danno $4\theta\equiv-\theta\pmod{2\pi}$, cioè $5\theta=2k\pi$, $\theta=2k\pi/5$ per $k=0,1,2,3,4$. Le soluzioni non nulle sono $\sqrt[3]{2}\,e^{2k\pi i/5}$: i vertici di un pentagono regolare sulla circonferenza di raggio $\sqrt[3]{2}$, più l'origine.
+
+\textbf{Nota per l'esame:} nelle equazioni con $\bar z$ il conteggio delle soluzioni non segue il grado: $z^4=2\bar z$ ha $6$ soluzioni, non $4$. Il controllo finale è sempre la sostituzione.
+
+\section{Principio di induzione}
+
+\textbf{Teorema (principio di induzione).} Sia $P(n)$ una proprietà definita per $n\in\mathbb{N}$, $n\ge n_0$. Se $P(n_0)$ è vera (\textbf{base}) e per ogni $n\ge n_0$ l'implicazione $P(n)\Rightarrow P(n+1)$ è vera (\textbf{passo induttivo}), allora $P(n)$ è vera per ogni $n\ge n_0$.
+
+Schema di dimostrazione: verificare la base; fissare $n\ge n_0$, assumere $P(n)$ come \textbf{ipotesi induttiva}; dedurre $P(n+1)$ manipolando l'espressione in modo da far comparire $P(n)$.
+
+\textbf{Esempio svolto (somma).} Provare che per ogni $n\ge 1$,
+\[
+\sum_{k=1}^{n}(3k-1)=\frac{n(3n+1)}{2}.
+\]
+Base $n=1$: il primo membro è $2$, il secondo è $4/2=2$. Passo: assumendo la formula per $n$,
+\[
+\sum_{k=1}^{n+1}(3k-1)=\frac{n(3n+1)}{2}+\big(3(n+1)-1\big)=\frac{3n^2+n+6n+4}{2}=\frac{3n^2+7n+4}{2}=\frac{(n+1)(3n+4)}{2},
+\]
+che è la formula con $n+1$ al posto di $n$. Quindi la formula vale per ogni $n\ge 1$.
+
+\textbf{Esempio svolto (disuguaglianza).} Provare che $n!>2n^2$ per ogni $n\ge 5$. Base $n=5$: $120>50$. Passo: sia $n\ge 5$ e si assuma $n!>2n^2$. Allora
+\[
+(n+1)!=(n+1)\,n!>(n+1)\cdot 2n^2=2(n+1)n^2.
+\]
+Serve $2(n+1)n^2\ge 2(n+1)^2$, cioè $n^2\ge n+1$, vera per $n\ge 2$ (per $n=5$: $25\ge 6$, e $n^2-n-1$ è crescente). Quindi $(n+1)!>2(n+1)^2$ e la disuguaglianza vale per ogni $n\ge 5$.
+
+\textbf{Nota per l'esame:} nel passo induttivo l'ipotesi va usata esplicitamente e citata; una dimostrazione che «verifica» $P(n+1)$ senza partire da $P(n)$ non è un'induzione. Per le disuguaglianze la base può partire da un $n_0$ grande: la proprietà può essere falsa prima (per $n=3$: $6>18$ è falsa).
 
 \section{Successioni e limiti di successioni}
 
@@ -319,7 +447,7 @@ L(x)=\lim_{n\to\infty}\frac{|x|^n}{n+|x|^n}.
 \]
 Posto $q=|x|\ge 0$:
 \begin{itemize}
-    \item se $q<1$: $q^n\to 0$, quindi $L(x)=0/(n)\to 0$ più precisamente $q^n/(n+q^n)\to 0$ perché il numeratore tende a $0$ e il denominatore a $+\infty$;
+    \item se $q<1$: $q^n\to 0$, quindi $q^n/(n+q^n)\to 0$ perché il numeratore tende a $0$ e il denominatore a $+\infty$;
     \item se $q=1$: $L(x)=\lim 1/(n+1)=0$;
     \item se $q>1$: dividendo per $q^n$, $L(x)=\lim \frac{1}{n/q^n+1}=1$ perché $n/q^n\to 0$ per la gerarchia degli infiniti.
 \end{itemize}
@@ -331,9 +459,37 @@ In conclusione $L(x)=0$ se $|x|\le 1$ e $L(x)=1$ se $|x|>1$.
 
 Una successione è \textbf{ricorsiva} se $a_{n+1}=f(a_n)$ per una funzione $f$ assegnata e un valore iniziale $a_0$. Se si dimostra che $(a_n)$ converge a $L$ e $f$ è continua, passando al limite nella ricorrenza si ottiene l'equazione $L=f(L)$, che determina i candidati per il limite. La convergenza va però dimostrata prima, tipicamente mostrando per induzione che la successione è monotona e limitata.
 
-\textbf{Esempio.} Sia $a_0=0$, $a_{n+1}=\sqrt{2+a_n}$. Per induzione $0\le a_n\le 2$ e $a_{n+1}\ge a_n$: la successione è crescente e limitata, quindi converge a $L$ con $L=\sqrt{2+L}$, cioè $L^2-L-2=0$, da cui $L=2$ (la radice $L=-1$ è esclusa perché $a_n\ge 0$).
+\textbf{Esempio.} Sia $a_0=0$, $a_{n+1}=\sqrt{2+a_n}$. Per induzione $0\le a_n\le 2$: se $0\le a_n\le 2$ allora $a_{n+1}=\sqrt{2+a_n}\in[\sqrt2,2]$. La monotonia segue dal confronto dei primi termini e dalla monotonia di $\varphi(t)=\sqrt{2+t}$: $a_1=\sqrt2\ge a_0$ e $a_n\le a_{n+1}$ implica $a_{n+1}=\varphi(a_n)\le\varphi(a_{n+1})=a_{n+2}$. La successione è crescente e limitata, quindi converge a $L$ con $L=\sqrt{2+L}$, cioè $L^2-L-2=0$, da cui $L=2$ (la radice $L=-1$ è esclusa perché $a_n\ge 0$).
 
 \textbf{Nota per l'esame:} nelle successioni ricorsive non basta risolvere $L=f(L)$: senza una prova di convergenza (monotonia più limitatezza) il passaggio al limite non è giustificato e l'esercizio è incompleto.
+
+\subsection{Monotonia delle successioni e limiti con parametro}
+
+\subsubsection{Monotonia tramite la funzione esterna}
+
+Se $a_n=\varphi(b_n)$ con $\varphi$ monotona e $(b_n)$ monotona, la monotonia di $(a_n)$ si legge componendo: crescente$\,\circ\,$crescente e decrescente$\,\circ\,$decrescente danno una successione crescente; i casi misti danno una successione decrescente. In alternativa si studia il segno di $a_{n+1}-a_n$ o, per termini positivi, si confronta $a_{n+1}/a_n$ con $1$.
+
+\textbf{Esempio svolto.} Determinare la monotonia di $a_n=\log_2(1-1/n)$, $n\ge 2$. La successione interna $b_n=1-1/n$ è strettamente crescente (perché $1/n$ decresce) e $\log_2$ è strettamente crescente: quindi $(a_n)$ è strettamente crescente. Inoltre $b_n\to 1$, quindi $a_n\to\log_2 1=0$ dal basso.
+
+\textbf{Esempio svolto.} Determinare la monotonia di $a_n=\arcsin(1-1/n)$, $n\ge 1$. Come sopra $1-1/n$ è crescente e $\arcsin$ è crescente: $(a_n)$ è strettamente crescente, con limite $\arcsin 1=\pi/2$.
+
+\subsubsection{Limiti di funzione con parametro a soglia}
+
+Nei limiti con parametro si razionalizza o si isola il termine dominante finché il limite diventa una potenza del tipo $x^{\gamma(\alpha)}$: la soglia è il valore di $\alpha$ che annulla l'esponente.
+
+\textbf{Esempio svolto.} Determinare, al variare di $\alpha\in\mathbb{R}$,
+\[
+L(\alpha)=\lim_{x\to+\infty}\frac{\sqrt{x^2+x}-x}{x^{\alpha-1}}.
+\]
+Razionalizzando, $\sqrt{x^2+x}-x=\dfrac{x}{\sqrt{x^2+x}+x}\to\dfrac12$ (dividendo numeratore e denominatore per $x$). Quindi $L(\alpha)$ è il prodotto di una quantità che tende a $1/2$ per $x^{1-\alpha}$:
+\begin{itemize}
+    \item se $\alpha>1$: $x^{1-\alpha}\to 0$, quindi $L(\alpha)=0$;
+    \item se $\alpha=1$: $L(1)=1/2$;
+    \item se $\alpha<1$: $x^{1-\alpha}\to+\infty$, quindi $L(\alpha)=+\infty$.
+\end{itemize}
+Il limite è finito se e solo se $\alpha\ge 1$.
+
+\textbf{Nota per l'esame:} il valore soglia va sempre trattato a parte: è il caso in cui il limite è finito e non nullo, e di solito è il caso che l'esercizio vuole vedere.
 
 \section{Limiti di funzione e continuità}
 
@@ -364,13 +520,29 @@ Per $x\to+\infty$ vale $\lim_{x\to+\infty}(1+1/x)^x=e$ e la gerarchia degli infi
 
 \textbf{Asintotici.} Si scrive $f(x)\sim g(x)$ per $x\to x_0$ se $f(x)/g(x)\to 1$. I limiti notevoli dicono ad esempio $\sin x\sim x$, $e^x-1\sim x$, $\ln(1+x)\sim x$, $1-\cos x\sim x^2/2$ per $x\to 0$. Negli asintotici è lecito sostituire fattori in prodotti e quozienti, ma \textbf{non} dentro somme e differenze, dove le cancellazioni possono rendere dominante un termine trascurato: in quei casi serve Taylor.
 
+\subsection{Limiti notevoli aggiuntivi e forme esponenziali}
+
+Oltre ai limiti notevoli fondamentali, gli sviluppi di Taylor danno i limiti di secondo ordine, utili senza svolgere tutto lo sviluppo:
+\[
+\lim_{x\to 0}\frac{e^x-1-x}{x^2}=\frac12,\qquad \lim_{x\to 0}\frac{\ln(1+x)-x}{x^2}=-\frac12,\qquad \lim_{x\to 0}\frac{1-\cos x}{x}=0,\qquad \lim_{x\to 0}\frac{\sin x-x}{x^3}=-\frac16.
+\]
+Per le forme $1^\infty$, $0^0$, $\infty^0$ si passa al logaritmo: $f(x)^{g(x)}=e^{g(x)\ln f(x)}$ e si calcola il limite dell'esponente. Limiti ricorrenti:
+\[
+\lim_{x\to 0^+}x^x=1,\qquad \lim_{x\to 0^+}x^\alpha\ln x=0\ (\alpha>0),\qquad \lim_{x\to 0}\left(\frac{\sin x}{x}\right)^{1/x^2}=e^{-1/6},\qquad \lim_{x\to+\infty}\left(1+\frac{a}{x}\right)^x=e^a.
+\]
+Il terzo si ottiene da $\ln(\sin x/x)=\ln(1-x^2/6+o(x^2))=-x^2/6+o(x^2)$, diviso per $x^2$.
+
+\textbf{Esempio svolto.} Calcolare $\lim_{x\to 0^+}(\sin x)^x$. Scrivendo $(\sin x)^x=e^{x\ln\sin x}$: $x\ln\sin x=x\ln x+x\ln(\sin x/x)\to 0+0=0$ (perché $x\ln x\to 0$ e $\ln(\sin x/x)\to 0$). Quindi il limite è $e^0=1$.
+
+\textbf{Nota per l'esame:} nelle forme esponenziali indeterminate non si applica mai il limite a base ed esponente separatamente: il passaggio $e^{g\ln f}$ è obbligatorio, e richiede $f>0$ in un intorno bucato del punto.
+
 \subsection{Continuità e discontinuità}
 
 \textbf{Definizione.} $f$ è \textbf{continua} in $x_0$ (interno al dominio) se $\lim_{x\to x_0} f(x)=f(x_0)$, cioè se per ogni $\varepsilon>0$ esiste $\delta>0$ tale che $|x-x_0|<\delta$ implica $|f(x)-f(x_0)|<\varepsilon$. Somma, prodotto, quoziente (con denominatore non nullo) e composizione di funzioni continue sono continue. Tutte le funzioni elementari sono continue nel loro dominio.
 
 Le discontinuità in un punto $x_0$ si classificano in:
 \begin{itemize}
-    \item \textbf{eliminabile}: il limite esiste finito ma è diverso da $f(x_0)$, oppure $f$ non è definita in $x_0$;
+    \item \textbf{eliminabile}: il limite esiste finito ma è diverso da $f(x_0)$ (se $f$ non è definita in $x_0$ si parla di singolarità eliminabile);
     \item \textbf{di prima specie (salto)}: i limiti laterali esistono finiti ma sono diversi;
     \item \textbf{di seconda specie}: almeno un limite laterale è infinito o non esiste.
 \end{itemize}
@@ -401,7 +573,7 @@ se il limite esiste finito. In tal caso $f$ è \textbf{derivabile} in $x_0$ e $f
 \[
 y=f(x_0)+f'(x_0)(x-x_0).
 \]
-Se il limite è infinito, la tangente è verticale; se i limiti laterali del rapporto incrementale sono finiti ma diversi, $x_0$ è un \textbf{punto angoloso}; se sono infiniti di segno opposto, $x_0$ è una \textbf{cuspide}.
+Classificazione tramite le derivate laterali $f'_-(x_0),f'_+(x_0)$: se sono finite ma diverse, $x_0$ è un \textbf{punto angoloso}; se sono entrambe $+\infty$ o entrambe $-\infty$, $x_0$ è un \textbf{flesso a tangente verticale}; se sono infinite di segno opposto, $x_0$ è una \textbf{cuspide}.
 
 \textbf{Teorema.} Se $f$ è derivabile in $x_0$, allora $f$ è continua in $x_0$. Il viceversa è falso: $f(x)=|x|$ è continua in $0$ ma non derivabile in $0$.
 
@@ -414,6 +586,7 @@ Valgono le regole:
 \[
 (f^{-1})'(y)=\frac{1}{f'(x)}\quad\text{con } y=f(x),\ \text{se } f'(x)\ne 0.
 \]
+La formula richiede che $f$ sia invertibile con inversa continua in $y$: in pratica $f$ continua e strettamente monotona su un intervallo, derivabile in $x$ con $f'(x)\ne 0$. Senza queste ipotesi l'inversa globale può non esistere e la formula non ha senso.
 
 \begin{table}[H]
 \centering
@@ -459,7 +632,7 @@ f'(c)=\frac{f(b)-f(a)}{b-a}.
 
 \subsection{Regola di De l'Hôpital}
 
-\textbf{Teorema (De l'Hôpital).} Siano $f,g$ derivabili in un intorno bucato di $x_0$ (anche $x_0=\pm\infty$), con $g'\ne 0$, e supponiamo che il limite $\lim f/g$ si presenti in forma $0/0$ oppure $\infty/\infty$. Se esiste $\lim_{x\to x_0} f'(x)/g'(x)=L$ (finito o infinito), allora $\lim_{x\to x_0} f(x)/g(x)=L$.
+\textbf{Teorema (De l'Hôpital).} Siano $f,g$ derivabili in un intorno bucato di $x_0$ (anche $x_0=\pm\infty$), con $g\ne 0$ e $g'\ne 0$ nell'intorno bucato. Se $f,g\to 0$, oppure se $g\to\pm\infty$ (con $f$ arbitraria: è la forma $\infty/\infty$ in senso lato, usata ad esempio per $x/\ln x$), e se esiste $\lim_{x\to x_0} f'(x)/g'(x)=L$ (finito o infinito), allora $\lim_{x\to x_0} f(x)/g(x)=L$.
 
 \textbf{Esempio.} $\lim_{x\to 0}\frac{e^x-1-x}{x^2}$: applicando De l'Hôpital due volte, $\lim \frac{e^x-1}{2x}=\lim\frac{e^x}{2}=\frac{1}{2}$.
 
@@ -475,6 +648,53 @@ Lo studio del segno di $f'$ determina la monotonia: $f'>0$ implica $f$ crescente
 
 \textbf{Esempio.} Per $f(x)=x^3-3x$: $f'(x)=3x^2-3=3(x-1)(x+1)$, quindi $f$ cresce su $(-\infty,-1)$, decresce su $(-1,1)$, cresce su $(1,+\infty)$; $x=-1$ è un massimo locale con $f(-1)=2$, $x=1$ è un minimo locale con $f(1)=-2$. Inoltre $f''(x)=6x$: $f$ è concava per $x<0$, convessa per $x>0$, con flesso in $0$.
 
+\subsection{Funzioni a tratti: continuità e derivabilità con parametri}
+
+Per una funzione definita a tratti con punto di raccordo $x_0$ e parametri, le condizioni si impongono in ordine:
+\begin{enumerate}
+    \item \textbf{Continuità in $x_0$}: $\lim_{x\to x_0^-}f(x)=\lim_{x\to x_0^+}f(x)=f(x_0)$. È un'equazione per i parametri.
+    \item \textbf{Derivabilità in $x_0$}: si calcolano le derivate laterali con il rapporto incrementale, oppure — se ciascun ramo è derivabile in un intorno e $f$ è continua in $x_0$ — si uguagliano i limiti delle derivate dei rami: $f'_-(x_0)=\lim_{x\to x_0^-}f'(x)$ e $f'_+(x_0)=\lim_{x\to x_0^+}f'(x)$ (teorema del limite della derivata). Derivare i rami e «valutare in $x_0$» senza la continuità preliminare è un errore.
+\end{enumerate}
+Agli estremi di un dominio chiuso la continuità è laterale: $f$ è continua in $a$ se $\lim_{x\to a^+}f(x)=f(a)$, e analogamente in $b$.
+
+\textbf{Esempio svolto.} Determinare $\alpha,\beta\in\mathbb{R}$ tali che
+\[
+f(x)=\begin{cases}\sin x+\beta(x+1) & x<0,\\ 2\alpha x+3 & x\ge 0,\end{cases}
+\]
+sia continua e derivabile su tutto $\mathbb{R}$. Continuità in $0$: $\lim_{x\to 0^-}f(x)=0+\beta=\beta$ e $f(0)=3$, quindi $\beta=3$. Derivabilità: il ramo sinistro ha derivata $\cos x+\beta\to 1+\beta=4$ per $x\to 0^-$; il ramo destro ha derivata $2\alpha$. Uguagliando: $2\alpha=4$, $\alpha=2$. Con $\alpha=2$, $\beta=3$ la funzione è continua e derivabile ovunque, con $f'(0)=4$.
+
+\subsubsection{Derivata dell'inversa: procedura}
+
+\textbf{Teorema (derivata dell'inversa, forma operativa).} Sia $f$ continua e strettamente monotona su un intervallo $I$, derivabile in $x_0\in I$ con $f'(x_0)\ne 0$. Posto $y_0=f(x_0)$, l'inversa $f^{-1}$ è derivabile in $y_0$ e
+\[
+(f^{-1})'(y_0)=\frac{1}{f'(x_0)}.
+\]
+Procedura d'esame: (i) verificare che $f$ è invertibile (strettamente monotona); (ii) trovare $x_0$ tale che $f(x_0)=y_0$ (di solito $x_0$ è un valore notevole: $0$, $\pi/2$, $\pi$, $1$); (iii) calcolare $f'(x_0)$ e invertire.
+
+\textbf{Esempio svolto.} Sia $f(x)=x-\cos x$. Determinare $(f^{-1})'(\pi+1)$. Si ha $f'(x)=1+\sin x\ge 0$ con zeri isolati, quindi $f$ è strettamente crescente su $\mathbb{R}$ e invertibile. Inoltre $f(\pi)=\pi-\cos\pi=\pi+1$, quindi $x_0=\pi$; $f'(\pi)=1+\sin\pi=1$. Pertanto $(f^{-1})'(\pi+1)=1/1=1$.
+
+\textbf{Nota per l'esame:} se $f'(x_0)=0$ l'inversa non è derivabile in $y_0$ (tangente verticale): la formula non si applica e va detto esplicitamente.
+
+\section{Simboli di Landau: o-piccolo e asintotici}
+
+\textbf{Definizione.} Siano $f,g$ definite in un intorno bucato di $x_0$ (anche $x_0=\pm\infty$), con $g(x)\ne 0$ in tale intorno. Si scrive:
+\begin{itemize}
+    \item $f(x)=o(g(x))$ per $x\to x_0$ se $\displaystyle\lim_{x\to x_0}\frac{f(x)}{g(x)}=0$ ($f$ è trascurabile rispetto a $g$);
+    \item $f(x)\sim g(x)$ per $x\to x_0$ se $\displaystyle\lim_{x\to x_0}\frac{f(x)}{g(x)}=1$ ($f$ e $g$ sono asintotiche);
+    \item $f(x)=O(g(x))$ se $f/g$ è limitato in un intorno bucato di $x_0$.
+\end{itemize}
+In particolare $f(x)=o(1)$ per $x\to x_0$ significa $f(x)\to 0$; $f(x)=o(x)$ per $x\to 0$ significa $f(x)/x\to 0$, cioè $f$ tende a $0$ più rapidamente di $x$; $f(x)=o(\sqrt{x})$ per $x\to 0^+$ significa $f(x)/\sqrt{x}\to 0$. Vale $f\sim g$ se e solo se $f=g+o(g)$.
+
+\textbf{Esempio svolto (vero/falso).} Stabilire per $x\to 0$ quali affermazioni sono vere: $\cos x=1+o(x^2)$; $\sin x=x+o(x^2)$; $\ln(1+x)=x+o(x^2)$.
+\begin{itemize}
+    \item $(\cos x-1)/x^2\to-1/2\ne 0$: la prima è \textbf{falsa}; correttamente $\cos x=1-x^2/2+o(x^2)$.
+    \item $(\sin x-x)/x^2\to 0$ (da $\sin x=x-x^3/6+o(x^3)$): la seconda è \textbf{vera}.
+    \item $(\ln(1+x)-x)/x^2\to-1/2\ne 0$: la terza è \textbf{falsa}; correttamente $\ln(1+x)=x-x^2/2+o(x^2)$.
+\end{itemize}
+Analogamente $\sin x=o(x)$ per $x\to 0$ è falsa, perché $\sin x/x\to 1$: vale $\sin x\sim x$, cioè $\sin x=x+o(x)$.
+
+\textbf{Nota per l'esame:} per verificare $f=g+o(x^n)$ si calcola il limite di $(f-g)/x^n$: deve essere $0$. Se il limite è una costante non nulla, l'affermazione è falsa e quella costante è il coefficiente del termine mancante.
+
 \section{Sviluppi di Taylor}
 
 \subsection{Polinomio di Taylor e resto}
@@ -485,13 +705,13 @@ T_n(x)=\sum_{k=0}^{n}\frac{f^{(k)}(x_0)}{k!}(x-x_0)^k.
 \]
 Per $x_0=0$ si parla di polinomio di \textbf{Maclaurin}.
 
-\textbf{Teorema di Taylor con resto di Peano.} Se $f$ è derivabile $n$ volte in $x_0$, allora
+\textbf{Teorema di Taylor con resto di Peano.} Se $f$ è derivabile $n-1$ volte in un intorno di $x_0$ e $f^{(n)}(x_0)$ esiste, allora
 \[
 f(x)=T_n(x)+o\big((x-x_0)^n\big)\qquad\text{per } x\to x_0,
 \]
 dove $o(\cdot)$ è il simbolo di \textbf{o-piccolo}: $r(x)=o(g(x))$ significa $r(x)/g(x)\to 0$.
 
-\textbf{Teorema di Taylor con resto di Lagrange.} Se $f$ è derivabile $n+1$ volte in un intorno di $x_0$, esiste $c$ tra $x_0$ e $x$ tale che $f(x)=T_n(x)+\frac{f^{(n+1)}(c)}{(n+1)!}(x-x_0)^{n+1}$. Questa forma serve a stimare l'errore e a dimostrare disuguaglianze.
+\textbf{Teorema di Taylor con resto di Lagrange.} Se $f^{(n)}$ è continua su $[x_0,x]$ (o $[x,x_0]$) e $f^{(n+1)}$ esiste all'interno, esiste $c$ tra $x_0$ e $x$ tale che $f(x)=T_n(x)+\frac{f^{(n+1)}(c)}{(n+1)!}(x-x_0)^{n+1}$. Questa forma serve a stimare l'errore e a dimostrare disuguaglianze.
 
 \subsection{Algebra degli o-piccolo}
 
@@ -537,7 +757,65 @@ Nei limiti in forma $0/0$ per $x\to 0$ si sviluppano numeratore e denominatore \
 
 \textbf{Nota per l'esame:} l'errore più frequente è sviluppare numeratore e denominatore a ordini diversi in modo incoerente, oppure sostituire $\sin x\sim x$ dentro una differenza come $\sin x - x$, dove il termine principale si cancella. Con Taylor questo errore scompare, purché si sviluppi fino all'ordine in cui qualcosa sopravvive.
 
+\subsection{Taylor di funzioni composte e limiti con integrali}
+
+\subsubsection{Composizione degli sviluppi}
+
+Per sviluppare $f(g(x))$ in $0$ si sviluppa prima $g$, poi si sostituisce in $f$ tenendo solo i termini fino all'ordine richiesto: i termini di $g$ di ordine $>n$ non contribuiscono a uno sviluppo di ordine $n$, e le potenze $g^k$ vanno troncate con l'algebra degli o-piccolo.
+
+\textbf{Esempio svolto.} Polinomio di Taylor di ordine $3$ in $x_0=0$ di $f(x)=\sin(x-x^2)$. Posto $u=x-x^2$: $\sin u=u-u^3/6+o(u^3)$; $u^3=(x-x^2)^3=x^3+o(x^3)$. Quindi
+\[
+\sin(x-x^2)=(x-x^2)-\frac{x^3}{6}+o(x^3)=x-x^2-\frac{x^3}{6}+o(x^3).
+\]
+
+\textbf{Esempio svolto.} Polinomio di Taylor di ordine $3$ in $x_0=0$ di $f(x)=2x\cos x+6\arctan x^3$. Da $\cos x=1-x^2/2+o(x^2)$: $2x\cos x=2x-x^3+o(x^3)$. Da $\arctan t=t+o(t)$ con $t=x^3$: $6\arctan x^3=6x^3+o(x^3)$. Sommando: $f(x)=2x+5x^3+o(x^3)$.
+
+\textbf{Esempio svolto.} Polinomio di ordine $2$ di $\sin 2x-\ln(1+x)$: $\sin 2x=2x-(2x)^3/6+o(x^3)=2x+o(x^2)$ all'ordine $2$; $\ln(1+x)=x-x^2/2+o(x^2)$. Quindi $f(x)=x+x^2/2+o(x^2)$.
+
+\subsubsection{Limiti con la funzione integrale}
+
+Nei limiti del tipo $\lim_{x\to 0}\frac{\int_0^x f(t)\,dt}{x^k}$ si sviluppa l'integranda in $t=0$ e si integra termine a termine; in alternativa si applica De l'Hôpital usando $\frac{d}{dx}\int_0^x f(t)\,dt=f(x)$. Il primo metodo mostra subito l'ordine del numeratore: se l'integranda ha ordine $m$ (primo termine non nullo $ct^m$), l'integrale ha ordine $m+1$.
+
+\textbf{Esempio svolto.} Calcolare
+\[
+\lim_{x\to 0^+}\frac{\int_0^x\big(1+t^2-e^t+t\ln(1+t)\big)\,dt}{x^3}.
+\]
+Sviluppo dell'integranda: $e^t=1+t+t^2/2+t^3/6+o(t^3)$ e $t\ln(1+t)=t(t-t^2/2+o(t^2))=t^2-t^3/2+o(t^3)$. Quindi
+\[
+1+t^2-e^t+t\ln(1+t)=-t+\frac{3}{2}t^2-\frac{2}{3}t^3+o(t^3).
+\]
+Integrando da $0$ a $x$: $-x^2/2+x^3/2-x^4/6+o(x^4)$. Il numeratore ha ordine $2$, il denominatore ordine $3$: il rapporto si comporta come $-1/(2x)$ e il limite è $-\infty$.
+
+\textbf{Esempio svolto.} $\displaystyle\lim_{x\to 0}\frac{\int_0^x(e^t-1-t)\,dt}{x^3}$: l'integranda è $t^2/2+o(t^2)$, l'integrale è $x^3/6+o(x^3)$, il limite è $1/6$.
+
+\textbf{Nota per l'esame:} prima di applicare De l'Hôpital a un limite con integrale, controllare gli ordini: se il numeratore ha ordine minore del denominatore, il limite è infinito e il calcolo si chiude in due righe.
+
 \section{Studio di funzione}
+
+\subsection{Estremi assoluti su un intervallo e verifica di Rolle}
+
+\subsubsection{Massimo e minimo assoluti su $[a,b]$}
+
+Se $f$ è continua su $[a,b]$, massimo e minimo assoluti esistono (Weierstrass) e si trovano confrontando i valori di $f$ in tutti i \textbf{candidati}:
+\begin{itemize}
+    \item gli estremi $a$ e $b$ del dominio;
+    \item i punti stazionari interni ($f'(x)=0$);
+    \item i punti interni di non derivabilità (raccordi di funzioni a tratti, zeri di argomenti di valori assoluti, cuspidi).
+\end{itemize}
+Dimenticare un candidato — in genere un estremo o un raccordo — è l'errore più frequente.
+
+\textbf{Esempio svolto.} Determinare massimo e minimo assoluti di $f(x)=x^3-3x$ su $[-2,3]$. Si ha $f'(x)=3x^2-3=0$ per $x=\pm 1$. Valori nei candidati: $f(-2)=-2$, $f(-1)=2$ (massimo locale), $f(1)=-2$ (minimo locale), $f(3)=18$. Il massimo assoluto è $18$, assunto in $x=3$ (un estremo del dominio, non un punto stazionario); il minimo assoluto è $-2$, assunto sia in $x=-2$ sia in $x=1$.
+
+\subsubsection{Verifica delle ipotesi di Rolle e unicità delle soluzioni}
+
+Per verificare se $f$ soddisfa le ipotesi di Rolle su $[a,b]$ si controllano le tre condizioni una per una: continuità su $[a,b]$, derivabilità su $(a,b)$, $f(a)=f(b)$ con il calcolo esplicito dei due valori. Se valgono, esiste $c\in(a,b)$ con $f'(c)=0$; trovarlo è un passo ulteriore, non richiesto dalla sola verifica.
+
+\textbf{Esempio svolto.} Verificare Rolle per $f(x)=x^3-x$ su $[-1,1]$ e trovare $c$. $f$ è polinomiale, quindi continua e derivabile ovunque; $f(-1)=0=f(1)$. Le ipotesi valgono: esiste $c\in(-1,1)$ con $f'(c)=3c^2-1=0$, cioè $c=\pm 1/\sqrt{3}$, entrambi in $(-1,1)$.
+
+\textbf{Esempio svolto (unicità).} Mostrare che $x^5=-4x+1$ ha un'unica soluzione in $[0,1]$. Posto $h(x)=x^5+4x-1$: $h$ è continua, $h(0)=-1<0$, $h(1)=4>0$, quindi esiste una soluzione in $(0,1)$ per il teorema degli zeri. Inoltre $h'(x)=5x^4+4>0$ ovunque: $h$ è strettamente crescente, quindi la soluzione è unica.
+
+\textbf{Nota per l'esame:} esistenza e unicità sono due argomenti distinti: gli zeri danno l'esistenza, la monotonia stretta (o $h'\ne 0$ con Rolle) dà l'unicità. Servono entrambi.
+
 
 \subsection{Schema generale}
 
@@ -571,7 +849,7 @@ f(x)=\frac{x^2}{x-1}.
 
 \textbf{Segno e intersezioni.} $f(x)=0\iff x=0$: l'unica intersezione con gli assi è l'origine. Il segno: $f(x)>0$ per $x>1$; $f(x)<0$ per $x<1$, $x\ne 0$.
 
-\textbf{Limiti e asintoti.} $\lim_{x\to 1^-} f(x)=-\infty$ e $\lim_{x\to 1^+} f(x)=+\infty$: asintoto verticale $x=1$. Per $x\to\pm\infty$, $f(x)\to\pm\infty$; cerchiamo l'asintoto obliquo: $m=\lim_{x\to\pm\infty} f(x)/x=1$ e $q=\lim_{x\to\pm\infty}(f(x)-x)=\lim \frac{x}{x-1}=1$. Asintoto obliquo: $y=x+1$ da entrambi i lati.
+\textbf{Limiti e asintoti.} $\lim_{x\to 1^-} f(x)=-\infty$ e $\lim_{x\to 1^+} f(x)=+\infty$: asintoto verticale $x=1$. Per $x\to\pm\infty$, $f(x)\to\pm\infty$; cerchiamo l'asintoto obliquo: $m=\lim_{x\to\pm\infty} f(x)/x=1$ e $q=\lim_{x\to\pm\infty}(f(x)-x)=\lim \frac{x}{x-1}=1$. Asintoto obliquo: $y=x+1$ da entrambi i lati. In generale $m$ e $q$ vanno calcolati separatamente per $x\to+\infty$ e $x\to-\infty$: possono differire.
 
 \textbf{Derivata prima.}
 \[
@@ -588,6 +866,34 @@ $f''>0$ per $x>1$ (convessa), $f''<0$ per $x<1$ (concava). Non ci sono flessi pe
 \textbf{Grafico.} Il ramo sinistro ($x<1$) parte da $-\infty$ lungo l'asintoto $y=x+1$, sale fino al massimo $(0,0)$, poi scende a $-\infty$ per $x\to 1^-$, restando concavo. Il ramo destro ($x>1$) scende da $+\infty$ al minimo $(2,4)$ e risale seguendo $y=x+1$, restando convesso.
 
 \textbf{Nota per l'esame:} non dimenticare di calcolare i \emph{valori} $f(x_0)$ negli estremi: un massimo locale senza il suo valore non permette di disegnare il grafico né di rispondere a domande su immagine ed equazioni $f(x)=k$.
+
+\subsection{Studio di funzione: valori assoluti e checklist operativa}
+
+\subsubsection{Punti di non derivabilità da valori assoluti}
+
+Nei punti $x_0$ in cui l'argomento di un valore assoluto si annulla, $f$ è in genere continua ma non derivabile. La classificazione usa le derivate laterali calcolate sui due rami:
+\begin{itemize}
+    \item $f'_-(x_0)$ e $f'_+(x_0)$ finiti e diversi: \textbf{punto angoloso};
+    \item $f'_-(x_0)=-f'_+(x_0)=\pm\infty$ con segni opposti: \textbf{cuspide};
+    \item $f'_-(x_0)=f'_+(x_0)=\pm\infty$ con lo stesso segno: \textbf{flesso a tangente verticale}.
+\end{itemize}
+La natura (minimo/massimo locale) si legge dal segno di $f'$ sui due lati, come per i punti stazionari.
+
+\textbf{Esempio svolto.} Classificare i punti di non derivabilità di $f(x)=|x^2-x|e^{x+1}$. L'argomento $x^2-x=x(x-1)$ si annulla in $x=0$ e $x=1$; $f$ è continua ovunque con $f(0)=f(1)=0$. Rami: per $x<0$ e $x>1$, $f=(x^2-x)e^{x+1}$; per $0<x<1$, $f=-(x^2-x)e^{x+1}$. Derivate laterali: in $0$: $f'_-(0)=-e$, $f'_+(0)=e$; in $1$: $f'_-(1)=-e^2$, $f'_+(1)=e^2$. Entrambi sono punti angolosi; poiché $f\ge 0$ ovunque e $f=0$ in quei punti, sono minimi assoluti (il valore $0$ è il minimo globale).
+
+\subsubsection{Checklist operativa}
+
+\begin{enumerate}
+    \item Dominio scritto per primo, con le condizioni una per una; simmetrie verificate con $f(-x)$, non a occhio.
+    \item Segno di $f$ e intersezioni: $f(x)=0$ risolta nel dominio.
+    \item Limiti a ogni estremo del dominio (anche laterali nei punti esclusi): asintoti verticali, orizzontali, obliqui calcolati separatamente per $x\to+\infty$ e $x\to-\infty$.
+    \item $f'$ fattorizzata: segno letto dai fattori; candidati estremi = zeri di $f'$ più punti di non derivabilità; valori $f(x_0)$ calcolati per ogni estremo.
+    \item $f''$ solo dove serve: segno, flessi con cambio di segno (uno zero di $f''$ senza cambio di segno non è un flesso).
+    \item Grafico coerente con tutti i dati: un massimo locale con valore minore di un minimo locale è possibile solo se il dominio non è un intervallo.
+    \item Controllo finale: immagine della funzione ricavata dal grafico e dai valori; equazioni $f(x)=k$ discutibili dal grafico.
+\end{enumerate}
+
+\textbf{Nota per l'esame:} nello studio con valori assoluti il dominio dei rami va scritto esplicitamente: $f'$ calcolata sul ramo sbagliato è l'errore più comune in questi esercizi.
 
 \section{Integrali di Riemann}
 
@@ -633,6 +939,24 @@ $f'(x)/f(x)$ & $\ln|f(x)|+c$ & $\cosh x$ & $\sinh x+c$ \\
 \caption{Integrali indefiniti elementari.}
 \end{table}
 
+\subsection{Studio della funzione integrale}
+
+Sia $f$ continua e $F(x)=\int_a^x f(t)\,dt$. Allora:
+\begin{itemize}
+    \item $F'(x)=f(x)$: i \textbf{punti critici} di $F$ sono gli zeri di $f$; $F$ è crescente dove $f>0$, decrescente dove $f<0$;
+    \item $F''(x)=f'(x)$ (se $f$ è derivabile): la convessità di $F$ segue dal segno di $f'$;
+    \item la \textbf{retta tangente} a $F$ in $x_0$ è $y=F(x_0)+f(x_0)(x-x_0)$;
+    \item la primitiva con condizione $F(x_0)=y_0$ è $F(x)=y_0+\int_{x_0}^x f(t)\,dt$.
+\end{itemize}
+
+\textbf{Esempio svolto.} Determinare i punti critici di $F(x)=\int_0^x(e^{t^2}-e)\,dt$ in $[-2,2]$ e la loro natura. $F'(x)=e^{x^2}-e=0$ per $x^2=1$, cioè $x=\pm 1$. Segno di $F'$: $e^{x^2}-e<0$ per $|x|<1$, $>0$ per $|x|>1$. Quindi $F$ cresce su $[-2,-1]$, decresce su $[-1,1]$, cresce su $[1,2]$: $x=-1$ è un massimo locale, $x=1$ un minimo locale.
+
+\textbf{Esempio svolto.} Determinare la primitiva $F$ di $f(x)=x^2+\sin 3x$ con $F(0)=0$: $F(x)=\int_0^x(t^2+\sin 3t)\,dt=x^3/3+(1-\cos 3x)/3$.
+
+\textbf{Esempio svolto (tangente).} Sia $F(x)=\int_1^x(2+t^2)e^t\,dt$. La tangente in $x_0=1$: $F(1)=0$ e $F'(1)=(2+1)e=3e$, quindi $y=3e(x-1)$.
+
+\textbf{Nota per l'esame:} per studiare $F$ non serve calcolare l'integrale: tutto segue dal segno di $f$. Calcolare una primitiva esplicita quando non è elementare (come $e^{t^2}$) è una perdita di tempo.
+
 \subsection{Metodi di integrazione}
 
 \textbf{Integrazione per parti.} Da $(fg)'=f'g+fg'$ segue
@@ -674,6 +998,27 @@ A infinito serve una potenza alta (decadimento rapido), in zero una potenza bass
 
 \textbf{Nota per l'esame:} per la convergenza basta il confronto asintotico con la potenza giusta; il calcolo esatto del valore è richiesto solo quando l'integrale è elementare. Attenzione ai punti singolari interni all'intervallo: l'integrale va spezzato e ciascun pezzo deve convergere separatamente.
 
+\subsection{Integrali impropri: confronto limite e parametro}
+
+\textbf{Criterio del confronto limite.} Siano $f,g\ge 0$ e $\lim f(x)/g(x)=L$ per $x\to+\infty$ (o $x\to x_0$):
+\begin{itemize}
+    \item se $0<L<\infty$: $\int f$ e $\int g$ hanno lo stesso carattere;
+    \item se $L=0$ e $\int g$ converge: $\int f$ converge;
+    \item se $L=\infty$ e $\int g$ diverge: $\int f$ diverge.
+\end{itemize}
+Il caso $f\sim g$ è $L=1$. Con i logaritmi i riferimenti completi sono:
+\[
+\int_2^{+\infty}\frac{dx}{x^\alpha(\ln x)^\beta}\ \text{converge}\iff \alpha>1\ (\text{ogni }\beta)\ \text{oppure}\ \alpha=1,\beta>1;
+\]
+\[
+\int_0^{1/2}\frac{dx}{x^\alpha|\ln x|^\beta}\ \text{converge}\iff \alpha<1\ (\text{ogni }\beta)\ \text{oppure}\ \alpha=1,\beta>1.
+\]
+Ad esempio $\int_2^{+\infty}dx/(x\ln^2 x)=1/\ln 2$ converge, mentre $\int_2^{+\infty}dx/(x\ln x)$ diverge (primitiva $\ln\ln x$).
+
+\textbf{Esempio svolto (due singolarità).} Determinare per quali $\alpha$ converge $\int_0^{+\infty}\frac{dx}{x^\alpha(1+x)}$. L'integrale va spezzato in $(0,1]$ e $[1,+\infty)$. Per $x\to 0^+$ l'integranda è $\sim x^{-\alpha}$: converge in $0$ se e solo se $\alpha<1$. Per $x\to+\infty$ è $\sim x^{-\alpha-1}$: converge a infinito se e solo se $\alpha+1>1$, cioè $\alpha>0$. Entrambe le condizioni devono valere: l'integrale converge se e solo se $0<\alpha<1$.
+
+\textbf{Nota per l'esame:} con due punti critici le condizioni si intersecano, non si uniscono: basta che un solo pezzo diverga perché l'integrale diverga.
+
 \section{Serie numeriche}
 
 \subsection{Definizione e condizione necessaria}
@@ -692,15 +1037,15 @@ A infinito serve una potenza alta (decadimento rapido), in zero una potenza bass
 
 \subsection{Criteri di convergenza per serie a termini positivi}
 
-Sia $a_n\ge 0$ definitivamente.
+Sia $a_n\ge 0$ definitivamente (per il criterio del rapporto si richiede $a_n>0$ definitivamente, in modo che $a_{n+1}/a_n$ sia definito).
 
 \textbf{Criterio del confronto.} Se $0\le a_n\le b_n$ definitivamente e $\sum b_n$ converge, allora $\sum a_n$ converge; se $\sum a_n$ diverge, diverge anche $\sum b_n$.
 
 \textbf{Criterio del confronto asintotico.} Se $a_n\sim b_n$ (cioè $a_n/b_n\to 1$), le due serie hanno lo stesso carattere. Più in generale, se $a_n/b_n\to L$ con $0<L<\infty$, le serie hanno lo stesso carattere; se $L=0$ e $\sum b_n$ converge, converge anche $\sum a_n$; se $L=\infty$ e $\sum b_n$ diverge, diverge anche $\sum a_n$.
 
-\textbf{Criterio del rapporto (D'Alembert).} Se $\lim_{n\to\infty} a_{n+1}/a_n=L$, allora: $L<1$ implica convergenza, $L>1$ implica divergenza, $L=1$ non conclude. È il criterio naturale in presenza di fattoriali ed esponenziali.
+\textbf{Criterio del rapporto (D'Alembert).} Se $a_n>0$ definitivamente e $\lim_{n\to\infty} a_{n+1}/a_n=L$, allora: $L<1$ implica convergenza, $L>1$ implica divergenza, $L=1$ non conclude. È il criterio naturale in presenza di fattoriali ed esponenziali. Forma generale: $\limsup a_{n+1}/a_n<1$ implica convergenza, $\liminf a_{n+1}/a_n>1$ implica divergenza.
 
-\textbf{Criterio della radice (Cauchy).} Se $\lim_{n\to\infty}\sqrt[n]{a_n}=L$, allora: $L<1$ implica convergenza, $L>1$ implica divergenza, $L=1$ non conclude.
+\textbf{Criterio della radice (Cauchy).} Se $\lim_{n\to\infty}\sqrt[n]{a_n}=L$, allora: $L<1$ implica convergenza, $L>1$ implica divergenza, $L=1$ non conclude. Forma generale: $\limsup\sqrt[n]{a_n}<1$ implica convergenza, $\limsup\sqrt[n]{a_n}>1$ implica divergenza.
 
 \textbf{Criterio di condensazione.} Se $(a_n)$ è decrescente e $a_n\ge 0$, allora $\sum a_n$ converge se e solo se converge $\sum 2^k a_{2^k}$.
 
@@ -737,6 +1082,24 @@ Convergenza assoluta & $\sum |a_n|$ converge & $\sum a_n$ converge \\
 \textbf{Esempio.} $\sum_{n=1}^{\infty} (-1)^n/\sqrt{n}$ converge per Leibniz ($1/\sqrt{n}$ decresce a $0$) ma non assolutamente, perché $\sum 1/\sqrt{n}$ diverge ($\alpha=1/2\le 1$).
 
 \textbf{Nota per l'esame:} prima di ogni criterio, verificare la condizione necessaria $a_n\to 0$: se fallisce, la serie non converge e non serve altro. Per le serie con parametro si riduce il termine generale alla potenza $n^{-\alpha}$ equivalente e si confronta $\alpha$ con $1$; rapporto e radice danno quasi sempre $L=1$ sulle serie di potenze di $n$ e sono quindi inutili in quel caso.
+
+\section{Serie di potenze e insieme di convergenza}
+
+\textbf{Definizione.} Una \textbf{serie di potenze} centrata in $x_0$ è $\sum_{n=0}^{\infty}a_n(x-x_0)^n$. Per ogni serie di potenze esiste un \textbf{raggio di convergenza} $R\in[0,+\infty]$ tale che la serie converge assolutamente per $|x-x_0|<R$ e diverge per $|x-x_0|>R$; agli estremi $x_0\pm R$ il comportamento va studiato caso per caso. L'\textbf{insieme di convergenza} è l'intervallo $(x_0-R,x_0+R)$ più gli eventuali estremi in cui la serie converge.
+
+\textbf{Calcolo del raggio.} Posto $L=\lim_{n\to\infty}|a_{n+1}/a_n|$ (criterio del rapporto) oppure $L=\lim_{n\to\infty}\sqrt[n]{|a_n|}$ (criterio della radice), si ha $R=1/L$ (con $R=+\infty$ se $L=0$, $R=0$ se $L=\infty$). Se il limite non esiste si usa il $\limsup$: $R=1/\limsup\sqrt[n]{|a_n|}$ (formula di Cauchy--Hadamard). Per serie del tipo $\sum a_n\varphi(x)^n$ si pone $t=\varphi(x)$ e si studia prima la serie in $t$.
+
+\textbf{Esempio svolto.} Determinare l'insieme di convergenza di $\sum_{n=1}^{\infty}\frac{(x-7)^n}{\sqrt{n}}$. Con $t=x-7$: il rapporto dei coefficienti è $\sqrt{n/(n+1)}\to 1$, quindi $R=1$ e la serie converge per $|x-7|<1$. Estremi: $x=8$ dà $\sum 1/\sqrt{n}$, divergente ($\alpha=1/2\le 1$); $x=6$ dà $\sum(-1)^n/\sqrt{n}$, convergente per Leibniz. Insieme di convergenza: $[6,8)$.
+
+\textbf{Esempio svolto.} Determinare l'insieme di convergenza di $\sum_{n=1}^{\infty}\frac{(x^2-1)^n}{n}$. Posto $t=x^2-1$: la serie in $t$ ha $R=1$; per $t=1$ è la serie armonica (diverge), per $t=-1$ è $\sum(-1)^n/n$ (converge per Leibniz). Quindi converge per $-1\le t<1$, cioè $-1\le x^2-1<1$, cioè $0\le x^2<2$: insieme di convergenza $(-\sqrt{2},\sqrt{2})$. Si noti che $x=0$ è interno all'intervallo in $x$ ma corrisponde all'estremo $t=-1$: va controllato a parte.
+
+\textbf{Somme notevoli} (per $|x|<1$, ottenute derivando o integrando termine a termine la serie geometrica, lecito dentro il raggio):
+\[
+\sum_{n=0}^{\infty}x^n=\frac{1}{1-x},\qquad \sum_{n=1}^{\infty}\frac{x^n}{n}=-\ln(1-x),\qquad \sum_{n=1}^{\infty}nx^n=\frac{x}{(1-x)^2},\qquad \sum_{n=1}^{\infty}(-1)^{n+1}\frac{x^n}{n}=\ln(1+x).
+\]
+Agli estremi le somme vanno verificate separatamente: ad esempio $\sum(-1)^n/n=-\ln 2$ vale anche per $x=1$ nella terza formula con segno alterno, per continuità della somma (teorema di Abel, cenno).
+
+\textbf{Nota per l'esame:} l'errore classico è fermarsi al raggio: gli estremi sono metà dell'esercizio e si decidono con i criteri per serie numeriche (armonica generalizzata, Leibniz, condizione necessaria).
 
 \section{Equazioni differenziali ordinarie}
 
@@ -783,7 +1146,7 @@ Per $ay''+by'+cy=f(x)$ con $a,b,c$ costanti, $a\ne 0$, la soluzione generale è 
 \toprule
 Termine noto $f(x)$ & Tentativo $y_p(x)$ \\
 \midrule
-Polinomio di grado $n$ & Polinomio completo di grado $n$ \\
+Polinomio di grado $n$ & Polinomio completo di grado $n$ (se $0$ è radice caratteristica, fattore $x^m$ di risonanza) \\
 $Ke^{\lambda x}$ & $Ae^{\lambda x}$ \\
 $K\sin\omega x$ oppure $K\cos\omega x$ & $A\sin\omega x+B\cos\omega x$ \\
 $e^{\lambda x}\cdot(\text{polinomio di grado } n)$ & $e^{\lambda x}\cdot(\text{polinomio completo di grado } n)$ \\
@@ -803,6 +1166,36 @@ Data la soluzione generale con costanti $c_1,c_2$, si calcola $y'$ e si impongon
 \textbf{Esempio.} Per l'equazione precedente con $y(0)=0$, $y'(0)=1$: $y(0)=c_1+c_2=0$; $y'(x)=c_1 e^x+2c_2 e^{2x}-e^x-xe^x$, quindi $y'(0)=c_1+2c_2-1=1$. Dal sistema $c_1=-2$, $c_2=2$ e la soluzione del problema di Cauchy è $y=-2e^x+2e^{2x}-xe^x$.
 
 \textbf{Nota per l'esame:} i due errori classici sono dimenticare il fattore $x$ nel caso $\Delta=0$ e non riconoscere la risonanza. Prima di sostituire il tentativo, confrontarlo sempre con $y_{om}$: se coincide con un suo termine, moltiplicare per $x$.
+
+\subsection{EDO: Bernoulli, sovrapposizione e risonanza completa}
+
+\subsubsection{Equazione di Bernoulli}
+
+L'equazione $y'+a(x)y=b(x)y^m$ con $m\ne 0,1$ si riduce a un'equazione lineare con la sostituzione $u=y^{1-m}$: dividendo per $y^m$ e usando $u'=(1-m)y^{-m}y'$ si ottiene $u'+(1-m)a(x)u=(1-m)b(x)$. La soluzione $y\equiv 0$ (se $m>0$) va registrata a parte, come nelle separabili.
+
+\textbf{Esempio svolto.} Risolvere $y'+y=xy^2$. Qui $m=2$: posto $u=1/y$, $u'=-y'/y^2$; dividendo l'equazione per $y^2$: $y'/y^2+1/y=x$, cioè $-u'+u=x$, $u'-u=-x$. L'equazione lineare ha soluzione $u=x+1+ce^x$ (particolare $x+1$: $(x+1)'-(x+1)=-x$). Quindi $y=1/(x+1+ce^x)$, più la soluzione $y\equiv 0$.
+
+\subsubsection{Lineari del secondo ordine: completamento}
+
+\textbf{Sovrapposizione.} Se $f=f_1+f_2$ e $y_{p1},y_{p2}$ sono particolari per $f_1,f_2$, allora $y_{p1}+y_{p2}$ è particolare per $f$: i termini noti somma si trattano uno alla volta.
+
+\textbf{Termine noto completo.} Per $f(x)=e^{\alpha x}\big(P_n(x)\cos\beta x+Q_m(x)\sin\beta x\big)$ si prova
+\[
+y_p=e^{\alpha x}\big(R(x)\cos\beta x+S(x)\sin\beta x\big),
+\]
+dove $R,S$ sono polinomi completi di grado $\max(n,m)$; se $\alpha+i\beta$ è radice dell'equazione caratteristica, si moltiplica per $x$ (risonanza), per $x^2$ se è radice doppia. Il caso del polinomio è $\alpha=\beta=0$: se $c=0$ la radice $0$ è presente e serve il fattore $x^m$ con $m$ molteplicità di $0$.
+
+\textbf{Esempio svolto (risonanza trigonometrica).} $y''+4y=\sin 2x$. L'omogenea ha radici $\pm 2i$: $y_{om}=c_1\cos 2x+c_2\sin 2x$. Il tentativo $A\sin 2x+B\cos 2x$ è in risonanza: si prova $y_p=x(A\sin 2x+B\cos 2x)$. Sostituendo si ottiene $y_p''+4y_p=4A\cos 2x-4B\sin 2x$; uguagliando a $\sin 2x$: $A=0$, $B=-1/4$. Quindi $y_p=-\frac{x\cos 2x}{4}$ e $y=c_1\cos 2x+c_2\sin 2x-\frac{x\cos 2x}{4}$.
+
+\textbf{Esempio svolto (risonanza con termine $x\sin x$).} $y''+y=x\sin x$. Radici $\pm i$: risonanza, tentativo $y_p=x\big((Ax+B)\sin x+(Cx+D)\cos x\big)$. La sostituzione dà $y_p=\frac{x\sin x}{4}-\frac{x^2\cos x}{4}$.
+
+\textbf{Esempio svolto (polinomio con $c=0$).} $y''-y'=x$. Caratteristica $r^2-r=r(r-1)$: radici $0$ e $1$, $y_{om}=c_1+c_2e^x$. Il tentativo polinomiale $Ax+B$ è in risonanza per la radice $0$ ($m=1$): si prova $y_p=x(Ax+B)=Ax^2+Bx$. Sostituendo: $y_p''-y_p'=2A-(2Ax+B)=-2Ax+(2A-B)=x$ dà $A=-1/2$, $B=-1$. Quindi $y_p=-x^2/2-x$.
+
+\textbf{Esempio svolto (esponenziale per trigonometrico in risonanza).} $y''+2y'+2y=e^{-x}\sin x$. Caratteristica $r^2+2r+2$: radici $-1\pm i$, quindi $\alpha+i\beta=-1+i$ è radice: risonanza. Tentativo $y_p=xe^{-x}(A\sin x+B\cos x)$; la sostituzione dà $A=0$, $B=-1/2$, cioè $y_p=-\frac{xe^{-x}\cos x}{2}$.
+
+\textbf{Lineari del primo ordine a coefficienti costanti.} Per $y'+ay=b$ con $a,b$ costanti: se $a\ne 0$, $y=ce^{-ax}+b/a$; se $a=0$, $y=bx+c$. Ad esempio $y'=2y$ ha soluzioni $y=ce^{2x}$ e $y'=-3y$ ha soluzioni $y=ce^{-3x}$.
+
+\textbf{Nota per l'esame:} prima di sostituire il tentativo, confrontarlo con $y_{om}$ termine a termine: la risonanza si riconosce lì, non durante i calcoli. Con $c=0$ il termine costante del tentativo polinomiale è sempre in risonanza.
 
 \section{Esercizi svolti}
 
@@ -833,7 +1226,7 @@ Per confronto asintotico con la serie armonica generalizzata $\sum 1/n^{3-\alpha
 
 \textbf{Esercizio 4 (integrale improprio).} Stabilire se $\int_1^{+\infty}\frac{\ln x}{x^2}\,dx$ converge e, in caso affermativo, calcolarne il valore.
 
-\textbf{Soluzione.} Per $x\to\infty$, $\frac{\ln x}{x^2}$ è asintotico a $\frac{1}{x^{3/2}}$ nel senso del confronto: $\frac{\ln x/x^2}{1/x^{3/2}}=\frac{\ln x}{\sqrt{x}}\to 0$, quindi per confronto con $\int_1^\infty x^{-3/2}\,dx$ (convergente, esponente $3/2>1$) l'integrale converge. Per il valore, integriamo per parti con $u=\ln x$, $dv=dx/x^2$:
+\textbf{Soluzione.} Per $x\to\infty$, $\frac{\ln x/x^2}{1/x^{3/2}}=\frac{\ln x}{\sqrt{x}}\to 0$, cioè $\frac{\ln x}{x^2}=o\!\left(\frac{1}{x^{3/2}}\right)$: per confronto con $\int_1^\infty x^{-3/2}\,dx$ (convergente, esponente $3/2>1$) l'integrale converge. Per il valore, integriamo per parti con $u=\ln x$, $dv=dx/x^2$:
 \[
 \int_1^R\frac{\ln x}{x^2}\,dx=\left[-\frac{\ln x}{x}\right]_1^R+\int_1^R\frac{dx}{x^2}=-\frac{\ln R}{R}+\left(1-\frac{1}{R}\right).
 \]
@@ -865,7 +1258,7 @@ Limiti notevoli ($x\to 0$) & $\frac{\sin x}{x}\to 1$, $\frac{e^x-1}{x}\to 1$, $\
 Gerarchia infiniti & $\ln n\ll n^\alpha\ll a^n\ll n!\ll n^n$ ($\alpha>0$, $a>1$) \\[3pt]
 Derivate chiave & $(x^\alpha)'=\alpha x^{\alpha-1}$, $(e^x)'=e^x$, $(\ln x)'=1/x$, $(\arctan x)'=1/(1+x^2)$ \\[3pt]
 Taylor ($x\to 0$) & $e^x=1+x+\frac{x^2}{2}+o(x^2)$, $\sin x=x-\frac{x^3}{6}+o(x^3)$, $\ln(1+x)=x-\frac{x^2}{2}+o(x^2)$ \\[3pt]
-Integrali chiave & $\int x^\alpha=\frac{x^{\alpha+1}}{\alpha+1}$, $\int\frac{dx}{x}=\ln|x|$, $\int\frac{dx}{1+x^2}=\arctan x$ \\[3pt]
+Integrali chiave & $\int x^\alpha=\frac{x^{\alpha+1}}{\alpha+1}$ ($\alpha\ne-1$), $\int\frac{dx}{x}=\ln|x|$, $\int\frac{dx}{1+x^2}=\arctan x$ \\[3pt]
 Impropri & $\int_1^\infty x^{-\alpha}$ conv. $\iff\alpha>1$; $\int_0^1 x^{-\alpha}$ conv. $\iff\alpha<1$ \\[3pt]
 Serie & $\sum q^n=\frac{1}{1-q}$ ($|q|<1$); $\sum n^{-\alpha}$ conv. $\iff\alpha>1$ \\[3pt]
 EDO 1° ordine & $y'+a(x)y=b(x)$: $y=e^{-A}\left(\int b e^{A}\,dx+c\right)$, $A=\int a\,dx$ \\[3pt]

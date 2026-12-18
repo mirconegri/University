@@ -44,7 +44,7 @@
     colorlinks=true,
     linkcolor=lightergray,
     urlcolor=cyan,
-    pdftitle={Appunti di Probabilità - Secondo Parziale},
+    pdftitle={Appunti di Calcolatori - Secondo Parziale},
     pdfauthor={Mirco Negri}
 }
 
@@ -245,7 +245,7 @@ Sebbene siano (quasi) tutti \textit{general purpose}, alcuni assumono funzioni s
 \begin{itemize}
     \item \texttt{\textbf{r13} (\textbf{sp})}: Utilizzato come Stack Pointer.
     \item \texttt{\textbf{r14} (\textbf{lr})}: \textit{Link Register}. Salva l'indirizzo di ritorno quando si invoca una subroutine (analogo a \texttt{ra} in RISC-V).
-    \item \texttt{\textbf{r15} (\textbf{pc})}: Contiene il \textit{Program Counter} e, nei bit dal 28 al 31, ospita anche i \textit{Flags} di stato.
+    \item \texttt{\textbf{r15} (\textbf{pc})}: Contiene il \textit{Program Counter}. I \textit{Flags} di stato (N, Z, C, V) risiedono nel registro separato \textit{CPSR}; solo nell'ARM pre-v4 erano fusi nei bit 28--31 del PC.
 \end{itemize}
 I \textbf{Flags Register} (\textit{apsr/cpsr}) vengono aggiornati dalle istruzioni logico-aritmetiche (se provviste del suffisso \texttt{s}) o da istruzioni di confronto. Permettono l'esecuzione condizionale delle istruzioni (es. \texttt{eq} per uguale, \texttt{ne} per diverso, \texttt{mi} per negativo, \texttt{vs} per overflow).
 
@@ -835,7 +835,7 @@ Per superare questi limiti, si applica il concetto della \textbf{catena di monta
 
 \begin{itemize}
     \item \textbf{Esecuzione Sequenziale:} Se abbiamo 4 carichi di bucato, eseguendoli uno dopo l'altro senza sovrapposizioni impiegheremmo $4 \times 100 \text{ min} = 400 \text{ min}$.
-    \item \textbf{Esecuzione in Pipeline:} Appena la lavatrice ha finito il primo carico e lo passa all'asciugatrice, possiamo inserire immediatamente il secondo carico nella lavatrice. In questo modo, le diverse fasi lavorano in parallelo su carichi diversi. Il tempo totale per 4 carichi scende a $190 \text{ min}$.
+    \item \textbf{Esecuzione in Pipeline:} Appena la lavatrice ha finito il primo carico e lo passa all'asciugatrice, possiamo inserire immediatamente il secondo carico nella lavatrice. In questo modo, le diverse fasi lavorano in parallelo su carichi diversi. Il tempo totale per 4 carichi scende a $220 \text{ min}$: a $190$ min il quarto carico esce dall'asciugatrice (il collo di bottiglia da $40$ min), ma restano la piegatura ($20$ min) e la sistemazione ($10$ min); lo speedup effettivo è $400/220 \approx 1.82$.
 \end{itemize}
 
 \textbf{Lezioni fondamentali della Pipeline:}
@@ -909,6 +909,69 @@ Nascono dalle istruzioni di salto condizionato (\texttt{beq}). Quando si esegue 
     \end{itemize}
 \end{itemize}
 
+\subsubsection{Pipeline: CPI con Stalli e Forwarding}
+
+\subsubsection{CPI Reale e Speedup a N Istruzioni}
+
+Il CPI di una pipeline ideale e' $1$; gli stalli lo aumentano:
+\[
+\text{CPI} = \text{CPI}_{\text{ideale}} + \text{cicli di stallo per istruzione}.
+\]
+\textbf{Esempio.} Il $20\%$ delle istruzioni e' una load e meta' delle
+load e' seguita da un'istruzione dipendente (load-use, $1$ stallo):
+gli stalli da load-use valgono $0.20 \times 0.50 \times 1 = 0.10$
+cicli per istruzione. Il $15\%$ delle istruzioni e' un branch, con
+predizione errata nel $10\%$ dei casi e penalita' di $2$ cicli: gli
+stalli da branch valgono $0.15 \times 0.10 \times 2 = 0.03$. Il CPI
+reale e' $1 + 0.10 + 0.03 = 1.13$ e il tempo per $10^9$ istruzioni con
+ciclo di $200$ ps e' $0.226$ s. Rispetto a un processore a ciclo singolo
+da $800$ ps lo speedup e' $(800/200)/1.13 = 3.54$, non $4$: gli stalli
+riducono il vantaggio del clock piu' rapido.
+
+Lo speedup asintotico si raggiunge solo per $N$ grande: una pipeline a
+$5$ stadi esegue $N$ istruzioni in $N+4$ cicli. Per $N=1000$ e ciclo di
+$200$ ps il tempo e' $1004 \times 200 = 200800$ ps, contro
+$1000 \times 800 = 800000$ ps del ciclo singolo: speedup
+$800000/200800 \approx 3.98$. La latenza della singola istruzione non
+migliora: con $5$ stadi da $200$ ps vale $1000$ ps, mentre il throughput
+a regime e' un'istruzione ogni $200$ ps, cioe' $5 \cdot 10^9$
+istruzioni al secondo.
+
+\subsubsection{Tempistiche del Forwarding}
+
+In una pipeline a $5$ stadi (IF, ID, EX, MEM, WB) il risultato di una
+operazione ALU e' disponibile alla fine di EX e puo' essere propagato
+(\textit{forwarding}) dall'uscita di EX/MEM o di MEM/WB all'ingresso
+della ALU:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{llll}
+        \toprule
+        \textbf{Dipendenza} & \textbf{Distanza} & \textbf{Stalli con forwarding} & \textbf{Stalli senza} \\
+        \midrule
+        ALU $\rightarrow$ ALU & 1 & 0 (EX/MEM) & 2 \\
+        ALU $\rightarrow$ ALU & 2 & 0 (MEM/WB) & 1 \\
+        ALU $\rightarrow$ ALU & 3 & 0 (registro scritto e riletto) & 0 \\
+        Load $\rightarrow$ uso & 1 & 1 (load-use) & 1 \\
+        Load $\rightarrow$ uso & 2 & 0 (MEM/WB) & 0 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Stalli per dipendenze RAW in funzione della distanza tra le istruzioni.}
+\end{table}
+Il load-use a distanza $1$ e' l'unico caso non risolvibile con il solo
+forwarding: il dato della load esce dalla memoria alla fine di MEM
+(ciclo $4$), mentre l'istruzione dipendente lo richiede all'inizio del
+proprio EX (ciclo $4$): serve $1$ ciclo di stallo. A distanza $2$ il
+forwarding da MEM/WB basta. Senza forwarding, una dipendenza ALU a
+distanza $1$ costa $2$ stalli (il registro viene scritto in WB al ciclo
+$5$ ma letto in ID al ciclo $3$) e a distanza $2$ ne costa $1$; a
+distanza $3$ la scrittura nella prima meta' del ciclo e la lettura nella
+seconda meta' evitano lo stallo. Per i branch risolti in EX la penalita'
+di una predizione errata e' di $2$ cicli (le istruzioni in IF e ID
+vengono annullate); risolvendo il branch in ID la penalita' scende a $1$
+ciclo. Con il $15\%$ di branch e il $10\%$ di predizioni errate, le
+istruzioni annullate sono l'$1.5\%$ del totale.
+
 \section{La Gerarchia di Memoria}
 
 \subsection{Organizzazione e Concetti di Base}
@@ -970,7 +1033,7 @@ Per aumentare l'efficienza nel dialogo con la CPU, sono state sviluppate varie a
 \begin{itemize}
     \item \textbf{FPM (Fast Page Mode):} Spesso i dati vengono prelevati sequenzialmente. Con la FPM, invece di ri-assestare tutta la circuiteria per ogni accesso, si seleziona la riga (pagina) una sola volta (tramite RAS). Finché gli accessi rimangono nella stessa riga, si inviano solo i segnali CAS di colonna, risparmiando un tempo preziosissimo.
     \item \textbf{SDRAM (Synchronous DRAM):} Le vecchie DRAM sono \textit{asincrone} e richiedono attese precise sui ritardi elettrici. Aggiungendo dei registri (latch) si sincronizzano del tutto gli accessi con il \textbf{clock} della CPU, disaccoppiando le letture dai cicli di rinfresco e consentendo burst continui in Fast Page Mode in perfetta sintonia.
-    \item \textbf{DDR-SDRAM (Double Data Rate):} Questa SDRAM permette il trasferimento dei dati in FPM \textbf{sia sul fronte positivo (salita) che su quello negativo (discesa)} del segnale di clock. La \textit{latenza} resta immutata, ma la \textit{banda} passante risulta doppia. Il trucco consiste nell'avere due banchi separati interni: uno per i dati pari e uno per i dispari, accedendo ad essi in maniera interlacciata.
+    \item \textbf{DDR-SDRAM (Double Data Rate):} Questa SDRAM permette il trasferimento dei dati in FPM \textbf{sia sul fronte positivo (salita) che su quello negativo (discesa)} del segnale di clock. La \textit{latenza} resta immutata, ma la \textit{banda} passante risulta doppia. Il meccanismo è il prefetch $2n$: il nucleo di memoria legge due parole per ciclo e le trasferisce una su ciascun fronte del clock.
 \end{itemize}
 
 \subsection{Metriche di Prestazione}
@@ -1051,6 +1114,105 @@ L'integrazione della cache con la Pipeline della CPU introduce alcune logiche di
 \end{itemize}
 
 
+\subsubsection{Cache: AMAT, Tracce e Politiche di Scrittura}
+
+\subsubsection{Tempo Medio di Accesso (AMAT)}
+
+Il tempo medio di accesso alla memoria (\textit{Average Memory Access
+Time}) combina tempo di hit e penalita' di miss:
+\[
+\text{AMAT} = \text{Tempo di Hit} + \text{Miss Rate} \times \text{Miss Penalty}.
+\]
+\textbf{Esempio.} Con tempo di hit di $1$ ciclo, miss rate del $5\%$ e
+miss penalty di $100$ cicli: $\text{AMAT} = 1 + 0.05 \times 100 = 6$
+cicli. Con due livelli (L1: hit $1$ ciclo, miss rate $2\%$; L2: hit $10$
+cicli, miss rate locale $10\%$; memoria: $100$ cicli):
+$\text{AMAT} = 1 + 0.02 \times (10 + 0.10 \times 100) = 1.4$ cicli.
+L'AMAT si collega al CPI reale: con $10^9$ istruzioni, CPI $5.8$ e ciclo
+di $200$ ps il tempo di esecuzione e' $10^9 \times 5.8 \times 200$ ps
+$= 1.16$ s.
+
+\subsubsection{Traccia di Accessi: Hit, Miss e Cause}
+
+Si consideri una cache da $64$ byte con blocchi da $16$ byte e la
+sequenza di indirizzi al byte $0, 16, 32, 0, 64, 0, 16$, corrispondente
+ai blocchi di memoria $0, 1, 2, 0, 4, 0, 1$.
+\begin{table}[H]
+    \centering
+    \begin{tabular}{llllllll}
+        \toprule
+        \textbf{Accesso} & 0 & 16 & 32 & 0 & 64 & 0 & 16 \\
+        \textbf{Blocco memoria} & 0 & 1 & 2 & 0 & 4 & 0 & 1 \\
+        \textbf{Direct-mapped (4 blocchi)} & M & M & M & H & M & M & H \\
+        \textbf{2-vie (2 set)} & M & M & M & H & M & H & H \\
+        \bottomrule
+    \end{tabular}
+    \caption{Esiti di una traccia di accessi (M = miss, H = hit), rimpiazzo LRU.}
+\end{table}
+In mappatura diretta l'hit rate e' $2/7$; con associativita' a $2$ vie
+sale a $3/7$. I miss si classificano in tre cause (\textit{3C}):
+\textbf{compulsory} (primo accesso a un blocco: qui $4$, per i blocchi
+$0,1,2,4$), \textbf{capacity} (la cache e' troppo piccola per il working
+set) e \textbf{conflict} (due blocchi competono per la stessa riga: qui
+$1$, il blocco $0$ sfrattato dal blocco $4$ in mappatura diretta, miss
+che scompare con $2$ vie). In mappatura diretta i $5$ miss totali sono
+quindi $4$ compulsory e $1$ conflict.
+
+\subsubsection{Costo in Bit e Politiche di Scrittura}
+
+Ogni riga di cache memorizza, oltre ai dati, tag, bit di validita' e, con
+politica write-back, bit di modifica (\textit{dirty}). Per una cache
+direct-mapped da $32$ KB con blocchi da $64$ byte e indirizzi a $32$ bit:
+$512$ blocchi, campi Tag $17$ / Index $9$ / Offset $6$ bit. Il costo
+totale e' $512 \times (512 + 17 + 1 + 1) = 271872$ bit $= 33.1875$ KB,
+con un overhead del $3.71\%$ rispetto ai soli dati. Con associativita' a
+$4$ vie gli insiemi sono $128$ e i campi diventano Tag $19$ / Index $7$ /
+Offset $6$; in una cache completamente associativa l'indice scompare
+(Tag $26$ bit) ma servono $512$ comparatori, contro $4$ per set nella
+$4$-vie e $1$ nella direct-mapped.
+
+Nelle scritture, la politica \textbf{write-through} aggiorna anche la
+memoria a ogni store; la politica \textbf{write-back} scrive solo in
+cache, pone il bit dirty a $1$ e riversa il blocco in memoria solo allo
+sfratto, e solo se dirty. A un miss in scrittura si applica di norma la
+politica \textbf{write-allocate}: il blocco viene prima caricato in
+cache e poi modificato. La dimensione del blocco influisce sulla miss
+penalty: trasferire un blocco da $64$ byte su un bus da $8$ byte per
+ciclo richiede $8$ cicli, contro $2$ cicli per un blocco da $16$ byte.
+
+\section{Memoria Virtuale e TLB}
+
+La memoria virtuale estende la gerarchia oltre la cache: ogni processo
+vede uno spazio di indirizzi virtuali diviso in pagine, tradotte in
+frame fisici tramite una tabella delle pagine (\textit{page table}).
+Con indirizzi a $32$ bit e pagine da $4$ KB, l'offset occupa $12$ bit e
+il numero di pagina virtuale (VPN) $20$ bit: $2^{20} = 1048576$ pagine
+per processo. Una page table a un livello con entry da $4$ byte
+occuperebbe $2^{20} \times 4 = 4$ MB per processo; con due livelli
+($10/10/12$ bit) la tabella esterna occupa $1024 \times 4 = 4$ KB e
+ogni tabella interna altri $4$ KB: un processo che usa una sola tabella
+interna occupa $8$ KB invece di $4$ MB.
+
+\textbf{Esempio di traduzione.} Indirizzo virtuale \texttt{0x004A1F2C}:
+offset \texttt{0xF2C} $= 3884$, VPN $= \texttt{0x004A1} = 1185$. Nei due
+livelli l'indice esterno (bit $31{:}22$) vale $1$ e quello interno (bit
+$21{:}12$) vale \texttt{0x0A1} $= 161$. Se l'entry indica il frame
+\texttt{0x123}, l'indirizzo fisico e' \texttt{0x123F2C}. Una RAM da
+$256$ MB contiene $65536$ frame da $4$ KB ($2^{16}$: bastano $16$ bit
+per numerarli).
+
+La traduzione viene accelerata dal TLB (\textit{Translation Lookaside
+Buffer}), una piccola cache delle traduzioni recenti. Con hit TLB di $1$
+ciclo, miss rate dell'$1\%$ e costo di page walk di $100$ cicli, il
+tempo medio di traduzione e' $1 + 0.01 \times 100 = 2$ cicli. Se la
+pagina non e' in RAM si verifica un \textit{page fault}: con tempo di
+accesso di $100$ ns e probabilita' di fault di $10^{-6}$ con costo di
+$10$ ms, il tempo medio di accesso effettivo e'
+$100 + 10^{-6} \times 10^7 = 110$ ns. Il page fault e' l'eccezione gia'
+citata nella classificazione delle trap: l'handler del sistema operativo
+carica la pagina dal disco, aggiorna la page table e riesegue
+l'istruzione.
+
 \section{Sistemi di Input/Output e Interfacciamento}
 
 \subsection{La Necessità di Comunicare e Classificazione}
@@ -1085,6 +1247,19 @@ Il \textbf{tempo di accesso} a un disco magnetico è la somma di diverse compone
     \item \textbf{Controller overhead:} Il tempo impiegato dal chip controllore del disco per gestire l'intera operazione logica.
 \end{enumerate}
 Ad esempio, per un disco a 10.000 RPM (Rotazioni Per Minuto), la rotazione completa richiede $6$ ms, quindi la latenza rotazionale media sarà di $3$ ms. Se il \textit{seek time} medio è di $6$ ms e trasferiamo dati minuscoli (es. un settore da 512 byte), i tempi meccanici dominano in modo schiacciante (oltre $9$ ms totali) rispetto al tempo effettivo di trasferimento dati (frazioni di millisecondo).
+
+\subsubsection{Tempi di Accesso ai Dischi: Esempio Numerico}
+
+Il tempo di accesso a un disco magnetico somma tempo di ricerca
+(\textit{seek}), latenza rotazionale media (mezza rotazione) e tempo di
+trasferimento. Per un disco a $7200$ RPM una rotazione completa richiede
+$60000/7200 \approx 8.333$ ms e la latenza rotazionale media e' di
+$4.167$ ms. Trasferire un settore da $512$ byte a $100$ MB/s richiede
+$5.12$ $\mu$s. Con seek medio di $8$ ms il tempo totale e' circa
+$8 + 4.167 + 0.005 = 12.172$ ms: la componente meccanica domina quella
+di trasferimento di un fattore circa $2376$. Per il disco a $10000$ RPM
+gia' considerato negli schemi: rotazione $6$ ms, latenza media $3$ ms,
+seek $6$ ms, totale meccanico $9$ ms.
 
 \subsubsection{Memorie Flash e SSD (Solid State Drive)}
 Sono basate su tecnologia a semiconduttori (EEPROM) e sono completamente prive di parti meccaniche in movimento. 
@@ -1131,7 +1306,7 @@ La tecnica più banale è il \textbf{Polling}. Il processore esegue un loop cont
     \item \textbf{Pro:} Estremamente semplice da implementare, basta un piccolo ciclo condizionale in Assembly.
     \item \textbf{Contro:} È altamente inefficiente e spreca enormi risorse di calcolo. Durante l'attesa la CPU sta materialmente eseguendo istruzioni a vuoto (\textit{busy-waiting}), impedendo al computer di fare qualsiasi altra operazione utile.
 \end{itemize}
-\textbf{Costo del Polling:} Se usiamo il polling per leggere gli spostamenti di un Mouse (che richiede solo ~30 letture al secondo), il carico computazionale su una CPU a 500 MHz sarà trascurabile (una frazione infinitesimale dell'1\%). Ma se usassimo il polling per gestire un Hard Disk che invia interi blocchi di byte a $8$ MB/s, la CPU impiegherebbe il $100\%$ del suo tempo unicamente a fare loop di controllo, saturando l'intero sistema.
+\textbf{Costo del Polling:} Se usiamo il polling per leggere gli spostamenti di un Mouse (che richiede solo ~30 letture al secondo), il carico computazionale su una CPU a 500 MHz sarà trascurabile (circa $1.7 \times 10^7$ cicli tra due poll successivi, una frazione infinitesimale dell'1\%). Ma se usassimo il polling per gestire un Hard Disk che invia dati a $8$ MB/s, il budget sarebbe di soli $62.5$ cicli per byte ($32000$ cicli per un settore da $512$ byte): la saturazione effettiva dipende dal costo di un singolo poll e dalla granularità (byte o blocco), ma a granularità di byte la CPU rischierebbe di dedicare quasi tutto il suo tempo ai loop di controllo, saturando il sistema.
 Per gestire trasferimenti ingenti ed evitare questi sprechi, i processori ricorrono a metodologie ben più sofisticate come gli \textbf{Interrupt} e il \textbf{DMA (Direct Memory Access)}.
 
 
@@ -1169,7 +1344,7 @@ Quando si verifica un'eccezione, il processore deve sapere \textit{dove} si trov
 Per gestire lo stato e i privilegi, RISC-V implementa un banco separato di registri interni chiamati \textbf{CSR (Control and Status Registers)}. Sono accessibili solo dal Sistema Operativo (Modalità Supervisor). I principali sono:
 \begin{itemize}
     \item \texttt{\textbf{SEPC}} (\textit{Supervisor Exception Program Counter}): Salva l'indirizzo (il PC) dell'istruzione che ha generato l'eccezione o che è stata interrotta.
-    \item \texttt{\textbf{SCAUSE}} (\textit{Supervisor Cause}): Contiene un codice numerico che identifica la causa dell'eccezione. Il bit più significativo indica se si tratta di un Interrupt (1) o di una Trap (0). I restanti bit contengono il codice di errore (es. 2 per Istruzione Illegale, 9 per ecall).
+    \item \texttt{\textbf{SCAUSE}} (\textit{Supervisor Cause}): Contiene un codice numerico che identifica la causa dell'eccezione. Il bit più significativo indica se si tratta di un Interrupt (1) o di una Trap (0). I restanti bit contengono il codice di errore (es. 2 per Istruzione Illegale, 8 per ecall da U-mode, 9 per ecall da S-mode).
     \item \texttt{\textbf{SSTATUS}} (\textit{Supervisor Status}): Tiene traccia dei privilegi e delle abilitazioni globali. I bit fondamentali sono:
     \begin{itemize}
         \item \textbf{SIE (Supervisor Interrupt Enable):} Se a 1, gli interrupt sono abilitati.
@@ -1904,7 +2079,7 @@ bne loop
 
     % --- DOMANDE ESTRATTE DA ESAME 3 ---
 
-    \item \textbf{Domanda:} Con riferimento al blocco addizionatore posto in alto a destra nel classico schema del datapath MIPS/RISC-V, si dica quale delle seguenti affermazioni è corretta.
+    \item \textbf{Domanda:} Con riferimento al blocco addizionatore posto in alto a destra nel classico schema del datapath MIPS (lo schema RISC-V differisce per lo shift di branch, come spiegato sotto), si dica quale delle seguenti affermazioni è corretta.
     \begin{enumerate}[label=(\Alph*)]
         \item Il blocco addizionatore in alto a destra è usato per implementare i salti condizionati. Il blocco shift a sinistra di due che lo precede è necessario per trasformare l'indirizzo del salto da offset relativo a valore assoluto.
         \item Il blocco addizionatore in alto a destra viene utilizzato per calcolare l'indirizzo da cui prelevare un dato richiesto per un'operazione di lw.
@@ -1915,7 +2090,7 @@ bne loop
 \newpage
     
     \textbf{Risposta corretta: (C)} \\
-    \textbf{Perché è corretta:} Nello schema del datapath, l'addizionatore ausiliario posto in alto serve unicamente a calcolare l'indirizzo bersaglio per le istruzioni di Branch (salti condizionati). Poiché le istruzioni in memoria sono allineate alla \textit{word} (4 byte), l'offset salvato dentro l'istruzione indica il numero di "parole" da saltare. Prima di sommarlo al PC (che conta in byte), questo offset deve essere moltiplicato per 4. In hardware, moltiplicare per 4 equivale a uno Shift Logico a Sinistra di 2 bit, trasformando l'offset da "word" a "byte". \\
+    \textbf{Perché è corretta:} Nello schema MIPS classico, l'addizionatore ausiliario posto in alto serve unicamente a calcolare l'indirizzo bersaglio per le istruzioni di Branch (salti condizionati). Poiché le istruzioni MIPS sono allineate alla \textit{word} (4 byte), l'offset salvato dentro l'istruzione indica il numero di "parole" da saltare. Prima di sommarlo al PC (che conta in byte), questo offset deve essere moltiplicato per 4. In hardware, moltiplicare per 4 equivale a uno Shift Logico a Sinistra di 2 bit, trasformando l'offset da "word" a "byte". Si noti la differenza con RISC-V: l'offset SB è espresso in mezze parole da 2 byte, lo shift è di 1 bit (target $= PC + (\text{imm} \ll 1)$, intervallo $[-4096, 4094]$), come descritto nella sezione teorica sul datapath; lo shift di 2 è quindi una caratteristica MIPS, non RISC-V. \\
     \textbf{Perché scartare le altre:} L'indirizzo base per i salti condizionati è già relativo (si somma al Program Counter), l'addizionatore e lo shift \textit{non} convertono in assoluto (A). Il calcolo degli indirizzi per la memoria dati (\texttt{lw}, \texttt{sw}) viene eseguito direttamente dalla ALU principale (B), non dall'addizionatore in alto.
 
     \item \textbf{Domanda:} I simboli definiti contenuti in un file oggetto (\texttt{.o}) non eseguibile:
@@ -2258,7 +2433,7 @@ jalr x0, 0(x1)
     1. \textbf{Stallo Istruzioni}: Tutte le istruzioni vengono lette in fase di Fetch ($100\%$ frequenza). Cicli persi: $1.0 \times 0.015 \times 120 = 1.8$ cicli/istruzione.
     2. \textbf{Stallo Dati}: Solo il $40\%$ delle istruzioni fa ricorso alla cache dati. Cicli persi: $0.40 \times 0.04 \times 120 = 1.92$ cicli/istruzione.
     Calcoliamo il totale: $\text{CPI Reale} = \text{CPI Ideale} + \text{Stalli Istr.} + \text{Stalli Dati} = 3 + 1.8 + 1.92 = \textbf{6.72}$. \\
-    \textbf{Perché scartare le altre:} La (B) calcolerebbe $8.72$ ignorando la frequenza del 40\% sulle load/store, trattandole come se fossero il 100\% ($3 + 1.8 + 4.8 = 9.6$ circa oppure derivata da errori di somma). La (A) e la (C) si limitano a calcoli parziali omesse addizioni del CPI ideale base.
+    \textbf{Perché scartare le altre:} La (B) ($8.72$) non si ottiene nemmeno ignorando la frequenza del 40\% sulle load/store, trattandole come se fossero il 100\%: in quel caso il totale sarebbe $3 + 1.8 + 4.8 = 9.6$, diverso da $8.72$; la (B) è quindi un distrattore privo di derivazione coerente. La (A) e la (C) si limitano a calcoli parziali omesse addizioni del CPI ideale base.
 
     % --- NUOVE DOMANDE ESTRATTE DAL FILE 260527_Soluzioni.pdf ---
 
@@ -2514,7 +2689,7 @@ Quando la CPU cerca un dato, frammenta l'indirizzo generato in tre parti: \texti
 \end{itemize}
 
 \subsection{4. Il concetto di Pipeline: vantaggi, stadi ed Hazard}
-La \textbf{Pipeline} è una tecnica architetturale che aumenta il \textbf{throughput} del processore, applicando il principio della catena di montaggio di Henry Ford. Invece di eseguire un'intera istruzione (es. 800ps) prima di prelevare la successiva, l'esecuzione viene sminuzzata in stadi bilanciati (solitamente 5, di pari durata, es. 200ps). In questo modo, ad ogni ciclo di clock (200ps), una nuova istruzione entra e un'istruzione terminata esce, permettendo alla CPU di lavorare su 5 istruzioni in parallelo in fasi diverse.
+La \textbf{Pipeline} è una tecnica architetturale che aumenta il \textbf{throughput} del processore, applicando il principio della catena di montaggio di Henry Ford. Invece di eseguire un'intera istruzione (es. 800ps) prima di prelevare la successiva, l'esecuzione viene sminuzzata in 5 stadi (es. 200/100/200/200/100ps, la cui somma è 800ps). Il ciclo di clock è dettato dallo stadio più lento (200ps): ad ogni ciclo una nuova istruzione entra e un'istruzione terminata esce, permettendo alla CPU di lavorare su 5 istruzioni in parallelo in fasi diverse (cinque stadi da 200ps ciascuno sommierebbero invece 1000ps, non 800ps).
 
 Gli \textbf{Stadi RISC classici} sono:
 \textbf{IF} (Instruction Fetch), \textbf{ID} (Instruction Decode \& Register Read), \textbf{EX} (Execute / ALU), \textbf{MEM} (Memory Access), \textbf{WB} (Write-Back nel registro).

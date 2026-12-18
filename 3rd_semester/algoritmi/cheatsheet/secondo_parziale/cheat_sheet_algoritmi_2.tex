@@ -1,0 +1,341 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/3rd_semester/algoritmi/cheatsheet/secondo_parziale}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/3rd_semester/algoritmi/cheatsheet/secondo_parzialecheat_sheet_algoritmi_2_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\color{tocsubsec},
+    keywordstyle=\bfseries,
+    commentstyle=\itshape\color{tocsubsec},
+    columns=flexible,
+    keepspaces=true
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Algoritmi e Strutture Dati - Cheatsheet Secondo Parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+
+\AtBeginDocument{%
+\ifx\islight\undefined
+    \colorlet{defbg}{NavyBlue!20!black}%
+    \colorlet{thmbg}{ForestGreen!18!black}%
+    \colorlet{algbg}{Cyan!15!black}%
+    \colorlet{defcol}{SkyBlue}%
+    \colorlet{thmcol}{LimeGreen}%
+    \colorlet{algcol}{Cyan}%
+\else
+    \colorlet{defbg}{RoyalBlue!6}%
+    \colorlet{thmbg}{ForestGreen!6}%
+    \colorlet{algbg}{Cyan!6}%
+    \colorlet{defcol}{RoyalBlue}%
+    \colorlet{thmcol}{ForestGreen}%
+    \colorlet{algcol}{TealBlue}%
+\fi
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Algoritmi e Strutture Dati} \\[0.5cm]
+            {\Large\itshape Cheatsheet — Secondo Parziale}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+\section{Strutture speciali: code con priorit\`a e insiemi disgiunti}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{Heap binario --- Fatti essenziali}]
+Albero quasi completo su vettore $A[0..n-1]$: $\text{padre}(i) = \lfloor (i-1)/2 \rfloor$, $\text{sin}(i) = 2i+1$, $\text{des}(i) = 2i+2$. Propriet\`a max-heap: padre $\ge$ figli; radice $=$ massimo. Altezza $\lfloor \log_2 n \rfloor$.
+\begin{itemize}
+    \item \texttt{insert}: appendi in fondo + \texttt{heapifyUp} $\Rightarrow \Theta(\log n)$.
+    \item \texttt{deleteMax}: radice fuori, ultimo in radice + \texttt{heapifyDown} $\Rightarrow \Theta(\log n)$.
+    \item \texttt{decrease/increase}: serve \texttt{pos[]} aggiornato a ogni scambio (oppure variante \emph{lazy} con copie obsolete).
+    \item \texttt{buildHeap}: \texttt{heapifyDown} da $\lfloor n/2 \rfloor - 1$ a $0$ $\Rightarrow \Theta(n)$ (nodi di altezza $h$: $\le n/2^{h+1}$, costo $O(h)$; $\sum h/2^h = 2$).
+    \item \texttt{HeapSort}: $\Theta(n \log n)$ sempre, in-place, non stabile.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{MFSET (insiemi disgiunti) --- Fatti essenziali}]
+Operazioni: \texttt{find(x)} (rappresentante), \texttt{merge(x,y)} (fusione). Solo fusioni, mai separazioni.
+\begin{itemize}
+    \item Liste + euristica del peso (corta agganciata alla lunga): ogni elemento si sposta $\le \log_2 n$ volte (la componente almeno raddoppia).
+    \item Alberi + rango: rango $r \Rightarrow \ge 2^r$ nodi $\Rightarrow$ altezza $O(\log n)$.
+    \item Alberi + rango + compressione dei cammini: $O(\alpha(n))$ ammortizzato per operazione ($\alpha(n) \le 5$ in pratica).
+\end{itemize}
+Uso tipico: test di ciclo in Kruskal, componenti connesse incrementali.
+\end{tcolorbox}
+
+\section{Cammini minimi}
+
+\textbf{Rilassamento:} $d[v] \leftarrow \min(d[v],\, d[u] + w(u,v))$; mantiene $d \ge \delta$. Condizioni di Bellman: $d$ \`e ottimo $\iff$ $d[v] \le d[u] + w(u,v)$ per ogni arco. Sottostruttura ottima: ogni sottocammino di un cammino minimo \`e minimo.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Pesi} & \textbf{Tempo} & \textbf{Idea chiave} \\ \midrule
+DAG topologico & arbitrari & $\Theta(n+m)$ & rilassa in ordine topologico \\
+Dijkstra (heap) & $\ge 0$ & $O(m \log n)$ & estrai $d$ minimo: definitivo \\
+Dijkstra (vettore) & $\ge 0$ & $O(n^2)$ & grafi densi \\
+Bellman--Ford & arbitrari & $\Theta(nm)$ & $n-1$ giri su tutti gli archi \\
+Floyd--Warshall & arbitrari & $\Theta(n^3)$ & DP sui nodi intermedi \\
+\bottomrule
+\end{tabular}
+\caption{Scelta: DAG $\to$ topologico; pesi $\ge 0$ $\to$ Dijkstra; negativi $\to$ Bellman--Ford; tutte le coppie $\to$ Floyd--Warshall.}
+\end{table}
+
+\textbf{Dijkstra, invariante:} $S =$ nodi estratti; per $u \in S$, $d[u] = \delta(s,u)$; per $u \notin S$, $d[u] =$ miglior cammino con interni in $S$. La dimostrazione usa $w \ge 0$ nel passo $\delta(s,y) \le \delta(s,u)$: con archi negativi fallisce (controesempio: $s\!\to\!b\;(2)$, $s\!\to\!a\;(3)$, $a\!\to\!b\;(-2)$: $b$ estratto con $2$ invece di $1$).
+
+\textbf{Bellman--Ford:} dopo $k$ giri, $d[u] =$ miglior cammino con $\le k$ archi; $n-1$ giri bastano (cammini semplici); il giro $n$ che migliora $\Rightarrow$ ciclo negativo raggiungibile.
+
+\textbf{Floyd--Warshall:} $d^{(k+1)}[i][j] = \min(d^{(k)}[i][j],\, d^{(k)}[i][k] + d^{(k)}[k][j])$; aggiornamento in loco; $D[i][i] < 0 \Rightarrow$ ciclo negativo. Variante booleana $=$ chiusura transitiva (Warshall).
+
+\section{Programmazione dinamica}
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Procedura PD in 5 passi}]
+\begin{enumerate}
+    \item \textbf{Stato:} significato esatto di $DP[\cdot]$ (``ottimo considerando solo \dots'').
+    \item \textbf{Ricorrenza:} decisioni sull'ultimo elemento; giustifica la sottostruttura ottima.
+    \item \textbf{Casi base + ordine} di riempimento (ogni stato dopo le sue dipendenze).
+    \item \textbf{Complessit\`a:} \#stati $\times$ costo per stato; spazio (riducibile? serve la ricostruzione?).
+    \item \textbf{Ricostruzione:} risali seguendo le decisioni che realizzano l'ottimo.
+\end{enumerate}
+Prerequisiti: sottostruttura ottima $+$ sottoproblemi sovrapposti. Memoization $=$ top-down con cache: vince se gli stati raggiunti sono pochi.
+\end{tcolorbox}
+
+\begin{table}[H]
+\centering\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Problema} & \textbf{Ricorrenza} & \textbf{Tempo} \\ \midrule
+Hateville & $M[i] = \max(M[i-1],\; D[i] + M[i-2])$ & $\Theta(n)$ \\
+Zaino 0/1 & $DP[i][c] = \max(DP[i-1][c],\; DP[i-1][c-w_{i-1}] + p_{i-1})$ & $\Theta(nC)$ pseudo-pol. \\
+Zaino illimitato & $DP[c] = \max_i (DP[c-w_i] + p_i)$ & scansione L$\to$R \\
+LCS & $c[i][j] = c[i-1][j-1]+1$ se $X[i-1]=Y[j-1]$, altr.\ $\max(c[i-1][j], c[i][j-1])$ & $\Theta(mn)$ \\
+Edit & $d[i][j] = \min(d[i-1][j]{+}1, d[i][j-1]{+}1, d[i-1][j-1] + [X[i-1] \ne Y[j-1]])$ & $\Theta(mn)$ \\
+Matrici & $m[i][j] = \min_{i \le k < j} (m[i][k] + m[k+1][j] + p_i p_{k+1} p_{j+1})$ & $\Theta(n^3)$ \\
+Intervalli pesati & $DP[i] = \max(DP[i-1],\; w_i + DP[pred[i]])$ & $O(n \log n)$ \\
+\bottomrule
+\end{tabular}}
+\caption{Ricorrenze PD essenziali.}
+\end{table}
+
+\textbf{Avvertenze:} (i) $\Theta(nC)$ non \`e polinomiale: $C$ ha $\log C$ bit (pseudo-polinomialit\`a); (ii) zaino 0/1 con vettore $\Theta(C)$: scansione da destra a sinistra (illimitato: da sinistra a destra); (iii) intervalli pesati: ordina per fine, $pred[i]$ con ricerca binaria; Hateville \`e il caso con $pred[i] = i-2$.
+
+\textbf{Mini-esempio (zaino).} $w = [4,2,3,4]$, $p = [10,7,8,6]$, $C = 9$: la tabella d\`a $DP[4][9] = 25$ (oggetti $\{0,1,2\}$: peso $9$, profitto $25$). Ricostruzione: $DP[4][9] = DP[3][9]$ (oggetto $3$ escluso); $DP[3][9] \ne DP[2][9]$ (oggetto $2$ preso, $c \to 6$); $DP[2][6] \ne DP[1][6]$ (oggetto $1$ preso, $c \to 4$); $DP[1][4] \ne DP[0][4]$ (oggetto $0$ preso).
+
+\section{Algoritmi greedy e MST}
+
+\begin{tcolorbox}[breakable, colback=thmbg, colframe=thmcol, title=\textbf{Schema di dimostrazione greedy}]
+(1) \textbf{Scelta greedy} (argomento di scambio): prendi un ottimo $A$, trasformalo in un ottimo contenente la scelta greedy senza peggiorarlo. (2) \textbf{Sottostruttura ottima}: il residuo \`e dello stesso tipo; induzione. Senza (1) il greedy \`e solo un'euristica: dichiararlo.
+\end{tcolorbox}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Problema} & \textbf{Scelta greedy} & \textbf{Stato} & \textbf{Tempo} \\ \midrule
+Intervalli (cardinalit\`a) & fine minima & ottimo (scambio) & $O(n \log n)$ \\
+Resto (tagli canonici) & taglio maggiore & ottimo solo se canonico & $O(n)$ \\
+Resto (tagli generali) & taglio maggiore & \textbf{falso}: $\{1,3,4\}, R=6$ & PD $\Theta(nR)$ \\
+Scheduling (media) & shortest job first & ottimo (scambio adiacenti) & $O(n \log n)$ \\
+Zaino frazionario & rapporto $p_i/w_i$ & ottimo (scambio frazionario) & $O(n \log n)$ \\
+Huffman & due frequenze minime & ottimo (fratelli + induzione) & $O(n \log n)$ \\
+MST Kruskal & arco minimo aciclico & ottimo (lemma del taglio) & $O(m \log n)$ \\
+MST Prim & arco minimo uscente da $T$ & ottimo (lemma del taglio) & $O(m \log n)$ \\
+\bottomrule
+\end{tabular}
+\caption{Problemi greedy: la colonna ``Stato'' \`e ci\`o che va dimostrato o confutato in sede d'esame.}
+\end{table}
+
+\textbf{Lemma del taglio (MST):} l'arco minimo che attraversa un taglio appartiene a qualche MST (scambio sul ciclo creato). Corollario del ciclo: l'arco massimo su un ciclo non sta in nessun MST. Kruskal $=$ lemma del taglio $+$ MFSET; Prim $=$ lemma del taglio $+$ coda con priorit\`a (taglio $(T, V\setminus T)$). Il MST d\`a anche il bound $c(T) \le C^*$ per il $\Delta$-TSP.
+
+\textbf{Mini-esempio (Huffman).} Frequenze $45, 13, 12, 16, 9, 5$: fusioni $5{+}9 = 14$, $12{+}13 = 25$, $14{+}16 = 30$, $25{+}30 = 55$, $45{+}55 = 100$; costo $= 14+25+30+55+100 = 224$ ($2.24$ bit/simbolo). Costo totale $=$ somma delle fusioni: trucco di verifica rapida.
+
+\section{Ricerca locale, flusso, backtracking}
+
+\textbf{Flusso massimo:} rete residua $c_f(x,y) = c(x,y) - f(x,y)$; cammino aumentante $=$ cammino $s \leadsto t$ in $G_f$; aumenta del collo di bottiglia. Teorema: $f$ massimo $\iff$ nessun cammino aumentante $\iff$ $|f| = c(S,\bar{S})$ per il taglio dei raggiungibili in $G_f$. Complessit\`a: Ford--Fulkerson $O(m|f^*|)$ (pseudo-pol.); Edmonds--Karp (BFS, cammino pi\`u corto) $O(nm^2)$. Capacit\`a intere $\Rightarrow$ flusso massimo intero (abbinamenti!).
+
+\begin{tcolorbox}[breakable, colback=algbg, colframe=algcol, title=\textbf{Riduzione a flusso --- Schema}]
+$s \to$ risorse (capacit\`a $=$ disponibilit\`a) $\to$ nodi di vincolo $\to$ richieste (capacit\`a $=$ domanda) $\to t$. ``Al pi\`u $k$'' $=$ capacit\`a $k$; ``esattamente $k$'' $=$ saturazione; ``almeno $k$ di categoria $X$'' $=$ nodo quota alimentato solo da $X$. Correttezza: assegnazione $\iff$ flusso saturante, entrambe le direzioni; integralit\`a per leggere la soluzione.
+\end{tcolorbox}
+
+\textbf{Backtracking:} albero di ricerca $=$ vettore di scelte; potatura solo se il ramo non contiene soluzioni valide (dimostrare!). Potature tipo: somma parziale $> T$ (subset sum, elementi positivi); somma parziale $+$ residuo $< T$; conteggi residui (stringhe con vincoli); conflitti $O(1)$ con vettori ausiliari ($n$ regine: colonne + diagonali $i \pm S[i]$). Modellare prima di potare: una regina per riga riduce $n^{n^2}$-candidate a $n^n$ prima di ogni test. Costo $= \Theta(\text{nodi visitati})$; per enumerazione, $\Theta(\text{output})$ se ogni nodo interno ha discendenti validi.
+
+\section{Probabilistici, P/NP, approssimazione}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Tipo} & \textbf{Garanzia} & \textbf{Errore/Tempo} \\ \midrule
+Identit\`a polinomiale & Monte Carlo & Schwartz--Zippel & $\le 2^{-k}$ con $k$ prove \\
+Miller--Rabin & Monte Carlo & testimoni $\ge 3/4$ & $\le 4^{-k}$ \\
+Filtro di Bloom & Monte Carlo & no falsi negativi & $(1-e^{-kn/m})^k$ \\
+QuickSelect & Las Vegas & sempre corretto & $O(n)$ atteso \\
+Quicksort randomizzato & Las Vegas & sempre corretto & $\Theta(n \log n)$ atteso \\
+\bottomrule
+\end{tabular}
+\caption{Monte Carlo $=$ tempo certo, risposta probabilistica; Las Vegas $=$ risposta certa, tempo aleatorio. Dichiarare su cosa si prende l'attesa.}
+\end{table}
+
+\textbf{QuickSelect, prova in 3 righe:} pivot \emph{buono} (quartile centrale) con probabilit\`a $\ge 1/2$ $\Rightarrow$ dimensione $\le 3/4$; fasi geometriche: $\sum_i 2cn(3/4)^{i-1} = 8cn = O(n)$. \textbf{Bloom:} $k$ ottimo $= (m/n)\ln 2$; $\approx 10$ bit/elemento $\Rightarrow$ falsi positivi $\approx 1\%$. \textbf{Fermat} non basta: Carmichael $561$ supera ogni base coprima.
+
+\begin{tcolorbox}[breakable, colback=defbg, colframe=defcol, title=\textbf{P, NP, riduzioni --- Fatti essenziali}]
+P $=$ risolvibile in tempo polinomiale. NP $=$ certificato polinomiale verificabile in tempo polinomiale. $A \le_p B$: $f$ polinomiale con $x \in A \iff f(x) \in B$ ($A$ non pi\`u difficile di $B$). $B$ NP-completo: $B \in NP$ $+$ ogni $A \in NP$ si riduce a $B$. Per dimostrarlo: (i) certificato per $B$; (ii) riduzione $A \le_p B$ da un $A$ noto (SAT $\to$ 3-SAT $\to$ INDEPENDENT-SET $\to$ VERTEX-COVER; HAMILTONIAN $\to$ TSP); (iii) entrambe le direzioni $+$ polinomialit\`a di $f$ (attenzione: numeri in binario). Direzione della freccia: si riduce \emph{da} il problema difficile noto \emph{a} quello nuovo.
+\end{tcolorbox}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Problema} & \textbf{Algoritmo} & \textbf{Rapporto} & \textbf{Prova in una riga} \\ \midrule
+Vertex cover & estremi di matching massimale & $2$ & $C^* \ge k$ archi disgiunti \\
+$\Delta$-TSP & MST + preordine + shortcut & $2$ & $c(T) \le C^*$, percorso $= 2c(T)$ \\
+Zaino & scaling + PD sul profitto & $1-\varepsilon$ (FPTAS) & errore $\le nK = \varepsilon C^*$ \\
+TSP generale & nessuno & inapprossimabile & pesi $1$ / $\rho n{+}1$ $\Rightarrow$ HC $\in$ P \\
+\bottomrule
+\end{tabular}
+\caption{Approssimazioni da ricordare: algoritmo, rapporto, argomento chiave del bound.}
+\end{table}
+
+\textbf{Branch-and-bound:} incumbent $=$ limite superiore (minimizzazione); $lb$ valido per ogni sottoalbero; pota se $lb \ge$ incumbent. Per lo zaino: bound $=$ soluzione frazionaria del residuo (oggetti ordinati per $p_i/w_i$). Un $lb$ non valido pota soluzioni ottime: verificarne sempre la validit\`a prima dell'efficacia.
+
+\section{Errori frequenti (Parte 2)}
+
+\begin{itemize}
+    \item Applicare Dijkstra con archi negativi ``perch\'e tanto rilassa'': l'estrazione \`e definitiva solo con $w \ge 0$.
+    \item Dichiarare $\Theta(nC)$ ``polinomiale'': \`e pseudo-polinomiale ($C$ \`e un valore, non una lunghezza).
+    \item Zaino 0/1 con vettore aggiornato da sinistra a destra: si ottiene lo zaino illimitato.
+    \item Greedy senza prova di scambio, o con la scelta sbagliata (inizio pi\`u presto / intervallo pi\`u corto per gli intervalli).
+    \item Riduzione nella direzione sbagliata: per provare $B$ difficile serve $A \le_p B$ con $A$ noto difficile.
+    \item Pruning nel backtracking che scarta rami validi (condizione sufficiente scambiata per necessaria).
+    \item Flusso: dimenticare gli archi residui inversi (annullamento di flusso) o l'integralit\`a quando serve una soluzione discreta.
+    \item Confondere caso medio (distribuzione sugli input) e Las Vegas (casualit\`a nell'algoritmo).
+\end{itemize}
+
+\end{document}

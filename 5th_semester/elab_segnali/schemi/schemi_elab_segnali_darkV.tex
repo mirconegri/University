@@ -1,7 +1,7 @@
 \documentclass[12pt, a4paper]{article}
 \newcounter{esercizio}[section]
 
-%\def\islight{true} 
+\def\islight{true} 
 
 \usepackage[utf8]{inputenc}
 \usepackage[italian]{babel}
@@ -1014,6 +1014,7 @@ A partire da poche trasformate notevoli, applicando le proprietà della FT si pu
         \item un segnale a durata \textbf{illimitata} può avere estensione spettrale \textbf{finita} (es. costante, sinc);
         \item il prodotto tra la durata di un segnale e la sua estensione spettrale non è mai un numero finito.
     \end{itemize}
+    \textit{Precisazione}: le affermazioni sopra valgono per i \textbf{supporti} (un segnale non nullo solo su un intervallo finito ha spettro non nullo quasi ovunque). Misurando durata ed estensione spettrale come larghezze quadratiche medie $\Delta t$ e $\Delta f$, il principio assume la forma quantitativa $\Delta t\,\Delta f\ge\frac{1}{4\pi}$: il prodotto è finito ma ha un \textbf{minimo} positivo, raggiunto dalle gaussiane.
     Esiste quindi un \textbf{rapporto inverso} tra il comportamento nel tempo e quello in frequenza.
 \end{itemize}
 
@@ -1887,7 +1888,7 @@ return y
     \item Il problema del supporto limitato non sussisterebbe con filtri IIR (supporto infinito), ma non sono realizzabili tramite convoluzione diretta (complessità infinita).
     \item Un modo alternativo (approssimato) è tramite \textbf{auto-regressione}: man mano che si generano i campioni filtrati, li si utilizza per filtrare i successivi (operazione \textbf{ricorsiva}, che mescola campioni già filtrati e non filtrati). \textbf{Attenzione}: non è più una convoluzione, anche se le somiglia.
     \item \textit{Esempio}: media mobile 3 applicata in modalità auto-regressiva (ARMA) produce, in un solo passaggio, una sequenza molto simile a quella ottenuta a regime con il filtro FIR iterato: anche qui si estende virtualmente il supporto, ma in un'unica passata (l'effetto si propaga a tutti i campioni successivi).
-    \item \textbf{Risposta impulsiva}: pur non essendo lineare (non implementabile come convoluzione), si può comunque calcolare mandando in ingresso un impulso di Kronecker: con kernel ARMA $[0.33,0.33,0.33]$ si ottiene $h[n]\approx[0,\,0.33,\,0.44,\,0.23,\,0.05,\,0.02,\,0.01,\dots]$ — la sequenza tende a zero solo \textbf{asintoticamente} (conferma che è, di fatto, un filtro IIR).
+    \item \textbf{Risposta impulsiva}: il sistema ricorsivo a coefficienti costanti resta \textbf{lineare e tempo-invariante}: è implementabile come convoluzione con una risposta impulsiva infinita, ma non come convoluzione finita diretta; l'equazione alle differenze lo realizza con memoria finita. La risposta impulsiva si calcola mandando in ingresso un impulso di Kronecker: con la ricorrenza $y[n]=\frac{x[n]+x[n-1]+y[n-1]}{3}$ (media mobile di 3 in forma autoregressiva) si ottiene $h[n]=[\frac13,\,\frac49,\,\frac{4}{27},\,\frac{4}{81},\,\dots]\approx[0.33,\,0.44,\,0.15,\,0.05,\,0.02,\,0.01,\dots]$ — la sequenza tende a zero solo \textbf{asintoticamente} (conferma che è, di fatto, un filtro IIR).
 \end{itemize}
 
 \subsection{Cenno ai filtri non lineari}
@@ -1993,7 +1994,7 @@ return y
 \subsubsection{Teorema di Rayleigh}
 \begin{itemize}
     \item Estensione diretta al discreto: data $x[n]$, $n=1,\dots,N$ e la sua DFT $X[k]$, $k=1,\dots,N$, l'energia si calcola anche nel dominio della frequenza:
-    $$E_x = \sum_{n=1}^{N} x^2[n] = \frac1N\sum_{k=1}^{N} |X[k]|^2$$
+    $$E_x = \sum_{n=0}^{N-1} |x[n]|^2 = \frac1N\sum_{k=0}^{N-1} |X[k]|^2$$
 \end{itemize}
 
 \subsection{Teorema di convoluzione discreto}
@@ -2053,7 +2054,7 @@ return y
 
 \subsection{Filtri numerici in frequenza}
 \begin{itemize}
-    \item Il metodo appena visto permette di ottenere filtri con risposta impulsiva \textbf{infinita} (IIR): essendo il filtro implementato in frequenza, non ci sono problemi legati alla lunghezza del kernel.
+    \item Il metodo appena visto permette di ottenere filtri con risposta impulsiva \textbf{infinita} (IIR): essendo il filtro implementato in frequenza, non ci sono problemi legati alla lunghezza del kernel. \textit{Precisazione}: con una DFT di lunghezza $M$ la risposta impulsiva effettivamente realizzata è la versione \textbf{periodizzata} (aliasing temporale) e troncata a $M$ campioni di quella desiderata: si realizza quindi un FIR di lunghezza $M$ che approssima il filtro IIR obiettivo, tanto meglio quanto più $M$ è grande rispetto alla coda della risposta impulsiva. Un IIR esatto richiede l'implementazione ricorsiva (equazione alle differenze).
     \item Si possono anche realizzare filtri \textbf{ideali}: si può dare qualsiasi forma al filtro in frequenza; la non causalità non è un problema, lavorando su sequenze a durata finita — si introduce semplicemente un ritardo di alcuni campioni.
 \end{itemize}
 

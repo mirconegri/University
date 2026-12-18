@@ -1,0 +1,274 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/1st_semester/GAL/cheatsheet/secondo_parziale/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/1st_semester/GAL/cheatsheet/secondo_parziale/cheat_sheet_gal_2_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di GAL -- Secondo parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Geometria e Algebra Lineare} \\[0.5cm]
+            {\Large\itshape Guida al secondo parziale}\\[0.15cm]
+            {\large\itshape Applicazioni lineari, autovalori, diagonalizzazione, geometria metrica}\\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+\section*{Presentazione}
+Guida operativa per la seconda prova parziale di Geometria e Algebra Lineare (DISI, Università di Trento): applicazioni lineari e matrici rispetto a basi generiche, autovalori e diagonalizzazione (anche su spazi di polinomi), prodotto scalare, Gram-Schmidt e proiezioni, teorema spettrale e geometria metrica. Definizioni essenziali, procedure passo passo, esempi svolti e formulario finale, in linea con le prove recenti e con le domande di teoria ricorrenti.
+
+\section{Applicazioni lineari}
+
+\textbf{Definizione:} $T : V \to W$ è lineare se $T(u + v) = T(u) + T(v)$ e $T(\lambda u) = \lambda T(u)$ per ogni $u, v$ e $\lambda$. Conseguenze: $T(0) = 0$ (condizione necessaria: se $T(0) \neq 0$ non è lineare); $T$ è determinata dai valori su una base. Non lineari: $g(x,y) = (x+1, y)$ ($g(0) \neq 0$), $g(x,y) = (x^2, y)$ ($g(2(1,0)) \neq 2g(1,0)$).
+
+\textbf{Nucleo e immagine:} $\ker T = \{v : T(v) = 0\}$, $\operatorname{Im} T = \{T(v) : v \in V\}$; sono sottospazi. $T$ iniettiva $\iff \ker T = \{0\}$; controimmagine di $w \in \operatorname{Im} T$: $v_p + \ker T$.
+
+\textbf{Matrice associata} $T : \mathbb{R}^n \to \mathbb{R}^m$, $T(x) = Ax$: colonna $j$ di $A$ $= T(e_j)$; da un'espressione esplicita si leggono i coefficienti (righe $=$ output, colonne $=$ input). $\operatorname{Im} T = \operatorname{Span}$ delle colonne di $A$; $\ker T = \{Ax = 0\}$.
+
+\textbf{Procedura:} ridurre $A$ a scalini ($r$ pivot). $\dim \operatorname{Im} T = r = \operatorname{rg}(A)$; base di $\operatorname{Im} T$: colonne \textbf{originali} di $A$ dei pivot (mai quelle della forma a scalini). $\dim \ker T = n - r$; base: soluzione generale di $Ax = 0$. Equazioni cartesiane di $\operatorname{Im} T$: condizioni $z = \dots$ soddisfatte da tutte le colonne.
+
+\textbf{Nullità più rango:} $\dim \ker T + \dim \operatorname{Im} T = \dim V$ (controllo obbligato in ogni esercizio).
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Proprietà & Condizione & Possibile solo se \\
+\midrule
+Iniettiva & $\ker T = \{0\}$, $\operatorname{rg}(A) = n$ & $n \le m$ \\
+Suriettiva & $\operatorname{Im} T = \mathbb{R}^m$, $\operatorname{rg}(A) = m$ & $n \ge m$ \\
+Isomorfismo & $n = m$ e $\det A \neq 0$ & $n = m$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Con $\dim V = \dim W$ finita: iniettiva $\iff$ suriettiva. \textbf{Composizione:} $M(T \circ S) = M(T) M(S)$ (prima $S$, poi $T$).
+
+\textbf{Mini-esempio.} $T(x,y,z) = (x + y,\ y + z,\ x - z)$: $A = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & -1 \end{pmatrix}$, $\operatorname{rg}(A) = 2$ (pivot colonne $1, 2$). $\operatorname{Im} T$ base $\{(1,0,1), (1,1,0)\}$, non suriettiva. $\ker T$: $x + y = 0$, $y + z = 0$ $\Rightarrow$ $\operatorname{Span}((-1,1,-1))$, non iniettiva. Controllo: $2 + 1 = 3$.
+
+\textbf{Mini-esempio.} $T : \mathbb{R}^4 \to \mathbb{R}^3$, $T(x,y,z,t) = (x + y + z,\ y - z + t,\ x + 2y + t)$: riga $3$ $=$ riga $1$ $+$ riga $2$, $\operatorname{rg} = 2$. $\operatorname{Im} T$ base $\{(1,0,1), (1,1,2)\}$, cartesiane $z = x + y$. $\ker T = \operatorname{Span}((-2,1,1,0), (1,-1,0,1))$. Controimmagine di $(1,1,2)$: $(0,1,0,0) + \ker T$.
+
+\textbf{Nota per l'esame:} con parametri, iniettività e suriettività si discutono dal rango: un minore non nullo per ogni $k$ fissa un rango minimo; i valori critici sono quelli che annullano i minori rilevanti.
+
+\section{Basi generiche e cambiamento di base}
+
+$[v]_B$: coordinate di $v$ rispetto alla base ordinata $B$ (risolvere $c_1 v_1 + \cdots + c_n v_n = v$). Matrice di passaggio $P = (v_1 \mid \cdots \mid v_n)$: $[v]_E = P [v]_B$, $[v]_B = P^{-1} [v]_E$.
+
+\textbf{Matrice $M_{BC}(T)$:} colonna $j$ $=$ coordinate di $T(v_j)$ rispetto a $C$; $[T(v)]_C = M_{BC}(T) [v]_B$. Formula con le matrici di passaggio $P$ (base $B$) e $Q$ (base $C$): $M_{BC}(T) = Q^{-1} A_E P$; endomorfismo: $M_{BB}(T) = P^{-1} A_E P$.
+
+\textbf{Matrice di transizione} da $B$ a $B'$: colonne $=$ coordinate dei vettori di $B$ rispetto a $B'$; $[v]_{B'} = P [v]_B$; calcolo: $\operatorname{rref}(B' \mid B) = (I \mid P)$, cioè $P = (B')^{-1} B$.
+
+\textbf{Similarità:} $B = P^{-1} A P$ rappresenta lo stesso endomorfismo in un'altra base. Invarianti per similarità: polinomio caratteristico, autovalori con molteplicità, traccia, determinante, rango, diagonalizzabilità.
+
+\textbf{Mini-esempio.} $T(x,y) = (2x, y)$, $B = \{(1,1), (1,0)\}$: $T(1,1) = (2,1) = 1 \cdot (1,1) + 1 \cdot (1,0)$; $T(1,0) = (2,0) = 0 \cdot (1,1) + 2 \cdot (1,0)$; $M_{BB}(T) = \begin{pmatrix} 1 & 0 \\ 1 & 2 \end{pmatrix}$. Verifica: $P^{-1} A_E P$ con $P = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$, $A_E = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$ dà lo stesso risultato; autovalori $1, 2$ in entrambe le basi.
+
+\textbf{Mini-esempio.} $T(x,y) = (x + y, x - y)$, $B = \{(1,1), (0,1)\}$, $C = \{(1,0), (1,1)\}$: $M_{BC}(T) = Q^{-1} A_E P = \begin{pmatrix} 2 & 2 \\ 0 & -1 \end{pmatrix}$; verifica: $T(1,1) = (2,0) = 2(1,0)$, $T(0,1) = (1,-1) = 2(1,0) - (1,1)$.
+
+\section{Autovalori e diagonalizzazione}
+
+$Av = \lambda v$, $v \neq 0$: $\lambda$ autovalore, $v$ autovettore, $E(\lambda) = \ker(A - \lambda I)$ autospazio. \textbf{Polinomio caratteristico:} $p_A(\lambda) = \det(A - \lambda I)$, grado $n$, coefficiente direttore $(-1)^n$; autovalori $=$ radici reali di $p_A$; $\sum \lambda_i = \operatorname{tr} A$, $\prod \lambda_i = \det A$ (con molteplicità, anche complessi); triangolare: autovalori sulla diagonale.
+
+\textbf{Molteplicità:} $m_a(\lambda)$ esponente in $p_A$; $m_g(\lambda) = \dim E(\lambda) = n - \operatorname{rg}(A - \lambda I)$; $1 \le m_g \le m_a$. Autovettori di autovalori distinti sono L.I.
+
+\textbf{Criterio:} $A$ diagonalizzabile $\iff$ $p_A$ si spezza su $\mathbb{R}$ e $m_g = m_a$ per ogni autovalore. Sufficienti: $n$ autovalori reali distinti; $A$ simmetrica. Costruzione: $A = PDP^{-1}$, $P$ con autovettori in colonna, $D$ con gli autovalori nello stesso ordine; $A^k = PD^kP^{-1}$. \textbf{Cayley-Hamilton:} $p_A(A) = 0$ (riduce le potenze; se $\det A \neq 0$ dà anche $A^{-1}$ come polinomio in $A$).
+
+\textbf{Procedura:} 1) $p_A$ e autovalori con $m_a$; 2) per ogni $\lambda$: $\operatorname{rg}(A - \lambda I)$ per $m_g$, base di $E(\lambda)$ da $(A - \lambda I)v = 0$; 3) confronto $m_g = m_a$ (serve solo per $m_a \ge 2$); 4) $P$ e $D$ se richiesto. Non diagonalizzabile: autovalore difettivo ($m_g < m_a$, es. $\begin{pmatrix} 2 & 1 \\ 0 & 2 \end{pmatrix}$) oppure autovalori complessi (es. rotazione $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, $p = \lambda^2 + 1$). Matrice reale di ordine dispari: almeno un autovalore reale. Autovalori complessi di matrici reali: coppie coniugate.
+
+\textbf{Endomorfismi astratti:} $p_T$ non dipende dalla base; si studia $M_{BB}(T)$. Esempio: $T : \mathbb{R}_2[x] \to \mathbb{R}_2[x]$, $T(ax^2 + bx + c) = (a + kb)x^2 + (ka + b)x + kc$: matrice $\begin{pmatrix} 1 & k & 0 \\ k & 1 & 0 \\ 0 & 0 & k \end{pmatrix}$ su $\{x^2, x, 1\}$; autovalori $1 + k$, $1 - k$, $k$; per $k = 1/2$: $m_a(1/2) = m_g(1/2) = 2$; diagonalizzabile per ogni $k$.
+
+\textbf{Mini-esempio.} $A = \begin{pmatrix} 2 & 1 & 0 \\ 1 & 2 & 0 \\ 0 & 0 & 3 \end{pmatrix}$: $p_A(\lambda) = -(\lambda - 3)^2 (\lambda - 1)$. $E(3) = \operatorname{Span}((1,1,0), (0,0,1))$ ($m_g = 2 = m_a$); $E(1) = \operatorname{Span}((1,-1,0))$. $P = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 0 & -1 \\ 0 & 1 & 0 \end{pmatrix}$, $D = \operatorname{diag}(3,3,1)$; $A^{10} = \begin{pmatrix} 29525 & 29524 & 0 \\ 29524 & 29525 & 0 \\ 0 & 0 & 59049 \end{pmatrix}$ ($3^{10} = 59049$; blocco: $(3^{10} \pm 1)/2$).
+
+\textbf{Mini-esempio.} $A = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 0 & 1 \\ 0 & 2 & 0 \end{pmatrix}$: $p_A(\lambda) = -\lambda(\lambda - 2)(\lambda + 1)$; tre autovalori distinti $2, -1, 0$: diagonalizzabile.
+
+\textbf{Nota per l'esame:} la diagonalizzabilità si decide confrontando $m_g$ e $m_a$; gli autovettori servono solo per $P$, $D$ e le potenze. Verificare sempre $\operatorname{tr} A = \sum \lambda_i$ e $\det A = \prod \lambda_i$.
+
+\section{Prodotto scalare, proiezioni e Gram-Schmidt}
+
+$\langle u, v \rangle = \sum u_i v_i$; $\|u\| = \sqrt{\langle u, u \rangle}$; $d(u, v) = \|u - v\|$; \textbf{Cauchy-Schwarz:} $|\langle u, v \rangle| \le \|u\|\|v\|$; $\cos\theta = \frac{\langle u, v \rangle}{\|u\|\|v\|}$; ortogonali $\iff \langle u, v \rangle = 0$; versore $\hat{u} = u/\|u\|$.
+
+\textbf{Proiezione su una retta:} $\operatorname{proj}_u(v) = \frac{\langle v, u \rangle}{\langle u, u \rangle} u$. \textbf{Su un sottospazio} con base ortonormale $\{e_i\}$: $\operatorname{proj}_W(v) = \sum_i \langle v, e_i \rangle e_i$; con base ortogonale $\{u_i\}$: $\sum_i \frac{\langle v, u_i \rangle}{\langle u_i, u_i \rangle} u_i$; con base generica: coefficienti dal sistema $A^T A c = A^T v$. Distanza da $W$: $\|v - \operatorname{proj}_W(v)\|$.
+
+\textbf{Base ortonormale:} $\langle e_i, e_j \rangle = \delta_{ij}$; coordinate $v = \sum_i \langle v, e_i \rangle e_i$; $\|v\|^2 = \sum_i \langle v, e_i \rangle^2$. Ogni sottospazio ne ha una (Gram-Schmidt su una base qualsiasi).
+
+\textbf{Gram-Schmidt:} $u_1 = v_1$; $u_k = v_k - \sum_{i < k} \frac{\langle v_k, u_i \rangle}{\langle u_i, u_i \rangle} u_i$; poi $e_k = u_k/\|u_k\|$. A ogni passo $\operatorname{Span}(u_1, \dots, u_k) = \operatorname{Span}(v_1, \dots, v_k)$. Riscalare gli $u_i$ intermedi è lecito (le formule di proiezione sono invarianti per scala).
+
+\textbf{Complemento ortogonale:} $W^\perp = \{v : \langle v, w \rangle = 0 \ \forall w \in W\}$; $\dim W + \dim W^\perp = n$; $(W^\perp)^\perp = W$; $\mathbb{R}^n = W \oplus W^\perp$; base di $W^\perp$: risolvere $Ax = 0$ con righe $=$ generatori di $W$.
+
+\textbf{Mini-esempio.} Ortogonalizzare $v_1 = (1,1,0)$, $v_2 = (0,1,1)$, $v_3 = (1,0,1)$: $u_1 = (1,1,0)$; $u_2 = v_2 - \frac{1}{2}u_1 = (-1/2, 1/2, 1) \sim (-1,1,2)$; $u_3 = v_3 - \frac{1}{2}u_1 - \frac{1}{6}(-1,1,2) = (2/3, -2/3, 2/3) \sim (1,-1,1)$. Base ortonormale: $(1,1,0)/\sqrt{2}$, $(-1,1,2)/\sqrt{6}$, $(1,-1,1)/\sqrt{3}$.
+
+\textbf{Mini-esempio.} $W = \operatorname{Span}((1,0,1), (1,1,0))$, $v = (0,0,1)$: equazioni normali $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} c = (1,0)$ danno $c = (2/3, -1/3)$; $\operatorname{proj}_W(v) = (1/3, -1/3, 2/3)$; distanza $1/\sqrt{3}$.
+
+\section{Teorema spettrale e matrici ortogonali}
+
+\textbf{Teorema spettrale:} $A$ simmetrica $\Rightarrow$ autovalori reali; autospazi distinti ortogonali; esiste $Q$ ortogonale con $Q^T A Q = D$ diagonale (base ortonormale di autovettori). Ortogonalità: $\lambda \langle u, v \rangle = \langle Au, v \rangle = \langle u, Av \rangle = \mu \langle u, v \rangle$.
+
+\textbf{Procedura:} autovalori e basi degli autospazi; dentro ogni autospazio con $\dim \ge 2$ applicare Gram-Schmidt (resta nell'autospazio); normalizzare; colonne di $Q$ $=$ autovettori ortonormali, $D$ con gli autovalori nello stesso ordine. Se serve $\det Q = 1$: cambiare segno a una colonna.
+
+\textbf{Matrice ortogonale:} $Q^T Q = I$, $Q^{-1} = Q^T$; colonne e righe basi ortonormali; conserva prodotti scalari, norme, angoli; $\det Q = \pm 1$. In $\mathbb{R}^2$: $\det = 1$ rotazioni $R_\theta = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$; $\det = -1$ riflessioni $H_\theta = \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix}$ (autovalori $1, -1$).
+
+\textbf{Trasformazioni notevoli:} rotazione: autovalori $\cos\theta \pm i\sin\theta$, non diagonalizzabile su $\mathbb{R}$ per $\theta \notin \{0, \pi\}$; riflessione: diagonalizzabile, autovalori $\pm 1$; proiezione su un asse: autovalori $1, 0$; shear $\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$, $k \neq 0$: non diagonalizzabile.
+
+\textbf{Mini-esempio.} $A = \begin{pmatrix} 3 & 1 & 1 \\ 1 & 3 & 1 \\ 1 & 1 & 3 \end{pmatrix}$: autovalori $5, 2, 2$; $E(5) = \operatorname{Span}((1,1,1))$; $E(2) = \{x + y + z = 0\}$ con base $\{(1,-1,0), (1,0,-1)\}$ non ortogonale. Gram-Schmidt in $E(2)$: $(1,-1,0)$ e $(1,1,-2)$. Base ortonormale di autovettori: $(1,1,1)/\sqrt{3}$, $(1,-1,0)/\sqrt{2}$, $(1,1,-2)/\sqrt{6}$; $Q^T A Q = \operatorname{diag}(5,2,2)$.
+
+\textbf{Mini-esempio.} $A = \begin{pmatrix} 1 & 1 & 0 \\ 1 & 1 & 0 \\ 0 & 0 & 2 \end{pmatrix}$: autovalori $2$ ($m_a = 2$) e $0$; $E(2) = \operatorname{Span}((1,1,0), (0,0,1))$ già ortogonale; $E(0) = \operatorname{Span}((1,-1,0))$. Base ortonormale: $(1,1,0)/\sqrt{2}$, $(0,0,1)$, $(1,-1,0)/\sqrt{2}$.
+
+\section{Geometria metrica}
+
+\textbf{Rette e piani:} retta $P = A + tu$; piano $ax + by + cz = d$ (normale $n = (a,b,c)$) oppure $P = A + su + tv$ con $n = u \times v$. Piano per tre punti: $n = \overrightarrow{AB} \times \overrightarrow{AC}$. Fascio di piani per la retta $\pi_1 \cap \pi_2$: $\lambda(\pi_1) + \mu(\pi_2) = 0$.
+
+\textbf{Costruzioni:} piano per $P$ perpendicolare a due piani: normale $n_1 \times n_2$; piano per $P$ perpendicolare a una retta: normale $=$ direttore; piano per retta $r$ e punto $P$: normale $u \times \overrightarrow{AP}$; retta per $P$ perpendicolare a un piano: direttore $=$ normale.
+
+\textbf{Distanze e angoli:} punto-piano $\frac{|ax_0 + by_0 + cz_0 - d|}{\sqrt{a^2 + b^2 + c^2}}$; punto-retta $\frac{\|\overrightarrow{AP_0} \times u\|}{\|u\|}$; sghembe $\frac{|\overrightarrow{AC} \cdot (u \times v)|}{\|u \times v\|}$; piani $\cos\theta = \frac{|n_1 \cdot n_2|}{\|n_1\|\|n_2\|}$; retta-piano $\sin\theta = \frac{|u \cdot n|}{\|u\|\|n\|}$; rette $\cos\theta = \frac{|u \cdot v|}{\|u\|\|v\|}$.
+
+\textbf{Posizioni reciproche:} piani paralleli $\iff n_1 \times n_2 = 0$; retta parallela al piano $\iff u \cdot n = 0$; rette complanari $\iff \overrightarrow{AC} \cdot (u \times v) = 0$; perpendicolarità sempre $=$ prodotto scalare nullo tra direttori/normali opportuni.
+
+\textbf{Mini-esempio.} $\pi: 8x + y - z = 0$, $\pi': x - y + z = 0$: normali $(8,1,-1)$, $(1,-1,1)$ non proporzionali, piani incidenti; retta di intersezione di direttore $(0,-9,-9)$. Piano per $P(1,0,1)$ perpendicolare a entrambi: normale $(0,1,1)$, equazione $y + z = 1$. Piano per $(1,1,1)$ perpendicolare alla retta $2x = y$, $y = z$ (direttore $(1,2,2)$): $x + 2y + 2z = 5$.
+
+\textbf{Mini-esempio.} $A(1,1,0)$, $B(2,0,1)$, $C(0,1,2)$, $P(1,1,1)$: $\overrightarrow{AB} \times \overrightarrow{AC} = (-2,-3,-1)$; piano $2x + 3y + z = 5$; $d(P, \pi) = 1/\sqrt{14}$; piede $H = (6/7, 11/14, 13/14)$; Gram-Schmidt su $\overrightarrow{AB}, \overrightarrow{AC}$: $(1,-1,1)/\sqrt{3}$, $(-4,1,5)/\sqrt{42}$.
+
+\textbf{Nota per l'esame:} piede della perpendicolare $=$ proiezione ortogonale: $H = P - \frac{ax_P + by_P + cz_P - d}{a^2 + b^2 + c^2} n$; la distanza è la norma del residuo, con controllo di Pitagora $\|v\|^2 = \|\operatorname{proj} v\|^2 + d^2$.
+
+\section{Formulario rapido (secondo parziale)}
+
+\begin{center}
+\begin{tabular}{@{}p{4.6cm}p{10.4cm}@{}}
+\toprule
+\textbf{Applicazioni lineari} & \\
+\midrule
+Matrice associata & colonna $j$ $= T(e_j)$; $\operatorname{Im} T = \operatorname{Span}$ delle colonne \\
+Dimensioni & $\dim \operatorname{Im} T = \operatorname{rg}(A)$; $\dim \ker T = n - \operatorname{rg}(A)$; somma $= n$ \\
+Iniettiva / suriettiva & $\operatorname{rg}(A) = n$ / $\operatorname{rg}(A) = m$; controimmagine $= v_p + \ker T$ \\
+Cambio di base & $M_{BC}(T) = Q^{-1} A_E P$; endomorfismo $P^{-1} A_E P$ \\
+\midrule
+\textbf{Autovalori} & \\
+\midrule
+Polinomio e autospazio & $p_A(\lambda) = \det(A - \lambda I)$; $E(\lambda) = \ker(A - \lambda I)$ \\
+Molteplicità & $1 \le m_g = n - \operatorname{rg}(A - \lambda I) \le m_a$; diagonalizzabile $\iff m_g = m_a$ e $p_A$ si spezza \\
+Potenze & $A = PDP^{-1} \Rightarrow A^k = PD^kP^{-1}$; $p_A(A) = 0$ \\
+\midrule
+\textbf{Geometria metrica} & \\
+\midrule
+Proiezione & $\operatorname{proj}_u(v) = \frac{\langle v, u \rangle}{\langle u, u \rangle} u$; su $W$: $\sum \langle v, e_i \rangle e_i$ (base ortonormale) \\
+Gram-Schmidt & $u_k = v_k - \sum_{i < k} \frac{\langle v_k, u_i \rangle}{\langle u_i, u_i \rangle} u_i$; $e_k = u_k/\|u_k\|$ \\
+Complemento & $\dim W + \dim W^\perp = n$; $W^\perp = \ker A$ (righe $=$ generatori) \\
+Spettrale & $A$ simmetrica $\Rightarrow Q^T A Q = D$, $Q$ ortogonale; GS dentro gli autospazi multipli \\
+Distanze & punto-piano $\frac{|ax_P+by_P+cz_P-d|}{\sqrt{a^2+b^2+c^2}}$; punto-retta $\frac{\|\overrightarrow{AP} \times u\|}{\|u\|}$; sghembe $\frac{|\overrightarrow{AC} \cdot (u \times v)|}{\|u \times v\|}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

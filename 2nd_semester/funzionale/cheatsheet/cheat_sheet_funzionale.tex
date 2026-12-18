@@ -1,0 +1,374 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/2nd_semester/funzionale/cheatsheet/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/2nd_semester/funzionale/cheatsheet/cheat_sheet_funzionale_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Programmazione Funzionale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Programmazione Funzionale} \\[0.5cm]
+            {\Large\itshape Guida rapida d'esame}\\[0.15cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Cheatsheet condensata di Programmazione Funzionale (SML).
+% Frammento senza preambolo. Tipi ottenuti per inferenza manuale;
+% algoritmi verificati in Python (verify_funz.py).
+
+\section{Cheatsheet: tipi e operatori}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Tipo & Valori & Note \\
+\midrule
+\texttt{int} & \texttt{42}, \texttt{\~{}3}, \texttt{0x124} & overflow: \texttt{Overflow} \\
+\texttt{real} & \texttt{3.14}, \texttt{3.14e12} & niente \texttt{=}, niente coercion \\
+\texttt{bool} & \texttt{true}, \texttt{false} & minuscoli \\
+\texttt{char} & \texttt{\#"a"} & \texttt{ord}/\texttt{chr} \\
+\texttt{string} & \texttt{"foo"} & \texttt{\^{}} concatena \\
+\texttt{unit} & \texttt{()} & unico valore \\
+\texttt{'a list} & \texttt{[1,2,3]}, \texttt{nil} & omogenea \\
+\texttt{t1 * t2} & \texttt{(1, "a")} & tupla, eterogenea \\
+\texttt{'a option} & \texttt{SOME v}, \texttt{NONE} & \texttt{valOf} solleva \texttt{Option} \\
+\texttt{'a ref} & \texttt{ref 0} & cella mutabile \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+    \item Aritmetica: \texttt{+ - *} su \texttt{int} o \texttt{real}
+    (overloaded, default \texttt{int}); \texttt{/} solo \texttt{real};
+    \texttt{div} (floor) e \texttt{mod} solo \texttt{int}.
+    \texttt{1 + 2.0} è un errore di tipo. Conversione esplicita:
+    \texttt{real : int -> real}, \texttt{floor/ceil/round/trunc : real -> int}.
+    \item Confronti: \texttt{< > <= >=} su \texttt{int}, \texttt{real},
+    \texttt{char}, \texttt{string}, \texttt{word}; \texttt{=} e \texttt{<>}
+    solo su eqtype (\texttt{''a}): esclusi \texttt{real} e funzioni,
+    ammessi \texttt{'a ref} e datatype su eqtype.
+    \item Logici: \texttt{not}, \texttt{andalso}, \texttt{orelse}
+    (cortocircuito; \texttt{andalso} lega più di \texttt{orelse}).
+    Operatore come valore: \texttt{(op +) : int * int -> int}.
+    \item \texttt{if e then a else b}: \texttt{e : bool}, \texttt{a} e
+    \texttt{b} stesso tipo; \texttt{else} obbligatorio.
+    \texttt{(e1; e2)}: tipo di \texttt{e2}. \texttt{let val x = e in b end}:
+    \texttt{x} visibile solo in \texttt{b}. Shadowing: un nuovo \texttt{val}
+    oscura il precedente senza mutarlo.
+\end{itemize}
+
+\section{Cheatsheet: funzioni e tipi principali}
+
+\begin{verbatim}
+val f = fn n => n + 1          (* int -> int *)
+fun f n = n + 1                (* zucchero: val rec + fn *)
+fun max3 (a:real, b, c) = ...  (* real * real * real -> real *)
+fun exp2 x 0 = 1.0
+  | exp2 x y = x * exp2 x (y-1)  (* real -> int -> real *)
+val p3 = exp2 3.0              (* int -> real, appl. parziale *)
+\end{verbatim}
+
+Ogni funzione ML ha esattamente un argomento: più argomenti = tupla, oppure
+forma curried \texttt{'a -> 'b -> 'c} (associativa a destra) con applicazione
+parziale. Inferenza: i vincoli degli operatori fissano i tipi
+(\texttt{fn x => fn y => x + y : int -> int -> int} per default di
+overloading; con \texttt{/} diventano \texttt{real}). Senza vincoli resta una
+variabile di tipo: \texttt{fn x => x : 'a -> 'a};
+\texttt{fn a => fn b => a = b : ''a -> ''a -> bool};
+\texttt{fun f x y = x y : ('a -> 'b) -> 'a -> 'b};
+\texttt{fun f x = [x,x] : 'a -> 'a list};
+\texttt{fun c a1 a2 = a1::a2 : 'a -> 'a list -> 'a list};
+\texttt{fn l1 => fn l2 => l1 @ l2 : 'a list -> 'a list -> 'a list};
+\texttt{SOME [1,5,7] : int list option}.
+
+\textbf{Pattern matching.} Clausole in ordine, vince la prima che fa match.
+Pattern legali: costanti (\texttt{nil}, \texttt{0}, stringhe), \texttt{x::xs},
+\texttt{x::y::xs}, tuple, record, costruttori, \texttt{\_}, \texttt{L as x::xs}.
+Illegali: espressioni aritmetiche, \texttt{@}, \texttt{real}, variabile
+ripetuta (\texttt{(n,n)}). Pattern non esaustivi: avviso e \texttt{Match} a
+runtime. \texttt{case e of p1 => e1 | p2 => e2} fa match su un'espressione
+qualsiasi.
+
+\begin{verbatim}
+fun merge (nil, M) = M
+  | merge (L, nil) = L
+  | merge (L as x::xs, M as y::ys) =
+      if x < y then x :: merge (xs, M)
+      else y :: merge (L, ys)
+(* int list * int list -> int list  (< ha default int) *)
+\end{verbatim}
+
+\section{Cheatsheet: liste, fold, costi}
+
+\begin{verbatim}
+hd : 'a list -> 'a          tl : 'a list -> 'a list
+op :: : 'a * 'a list -> 'a list
+op @  : 'a list * 'a list -> 'a list   (* copia la sinistra *)
+map    : ('a -> 'b) -> 'a list -> 'b list
+filter : ('a -> bool) -> 'a list -> 'a list
+foldr  : ('a * 'b -> 'b) -> 'b -> 'a list -> 'b
+foldl  : ('a * 'b -> 'b) -> 'b -> 'a list -> 'b
+\end{verbatim}
+
+\texttt{foldr f c [x1,x2,x3]} vale \texttt{f(x1, f(x2, f(x3,c)))};
+\texttt{foldl f c [x1,x2,x3]} vale \texttt{f(x3, f(x2, f(x1,c)))}.
+In entrambi \texttt{f} riceve (elemento, accumulatore).
+Esempi: \texttt{foldl (op \^{}) "a" ["b","c","d"]} dà \texttt{"dcba"};
+\texttt{foldr (op \^{}) "a" ["b","c","d"]} dà \texttt{"bcda"};
+\texttt{foldl (op ::) []} inverte, \texttt{foldr (op ::) []} è l'identità;
+\texttt{foldr (op +) 0 [16,25,36] = 77}.
+\texttt{foldl} è tail-recursive (stack costante), \texttt{foldr} no.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Operazione & Costo & Note \\
+\midrule
+\texttt{x::xs}, \texttt{hd}, \texttt{tl} & $\Theta(1)$ & testa \\
+\texttt{L @ M} & $\Theta(|L|)$ & copia solo \texttt{L} \\
+reverse ingenua (\texttt{@ [x]}) & $\Theta(n^2)$ & $n(n-1)/2$ copie \\
+reverse con accumulatore & $\Theta(n)$ & tail-recursive \\
+\texttt{map}, \texttt{filter}, fold & $\Theta(n)$ & una passata \\
+visite albero con \texttt{@} & $\Theta(n^2)$ peggiore & usare accumulatore \\
+\texttt{powerSet} con \texttt{let} & $\Theta(2^n)$ & output-bound \\
+bilanciamento ingenuo & $\Theta(n \log n)$ / $\Theta(n^2)$ & non esponenziale \\
+bilanciamento singola passata & $\Theta(n)$ & altezza + sentinella \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Ricorsione in coda:} la chiamata ricorsiva è l'ultima operazione; lo
+stack resta costante. Schema con accumulatore:
+
+\begin{verbatim}
+fun revFast xs =
+  let fun go [] acc = acc
+        | go (x::xs) acc = go xs (x::acc)
+  in go xs [] end          (* 'a list -> 'a list *)
+
+fun sommali n [] = n
+  | sommali n [x] = n + x
+  | sommali n (x::y::xs) = sommali (n + x) xs
+(* int -> int list -> int; sommali 2 [1,2,3,4] = 6 *)
+\end{verbatim}
+
+Attenzione: testare la fine lista con \texttt{if L = nil} forza
+\texttt{''a list -> ''a list}; il pattern matching preserva
+\texttt{'a list -> 'a list}.
+
+\section{Cheatsheet: datatype, eccezioni, moduli}
+
+\begin{verbatim}
+datatype 'a btree = Empty
+                  | Node of 'a * 'a btree * 'a btree
+fun inOrder Empty = []
+  | inOrder (Node (a, l, r)) =
+      inOrder l @ [a] @ inOrder r   (* 'a btree -> 'a list *)
+
+exception OutOfRange of int * int
+fun comb1 (n, m) =
+    if n <= 0 orelse m < 0 orelse m > n
+    then raise OutOfRange (n, m)
+    else if m = 0 orelse m = n then 1
+    else comb1 (n-1, m) + comb1 (n-1, m-1)
+fun comb (n, m) = comb1 (n, m)
+    handle OutOfRange (0, 0) => 1
+         | OutOfRange _ => 0        (* int * int -> int *)
+\end{verbatim}
+
+\texttt{type} è un alias (equivalenza strutturale); \texttt{datatype} crea un
+tipo nuovo (generativo) con costruttori, anche ricorsivi e mutuamente
+ricorsivi con \texttt{and}. Eccezioni di sistema: \texttt{Div},
+\texttt{Empty} (\texttt{hd}/\texttt{tl} su \texttt{[]}), \texttt{Match},
+\texttt{Chr}, \texttt{Overflow}, \texttt{Option}, \texttt{IO.Io}.
+\texttt{handle} intercetta con pattern, dal caso specifico al generale.
+
+\textbf{Moduli.} \texttt{signature} = contratto (solo dichiarazioni);
+\texttt{structure} = implementazione; \texttt{functor} = struttura
+parametrizzata. Ascription trasparente \texttt{:} espone i tipi concreti;
+ascription opaca \texttt{:>} li nasconde (ADT vero): con
+\texttt{structure O :> sig type t val crea : int -> t end},
+\texttt{O.crea 5 + 1} è un errore di tipo perché fuori \texttt{O.t} è
+astratto e non eqtype.
+
+\begin{sloppypar}
+\textbf{I/O.} \texttt{print} : \texttt{string -> unit};
+\texttt{TextIO.openIn} : \texttt{string -> instream};
+\texttt{TextIO.inputLine} : \texttt{instream -> string option};
+\texttt{TextIO.input1} : \texttt{instream -> char option};
+\texttt{Int.fromString} : \texttt{string -> int option}.
+Preferire il pattern matching su \texttt{option} a \texttt{valOf}.
+\end{sloppypar}
+
+\textbf{Imperativo (solo teoria).} \texttt{ref : 'a -> 'a ref},
+\texttt{! : 'a ref -> 'a}, \texttt{op := : 'a ref * 'a -> unit},
+\texttt{while e1 do e2 : unit}. Nella prova pratica i riferimenti mutabili
+sono vietati.
+
+\section{Cheatsheet: lambda, scope, Prolog, Scala}
+
+\textbf{Lambda calcolo.} Termini: variabile, $\lambda x.e$ (astrazione),
+$e_1\; e_2$ (applicazione, associativa a sinistra).
+$FV(x)=\{x\}$, $FV(\lambda x.e)=FV(e)\setminus\{x\}$,
+$FV(e_1 e_2)=FV(e_1)\cup FV(e_2)$. Beta:
+$(\lambda x.e_1) e_2 \rightarrow e_1[e_2/x]$ sulle occorrenze libere, con
+rinomina alfa per evitare catture: $(\lambda x.\lambda y.x)\; y \rightarrow
+\lambda y'.y$. Forma normale: nessun redex. $\Omega=(\lambda x.xx)(\lambda x.xx)$
+non termina; ML (call-by-value) valuta gli argomenti prima della chiamata.
+Church: $True=\lambda x.\lambda y.x$, $False=\lambda x.\lambda y.y$,
+$n=\lambda f.\lambda x.f^n x$, $Succ=\lambda n.\lambda f.\lambda x.f((n f)x)$,
+$Add=\lambda n.\lambda m.\lambda f.\lambda x.(n f)((m f)x)$.
+Esempio: $\lambda a.(\lambda b.\; b f (\lambda c.\; d c a g))$ ha variabili
+libere $\{d,f,g\}$;
+$(\lambda a.\; a b)(\lambda c.\; c a)(\lambda c.\; c a) \rightarrow
+b\, a\, (\lambda c.\; c a)$.
+
+\textbf{Scope.} Statico (lessicale): nome non locale risolto nel blocco che
+include testualmente la definizione; con deep binding la closure congela
+l'ambiente di definizione (ML). Dinamico: risolto risalendo la catena delle
+chiamate. Esempio: \texttt{third()} dell'esame vale 25 in dinamico, 31 in
+statico.
+
+\textbf{Parametri.} Valore: copia valutata prima della chiamata (ML).
+Riferimento: alias della stessa locazione (aliasing: un oggetto, più nomi;
+un r-value non è passabile). Nome/need: argomento valutato solo se usato
+(thunk); in ML non è il default.
+
+\textbf{Sistemi dei tipi.} Tipo di sistema = tipi predefiniti + meccanismi
+per nuovi tipi + specifica statico/dinamico + controlli (equivalenza,
+compatibilità, inferenza). ML: statico, forte, type-safe, inferenza
+Hindley–Milner, niente coercion.
+
+\textbf{Prolog.} Atomi minuscoli, variabili maiuscole, \texttt{\_} anonima.
+Fatti \texttt{p(a).}, regole \texttt{testa :- corpo.}, \texttt{,} = AND,
+\texttt{;} = OR, \texttt{!} = cut, \texttt{\textbackslash+} = negazione come
+fallimento. \texttt{=} unifica strutture (\texttt{5+1 = 4+2} è false);
+\texttt{is} valuta a destra e unifica (\texttt{X is 5+1} dà \texttt{X=6};
+\texttt{8 is 5+3} true, \texttt{5+1 is 6} false). Liste \texttt{[H|T]};
+\texttt{append([],L,L). append([H|T1],L2,[H|T3]) :- append(T1,L2,T3).}
+funziona in più direzioni.
+
+\textbf{Scala minima.} \texttt{val} immutabile, \texttt{var} mutabile.
+Lista: \texttt{val myNumbers = List(10, 20, 30)}, tipo \texttt{List[Int]}.
+Testa: \texttt{0 :: myNumbers}.
+Ordine superiore: \texttt{myNumbers.map(x => x*2)},
+\texttt{myNumbers.filter(x => x > 15)}.
+
+\end{document}

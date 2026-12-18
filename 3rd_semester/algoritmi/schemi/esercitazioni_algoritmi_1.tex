@@ -1498,7 +1498,7 @@ Siamo davanti al perfetto caso d'uso del \textbf{Pattern B (Bottom-Up con ritorn
         \item Se $v = \text{nil}$: $0$ foglie, sbilanciamento $0$ $\implies$ \texttt{return (0, 0)}.
         \item Se $v$ \`e una \textbf{foglia} (\texttt{v.left() == nil and v.right() == nil}): i suoi due sottoalberi sono vuoti ($0$ e $0$), quindi il suo sbilanciamento \`e $|0 - 0| = 0$, ma il sottoalbero radicato in $v$ contiene \textbf{$1$ foglia} (se stessa)! Se dimenticassimo questo caso, la somma $0 + 0$ restituirebbe sempre $0$ foglie!
     \end{itemize}
-\end{enumerate}
+\end{itemize}
 \end{reasoningbox}
 
 \begin{solutionbox}

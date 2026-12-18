@@ -1,0 +1,266 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/1st_semester/GAL/cheatsheet/primo_parziale/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/1st_semester/GAL/cheatsheet/primo_parziale/cheat_sheet_gal_1_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di GAL -- Primo parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Geometria e Algebra Lineare} \\[0.5cm]
+            {\Large\itshape Guida al primo parziale}\\[0.15cm]
+            {\large\itshape Vettori, complessi, sistemi, spazi vettoriali, determinante}\\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+\section*{Presentazione}
+Guida operativa per la prima prova parziale di Geometria e Algebra Lineare (DISI, Università di Trento): vettori geometrici e geometria analitica, numeri complessi, matrici e sistemi lineari (anche parametrici), spazi e sottospazi vettoriali, basi e dimensione, determinante. Definizioni essenziali, procedure passo passo, esempi svolti e formulario finale, in linea con le prove recenti.
+
+\section{Vettori geometrici, rette e piani}
+
+$\overrightarrow{AB} = B - A$ in coordinate; $\overrightarrow{AB} + \overrightarrow{BC} = \overrightarrow{AC}$; $\|u\| = \sqrt{u_1^2 + u_2^2 + u_3^2}$; $d(A,B) = \|\overrightarrow{AB}\|$. Paralleli: $v = ku$; in $\mathbb{R}^3$: $u \times v = 0$.
+
+\textbf{Prodotto scalare:} $u \cdot v = \sum u_i v_i = \|u\|\|v\|\cos\theta$; $u \perp v \iff u \cdot v = 0$; $\cos\theta = \frac{u \cdot v}{\|u\|\|v\|}$ (con $|\cdot|$ al numeratore per l'angolo tra rette). Proiezione: $\operatorname{proj}_u(v) = \frac{v \cdot u}{u \cdot u} u$; su un versore $e$: $(v \cdot e)e$.
+
+\textbf{Prodotto vettoriale:} $u \times v = (u_2 v_3 - u_3 v_2,\ u_3 v_1 - u_1 v_3,\ u_1 v_2 - u_2 v_1)$; ortogonale a $u$ e $v$; $\|u \times v\| = \|u\|\|v\|\sin\theta =$ area del parallelogramma; area triangolo $= \frac{1}{2}\|u \times v\|$. In $\mathbb{R}^2$: area con segno $= \det(v \mid w)$.
+
+\textbf{Prodotto misto:} $u \cdot (v \times w) = \det(u \mid v \mid w)$; valore assoluto $=$ volume del parallelepipedo; volume tetraedro $= \frac{1}{6}|\text{misto}|$; misto $= 0 \iff$ complanari.
+
+\textbf{Retta:} parametriche $P = A + tu$ ($u$ direttore; per due punti $u = \overrightarrow{AB}$). In $\mathbb{R}^2$: cartesiana $ax + by = c$, normale $n = (a,b)$, direttore $(-b, a)$. In $\mathbb{R}^3$: cartesiana $=$ intersezione di due piani non paralleli. Perpendicolari: $u \cdot v = 0$; in $\mathbb{R}^2$: $a_1 a_2 + b_1 b_2 = 0$.
+
+\textbf{Piano:} cartesiana $ax + by + cz = d$, normale $n = (a,b,c)$; parametriche $P = A + su + tv$ con $n = u \times v$; per tre punti $n = \overrightarrow{AB} \times \overrightarrow{AC}$.
+
+\textbf{Posizioni reciproche:} piani paralleli $\iff n_1 \times n_2 = 0$, coincidenti $\iff (a,b,c,d)$ proporzionali, incidenti altrimenti (retta di direttore $n_1 \times n_2$); retta-piano: $u \cdot n \neq 0$ incide in un punto (sostituire le parametriche), $u \cdot n = 0$ parallela o contenuta; due rette complanari $\iff \overrightarrow{AC} \cdot (u \times v) = 0$; complanari e $u \times v = 0$: parallele (coincidenti se un punto dell'una sta sull'altra); complanari e $u \times v \neq 0$: incidenti; non complanari: sghembe.
+
+\textbf{Distanze:} punto-piano $\frac{|ax_0 + by_0 + cz_0 - d|}{\sqrt{a^2 + b^2 + c^2}}$; punto-retta in $\mathbb{R}^2$ $\frac{|ax_0 + by_0 + c|}{\sqrt{a^2 + b^2}}$, in $\mathbb{R}^3$ $\frac{\|\overrightarrow{AP_0} \times u\|}{\|u\|}$; rette parallele: distanza punto-retta; rette sghembe $\frac{|\overrightarrow{AC} \cdot (u \times v)|}{\|u \times v\|}$. Piede della perpendicolare su un piano: $H = P_0 - \frac{ax_0 + by_0 + cz_0 - d}{a^2 + b^2 + c^2} n$. Angoli: tra piani $\cos\theta = \frac{|n_1 \cdot n_2|}{\|n_1\|\|n_2\|}$; retta-piano $\sin\theta = \frac{|u \cdot n|}{\|u\|\|n\|}$.
+
+\textbf{Mini-esempio.} $r$ per $A(1,2,3)$, $B(1,0,0)$: $u = (0,-2,-3)$, parametriche $(1, 2-2t, 3-3t)$. $r'$ per $C(0,0,0)$, $D(0,4,6)$: $v = (0,4,6) = -2u$, parallele e distinte ($x = 1$ contro $x = 0$). Piano contenente entrambe: normale $\overrightarrow{AC} \times u = (0,-3,2)$, equazione $3y - 2z = 0$. Distanza: $d(C, r) = \|\overrightarrow{AC} \times u\|/\|u\| = \sqrt{13}/\sqrt{13} = 1$.
+
+\textbf{Mini-esempio.} Piano per $A(1,0,0)$, $B(0,2,0)$, $C(0,0,3)$: $n = \overrightarrow{AB} \times \overrightarrow{AC} = (6,3,2)$, equazione $6x + 3y + 2z = 6$; area $ABC = 7/2$; $d(P(1,1,1), \pi) = 5/7$; volume tetraedro $ABCP = 5/6$.
+
+\textbf{Nota per l'esame:} estrarre subito direttori e normali; ogni richiesta di posizione, distanza o angolo si riduce a prodotti scalari, vettoriali e misti. Per un punto di intersezione o un piede si risolve un piccolo sistema.
+
+\section{Numeri complessi}
+
+$z = a + ib$, $i^2 = -1$; $\bar{z} = a - ib$; $|z| = \sqrt{a^2 + b^2}$; $z\bar{z} = |z|^2$; $1/z = \bar{z}/|z|^2$; $z + \bar{z} = 2\operatorname{Re} z$; $|zw| = |z||w|$; $\overline{zw} = \bar{z}\bar{w}$.
+
+\textbf{Forma esponenziale:} $z = \rho e^{i\theta} = \rho(\cos\theta + i\sin\theta)$, $\rho = |z|$, $\theta = \arg z$ (mod $2\pi$). Prodotto: moduli moltiplicati, argomenti sommati. \textbf{De Moivre:} $z^n = \rho^n e^{in\theta}$.
+
+\textbf{Radici $n$-esime} di $w = \rho e^{i\theta} \neq 0$: $z_k = \sqrt[n]{\rho}\, e^{i(\theta + 2k\pi)/n}$, $k = 0, \dots, n-1$ (vertici di un poligono regolare; somma $0$ per $n \ge 2$).
+
+\textbf{Equazioni:} $az^2 + bz + c = 0 \Rightarrow z = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ (se $\Delta < 0$: soluzioni coniugate). \textbf{Teorema fondamentale dell'algebra:} un polinomio di grado $n$ ha $n$ radici complesse contate con molteplicità; radici complesse di polinomi reali a coppie coniugate; grado dispari reale $\Rightarrow$ radice reale.
+
+\textbf{Mini-esempio.} $z = 1 + i\sqrt{3} = 2e^{i\pi/3}$: $z^6 = 64 e^{2\pi i} = 64$; $1/z = (1 - i\sqrt{3})/4$. Radici quarte di $-16$: modulo $2$, argomenti $\pi/4, 3\pi/4, 5\pi/4, 7\pi/4$: $\pm\sqrt{2} \pm i\sqrt{2}$ con segni concordi e discordi (quattro combinazioni); verifica: $(\sqrt{2} + i\sqrt{2})^2 = 4i$, $(4i)^2 = -16$. Equazione $z^2 - 2z + 5 = 0$: $\Delta = -16$, soluzioni $1 \pm 2i$ (somma $2$, prodotto $5$).
+
+\section{Matrici, rango e sistemi lineari}
+
+\textbf{Operazioni:} $(AB)_{ij} = \sum_s a_{is} b_{sj}$ (righe per colonne; richiede colonne di $A$ $=$ righe di $B$); $(AB)^T = B^T A^T$; $AB \neq BA$ in generale. $\operatorname{tr} A = \sum a_{ii}$.
+
+\textbf{Operazioni elementari sulle righe:} scambio $R_i \leftrightarrow R_j$; $R_i \to kR_i$, $k \neq 0$; $R_i \to R_i + kR_j$. Non cambiano le soluzioni né il rango. \textbf{Forma a scalini:} pivot strettamente più a destra a ogni riga, righe nulle in fondo. \textbf{Forma ridotta (rref):} pivot $= 1$ e unico elemento non nullo della colonna; è unica. \textbf{Rango:} $\operatorname{rg}(A) =$ numero di pivot $=$ ordine massimo di un minore non nullo; $0 \le \operatorname{rg}(A) \le \min(m,n)$; $\operatorname{rg}(A^T) = \operatorname{rg}(A)$.
+
+\textbf{Rouché-Capelli:} $Ax = b$ ha soluzioni $\iff \operatorname{rg}(A) = \operatorname{rg}(A \mid b)$; in tal caso le soluzioni dipendono da $n - \operatorname{rg}(A)$ parametri liberi (unica se $\operatorname{rg}(A) = n$). Lettura pratica: una riga $(0 \dots 0 \mid c)$, $c \neq 0$, nella forma a scalini $\Rightarrow$ impossibile. Struttura: $x = x_p + x_o$ con $x_o \in \ker A$; $\dim \ker A = n - \operatorname{rg}(A)$.
+
+\textbf{Sistemi parametrici (procedura):} 1) se $A$ è quadrata, $\det A(k) = 0$ dà i valori critici; 2) fuori dai valori critici: determinato; 3) per ogni valore critico sostituire e confrontare $\operatorname{rg}(A)$ e $\operatorname{rg}(A \mid b)$; 4) se $A$ non è quadrata, ridurre tenendo il parametro e discutere i pivot. Mai dividere per espressioni con il parametro senza discutere l'annullamento.
+
+\textbf{Inversa:} $A$ quadrata invertibile $\iff \operatorname{rg}(A) = n \iff \det A \neq 0$; calcolo con Gauss-Jordan: $(A \mid I) \to (I \mid A^{-1})$; oppure $A^{-1} = \operatorname{adj}(A)/\det A$. \textbf{Cramer} ($A$ quadrata, $\det A \neq 0$): $x_i = \det A_i / \det A$, con $A_i$ ottenuta sostituendo la colonna $i$ con $b$.
+
+\textbf{Mini-esempio.} $\begin{cases} kx + y + z = 1 \\ x + ky + z = 1 \\ x + y + kz = 1 \end{cases}$: $\det A = (k-1)^2(k+2)$. Per $k \neq 1, -2$: $x = y = z = \frac{1}{k+2}$ (Cramer: $\det A_1 = (k-1)^2$). Per $k = 1$: le equazioni coincidono, $\infty^2$ soluzioni ($x + y + z = 1$). Per $k = -2$: sommando le equazioni $0 = 3$, impossibile ($\operatorname{rg}(A) = 2 < 3 = \operatorname{rg}(A \mid b)$).
+
+\textbf{Mini-esempio (Rouché-Capelli).} Due equazioni in tre incognite incompatibile: $x + y + z = 1$, $x + y + z = 2$ ($\operatorname{rg}(A) = 1 < 2$). Tre equazioni in due incognite compatibile: $x + y = 1$, $x - y = 0$, $2x = 1$, con unica soluzione $(1/2, 1/2)$.
+
+\section{Spazi vettoriali e sottospazi}
+
+\textbf{Spazio vettoriale} reale: insieme con somma e prodotto per scalari che soddisfano commutatività, associatività, neutro $0$, opposti, $1v = v$, $\alpha(\beta v) = (\alpha\beta)v$ e le due distributività. Esempi: $\mathbb{R}^n$, $M_{m,n}(\mathbb{R})$, $\mathbb{R}_n[x]$, funzioni a valori reali.
+
+\textbf{Combinazione lineare:} $c_1 v_1 + \cdots + c_k v_k$; \textbf{span} $\operatorname{Span}(v_1, \dots, v_k)$ $=$ insieme di tutte le combinazioni; è sempre un sottospazio.
+
+\textbf{Sottospazio:} $W \subseteq V$ con $0 \in W$, chiuso per somma e per prodotto per scalare; equivalentemente $\alpha u + \beta v \in W$ per ogni $u, v \in W$, $\alpha, \beta \in \mathbb{R}$. Controllo rapido: se $0 \notin W$, non è un sottospazio. Sono sottospazi: $\ker A$, $\operatorname{Span}(\cdot)$, matrici simmetriche, antisimmetriche, a traccia nulla. Non lo sono: insiemi con equazione non omogenea ($x + y + z = 1$), $\{A : \det A = 1\}$.
+
+\textbf{Descrizioni:} cartesiane $W = \{x : Ax = 0\}$ $\leftrightarrow$ parametriche $W = \operatorname{Span}(v_1, \dots, v_k)$. Cartesiane $\to$ parametriche: risolvere $Ax = 0$ e leggere i generatori dalla soluzione generale. Parametriche $\to$ cartesiane: $x \in W \iff \operatorname{rg}(v_1 \mid \cdots \mid v_k \mid x) = \operatorname{rg}(v_1 \mid \cdots \mid v_k)$. Dimensione: $\dim W = n - \operatorname{rg}(A)$.
+
+\textbf{Somma e intersezione:} $U + W = \{u + w\}$, $U \cap W$; somma diretta $U \oplus W$ se $U \cap W = \{0\}$ (decomposizione unica). \textbf{Grassmann:} $\dim(U + W) = \dim U + \dim W - \dim(U \cap W)$. Calcolo: $U + W$ unendo i generatori; $U \cap W$ mettendo a sistema le equazioni cartesiane.
+
+\textbf{Mini-esempio.} $S = \{p = ax^3 + bx^2 + cx + d \in \mathbb{R}_3[x] : p(0) = p(1)\}$. La condizione è $d = a + b + c + d$, cioè $a + b + c = 0$: un'equazione lineare omogenea nei coefficienti, quindi $S$ è un sottospazio (contiene $0$ ed è chiuso per combinazioni lineari). Con $c = -a - b$: $p = a(x^3 - x) + b(x^2 - x) + d \cdot 1$; una base è $\{x^3 - x,\ x^2 - x,\ 1\}$ e $\dim S = 3 = 4 - 1$.
+
+\textbf{Mini-esempio.} $W = \{(x,y,z,t) : x + y - z = 0,\ 2x - y + t = 0\}$: $\operatorname{rg}(A) = 2$, $\dim W = 2$; $z = x + y$, $t = y - 2x$; base $\{(1,0,1,-2), (0,1,1,1)\}$. Appartenenza: sostituire nelle equazioni ($v = (1,1,2,-1) \in W$; $w = (2,0,1,0) \notin W$ perché $2 + 0 - 1 \neq 0$).
+
+\section{Indipendenza lineare, basi e dimensione}
+
+\textbf{Indipendenza:} $v_1, \dots, v_k$ L.I. $\iff c_1 v_1 + \cdots + c_k v_k = 0 \Rightarrow c_i = 0$ per ogni $i$. Criteri in $\mathbb{R}^n$ (vettori in colonna in $A$): L.I. $\iff \operatorname{rg}(A) = k$; se $k = n$: $\iff \det A \neq 0$; se $k > n$: dipendenti; un insieme contenente $0$ è dipendente; due vettori sono dipendenti $\iff$ proporzionali.
+
+\textbf{Base:} insieme L.I. che genera $V$ (scrittura unica di ogni vettore). Tutte le basi hanno la stessa cardinalità: $\dim V$. Fatti chiave (Steinitz): $n = \dim V$ vettori L.I. sono una base; $n$ generatori sono una base; ogni insieme L.I. si completa a base; da ogni insieme di generatori si estrae una base; $W \subseteq V \Rightarrow \dim W \le \dim V$.
+
+\textbf{Estrazione dai generatori:} vettori in colonna, ridurre a scalini, prendere i vettori \textbf{originali} delle colonne dei pivot. \textbf{Completamento:} affiancare $e_1, \dots, e_n$ ai vettori L.I. e aggiungere gli $e_j$ dei pivot successivi. \textbf{Coordinate:} $[v]_B$ risolve $c_1 v_1 + \cdots + c_n v_n = v$.
+
+\textbf{Dimensioni notevoli:} $\dim \mathbb{R}^n = n$; $\dim M_{m,n} = mn$; $\dim \mathbb{R}_n[x] = n + 1$ (base $\{1, x, \dots, x^n\}$); simmetriche $n \times n$: $\frac{n(n+1)}{2}$; antisimmetriche: $\frac{n(n-1)}{2}$; soluzioni di $Ax = 0$: $n - \operatorname{rg}(A)$.
+
+\textbf{Mini-esempio.} $v_1 = (1,0,1)$, $v_2 = (0,k,1)$, $v_3 = (1,1,0)$: $\det(v_1 \mid v_2 \mid v_3) = -(k+1)$. Per $k \neq -1$: L.I., base di $\mathbb{R}^3$. Per $k = -1$: dipendenti, con relazione $v_1 - v_2 - v_3 = 0$.
+
+\textbf{Mini-esempio.} Estrazione: $v_1 = (1,0,1)$, $v_2 = (2,1,0)$, $v_3 = (3,1,1)$, $v_4 = (0,1,2)$: pivot nelle colonne $1, 2, 4$, base $\{v_1, v_2, v_4\}$ ($\det = 4$); $v_3 = v_1 + v_2$ è ridondante.
+
+\section{Il determinante}
+
+$\det \begin{pmatrix} a & b \\ c & d \end{pmatrix} = ad - bc$; $3 \times 3$: regola di Sarrus $aei + bfg + cdh - ceg - bdi - afh$. \textbf{Laplace:} $\det A = \sum_j a_{ij} (-1)^{i+j} M_{ij}$ lungo una riga o colonna (scegliere quella con più zeri); $M_{ij}$ minore complementare, $C_{ij} = (-1)^{i+j} M_{ij}$ cofattore.
+
+\textbf{Proprietà:} $\det(A^T) = \det A$; $\det(AB) = \det A \det B$ (Binet); $\det(kA) = k^n \det A$; triangolare: prodotto della diagonale; scambio di righe: segno cambiato; riga per $k$: determinante per $k$; $R_i \to R_i + kR_j$: invariato; righe uguali, proporzionali o dipendenti: $\det = 0$; lineare in ciascuna riga.
+
+\textbf{Equivalenze} ($A$ quadrata): $\det A \neq 0 \iff \operatorname{rg}(A) = n \iff A$ invertibile $\iff$ colonne base di $\mathbb{R}^n \iff Ax = 0$ solo soluzione banale. Rango con gli orlati (Kronecker): $\operatorname{rg}(A) = r$ se un minore di ordine $r$ è non nullo e tutti i suoi orlati di ordine $r+1$ sono nulli.
+
+\textbf{Significato geometrico:} $|\det(v \mid w)|$ area del parallelogramma in $\mathbb{R}^2$; $|\det(u \mid v \mid w)|$ volume del parallelepipedo in $\mathbb{R}^3$.
+
+\textbf{Mini-esempio.} $A = \begin{pmatrix} 2 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 1 & 2 \end{pmatrix}$: $\det A = 2 \cdot 5 - 2 = 8$; cofattori $C = \begin{pmatrix} 5 & -2 & 1 \\ -2 & 4 & -2 \\ 1 & -2 & 5 \end{pmatrix}$; $A^{-1} = \frac{1}{8} C^T = \frac{1}{8} C$. Cramer per $b = (1,2,3)$: $\det A_1 = 4$, $\det A_2 = 0$, $\det A_3 = 12$, soluzione $(1/2, 0, 3/2)$.
+
+\textbf{Nota per l'esame:} con un parametro, $\det A(k)$ si fattorizza e i suoi zeri sono i casi da discutere a mano; Cramer è efficiente per $2 \times 2$, $3 \times 3$ e sistemi parametrici, Gauss per gli ordini maggiori.
+
+\section{Formulario rapido (primo parziale)}
+
+\begin{center}
+\begin{tabular}{@{}p{4.6cm}p{10.4cm}@{}}
+\toprule
+\textbf{Geometria} & \\
+\midrule
+Prodotto vettoriale, misto & $\|u \times v\|$ area; $|u \cdot (v \times w)|$ volume; $= 0 \iff$ paralleli / complanari \\
+Distanze & punto-piano $\frac{|ax_0+by_0+cz_0-d|}{\sqrt{a^2+b^2+c^2}}$; punto-retta $\frac{\|\overrightarrow{AP_0} \times u\|}{\|u\|}$; sghembe $\frac{|\overrightarrow{AC} \cdot (u \times v)|}{\|u \times v\|}$ \\
+Complanarità rette & $\overrightarrow{AC} \cdot (u \times v) = 0$ \\
+\midrule
+\textbf{Complessi} & \\
+\midrule
+Potenze e radici & $z^n = \rho^n e^{in\theta}$; radici: $\sqrt[n]{\rho}\, e^{i(\theta + 2k\pi)/n}$, $k = 0, \dots, n-1$ \\
+\midrule
+\textbf{Sistemi e rango} & \\
+\midrule
+Rouché-Capelli & compatibile $\iff \operatorname{rg}(A) = \operatorname{rg}(A \mid b)$; parametri liberi $n - \operatorname{rg}(A)$ \\
+Inversa, Cramer & $(A \mid I) \to (I \mid A^{-1})$; $x_i = \det A_i / \det A$ \\
+\midrule
+\textbf{Spazi e basi} & \\
+\midrule
+Sottospazio & $0 \in W$ + chiusura; $\dim W = n - \operatorname{rg}(A)$ dalle equazioni \\
+Grassmann & $\dim(U + W) = \dim U + \dim W - \dim(U \cap W)$ \\
+L.I. / base & $\operatorname{rg}(v_1 \mid \cdots \mid v_k) = k$; colonne originali dei pivot \\
+\midrule
+\textbf{Determinante} & \\
+\midrule
+Proprietà & $\det(AB) = \det A \det B$; $\det(kA) = k^n \det A$; triangolare: prodotto diagonale \\
+Invertibilità & $\det A \neq 0 \iff \operatorname{rg}(A) = n$; $A^{-1} = \operatorname{adj}(A)/\det A$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

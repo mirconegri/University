@@ -1,0 +1,396 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/2nd_semester/calcolatori/cheatsheet/secondo_parziale/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/2nd_semester/calcolatori/cheatsheet/secondo_parziale/cheat_sheet_calcolatori_2_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Calcolatori - Secondo Parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Calcolatori} \\[0.5cm]
+            {\Large\itshape Secondo Parziale}\\[0.15cm]
+            {\large\itshape Datapath, pipeline, memoria e I/O}\\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Cheat sheet Calcolatori - secondo parziale: x86-64, ARM, toolchain, datapath,
+% pipeline, gerarchia di memoria, I/O, eccezioni. Tutti i valori numerici
+% sono verificati da verify_calc.py.
+
+\section{Intel x86-64 e ARM: Registri e Indirizzamento}
+
+\textbf{x86-64:} $16$ registri general-purpose a $64$ bit ($8$ classici
+$+$ \texttt{r8}--\texttt{r15}); sottoregistri \texttt{\%rax} ($64$),
+\texttt{\%eax} ($32$), \texttt{\%ax} ($16$), \texttt{\%ah}/\%al ($8$);
+suffissi \texttt{b/w/l/q} $= 8/16/32/64$ bit. Indirizzo effettivo:
+$\text{base} + \text{indice} \times \text{scala} + \text{spiazzamento}$,
+scala $\in \{1,2,4,8\}$. \texttt{lea} calcola l'indirizzo senza accedere
+alla memoria: \texttt{leaq 80(\%rdx,\%rcx,2), \%rax} con
+$rdx=1000$, $rcx=10$ d\`a $1100$; \texttt{leal (\%rdi,\%rsi), \%eax}
+somma $30+12=42$; \texttt{leal 0(,\%rdi,8), \%eax} moltiplica per $8$
+($7 \times 8 = 56$). \texttt{pushq/popq} spostano \texttt{\%rsp} di $8$
+byte. ABI System V: primi $6$ argomenti interi in \texttt{\%rdi, \%rsi,
+\%rdx, \%rcx, \%r8, \%r9}, ritorno in \texttt{\%rax}, callee-saved
+\texttt{\%rbx, \%rbp, \%r12}--\texttt{\%r15}. Confronto con \texttt{cmp}
+(sottrazione senza salvataggio) e salti su flag; \texttt{cmov} seleziona
+senza salto: per \texttt{if (i<j) f=g+h; else f=g-h;} con $g=10$, $h=3$
+i due rami valgono $13$ e $7$.
+
+\textbf{ARM (32 bit):} $16$ registri \texttt{r0}--\texttt{r15};
+\texttt{r13} $=$ \texttt{sp}, \texttt{r14} $=$ \texttt{lr},
+\texttt{r15} $=$ \texttt{pc}; flag N/Z/C/V nel CPSR, aggiornati con
+suffisso \texttt{S} o da \texttt{cmp}. Esecuzione condizionale con
+suffissi (\texttt{eq, ne, lt, ge, gt, le}) e blocchi IT. Il secondo
+operando puo' essere shiftato: \texttt{add r0, r1, r1, lsl \#1}
+$\rightarrow r0 = 3 \cdot r1$ ($r1=10 \rightarrow 30$). Indirizzamento
+memoria: offset \texttt{[r0, \#8]} (base invariata, carica da $1008$ con
+$r0=1000$); pre-indexed con write-back \texttt{[r0, \#4]!} (carica da
+$1004$, $r0 \leftarrow 1004$); post-indexed \texttt{[r0], \#4} (carica da
+$1000$, $r0 \leftarrow 1004$). Il write-back in RISC-V si emula con due
+istruzioni: \texttt{ld t0, 4(a0)} e \texttt{addi a0, a0, 4} (per elementi
+da $4$ byte; $8$ byte per \texttt{long long}). Trucco bit a bit per il
+clamp a zero: \texttt{bic r0, r0, r0, asr \#31}: se $a \geq 0$ la
+maschera e' \texttt{0x00000000} e $a$ resta; se $a < 0$ la maschera e'
+\texttt{0xFFFFFFFF} e $a$ diventa $0$. \texttt{rsb} inverte gli
+operandi: $12-7=5$. \texttt{ldrb/strb} $8$ bit, \texttt{ldrh/strh}
+$16$ bit.
+
+\textbf{Accesso ad array:} \texttt{A[4] = h + A[2]} con \texttt{int}:
+offset di \texttt{A[2]} $= 8$, di \texttt{A[4]} $= 16$. RISC-V richiede
+\texttt{lw/add/sw}; x86 puo' sommare da memoria
+(\texttt{addl 8(\%rdi), \%esi}); in un ciclo \texttt{salva[i]} sta a
+$\text{base} + 4i$ (base $2000$, $i=5$: $2020$).
+
+\section{Toolchain}
+
+Fasi: preprocessore $\rightarrow$ compilatore (assembly \texttt{.s})
+$\rightarrow$ assemblatore (file oggetto \texttt{.o} con symbol table e
+tabella di rilocazione; le pseudo-istruzioni \texttt{mv, li, j} diventano
+istruzioni vere) $\rightarrow$ linker (indirizzi assoluti, patching dei
+salti e degli offset) $\rightarrow$ eseguibile. Librerie statiche
+(\texttt{.a}): codice copiato nell'eseguibile; dinamiche: collegate al
+caricamento. \textbf{Esempio di linking:} \texttt{file1.text} da
+\texttt{0x100} byte a \texttt{0x400000}, \texttt{file2.text} da
+\texttt{0x200} byte a \texttt{0x400100}: testo totale \texttt{0x300}
+byte; salto da \texttt{0x400004} a \texttt{0x400100}: offset
+$252$; variabile \texttt{y} a \texttt{0x10000020} con base
+\texttt{0x10000000}: offset $32$. Layout RISC-V tipico: \texttt{.text}
+da \texttt{0x400000}, \texttt{.data} da \texttt{0x10000000}, stack dagli
+indirizzi alti verso il basso.
+
+\section{Datapath e Unita' di Controllo (Ciclo Singolo)}
+
+Fetch: istruzione da $32$ bit ($4$ byte) dalla memoria istruzioni,
+$PC \leftarrow PC+4$. Decode: lettura di \texttt{rs1} [19:15] e
+\texttt{rs2} [24:20] in parallelo alla decodifica dell'opcode [6:0].
+Immediato a $12$ bit esteso in segno a $64$ bit (es. \texttt{0xFEC}
+$= -20 \rightarrow$ \texttt{0xFFFFFFFFFFFFFFEC}). Indirizzo load/store:
+$rs1 + \text{imm}$ calcolato dalla ALU (es. \texttt{ld a5, 8(a0)} con
+$a0=500$: $508$). Branch: target $= PC + (\text{imm} \ll 1)$ (offset in
+mezze parole da $2$ byte; $PC=1000$, imm $50$: $1100$); in MIPS lo shift
+e' di $2$ (offset in parole da $4$ byte). $PCSrc = Branch \land Zero$.
+
+\begin{table}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lcccccccc}
+        \toprule
+        \textbf{Istruzione} & \textbf{ALUSrc} & \textbf{MemtoReg} & \textbf{RegWrite} & \textbf{MemRead} & \textbf{MemWrite} & \textbf{Branch} & \textbf{ALUOp1} & \textbf{ALUOp0} \\
+        \midrule
+        Tipo R & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 \\
+        \texttt{ld} & 1 & 1 & 1 & 1 & 0 & 0 & 0 & 0 \\
+        \texttt{sd} & 1 & X & 0 & 0 & 1 & 0 & 0 & 0 \\
+        \texttt{beq} & 0 & X & 0 & 0 & 0 & 1 & 0 & 1 \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \caption{Segnali di controllo principali.}
+\end{table}
+
+\textbf{Controllo ALU a due livelli:} \texttt{ALUOp} $= 00$ (load/store:
+somma), $01$ (branch: sottrazione), $10$ (tipo R: decodifica di funct7
+e funct3). Codici ALU: AND \texttt{0000}, OR \texttt{0001}, ADD
+\texttt{0010}, SUB \texttt{0110}. Tipo R: funct7 $0000000$ + funct3
+$000$ $\rightarrow$ ADD; bit $30$ di funct7 a $1$ + funct3 $000$
+$\rightarrow$ SUB; funct3 $111$ $\rightarrow$ AND; funct3 $110$
+$\rightarrow$ OR. Il ciclo singolo e' limitato dal cammino critico
+dell'istruzione piu' lenta (\texttt{ld}): esempio di cammino critico
+tipo R $40+250+150+25+200+25+14 = 704$ ps. Memorie istruzioni e dati
+separate (un accesso per ciclo per memoria).
+
+\section{Pipeline}
+
+$5$ stadi: IF, ID, EX, MEM, WB. Il clock e' dettato dallo stadio piu'
+lento; la latenza della singola istruzione non migliora, il throughput
+si'. $N$ istruzioni richiedono $N+4$ cicli. Esempi: stadi
+$200/100/200/200/100$ ps: ciclo singolo $800$ ps, clock pipeline
+$200$ ps, speedup asintotico $4$; per $N=1000$: $1004$ cicli
+$= 200800$ ps contro $800000$ ps, speedup $\approx 3.98$. Stadi
+$200/300/400/200/100$: speedup $1200/400 = 3$. Stadi
+$600/600/500/400/700$: $2800/700 = 4$. Stadi $150/350/500/400/200$:
+$1600/500 = 3.2$. Stadi bilanciati $5 \times 300$: speedup $5$.
+Analogia del bucato (fasi $30/40/20/10$ min, $4$ carichi): sequenziale
+$400$ min, pipeline $220$ min (latenza del singolo carico $100$ min,
+collo di bottiglia $40$ min, speedup $400/220 \approx 1.82$).
+
+\textbf{Hazard:} strutturali (risorsa condivisa: con memoria unica, IF
+di $N$ collide con MEM di $N-3$; soluzione: cache separate, scrittura
+registri in prima meta' del ciclo); sui dati (RAW: risolti con
+forwarding da EX/MEM e MEM/WB; load-use a distanza $1$: $1$ stallo;
+a distanza $2$: $0$ stalli; senza forwarding: distanza $1$ $2$ stalli,
+distanza $2$ $1$ stallo, distanza $3$ $0$ stalli); di controllo
+(branch: predizione statica/dinamica; branch risolto in EX: penalita'
+$2$ cicli su predizione errata; risolto in ID: $1$ ciclo).
+
+\textbf{CPI con stalli:} $\text{CPI} = \text{CPI}_{\text{ideale}} +
+\text{stalli/istruzione}$. Esempio: load $20\%$ con uso immediato nel
+$50\%$ dei casi: $0.20 \times 0.50 \times 1 = 0.10$; branch $15\%$,
+mispredizione $10\%$, penalita' $2$: $0.15 \times 0.10 \times 2
+= 0.03$; CPI $= 1.13$; tempo per $10^9$ istruzioni a $200$ ps:
+$0.226$ s; speedup rispetto al ciclo singolo da $800$ ps:
+$4/1.13 \approx 3.54$. Throughput a regime: $1$ istruzione ogni
+$200$ ps $= 5 \cdot 10^9$ istruzioni/s.
+
+\section{Gerarchia di Memoria e Cache}
+
+Registri (SRAM, cella a $6$ transistor: $4$ del latch $+$ $2$ di
+accesso) $\rightarrow$ cache L1/L2/L3 (SRAM) $\rightarrow$ RAM (DRAM:
+$1$ transistor $+$ condensatore, refresh, indirizzi multiplexati
+RAS/CAS, DDR con $2$ trasferimenti per ciclo) $\rightarrow$ disco/SSD.
+Localita' temporale (riuso a breve) e spaziale (indirizzi vicini).
+Interfaccia memoria: MAR (indirizzo, bus a $k$ bit $\rightarrow 2^k$
+locazioni), MDR (dato), segnali $R/\overline{W}$ e MFC. Organizzazioni
+equivalenti: $512$ Kbit $= 512\text{K} \times 1 = 128\text{K} \times 4
+= 64\text{K} \times 8$.
+
+\textbf{Campi dell'indirizzo:} Offset $= \log_2(\text{byte per blocco})$;
+Index $= \log_2(\text{numero di set})$; Tag $=$ bit restanti.
+Direct-mapped: blocchi $=$ capacita'/blocco, posizione $=$ (blocco di
+memoria) mod (blocchi cache). Esempi: indirizzo $1200$, blocchi da $16$
+byte: blocco $75$, cache da $64$ blocchi: riga $75 \bmod 64 = 11$.
+Cache $4$ KB, blocchi $16$ byte ($256$ blocchi, Index $8$ bit, Offset
+$4$): \texttt{0x1F164} $\rightarrow$ offset $4$, indice
+\texttt{00010110} $= 22$, tag \texttt{00011111}. Cache $64$ KB, blocchi
+$32$ byte, indirizzi $32$ bit: Tag $16$ / Index $11$ / Offset $5$.
+Direct $8$ KB/$32$ B: \texttt{0x3A54} $= 14932$, blocco $466$,
+$466 \bmod 256 = 210$. Direct $16$ KB/$64$ B: \texttt{0x100400}
+$\rightarrow$ blocco $16400 \bmod 256 = 16$; \texttt{0x81C0}
+$\rightarrow 519 \bmod 256 = 7$. Direct $2$ KB/$16$ B: \texttt{0x1034}
+$\rightarrow 259 \bmod 128 = 3$. Blocco di memoria:
+\texttt{0x004A1F2C} $= 4857644$; con blocchi da $64$ byte: blocco
+$75900$, offset $44$.
+
+\textbf{Set-associativa:} set $=$ (blocco di memoria) mod (numero di
+set); il blocco puo' stare in qualsiasi via del set. Esempi: $8$ KB
+$4$-vie, blocchi $16$ B ($512$ blocchi, $128$ set): \texttt{0x10A24}
+$\rightarrow$ set $34$, blocchi fisici $136$--$139$. $32$ KB $8$-vie,
+blocchi $64$ B ($512$ blocchi, $64$ set): \texttt{0x205C0}
+$\rightarrow$ set $23$, blocchi $184$--$191$. $4$ KB $2$-vie, blocchi
+$32$ B ($128$ blocchi, $64$ set): \texttt{0x41E8} $\rightarrow$ set
+$15$, blocchi $30$--$31$. $128$ KB $8$-vie, blocchi $64$ B ($2048$
+blocchi, $256$ set): indice $150$, blocchi $1200$--$1207$. Fully
+associativa: nessun indice, tag su tutti i bit alti, un comparatore
+per blocco ($512$ per $512$ blocchi; $4$ per set nella $4$-vie; $1$
+nella direct). Lettura set-associativa: dall'indice si seleziona il
+set, si confrontano in parallelo i tag delle vie con validita' $V=1$,
+il mux seleziona la via vincente e l'offset estrae la parola.
+
+\textbf{AMAT e CPI:} $\text{AMAT} = \text{Hit Time} + \text{Miss Rate}
+\times \text{Miss Penalty}$; Miss Rate $= 1 -$ Hit Rate. Esempio:
+hit $1$, miss $5\%$, penalty $100$: AMAT $= 6$ cicli. Due livelli:
+$1 + 0.02 \times (10 + 0.10 \times 100) = 1.4$ cicli. CPI reale
+$=$ CPI ideale $+$ stalli istruzioni $+$ stalli dati, con gli stalli
+dati pesati per la frazione di load/store. Esempi: ideale $4$, miss I
+$1\%$, miss D $4\%$, penalty $100$, dati $20\%$: $4 + 1 + 0.8 = 5.8$.
+Ideale $2$, miss I $2\%$, miss D $5\%$, penalty $50$, dati $30\%$:
+$2 + 1.0 + 0.75 = 3.75$ (senza peso sui dati: $5.5$). Ideale $5$, miss
+I $3\%$, miss D $6\%$, penalty $80$, dati $25\%$: $5 + 2.4 + 1.2
+= 8.6$. Ideale $3$, miss I $1.5\%$, miss D $4\%$, penalty $120$, dati
+$40\%$: $3 + 1.8 + 1.92 = 6.72$. Ideale $3$, miss I $1\%$ penalty $100$,
+miss D $5\%$ penalty $200$, dati $40\%$: $3 + 1 + 4 = 8$. Tempo:
+$10^9$ istruzioni, CPI $5.8$, $200$ ps: $1.16$ s.
+
+\textbf{Traccia:} cache $64$ B, blocchi $16$ B, indirizzi
+$0,16,32,0,64,0,16$ (blocchi $0,1,2,0,4,0,1$). Direct: M M M H M M H
+(hit rate $2/7$); $2$-vie: M M M H M H H (hit rate $3/7$). Miss $3$C:
+compulsory $4$ (primi accessi), conflict $1$ (blocco $0$ sfrattato dal
+$4$ in direct), capacity (cache troppo piccola). \textbf{Scritture:}
+write-through (cache $+$ memoria a ogni store); write-back (solo
+cache, bit dirty, riversamento allo sfratto se dirty); write-allocate
+(carica il blocco al miss in scrittura). \textbf{Costo:} cache $32$ KB
+direct, blocchi $64$ B, indirizzi $32$ bit: $512$ blocchi, Tag $17$ /
+Index $9$ / Offset $6$; bit totali $512 \times (512+17+1+1) = 271872$
+$= 33.1875$ KB (overhead $3.71\%$). Trasferimento blocco: $64$ byte a
+$8$ byte/ciclo $= 8$ cicli; $16$ byte $= 2$ cicli.
+
+\section{Memoria Virtuale, I/O ed Eccezioni}
+
+\textbf{Memoria virtuale:} pagine da $4$ KB: offset $12$ bit, VPN $20$
+bit su indirizzi a $32$ bit ($1048576$ pagine). Page table a un livello:
+$2^{20} \times 4$ B $= 4$ MB; due livelli $10/10/12$: esterna $4$ KB
+$+$ interne da $4$ KB (processo con una interna: $8$ KB). Traduzione di
+\texttt{0x004A1F2C}: offset $3884$, VPN $1185$, indici $1$ e $161$;
+frame \texttt{0x123} $\rightarrow$ fisico \texttt{0x123F2C}. RAM
+$256$ MB: $65536$ frame. TLB: hit $1$ ciclo, miss $1\%$, page walk
+$100$ cicli: media $2$ cicli. Page fault: accesso $100$ ns, fault con
+probabilita' $10^{-6}$ e costo $10$ ms: tempo medio $110$ ns.
+
+\textbf{Dischi:} tempo $=$ seek $+$ latenza rotazionale (mezza
+rotazione) $+$ trasferimento $+$ overhead. $10000$ RPM: rotazione
+$6$ ms, latenza media $3$ ms, seek $6$ ms $\rightarrow 9$ ms meccanici.
+$7200$ RPM: rotazione $8.333$ ms, latenza $4.167$ ms; settore $512$ B
+a $100$ MB/s: $5.12$ $\mu$s; con seek $8$ ms totale $\approx 12.172$
+ms (componente meccanica $\approx 2376$ volte il trasferimento). SSD:
+NOR (accesso a word, firmware) e NAND (a blocchi, densa).
+
+\textbf{Bus:} sincrono (clock comune, veloce, richiede velocita'
+uniformi) e asincrono (handshaking Request/Ready/Acknowledge, si adatta
+alla periferica). Gerarchia: bus processore-memoria (corto, veloce) e
+bus di I/O (standardizzati), collegati da bridge. \textbf{Memory-mapped
+I/O:} registri dati/stato/controllo della periferica a indirizzi dello
+spazio di memoria, accessibili con \texttt{lw/sw} dal solo sistema
+operativo.
+
+\textbf{Polling e interrupt:} il polling legge in ciclo il registro di
+stato (busy-waiting: semplice, spreca cicli). Mouse a $30$ letture/s su
+CPU a $500$ MHz: $16666667$ cicli tra due poll, carico trascurabile.
+Disco a $8$ MB/s: budget di $62.5$ cicli per byte ($32000$ cicli per
+settore da $512$ byte) prima della saturazione: servono interrupt o
+DMA. L'interrupt e' asincrono (evento esterno: I/O, timer): la CPU
+completa l'istruzione corrente, salva lo stato e salta alla ISR. La
+trap/fault e' sincrona (istruzione illegale, divisione per zero, page
+fault, \texttt{ecall}/\texttt{ebreak} volontarie).
+
+\textbf{Eccezioni RISC-V:} registri CSR \texttt{sepc} (PC da riprendere),
+\texttt{scause} (bit alto: $1$ interrupt, $0$ trap; codice $2$ =
+istruzione illegale, $8$ = ecall da U-mode, $9$ = ecall da S-mode),
+\texttt{sstatus} (SIE, SPIE, SPP), \texttt{stvec} (base handler),
+\texttt{stval} (indirizzo che ha causato il fault), \texttt{sie/sip}.
+Handler vettorizzato: indirizzo $=$ Base $+$ Causa $\times 4$ (causa
+$9$: offset $36$). Transizione: PC $\rightarrow$ \texttt{sepc},
+privilegio $\rightarrow$ SPP, SIE $\rightarrow$ SPIE e SIE $=0$, PC
+$\leftarrow$ \texttt{stvec}; ritorno con \texttt{sret}. Nella pipeline
+l'eccezione annulla (flush) l'istruzione difettosa prima di WB/MEM e
+devia il PC all'handler. Inversione del segno in virgola mobile via
+maschera: \texttt{0x1000} $\ll 19$ pone il bit $31$; OR con la maschera
+trasforma $255.125$ (\texttt{0x437F2000}) in $-255.125$
+(\texttt{0xC37F2000}).
+
+\end{document}

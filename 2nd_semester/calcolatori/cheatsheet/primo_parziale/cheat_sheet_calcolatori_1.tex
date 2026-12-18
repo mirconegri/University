@@ -1,0 +1,368 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/2nd_semester/calcolatori/cheatsheet/primo_parziale/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/2nd_semester/calcolatori/cheatsheet/primo_parziale/cheat_sheet_calcolatori_1_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Calcolatori - Primo Parziale},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Calcolatori} \\[0.5cm]
+            {\Large\itshape Primo Parziale}\\[0.15cm]
+            {\large\itshape Rappresentazioni, reti logiche e RISC-V}\\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+% Cheat sheet Calcolatori - primo parziale: rappresentazioni, reti logiche, RISC-V.
+% Tutti i valori numerici sono verificati da verify_calc.py.
+
+\section{Conversioni e Aritmetica Binaria}
+
+\begin{itemize}
+    \item Valore posizionale in base $B$: $\sum_k c_k B^k$. Su $k$ cifre
+    binarie i valori vanno da $0$ a $2^k - 1$ (per $k=8$: $0$--$255$);
+    una codifica su $n$ bit distingue $2^n$ entita' ($n=8$: $256$).
+    \item Decimale $\rightarrow$ binario: divisioni successive per $2$,
+    resti letti dal basso. Es.: $728_{10} = 001011011000_2$,
+    $3429_{10} = 110101100101_2$, $643_{10} = 001010000011_2$
+    ($512+128+2+1$).
+    \item Binario $\rightarrow$ decimale: somma dei pesi $2^k$ dei bit a $1$.
+    Es.: $00100110_2 = 32+4+2 = 38$; $101101101100_2 = 2924$.
+    \item Esadecimale: $1$ cifra $=$ $4$ bit. Es.: $0\text{x}1\text{F}164
+    = 127332_{10}$.
+    \item Somma binaria con riporti; sottrazione con prestiti (oppure
+    somma del complemento a 2). Es.: $623+412 = 1035 = 010000001011_2$;
+    $8494+7726 = 16220 = 0011111101011100_2$; $21 \times 11 = 231
+    = 11100111_2$; $85 \times 19 = 1615 = 011001001111_2$.
+    \item Shift a sinistra di $k$ $=$ moltiplicazione per $2^k$
+    ($9 \ll 4 = 144$); shift logico a destra di $k$ $=$ divisione intera
+    per $2^k$ senza segno; shift aritmetico a destra conserva il segno
+    ($-17 \gg 2 = -5$, mentre $-17/4 = -4$ con troncamento).
+\end{itemize}
+
+\section{Interi con Segno: Complemento a 2}
+
+\begin{itemize}
+    \item Modulo e segno e complemento a 1 hanno due codifiche dello zero;
+    il complemento a 2 (inverti i bit e somma $1$) ne ha una sola.
+    \item Intervallo su $k$ bit: $[-2^{k-1},\, 2^{k-1}-1]$. Su $8$ bit:
+    $[-128, 127]$; su $12$ bit: $[-2048, 2047]$.
+    \item Esempi: $-97$ su $8$ bit $=$ \texttt{10011111} ($97 =
+    \texttt{01100001}$); $-54$ su $8$ bit $=$ \texttt{11001010}
+    ($54 = \texttt{00110110}$, complemento a 1 \texttt{11001001});
+    $1957-2016 = -59 =$ \texttt{111111000101} su $12$ bit;
+    $-34-53 = -87 =$ \texttt{10101001} su $8$ bit.
+    \item \textbf{Overflow:} in somma solo con addendi dello stesso segno
+    e risultato di segno opposto; in sottrazione $a-b$ solo con $a,b$ di
+    segno opposto e risultato di segno opposto ad $a$. Su $8$ bit:
+    $120+50$ trabocca a $-86$; $-100-50$ trabocca a $106$; $100+27=127$
+    e' regolare; la negazione di $-128$ resta $-128$. Il riporto in
+    uscita non coincide con l'overflow ($200+100$ senza segno: riporto
+    e risultato $44$).
+    \item Estensione del segno: replicare il bit di segno a sinistra.
+    Imm. a $12$ bit $-20$ $=$ \texttt{0xFEC} $\rightarrow$ $64$ bit
+    \texttt{0xFFFFFFFFFFFFFFEC}. Estensione con zeri: riempire con $0$.
+\end{itemize}
+
+\section{Virgola Fissa}
+
+Con $f$ bit frazionari la risoluzione e' $2^{-f}$. Conversioni:
+$1001110.0011_2 = 78.1875$ ($64+8+4+2+0.125+0.0625$);
+$362.828125 = 101101010.110101_2$; $13.625 = 1101.101_2$;
+$10.5625 + 1100.1011_2 = 23.25 = 10111.01_2$. Formato Q4.4 su $8$ bit
+($f=4$): risoluzione $0.0625$, intervallo $[-8, 7.9375]$;
+$3.5 = \texttt{0011.1000}$, $-1.25 = \texttt{1110.1100}$; $0.1$ si
+approssima con $0.125$ (errore $0.025$).
+
+\section{IEEE 754: Virgola Mobile}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lllll}
+        \toprule
+        \textbf{Formato} & \textbf{Bit totali} & \textbf{Esponente} & \textbf{Mantissa} & \textbf{Bias} \\
+        \midrule
+        Singola (\texttt{float}) & 32 & 8 & 23 & 127 \\
+        Doppia (\texttt{double}) & 64 & 11 & 52 & 1023 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Formati IEEE 754 principali. Significando: $24$ bit (singola), $53$ bit (doppia), bit implicito incluso.}
+\end{table}
+
+\textbf{Procedura di codifica:} (1) convertire in binario; (2) normalizzare
+$1.M \times 2^E$; (3) esponente traslato $E' = E + \text{bias}$;
+(4) mantissa $=$ parte frazionaria di $M$ (l'$1$ implicito non si scrive),
+riempita di zeri o arrotondata. \textbf{Decodifica:} valore
+$= (-1)^S \times 1.M \times 2^{E'-\text{bias}}$.
+
+\begin{sloppypar}
+\begin{itemize}
+    \item $6.5 = 110.1_2 = 1.101_2 \cdot 2^2$: $E' = 129 =$
+    \texttt{10000001}, bit \texttt{0 10000001 10100000000000000000000}
+    ($= \texttt{0x40D00000}$).
+    \item $-5.75 = -101.11_2 = -1.0111_2 \cdot 2^2$: bit
+    \texttt{0xC0B80000}; con esponente $130$ varrebbe $-11.5$.
+    \item $-1313.3125 = -10100100001.0101_2 = -1.01001000010101_2
+    \cdot 2^{10}$: singola \texttt{0xC4A42A00}, doppia
+    \texttt{0xC094854000000000} ($E' = 1033 =$ \texttt{10000001001}).
+    \item $5462.875 = 1010101010110.111_2 = 1.010101010110111_2
+    \cdot 2^{12}$: bit \texttt{0x45AAB700} ($E' = 139$).
+    \item Decodifica \texttt{0xE7E80000}: $S=1$, $E' = 207$, $E = 80$,
+    $M = 1.1101_2 = 1.8125$ $\rightarrow$ $-1.8125 \times 2^{80}$.
+    \item Decodifica $S=1$, $E' = 133$, $M = 1110110101\ldots$:
+    $E = 6$, $1.M \cdot 2^6 = 1111011.0101_2 = 123.3125$
+    $\rightarrow$ $-123.3125$.
+    \item Equivalenze: $3.5 = 1.11_2 \cdot 2^1 = 11.1_2
+    = 111_2 \cdot 2^{-1} = 0.111_2 \cdot 2^2$.
+\end{itemize}
+\end{sloppypar}
+
+\textbf{Casi speciali (singola):} $E' = 0$, $M = 0$: zero ($\pm 0$);
+$E' = 0$, $M \neq 0$: denormalizzati, forma $0.M \cdot 2^{-126}$, minimo
+positivo $2^{-149} \approx 1.4 \cdot 10^{-45}$; $E' = 255$, $M = 0$:
+$\pm\infty$ (es. $-1.0/0.0 = -\infty$); $E' = 255$, $M \neq 0$: NaN
+(es. $0/0$). Massimo normalizzato singola:
+$(2-2^{-23}) \cdot 2^{127} = 3.4028235 \cdot 10^{38}$ circa; doppia:
+$1.7976931348623157 \cdot 10^{308}$; minimo denormalizzato doppia:
+$2^{-1074} \approx 4.9 \cdot 10^{-324}$.
+
+\textbf{Arrotondamento:} al piu' vicino, pareggio al pari (bit meno
+significativo $0$). In singola, 1 ULP a $1.0$ vale $2^{-23}$:
+$1+2^{-24} \rightarrow 1.0$; $1+3 \cdot 2^{-24} \rightarrow 1+2^{-22}$;
+$1+2^{-25} \rightarrow 1.0$; $1+3 \cdot 2^{-25} \rightarrow 1+2^{-23}$.
+La maggior parte dei decimali e' approssimata: $0.12$ in singola ha bit
+\texttt{0x3DF5C28F} ($1.92 \cdot 2^{-4}$, $E' = 123$); $0.1$ ha bit
+\texttt{0x3DCCCCCD} e vale $0.100000001490116119384765625$; in doppia
+$0.1 + 0.2 = 0.30000000000000004 \neq 0.3$. Epsilon macchina: $2^{-23}$
+(singola), $2^{-52}$ (doppia).
+
+\section{Reti Logiche}
+
+\begin{itemize}
+    \item Combinatorie: uscita funzione solo degli ingressi attuali.
+    Sequenziali: uscita funzione anche dello stato (latch, flip-flop,
+    registri).
+    \item Identita' di Boole: $A+0=A$, $A \cdot 1=A$, $A+1=1$,
+    $A \cdot 0=0$, $A+\overline{A}=1$, $A \cdot \overline{A}=0$;
+    De Morgan: $\overline{A+B} = \overline{A} \cdot \overline{B}$,
+    $\overline{A \cdot B} = \overline{A} + \overline{B}$.
+    \item Semplificazione tipo: $x(y+z) + \overline{x+\overline{y}}
+    = xy + xz + \overline{x}y = y(x+\overline{x}) + xz = y + xz$.
+    \item Operazioni bit a bit: AND azzera bit con maschera, OR imposta
+    bit a $1$, XOR vale $1$ se i bit differiscono; NOT su $k$ bit $=$
+    XOR con maschera di $k$ bit a $1$ (su $8$ bit: $A \oplus
+    \texttt{0xFF}$; $\texttt{0x0F} \rightarrow \texttt{0xF0}$);
+    \texttt{xor x9, x9, x9} azzera il registro.
+    \item Latch SR: bistabile con stato indecidibile con entrambi gli
+    ingressi a $1$. Flip-flop D edge-triggered: campiona sul fronte del
+    clock. Un registro a $k$ bit $=$ $k$ flip-flop D.
+\end{itemize}
+
+\section{RISC-V: Registri, Formati, ABI}
+
+$32$ registri interi \texttt{x0}--\texttt{x31} da $64$ bit (RV64);
+\texttt{x0} vale sempre $0$. Indirizzamento al byte: \texttt{doubleword}
+$8$ byte, \texttt{word} $4$, \texttt{halfword} $2$, \texttt{byte} $1$;
+l'indice di un array va moltiplicato per la dimensione dell'elemento
+(\texttt{int}: $\times 4$ via \texttt{slli 2}; \texttt{long long}:
+$\times 8$ via \texttt{slli 3}; \texttt{a[8]} sta all'offset $32$,
+\texttt{a[12]} all'offset $48$). Avanzare di $3$ \texttt{int} $=$
+$+12$ byte.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{llllll}
+        \toprule
+        \textbf{Formato} & \textbf{[31:25]} & \textbf{[24:20]} & \textbf{[19:15]} & \textbf{[14:12]} & \textbf{[11:7]} / \textbf{[6:0]} \\
+        \midrule
+        R & funct7 & rs2 & rs1 & funct3 & rd / opcode \\
+        I & \multicolumn{2}{l}{imm[11:0] (bit 31:20)} & rs1 & funct3 & rd / opcode \\
+        S & imm[11:5] & rs2 & rs1 & funct3 & imm[4:0] / opcode \\
+        SB & imm[12|10:5] & rs2 & rs1 & funct3 & imm[4:1|11] / opcode \\
+        U & \multicolumn{4}{l}{imm[31:12] (bit 31:12)} & rd / opcode \\
+        UJ & \multicolumn{4}{l}{imm[20|10:1|11|19:12] (bit 31:12)} & rd / opcode \\
+        \bottomrule
+    \end{tabular}
+    \caption{Campi dei formati RISC-V. rs1 sempre in [19:15], rs2 in [24:20], rd in [11:7], opcode in [6:0].}
+\end{table}
+
+\begin{sloppypar}
+Opcode principali: R $= \texttt{0110011}$, aritmetica immediata
+$= \texttt{0010011}$, load $= \texttt{0000011}$, store
+$= \texttt{0100011}$, branch $= \texttt{1100011}$, \texttt{lui}
+$= \texttt{0110111}$, \texttt{auipc} $= \texttt{0010111}$, \texttt{jal}
+$= \texttt{1101111}$. Esempi di codifica: \texttt{add x5, x6, x7}
+$= \texttt{0x007302B3}$; \texttt{sub x5, x6, x7} $= \texttt{0x407302B3}$
+(funct7 bit $30$ a $1$); \texttt{addi x5, x6, -20} $= \texttt{0xFEC30293}$;
+\texttt{ld x5, 40(x6)} $= \texttt{0x02833283}$; \texttt{sd x5, 40(x6)}
+$= \texttt{0x02533423}$; \texttt{beq x5, x6, 100} $= \texttt{0x06628263}$;
+\texttt{jal x1, 100} $= \texttt{0x064000EF}$.
+\end{sloppypar}
+
+\textbf{Intervalli immediati:} I/S: $12$ bit con segno, $[-2048, 2047]$;
+branch SB: offset pari a $13$ bit con segno, $[-4096, 4094]$, target
+$= PC + \text{offset}$ (offset memorizzato diviso per $2$, shift di $1$
+nel datapath); \texttt{jal} UJ: offset pari a $21$ bit,
+$[-1048576, 1048574]$; \texttt{jalr}: target $= (rs1 + \text{imm})$
+con bit $0$ azzerato.
+
+\textbf{Load/store:} solo \texttt{ld/sd} ($8$ byte), \texttt{lw/sw}
+($4$), \texttt{lh/sh} ($2$), \texttt{lb/sb} ($1$) accedono alla memoria,
+con indirizzo $rs1 + \text{imm}$ (niente registro+registro).
+\texttt{lw/lh/lb} estendono il segno (\texttt{0xFFFFFFFB}
+$\rightarrow -5$; byte \texttt{0x80} $\rightarrow -128$);
+\texttt{lwu/lhu/lbu} estendono con zeri ($\texttt{0xFFFFFFFB}
+\rightarrow 4294967291$; \texttt{0x80} $\rightarrow 128$).
+
+\textbf{Costanti:} \texttt{lui} pone $20$ bit nei bit $31{:}12$:
+\texttt{lui x5, 0x12345} $\rightarrow$ \texttt{0x12345000}. Costante
+\texttt{0x12345678}: \texttt{lui x5, 0x12345} + \texttt{addi x5, x5,
+0x678}. Se i $12$ bit bassi sono negativi con segno
+(\texttt{0xF78} $= -136$ per \texttt{0x12345F78}): \texttt{lui} con
+immediato incrementato (\texttt{0x12346}) e \texttt{addi -136}.
+\texttt{auipc}: $rd = PC + (\text{imm} \ll 12)$.
+
+\textbf{Estensione M} (funct7 $= 0000001$): \texttt{mul} (funct3 $000$,
+$64$ bit bassi), \texttt{mulh} ($001$, $64$ bit alti), \texttt{div}
+($100$, troncamento verso zero), \texttt{rem} ($110$, segno del
+dividendo). Divisione per zero: quoziente $-1$, resto $=$ dividendo;
+$-2^{63}/-1 \rightarrow -2^{63}$ resto $0$.
+
+\textbf{ABI:} argomenti e ritorni in \texttt{x10}--\texttt{x17}
+(\texttt{a0}--\texttt{a7}), ritorno in \texttt{a0}; \texttt{x1}
+$=$ \texttt{ra}, \texttt{x2} $=$ \texttt{sp}, \texttt{x8} $=$
+\texttt{s0/fp}; temporanei \texttt{t0}--\texttt{t6} non preservati,
+\texttt{s1}--\texttt{s11} preservati dal chiamato. Lo stack cresce
+verso il basso: prologo \texttt{addi sp, sp, -N}, epilogo
+\texttt{addi sp, sp, N} (salvare $3$ registri $=$ $24$ byte; salvare
+\texttt{ra} e un registro $=$ $16$ byte). Ritorno:
+\texttt{jalr x0, 0(x1)} (\texttt{ret}). Chiamata: \texttt{jal x1, label}
+pone $PC+4$ in \texttt{x1}.
+
+\textbf{Esempio svolto (shift e XOR):} \texttt{x6} $= 11$;
+\texttt{slli x6, x6, 2} $\rightarrow 44$ (\texttt{0010 1100});
+\texttt{xori x6, x6, 15} $\rightarrow 44 \oplus 15 = 35$
+(\texttt{0010 0011}). \textbf{Operazioni \texttt{w} (32 bit):} con
+\texttt{x8} $=$ \texttt{0xE000000E}: \texttt{slliw x8, x8, 4}
+$\rightarrow$ \texttt{0x000000E0}; \texttt{srliw x5, x8, 8}
+$\rightarrow 0$; \texttt{xor x8, x8, x5} $\rightarrow$
+\texttt{0xE0} (il risultato a $32$ bit viene esteso in segno a $64$).
+
+\end{document}

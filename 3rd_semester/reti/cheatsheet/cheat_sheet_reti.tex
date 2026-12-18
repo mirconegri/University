@@ -1,0 +1,438 @@
+\documentclass[12pt, a4paper]{article}
+
+\def\islight{true}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tocloft}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{datetime}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+
+\newcommand{\myfootertext}{}
+\newcommand{\myicon}{}
+\newcommand{\fgcolor}{black}
+\newcommand{\boxbg}{lightergray!10}
+\newcommand{\boxtitlecolor}{white}
+
+\ifx\islight\undefined
+    \definecolor{lightergray}{gray}{0.85}
+    \definecolor{tocsec}{gray}{0.85}
+    \definecolor{tocsubsec}{gray}{0.75}
+    \definecolor{codebg}{RGB}{30,30,30}
+    \definecolor{codeframe}{gray}{0.5}
+    \renewcommand{\myicon}{logo_unitn_scuro.png}
+    \renewcommand{\myfootertext}{Appunti redatti per gli studenti del DISI. \\ Eventuali errori possono essere segnalati su \href{https://github.com/mirconegri/University/tree/main/3rd_semester/reti/cheatsheet/}{GitHub}.}
+    \renewcommand{\fgcolor}{white}
+    \renewcommand{\boxbg}{black!82}
+    \renewcommand{\boxtitlecolor}{black}
+    \pagecolor{black}
+    \color{white}
+\else
+    \definecolor{lightergray}{gray}{0.35}
+    \definecolor{tocsec}{gray}{0.35}
+    \definecolor{tocsubsec}{gray}{0.45}
+    \definecolor{codebg}{RGB}{245,245,245}
+    \definecolor{codeframe}{gray}{0.7}
+    \renewcommand{\myicon}{logo_unitn_chiaro.png}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/tree/main/3rd_semester/reti/cheatsheet/cheat_sheet_reti_darkV.pdf}{versione Dark Mode}.}
+    \pagecolor{white}
+    \color{black}
+\fi
+
+\lstset{
+    language=bash,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\color{tocsubsec},
+    keywordstyle=\bfseries,
+    commentstyle=\itshape\color{tocsubsec},
+    columns=flexible,
+    keepspaces=true
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=lightergray,
+    urlcolor=cyan,
+    pdftitle={Cheat Sheet di Reti},
+    pdfauthor={Mirco Negri}
+}
+
+\renewcommand{\cftsecfont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsecpagefont}{\color{tocsec}\bfseries}
+\renewcommand{\cftsubsecfont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecpagefont}{\color{tocsubsec}}
+\renewcommand{\cftsubsecleader}{\color{tocsubsec}\cftdotfill{\cftdotsep}}
+
+\geometry{margin=2.5cm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{3em}
+
+\newtcolorbox{esercizio}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{trabocchetto}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Trabocchetto d'esame}, fonttitle=\bfseries, breakable}
+\newtcolorbox{regola}{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{Regola operativa}, fonttitle=\bfseries, breakable}
+\newtcolorbox{metodo}[1]{colback=\boxbg, colframe=tocsec, coltext=\fgcolor, colbacktitle=tocsec, coltitle=\boxtitlecolor, title=\textbf{#1}, fonttitle=\bfseries, breakable}
+
+
+\newcommand{\RTT}{\ensuremath{\mathrm{RTT}}}
+\newcommand{\BDP}{\ensuremath{\mathrm{BDP}}}
+\newcommand{\MSS}{\ensuremath{\mathrm{MSS}}}
+\newcommand{\arr}{\ensuremath{\rightarrow}}
+\newcommand{\cwnd}{\ensuremath{\mathrm{cwnd}}}
+\newcommand{\rwnd}{\ensuremath{\mathrm{rwnd}}}
+\newcommand{\ssthresh}{\ensuremath{\mathrm{ssthresh}}}
+\newcommand{\sol}{\textbf{Soluzione:}\ }
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \includegraphics[width=0.25\textwidth]{\myicon}
+    \vspace{1cm}
+
+    {\scshape\LARGE Università degli Studi di Trento \par}
+    \vspace{0.4cm}
+    {\large Dipartimento di Ingegneria e Scienza dell'Informazione \par}
+
+    \vspace{2cm}
+
+    \begingroup
+    \hypersetup{hidelinks}
+    \href{https://github.com/mirconegri/University}{%
+        \begin{tabular}{@{}c@{}}
+            {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
+            {\Huge\bfseries Cheat Sheet di Reti} \\[0.5cm]
+            {\Large\itshape Guida rapida all'esame}\\[0.15cm]
+            {\large\itshape Formule, header, procedure: subnetting, Dijkstra, TCP}\\[0.4cm]
+            {\color{cyan}\rule{\textwidth}{1pt}}
+        \end{tabular}%
+    }\par
+    \endgroup
+
+    \vspace{2.5cm}
+
+    {\Large A cura di: \par}
+    \vspace{0.3cm}
+    {\Large \textbf{\href{https://github.com/mirconegri}{Mirco Negri}} \par}
+
+    \vfill
+
+    {\small \textit{\myfootertext} \par}
+    \vspace{0.8cm}
+
+    {\large \monthname\ \the\year \par}
+\end{titlepage}
+
+\newpage
+\begingroup
+\hypersetup{hidelinks}
+\tableofcontents
+\endgroup
+\newpage
+
+\section*{Presentazione}
+Guida operativa per la prova di Reti (DISI, Università di Trento): tabelle di riferimento (prefissi IPv4, header, porte), formule, confronti da sapere a memoria e le tre procedure che ricorrono in ogni appello — subnetting, Dijkstra e timeline TCP con perdite — con esempi svolti. I contenuti riprendono la dispensa d'esame e gli schemi del corso in forma condensata.
+
+
+\section{Tabella completa dei prefissi IPv4}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.02}
+\small
+\begin{longtable}{@{}c c c r@{\hspace{0.3cm}} c c c r@{}}
+\toprule
+\textbf{Pref.} & \textbf{Maschera} & \textbf{Blocco} & \textbf{Host} &
+\textbf{Pref.} & \textbf{Maschera} & \textbf{Blocco} & \textbf{Host} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Pref.} & \textbf{Maschera} & \textbf{Blocco} & \textbf{Host} &
+\textbf{Pref.} & \textbf{Maschera} & \textbf{Blocco} & \textbf{Host} \\
+\midrule
+\endhead
+/8  & \texttt{255.0.0.0}       & 16\,777\,216 & 16\,777\,214 & /21 & \texttt{255.255.248.0} & 2\,048 & 2\,046 \\
+/9  & \texttt{255.128.0.0}     & 8\,388\,608  & 8\,388\,606  & /22 & \texttt{255.255.252.0} & 1\,024 & 1\,022 \\
+/10 & \texttt{255.192.0.0}     & 4\,194\,304  & 4\,194\,302  & /23 & \texttt{255.255.254.0} & 512   & 510 \\
+/11 & \texttt{255.224.0.0}     & 2\,097\,152  & 2\,097\,150  & /24 & \texttt{255.255.255.0} & 256   & 254 \\
+/12 & \texttt{255.240.0.0}     & 1\,048\,576  & 1\,048\,574  & /25 & \texttt{255.255.255.128} & 128 & 126 \\
+/13 & \texttt{255.248.0.0}     & 524\,288    & 524\,286    & /26 & \texttt{255.255.255.192} & 64  & 62 \\
+/14 & \texttt{255.252.0.0}     & 262\,144    & 262\,142    & /27 & \texttt{255.255.255.224} & 32  & 30 \\
+/15 & \texttt{255.254.0.0}     & 131\,072    & 131\,070    & /28 & \texttt{255.255.255.240} & 16  & 14 \\
+/16 & \texttt{255.255.0.0}     & 65\,536     & 65\,534     & /29 & \texttt{255.255.255.248} & 8   & 6 \\
+/17 & \texttt{255.255.128.0}   & 32\,768     & 32\,766     & /30 & \texttt{255.255.255.252} & 4   & 2 \\
+/18 & \texttt{255.255.192.0}   & 16\,384     & 16\,382     & /31 & \texttt{255.255.255.254} & 2   & 2$^{*}$ \\
+/19 & \texttt{255.255.224.0}   & 8\,192      & 8\,190      & /32 & \texttt{255.255.255.255} & 1   & 1$^{\dagger}$ \\
+/20 & \texttt{255.255.240.0}   & 4\,096      & 4\,094      &     & & & \\
+\bottomrule
+\end{longtable}
+\footnotesize $^{*}$ RFC 3021: link punto-punto, nessun indirizzo di rete/broadcast.
+$^{\dagger}$ host route.
+\end{center}
+
+\begin{trabocchetto}{Magic number}
+Passo nel quarto ottetto $= 256 - \text{ultimo ottetto della maschera}$. Per \texttt{/27} è 32,
+per \texttt{/26} è 64, per \texttt{/25} è 128. Per prefissi minori di \texttt{/24} il passo si conta
+sull'ottetto che contiene l'ultimo bit di maschera.
+\end{trabocchetto}
+
+\section{Formule}
+
+\textbf{Ritardi e prestazioni.}
+\[
+d_{\text{nodal}} = \frac{L}{R} + \frac{d}{s} + d_{\text{queue}} + d_{\text{proc}}
+\qquad
+\rho = \frac{La}{R}
+\qquad
+\text{throughput} = \min_i R_i
+\]
+\[
+\BDP = R \cdot \RTT
+\qquad
+\text{utilizzazione} = \frac{\BDP}{L/R} \quad\text{(pacchetti in volo)} 
+\]
+Accodamento medio (M/M/1): $d_{\text{queue}} = \dfrac{L/R}{1-\rho}$.
+
+
+\textbf{Trasmissione e affidabilità.}
+\[
+U_{\text{stop-and-wait}} = \frac{L/R}{RTT + L/R}
+\qquad
+U_{\text{pipelining}} = \min\!\left(1, \frac{N L/R}{RTT + L/R}\right)
+\]
+\[
+\text{RTO} = \text{EstimatedRTT} + 4\,\text{DevRTT}
+\]
+\[
+\text{EstimatedRTT} \leftarrow (1-\alpha)\,\text{EstimatedRTT} + \alpha\,\text{SampleRTT}
+\]
+Throughput di TCP con perdita: $\approx \dfrac{\MSS}{\RTT}\cdot\dfrac{1{,}22}{\sqrt p}$.
+
+
+\textbf{Indirizzamento.}
+\[
+\text{host utilizzabili} = 2^{32-p} - 2
+\qquad
+\text{sottoreti} = 2^{p-p_0}
+\]
+\[
+\MSS = MTU - 20_{\text{IP}} - 20_{\text{TCP}} = 1460
+\]
+Frammento: payload $= \left\lfloor (MTU-20)/8 \right\rfloor \times 8$ byte.
+
+
+\section{Header in un colpo d'occhio}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Header} & \textbf{Dimensione} & \textbf{Campi da ricordare} \\
+\midrule
+UDP & 8 B & source port, dest port, length, checksum \\
+TCP & 20--60 B & seq, ack, data offset, flags, rwnd, checksum, urgent, opzioni \\
+IPv4 & 20--60 B & version/IHL, TTL, protocol, checksum, src, dst, ID/offset/flags \\
+IPv6 & 40 B fissi & version, traffic class, flow label, payload length, next header, hop limit \\
+Ethernet & 14 B + 4 B & dest MAC, src MAC, type, FCS (CRC-32) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Porte e protocolli}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Protocollo} & \textbf{Porta} & \textbf{Trasporto} & \textbf{Nota} \\
+\midrule
+HTTP   & 80   & TCP & stateless, testuale \\
+HTTPS  & 443  & TCP & HTTP su TLS \\
+DNS    & 53   & UDP (TCP per zone transfer) & ricorsivo verso il client, iterativo tra server \\
+SMTP   & 25   & TCP & push, comandi testuali \\
+IMAP   & 143  & TCP & casella sul server \\
+POP3   & 110  & TCP & download \\
+DHCP   & 67/68 & UDP & server 67, client 68 \\
+TFTP   & 69   & UDP & trasferimento semplice \\
+SNMP   & 161  & UDP & gestione \\
+RIP    & 520  & UDP & distance vector \\
+BGP    & 179  & TCP & path vector \\
+OSPF   & ---  & IP protocol 89 & link state \\
+ICMP   & ---  & IP protocol 1 & controllo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Confronti da sapere a memoria}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & \textbf{TCP} & \textbf{UDP} \\
+\midrule
+Connessione & handshake a 3 vie & nessuna \\
+Affidabilità & ACK, ritrasmissione, ordinamento & nessuna \\
+Flusso/congestione & \rwnd, \cwnd & nessuno \\
+Header & 20+ byte & 8 byte \\
+Uso & web, mail, file & DNS, VoIP, streaming, DHCP \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & \textbf{OSPF} & \textbf{RIP} \\
+\midrule
+Tipo & link state & distance vector \\
+Metrica & costo (rif/banda) & hop, max 15 \\
+Trasporto & IP 89 & UDP 520 \\
+Convergenza & rapida & lenta, count-to-infinity \\
+Scala & grande, aree & piccola \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Comandi da avere in mano}
+
+\begin{metodo}{Linux}
+\begin{lstlisting}
+ip -br addr ; ip route ; ip neigh
+ping -c 4 HOST ; traceroute HOST
+ss -tulpn ; ss -tan
+dig @SERVER NAME TYPE ; dig +trace NAME
+iptables -t nat -L -n -v
+tcpdump -i eth0 -n port 80
+\end{lstlisting}
+\end{metodo}
+
+\begin{metodo}{Wireshark --- display filter}
+\begin{lstlisting}
+ip.addr == 10.0.0.2
+tcp.flags.syn == 1 && tcp.flags.ack == 0
+tcp.analysis.retransmission
+http.request.method == "GET"
+dns.qry.name contains "lab"
+arp || icmp
+\end{lstlisting}
+\end{metodo}
+
+\begin{metodo}{Kathara e FRR}
+\begin{lstlisting}
+kathara lstart / lclean / connect R1
+vtysh -c "show ip ospf neighbor"
+vtysh -c "show ip route"
+vtysh -c "show ip bgp summary"
+\end{lstlisting}
+\end{metodo}
+
+\section{Le dieci cose da ripetere all'ultimo minuto}
+
+\begin{enumerate}
+\item $2^{32-p}-2$ host; magia $= 256-\text{ottetto maschera}$.
+\item VLSM: dal più grande, blocchi allineati, /30 per i link punto-punto.
+\item LPM: vince il prefisso più lungo, mai ``la prima riga''.
+\item Dijkstra: nodo estratto = definitivo; next hop = primo passo, non destinazione.
+\item $\ssthresh = \cwnd/2$ al momento della perdita, minimo 2 MSS.
+\item Timeout \arr\ $\cwnd=1$; 3 dup ACK \arr\ $\cwnd=\ssthresh+3$, RECOVER = ultimo inviato.
+\item MSS = 1460; frame Ethernet minimo 64 byte ($T \ge 2\tau$).
+\item ARP è locale al link: per uscire si ARP-a il gateway.
+\item TCP: seq sui byte, ACK cumulativo, finestra effettiva $\min(\cwnd,\rwnd)$.
+\item Ogni risposta orale: definizione, meccanismo, \textbf{perché}, confronto, limite.
+\end{enumerate}
+
+\section{Procedure d'esame}
+
+\subsection{Subnetting}
+\begin{enumerate}
+    \item Dal numero di host richiesti $H$: bit host $h$ minimi con $2^h-2\ge H$; prefisso $=32-h$.
+    \item Blocchi allineati: il Net-ID è multiplo della dimensione del blocco; passo (magic number) $=256-$ ultimo ottetto significativo della maschera.
+    \item VLSM: assegnare prima le sottoreti più grandi, poi le piccole negli spazi residui.
+    \item Per ogni sottorete dichiarare: Net-ID, maschera, range host (Net-ID$+1$ \dots broadcast$-1$), broadcast.
+\end{enumerate}
+
+\begin{esercizio}{VLSM}
+Rete $192.168.10.0/24$, sottoreti da 100, 50 e 20 host. 100 host $\to h=7$ ($126$ utili): $192.168.10.0/25$ (.1--.126, broadcast .127). 50 host $\to h=6$ ($62$ utili): $192.168.10.128/26$ (.129--.190, broadcast .191). 20 host $\to h=5$ ($30$ utili): $192.168.10.192/27$ (.193--.222, broadcast .223).
+\end{esercizio}
+
+\subsection{Dijkstra (link state)}
+\begin{enumerate}
+    \item $N'=\{\text{sorgente}\}$; $D(v)=c(\text{sorgente},v)$ per i vicini, $\infty$ altrimenti; $p(v)$ predecessore.
+    \item Ripetere: scegliere $w\notin N'$ con $D(w)$ minimo (pareggi arbitrari), aggiungerlo a $N'$, aggiornare $D(v)=\min(D(v),\,D(w)+c(w,v))$ e $p(v)$ di conseguenza.
+    \item Al termine, i cammini minimi si ricostruiscono a ritroso con $p(\cdot)$; l'insieme degli archi $(p(v),v)$ è lo spanning tree dei cammini minimi.
+    \item Tabella di inoltro: per ogni destinazione, next hop = primo nodo dopo la sorgente sul cammino minimo.
+\end{enumerate}
+
+\begin{trabocchetto}
+Un link diretto non implica il cammino minimo: il costo via un vicino può superare quello di un percorso più lungo con link economici. Verificare sempre con la tabella completa, non a occhio.
+\end{trabocchetto}
+
+\subsection{Timeline TCP con perdite}
+\begin{enumerate}
+    \item Calcolare MSS $=$ MTU $-$ header IP $-$ header TCP (Ethernet: $1500-20-20=1460$ B) e il numero di segmenti.
+    \item Dichiarare l'algoritmo usato (di norma Fast Retransmit/Recovery di Kurose).
+    \item Slow start: CWND raddoppia a ogni RTT; congestion avoidance: CWND cresce di circa 1 MSS per RTT.
+    \item 3 ACK duplicati $\to$ Fast Retransmit: SSTHRESH $=$ CWND$/2$, CWND $=$ SSTHRESH$+3$, ritrasmissione immediata; all'arrivo dell'ACK cumulativo, CWND $=$ SSTHRESH.
+    \item Meno di 3 dupACK $\to$ si attende l'RTO: SSTHRESH $=$ CWND$/2$ (minimo 2 MSS secondo RFC; negli esercizi del corso spesso $1$), CWND $=1$, ripartenza in slow start.
+    \item Durata: somma di tempi di trasmissione ($L/R$ per frame), RTT di handshake/ACK, eventuali RTO e chiusura (1,5 RTT).
+\end{enumerate}
+
+\subsection{Confronti rapidi}
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{TCP} & \textbf{UDP} \\
+\midrule
+Connessione & sì (3-way handshake) & no \\
+Affidabilità & ACK, ritrasmissioni, ordine & nessuna garanzia \\
+Controllo di flusso & finestra ricevente & assente \\
+Controllo di congestione & AIMD, slow start & assente \\
+Header & 20 B minimo & 8 B \\
+Uso tipico & web, email, file & DNS, streaming, VoIP \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{Link state (OSPF)} & \textbf{Distance vector (RIP)} \\
+\midrule
+Informazione & topologia completa (flooding) & distanze dei vicini \\
+Algoritmo & Dijkstra & Bellman-Ford distribuito \\
+Metrica & costo configurabile & hop count (max 15) \\
+Patologie & oscillazioni & count-to-infinity \\
+Convergenza & rapida & lenta \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

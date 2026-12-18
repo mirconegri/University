@@ -1,5 +1,6 @@
 \documentclass[12pt, a4paper]{article}
 \newcounter{esercizio}[section]
+\renewcommand{\theesercizio}{\thesection.\arabic{esercizio}}
 
 \def\islight{true} 
 
@@ -39,7 +40,7 @@
     \definecolor{tocsec}{gray}{0.35}
     \definecolor{tocsubsec}{gray}{0.45}
     \renewcommand{\myicon}{logo_unitn_chiaro.png}
-    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/blob/main/3rd_semester/network_security/schemi/schemi_itcs_darkV.pdf}{versione Dark Mode}.}    \pagecolor{white}
+    \renewcommand{\myfootertext}{Versione Light Mode. Disponibile anche la \href{https://github.com/mirconegri/University/blob/main/3rd_semester/network_security/schemi/schemi_itcns_darkV.pdf}{versione Dark Mode}.}    \pagecolor{white}
     \color{black}
 \fi
 
@@ -47,7 +48,7 @@
     colorlinks=true,
     linkcolor=lightergray,
     urlcolor=cyan,
-    pdftitle={Appunti di Introduction to Computer Network Seurity},
+    pdftitle={Appunti di Introduction to Computer and Network Security},
     pdfauthor={Mirco Negri}
 }
 
@@ -79,7 +80,7 @@
         \begin{tabular}{@{}c@{}}
             {\color{cyan}\rule{\textwidth}{1pt}} \\[0.5cm]
             {\Huge\bfseries Appunti di Introduction to Computer} \\ [0.5cm]
-            {\Huge\bfseries Network Secutity}\\ [0.5cm]
+            {\Huge\bfseries Network Security}\\ [0.5cm]
             {\Large\itshape Lezioni, e Simulazioni d'esame}\\ [0.4cm]
             {\color{cyan}\rule{\textwidth}{1pt}}
         \end{tabular}%
@@ -135,6 +136,13 @@ By the end of the course you should be able to:
 
 \subsection*{Exam}
 Written exam (questions and/or exercises); past papers are made available online.
+
+\subsection*{References}
+\begin{itemize}
+    \item Dieter Gollmann, \emph{Computer Security} (course textbook).
+    \item CyBOK --- Cyber Security Body of Knowledge (\url{https://www.cybok.org}).
+    \item Course materials (slides, recordings) are published on Moodle.
+\end{itemize}
 
 \section{Basic Notions}
 
@@ -229,7 +237,9 @@ Violating security can mean different things — sharing patient data without au
 \subsection{Vulnerability, Threat, and Risk}
 
 \begin{itemize}
-    \item \textbf{Vulnerability}: a weakness in an information system, its security procedures, internal controls, or implementation that can be exploited or triggered by a threat source. \emph{Examples:} hidden backdoors (e.g., allegations around Huawei networking equipment), unknown software bugs such as \textbf{buffer overflows} (writing past a buffer boundary can overwrite a function's return address, redirecting execution to attacker-supplied shellcode), and weak/common passwords.
+    \item \textbf{Vulnerability}: a weakness in an information system, its security procedures, internal controls, or implementation that can be exploited or triggered by a threat source. \emph{Examples:} unknown software bugs such as \textbf{buffer overflows} (writing past a buffer boundary can overwrite a function's return address, redirecting execution to attacker-supplied shellcode), and weak/common passwords.
+    \item \textbf{Exploit}: a technique or piece of code that takes advantage of a vulnerability to violate a security property. The vulnerability is the weakness; the exploit is the concrete means of triggering it.
+    \item \textbf{Cyber security readiness/posture}: an organization's state of preparedness --- which controls are in place, how well they are maintained, and how effectively it can detect and respond to incidents --- as distinct from cyber security itself, the protective activity.
     \item \textbf{Threat}: any circumstance or event — deliberate or accidental — with the potential to adversely impact operations, assets, or individuals via unauthorized access, disclosure, modification, or denial of service; equivalently, the potential for a threat-source to exploit a specific vulnerability. \emph{Examples:} \textbf{hackers} (breaking/sniffing passwords, social engineering, denial-of-service by flooding a service with bogus requests); \textbf{viruses} (self-replicating, require user action to activate, e.g., opening an email attachment); \textbf{worms} (self-replicating, \emph{no} user action needed — they propagate over the network on their own, find vulnerable machines, and spread further).
     \item \textbf{Risk}: the probability that a particular threat will exploit a system vulnerability — a function of (i) the \textbf{likelihood} of occurrence (driven by threats' \emph{intent} + \emph{capability}, and vulnerabilities' ease of \emph{identification} + \emph{exploitation}) and (ii) the \textbf{impact}, which must be evaluated \emph{per stakeholder}: e.g., an unauthorized disclosure of personal health data can be catastrophic for the patients involved, yet negligible for the hospital if few records were exposed.
 \end{itemize}
@@ -281,13 +291,13 @@ Concrete examples of security \textbf{mechanisms}:
 \begin{itemize}
     \item \textbf{Authentication}: verifying the identity of a user, process, or device, typically a prerequisite for granting access.
     \item \textbf{Authorization}: granting or denying access rights to a user, program, or process.
-    \item \textbf{Access control}: the combination of authentication + authorization; the process of granting/denying specific requests to obtain/use information (or to enter a physical facility).
+    \item \textbf{Access control}: the process of granting or denying specific requests to obtain/use information (or to enter a physical facility). Authentication (establishing who the subject is) is a prerequisite input to access control, not a component of it: authorization is the grant/deny decision itself.
 \end{itemize}
 
 \subsection{Summary}
 \begin{itemize}
     \item For every scenario, the CIA triad must be carefully instantiated; \textbf{policies} specify CIA requirements, and \textbf{mechanisms/services} enforce those policies.
-    \item The causal chain is: a \textbf{security control} affects a \textbf{threat}, which \textbf{exploits} a \textbf{vulnerability}, which \textbf{leads to} \textbf{risk} — risk is in turn \textbf{mitigated by} the control (impact always evaluated per stakeholder).
+    \item The causal chain is: \textbf{threats} exploit \textbf{vulnerabilities}, producing \textbf{risk} (likelihood \(\times\) impact, always evaluated per stakeholder); \textbf{security controls} mitigate risk by reducing its likelihood and/or its impact, leaving a \textbf{residual risk}.
     \item Common attack categories previewed here (details in later lessons): malware, phishing, cross-site scripting, HTTP floods, zero-day exploits, man-in-the-middle, DoS/DDoS, SQL injection.
     \item Security interacts with \textbf{usability} and \textbf{performance} (often a three-way trade-off), should be embedded across the whole \textbf{software development lifecycle} (planning, analysis, design, implementation, maintenance), and must account for human/organizational factors (stakeholders, customers, users are overlapping but distinct groups).
 \end{itemize}
@@ -469,9 +479,6 @@ Security knowledge needs differ by role, forming a spectrum:
 \end{itemize}
 
 
-% --- Contatore per gli esercizi, da definire UNA SOLA VOLTA nel documento ---
-% \newcounter{esercizio}[section]
-\renewcommand{\theesercizio}{\thesection.\arabic{esercizio}}
 
 \section{Authentication I: Passwords and Digital Identity}
 
@@ -626,7 +633,7 @@ A typical password-file entry (e.g., Unix \texttt{/etc/shadow}) has the structur
     \item[(a)] Since this hash is used to \textbf{derive a key from a password} (not just to verify a login), a generic fast hash like SHA-256 is a \emph{weak} choice — it is cheap to brute-force on GPUs. The correct choice is a dedicated \textbf{password-hashing / key-derivation function} such as \textbf{Argon2}, \textbf{scrypt}, \textbf{bcrypt}, or \textbf{PBKDF2}, which are deliberately slow and memory-hard to make brute-forcing the master password expensive.
     \item[(b)] No. A salt must be \textbf{random and unique}; a username is neither guaranteed to be unique across systems nor random, and it is public information, giving an attacker a head start. A dedicated random salt (32--64 bytes) generated at account creation should be used instead.
     \item[(c)] \textbf{TLS}, to guarantee confidentiality and integrity of the credentials in transit. A configuration risk to flag: outdated TLS versions/cipher suites or unpatched library implementations (e.g., historical OpenSSL bugs) can undermine the guarantee even when ``TLS'' is nominally in use.
-    \item[(d)] A strong \textbf{symmetric block cipher such as AES} (128-bit keys or higher), since the server must be able to decrypt on the user's behalf when credentials are retrieved — this is a legitimate use case for (reversible) encryption, unlike password verification.
+    \item[(d)] A strong \textbf{symmetric block cipher such as AES} (128-bit keys or higher), with the key derived and used \textbf{client-side}: the server stores ciphertext only and never sees the master password, the derived key, or the plaintext credentials; decryption happens on the client after re-deriving the key from the master password (zero-knowledge design). This is a legitimate use case for (reversible) encryption, unlike password verification.
 \end{itemize}
 
 \subsection{Extensions of Password-Based Authentication}
@@ -661,7 +668,7 @@ Secret fact & Badge & DNA signature \\
 \end{itemize}
 
 \subsubsection{Time-Based One-Time Password (TOTP)}
-After the first authentication step, a one-time password valid for a short window is generated on a device only the user should hold, from a shared \textbf{seed} plus the last generated OTP; the server computes the same value and compares. TOTP is a form of \textbf{challenge-response protocol}: the server sends a \textbf{challenge}, the device answers using a function of the (hashed) password, so the password itself never crosses the network; this also defeats \textbf{replay attacks}, since the challenge is valid only briefly and must include transaction-specific and random data.
+After the first authentication step, a one-time password valid for a short window is generated on a device only the user should hold. \textbf{TOTP} (RFC 6238) is HOTP with a \textbf{time} counter: device and server independently compute $\mathrm{HMAC}(\text{seed}, \lfloor \text{unix\_time}/\text{step} \rfloor)$ from the shared seed and the current time step (typically 30 seconds), and the server compares the received code with its own value. There is no server challenge and the password is not an input; the code defeats \textbf{replay attacks} because it is valid only within its time window. Two neighbouring families should not be confused with TOTP: \textbf{hash-chain} OTPs (Lamport/S/KEY), where each code is derived by hashing the previous one, and \textbf{challenge-response} protocols, where the server sends a fresh random challenge and the device answers with a keyed function of it.
 
 \textcolor{blue!50!black}{\textbf{Real-world attack:}} in 2011, \textbf{Lockheed Martin} was breached after attackers compromised the seed database of an RSA SecurID (TOTP-style) deployment, allowing them to clone valid one-time codes.
 
@@ -840,7 +847,7 @@ d(x) = (x-k) \bmod 26,
 \]
 where $k$ is the key (the shift applied to each letter); after applying either function, the resulting number is translated back into a letter. This scheme is also called \textbf{ROT\textit{k}} (``ROTate by $k$'').
 
-\textbf{Worked example --- cryptanalysis of ROT\textit{k}:} ROT\textit{k} is probably the easiest of all ciphers to break. Since the shift must be a number between 1 and 25 (a shift of 0 or 26 leaves the plaintext unchanged), one can simply try every possibility and see which one yields readable text — a \textbf{brute-force attack} with only 25 candidates. A more principled approach is \textbf{frequency analysis}: count how often each letter appears in the ciphertext. English text has a very distinctive letter-frequency distribution — `e' is the most common letter (appearing almost 13\% of the time), `z' the least frequent (about 1\%) — so one looks for the shift that makes the ciphertext's letter frequencies line up with the natural English distribution, then decrypts using that shift.
+\textbf{Worked example --- cryptanalysis of ROT\textit{k}:} ROT\textit{k} is probably the easiest of all ciphers to break. Since the shift must be a number between 1 and 25 (a shift of 0 or 26 leaves the plaintext unchanged), one can simply try every possibility and see which one yields readable text — a \textbf{brute-force attack} with only 25 candidates. A more principled approach is \textbf{frequency analysis}: count how often each letter appears in the ciphertext. English text has a very distinctive letter-frequency distribution — `e' is the most common letter (appearing almost 13\% of the time), `z' the least frequent (well under 0.1\%) — so one looks for the shift that makes the ciphertext's letter frequencies line up with the natural English distribution, then decrypts using that shift.
 
 As an illustration, consider the ciphertext \texttt{orgursbeprjvgulbh}. Trying $k=13$ (decrypting with $d(x) = (x-13) \bmod 26$) gives the perfectly readable phrase \textbf{``be the force with you''} — confirming $k=13$ is the correct key. \textcolor{gray}{\textit{Nota: $k=13$ è il caso speciale noto come ROT13, particolare perché è auto-inverso: applicarlo due volte restituisce il testo originale.}}
 
@@ -963,7 +970,7 @@ DES was formally defined in American National Standard X3.92 and three Federal I
 
 \subsubsection{The Advanced Encryption Standard (AES)}
 \label{subsec:aes-04}
-In \textbf{1997}, NIST initiated a \textbf{public}, four-and-a-half-year process to develop a new secure cryptosystem for U.S. government applications --- a deliberate contrast to the \emph{closed} process used to adopt DES 25 years earlier. The result, \textbf{Rijndael}, a block cipher designed by the Belgian cryptographers \textbf{Joan Daemen} and \textbf{Vincent Rijmen}, was selected by NIST in October 2000 and became the official \textbf{Advanced Encryption Standard (AES)}, the successor to DES, in \textbf{December 2001}. The algorithm can use a variable block length and key length; the specification allows any combination of key lengths of 128, 192, or 256 bits and blocks of length 128, 192, or 256 bits.
+In \textbf{1997}, NIST initiated a \textbf{public}, four-and-a-half-year process to develop a new secure cryptosystem for U.S. government applications --- a deliberate contrast to the \emph{closed} process used to adopt DES 25 years earlier. The result, \textbf{Rijndael}, a block cipher designed by the Belgian cryptographers \textbf{Joan Daemen} and \textbf{Vincent Rijmen}, was selected by NIST in October 2000 and became the official \textbf{Advanced Encryption Standard (AES)}, the successor to DES, in \textbf{December 2001}. Rijndael as submitted allowed any combination of key lengths of 128, 192, or 256 bits and blocks of length 128, 192, or 256 bits; the AES standard (FIPS 197) fixed the block at \textbf{128 bits} and varied only the key length (128, 192, or 256 bits).
 
 \textbf{AES overview:} the encryption process is based on a series of table lookups and \textbf{XOR} operations (rounds of \texttt{SubBytes}, \texttt{ShiftRows}, \texttt{MixColumns}, \texttt{AddRoundKey}), which are \textbf{very fast operations to perform on a computer}. Decryption consists of running the encryption process in reverse order; however, \emph{unlike} a Feistel cipher, the encryption and decryption algorithms of AES must be \textbf{separately implemented} (\texttt{InvSubBytes}, \texttt{InvShiftRows}, \texttt{InvMixColumns}), even though the two are very closely related.
 
@@ -1116,7 +1123,7 @@ Pick primes $p=11$, $q=3$:
 Take plaintext $M=7$: the ciphertext is $C = M^e \bmod N = 7^3 \bmod 33 = 343 \bmod 33 = 13$. Decrypting: $M = C^d \bmod N = 13^7 \bmod 33 = 62{,}748{,}517 \bmod 33 = 7$ --- matching the original plaintext. \textcolor{gray}{\textit{Nota: si può evitare di calcolare $13^7$ per intero sfruttando l'identità $a\cdot b \bmod n = (a \bmod n)\cdot(b \bmod n) \bmod n$, elevando a potenza in modo incrementale con numeri intermedi piccoli.}}
 
 \subsubsection{History: Rivest, Shamir, Adleman}
-In 1976, \textbf{Len Adleman}, \textbf{Ron Rivest}, and \textbf{Adi Shamir}, then graduate students at MIT, read the Diffie--Hellman paper describing potential ways to send private messages without a shared secret key. Inspired, the three worked out an implementation, and in 1977 published a paper showing how a message could be encoded, sent, and decoded with little chance of a third party decoding it. The ``RSA'' method --- now known simply as Public Key Cryptography --- is used in almost all Internet-based commercial transactions; Rivest, Shamir, and Adleman received the \textbf{ACM A.M.\ Turing Award in 2002} for this work.
+In 1976, \textbf{Len Adleman}, \textbf{Ron Rivest}, and \textbf{Adi Shamir}, then at MIT (Rivest and Shamir) and USC (Adleman), read the Diffie--Hellman paper describing potential ways to send private messages without a shared secret key. Inspired, the three worked out an implementation, and in 1977 published a paper showing how a message could be encoded, sent, and decoded with little chance of a third party decoding it. The ``RSA'' method --- now known simply as Public Key Cryptography --- is used in almost all Internet-based commercial transactions; Rivest, Shamir, and Adleman received the \textbf{ACM A.M.\ Turing Award in 2002} for this work.
 
 \subsubsection{A Real Vulnerability: the Infineon RSA Key-Generation Flaw (2017)}
 A vulnerability was found in the generation of RSA keys by a software library adopted in cryptographic smartcards, security tokens, and other secure hardware chips manufactured by \textbf{Infineon Technologies AG}. It allows a \textbf{practical factorization attack}, in which the attacker computes the private part of an RSA key; the attack is feasible for commonly used key lengths (1024 and 2048 bits) and affects chips manufactured as early as 2012, by then already commonplace.
@@ -1191,7 +1198,7 @@ In the fall of 1974, Whitfield Diffie and Martin Hellman met for what was intend
     \item \textbf{DES should no longer be used} (an extension, \textbf{Triple DES}, using 3 keys and invoking DES three times, is still used in the financial sector).
     \item Recommended key length for a block cipher: \textbf{at least 80/90 bits} --- in practice, use AES.
     \item \textbf{No provable security exists for DES or AES}: both are only resistant to \emph{known} attacks, i.e., attacks aiming to reduce the search space of a brute-force attack below what exhaustive key search would require.
-    \item \textbf{Don't forget key management}: how to share the key? (key-distribution techniques, above); how to keep it secret? (access-control techniques). With $n$ participants who all need pairwise symmetric keys, $n^2$ keys are needed in total --- a scaling problem asymmetric cryptography helps avoid.
+    \item \textbf{Don't forget key management}: how to share the key? (key-distribution techniques, above); how to keep it secret? (access-control techniques). With $n$ participants who all need pairwise symmetric keys, $n(n-1)/2$ keys are needed in total (one per unordered pair) --- a scaling problem asymmetric cryptography helps avoid.
 \end{itemize}
 
 \textcolor{ForestGreen!60!black}{\textbf{Common misconception --- PKC $\neq$ RSA:}} some specific properties of RSA do \emph{not} hold for public-key cryptography in general. What \emph{is} general is the pattern of \textbf{provable security by reduction}: a scheme's security is proven \emph{relative to} an open mathematical problem (factoring, for RSA; the DLP, for Diffie--Hellman) being hard --- never proven outright. \textbf{Concrete} security therefore always depends on the current state of the art in solving those open problems, which is why recommended key sizes keep growing over time.
@@ -1240,8 +1247,8 @@ Notice how, across every body, the \textbf{Discrete Log Group} column tracks the
 Public key cryptography (Section~\ref{subsec:pkc-basic-04}) has clear advantages:
 \begin{itemize}
     \item the \textbf{private key is known only by the owner} (less risk than a shared secret);
-    \item \textbf{integrity and confidentiality} can be obtained by encrypting with the \textbf{receiver's} public key;
-    \item \textbf{non-repudiation} can be obtained by encrypting with the \textbf{sender's} private key.
+    \item \textbf{confidentiality} can be obtained by encrypting with the \textbf{receiver's} public key (encryption alone gives no integrity or origin authentication: anyone can encrypt to a public key, and unauthenticated encryption is malleable);
+    \item \textbf{integrity, authenticity and non-repudiation} can be obtained by \textbf{signing} with the \textbf{sender's} private key (digital signatures).
 \end{itemize}
 But it also has real costs:
 \begin{itemize}
@@ -1351,7 +1358,7 @@ A number of further requirements make a PKI actually trustworthy in practice:
 
 \subsection{SSL and TLS: Introduction}
 
-\textbf{SSL} (Secure Sockets Layer) was developed by Netscape in the mid-1990s, originally shipped in Netscape Navigator 1.1, as a way to secure communications between a client and a server on the web. SSLv2 is now deprecated; SSLv3 is still, per the course material, widely supported.
+\textbf{SSL} (Secure Sockets Layer) was developed by Netscape in the mid-1990s, originally shipped in Netscape Navigator 1.1, as a way to secure communications between a client and a server on the web. SSLv2 and SSLv3 are both deprecated and disabled in modern software (SSLv3 was deprecated by RFC 7568 in 2015 after POODLE; TLS 1.0 and 1.1 were deprecated by RFC 8996): the deployable versions today are TLS 1.2 and TLS 1.3.
 
 \textbf{TLS} (Transport Layer Security) is the IETF-standardised evolution of SSL --- the de facto standard for Internet security today, using the \emph{same} protocol design as SSL but with different (and evolving) algorithms. As the RFC itself puts it: \textit{``the primary goal of the TLS protocol is to provide privacy and data integrity between two communicating applications.''} In practice, TLS protects information transmitted between browsers and web servers. The version history:
 
@@ -1438,7 +1445,7 @@ Being the initiator, the client effectively decides whether the server must be a
     \item \texttt{TLS} --- the protocol this cipher suite is for;
     \item \texttt{ECDHE\_RSA} --- the \textbf{key exchange} algorithm: \textbf{E}lliptic \textbf{C}urve \textbf{D}iffie--\textbf{H}ellman, \textbf{E}phemeral (ephemeral guarantees no session key is ever used twice) for key negotiation, with \textbf{RSA} for certificate/signature validation --- together, these determine \emph{if} and \emph{how} client and server authenticate during the handshake;
     \item \texttt{AES\_128\_GCM} --- the \textbf{block cipher} used to encrypt the message stream, together with its mode of operation;
-    \item \texttt{SHA256} --- the \textbf{message authentication algorithm} used to authenticate a message.
+    \item \texttt{SHA256} --- the \textbf{hash} used by the PRF in key derivation (in TLS 1.2). Record authentication in this suite comes from the \textbf{GCM authentication tag} (AEAD), not from a separate HMAC-SHA256 over records.
 \end{itemize}
 \textcolor{blue!50!black}{\textbf{A message authentication code (MAC)}} is a short piece of information used to authenticate a message, i.e., to confirm both that the message came from the stated sender (\textbf{authenticity}) and that it has not been tampered with in transit (\textbf{integrity}). A common example is \textbf{HMAC} (Hash-based MAC): the sender hashes the content of a message combined with a key (negotiated during the handshake) into a short MAC sent alongside the message; the receiver repeats the exact same process and checks the result matches, confirming the message was not altered in transit.
 
@@ -1449,7 +1456,7 @@ The server responds with a \textbf{Server Hello} message, containing: the \textb
 Still from the server:
 \begin{itemize}
     \item \textbf{Certificate}* --- \emph{if} the client requested an authenticated connection, the server must send an X.509 certificate (Section~\ref{subsec:certificate-05});
-    \item \textbf{Server Key Exchange} --- sets the \textbf{pre-master secret} that will later be used to generate the master secret (via Diffie--Hellman or RSA, in TLS 1.2);
+    \item \textbf{Server Key Exchange}* --- present only in Diffie--Hellman suites: carries the server's ephemeral DH parameters, signed with its certificate key. In RSA key exchange there is \emph{no} ServerKeyExchange message: the client generates the pre-master secret itself (next step). In DH suites neither side ``sets'' or sends the pre-master secret: it is the DH result, computed independently by both sides;
     \item \textbf{Certificate Request}* --- a non-anonymous server can send this if it requires the client to be authenticated too;
     \item \textbf{Server Hello Done}.
 \end{itemize}
@@ -1459,7 +1466,7 @@ Still from the server:
 From the client, once it has received the above:
 \begin{itemize}
     \item \textbf{Certificate}* --- \emph{if} the client received a \texttt{CertificateRequest} message, it must send its own X.509 certificate;
-    \item \textbf{Client Key Exchange} --- sets the \textbf{pre-master secret} that will later be used to generate the master secret (again, Diffie--Hellman or RSA);
+    \item \textbf{Client Key Exchange} --- in RSA key exchange, carries the client-generated pre-master secret encrypted under the server's certificate key; in DH suites, carries the client's ephemeral DH public value, from which both sides compute the pre-master secret;
     \item \textbf{Certificate Verify}* --- a message providing explicit verification of the client's certificate;
     \item \textbf{Change Cipher Spec}, \textbf{Finished} (see Step 5 below).
 \end{itemize}
@@ -1480,7 +1487,7 @@ Steps 3 and 4 above are where certificate verification actually happens: in Step
 \label{subsec:tls-cia-05}
 
 \subsubsection{Authentication}
-For \textbf{server authentication}: the client uses the server's public key to encrypt the data used to compute the secret key; the server can only successfully generate that secret key if it can decrypt that data with the \emph{correct} private key. For \textbf{client authentication} (when requested): the server uses the public key found in the client's certificate to decrypt the data the client sent during Step 4 (Client Key Exchange); the subsequent exchange of \texttt{Finished} messages, themselves encrypted with the now-shared secret key, confirms that authentication is complete. If \emph{any} authentication step fails, the handshake fails and the session terminates. The exchange of digital certificates during the handshake is, in short, itself part of the authentication process.
+For \textbf{server authentication}, TLS 1.2 offers two mechanisms. With \textbf{RSA key transport}, the client encrypts the pre-master secret under the server's public key; only the holder of the matching private key can recover it. With \textbf{(EC)DHE key agreement} --- the mechanism of the \texttt{TLS\_ECDHE\_RSA} suite above, and the only one kept in TLS 1.3 --- nothing is encrypted under the server's public key: the server \emph{signs} its ephemeral DH parameters, both sides \emph{agree} the secret, and authentication comes from verifying that signature. (EC)DHE additionally gives \textbf{forward secrecy}: compromising the server's long-term key later does not expose past session keys, which RSA transport does not guarantee. For \textbf{client authentication} (when requested): the server uses the public key found in the client's certificate to decrypt the data the client sent during Step 4 (Client Key Exchange); the subsequent exchange of \texttt{Finished} messages, themselves encrypted with the now-shared secret key, confirms that authentication is complete. If \emph{any} authentication step fails, the handshake fails and the session terminates. The exchange of digital certificates during the handshake is, in short, itself part of the authentication process.
 
 \subsubsection{Confidentiality}
 SSL and TLS combine symmetric and asymmetric encryption to ensure message privacy: during the handshake, client and server agree on an encryption algorithm \emph{and} a shared secret key, used for \textbf{one session only}. All messages transmitted between client and server from that point on are encrypted using that algorithm and key, so the message remains private even if intercepted. \textcolor{ForestGreen!60!black}{\textbf{Because SSL/TLS use asymmetric encryption specifically to transport the shared secret key, there is no key-distribution problem}} --- exactly the key-distribution problem flagged as central back in Section~\ref{subsec:kerckhoffs-04}, solved here by handing it off to PKC.
@@ -1492,6 +1499,28 @@ SSL and TLS provide data integrity by using a \textbf{Message Authentication Cod
 \label{subsec:mac-05}
 To recap: a MAC is a tag used to confirm that a message came from the stated sender (authenticity) \emph{and} has not been tampered with (integrity), letting a verifier detect any change to the message content. A \textbf{MAC algorithm} is a family of cryptographic functions, parameterized by a \textbf{symmetric} key, used to provide data-origin authentication and data integrity by producing a MAC on arbitrary messages. \textcolor{blue!50!black}{\textbf{MAC functions are similar to hash functions, but with different security requirements; they are similar to digital signatures, but differ in that a MAC is both \emph{generated and verified using the same (symmetric) key}}, whereas a digital signature is generated with a private key and verified with the corresponding \emph{different}, public key.}
 
+
+
+\subsubsection{TLS Vulnerabilities}
+\label{subsec:tls-vuln-05}
+TLS's long deployment history produced a series of named vulnerabilities, most of them in specific versions or implementations rather than in the protocol's core design. Two examples every student should be able to discuss:
+\begin{itemize}
+    \item \textbf{Heartbleed} (2014): a bug in OpenSSL's implementation of the TLS \emph{heartbeat} extension. The heartbeat request carries a payload and a declared length; the vulnerable code trusted the declared length without checking it against the actual payload, so a peer could ask the server (or client) to echo back up to 64 KB of its memory per request --- leaking session keys, private keys, passwords, and other secrets. The lesson is that a correct protocol design does not protect against implementation bugs that skip bounds checks; the fix was a one-line length check.
+    \item \textbf{POODLE} (2014): a padding-oracle attack against SSLv3's CBC padding, letting a network attacker decrypt one byte at a time by forcing downgrades to SSLv3. It led directly to SSLv3's deprecation (RFC 7568) and to the TLS \texttt{FALLBACK\_SCSV} downgrade protection.
+\end{itemize}
+The general pattern: downgrade attacks (forcing peers onto older, weaker versions), padding oracles, and implementation memory bugs account for most practical TLS breaks --- which is why TLS 1.3 (next subsection) removed whole classes of options instead of patching them one by one.
+
+\subsubsection{TLS 1.3}
+\label{subsec:tls13-05}
+TLS 1.3 (RFC 8446, 2018) is a substantial redesign of the handshake, driven by the vulnerability history above:
+\begin{itemize}
+    \item \textbf{Handshake in 1-RTT}: the client sends its key shares already in the ClientHello, so application data can flow after one round trip (TLS 1.2 needed two). With session resumption, \textbf{0-RTT} data can be sent immediately, at the price of replay risk: 0-RTT data is not replay-protected and must only carry idempotent requests.
+    \item \textbf{Only ephemeral key exchange}: RSA key transport and all static (non-forward-secret) exchanges are removed; every handshake uses (EC)DHE, so \textbf{forward secrecy} holds by construction.
+    \item \textbf{Five cipher suites} (against 319 registered for TLS 1.2): \texttt{TLS\_AES\_128\_GCM\_SHA256}, \texttt{TLS\_AES\_256\_GCM\_SHA384}, \texttt{TLS\_CHACHA20\_POLY1305\_SHA256}, \texttt{TLS\_AES\_128\_CCM\_SHA256}, \texttt{TLS\_AES\_128\_CCM\_8\_SHA256} --- all AEAD, all with currently unbroken algorithms. The suite name now covers only the AEAD algorithm and the handshake hash; key exchange and signature algorithms are negotiated separately.
+    \item \textbf{Session resumption via PSKs}: TLS 1.2 resumed sessions with session IDs or session tickets; TLS 1.3 uses pre-shared keys (PSKs) issued by the server after the first handshake, optionally combined with a fresh (EC)DHE exchange to restore forward secrecy.
+    \item \textbf{More of the handshake is encrypted}: everything after the ServerHello (including the server certificate) is encrypted, reducing metadata exposure.
+\end{itemize}
+Comparing the two versions along the axes the exam asks about --- handshake (2-RTT vs 1-RTT/0-RTT), cipher suites (hundreds, including weak ones, vs five AEAD suites), authentication (RSA transport allowed vs signature over ephemeral DH only), confidentiality and integrity (optional MAC-then-encrypt CBC vs AEAD only) --- TLS 1.3's theme is \emph{removing options that history showed to be dangerous}.
 
 \section{Halfway Wrap-Up}
 
@@ -1871,7 +1900,7 @@ Privacy here means both a user's ability to \textbf{control} how their identity 
 \label{subsec:spid-06}
 Italy has two digital-identity solutions built on the concepts above: \textbf{SPID} (\textit{Sistema Pubblico di Identità Digitale}, Public System for Digital Identity) and \textbf{CIE 3.0} (\textit{Carta d'Identità Elettronica 3.0}, Electronic Identity Card, next subsection).
 
-\textbf{SPID} is based directly on \textbf{SAML 2.0} and, specifically, the \textbf{Web Browser SSO Profile} (Section~\ref{subsec:saml-websso-06}). It is regulated by \textbf{AgID} (\textit{Agenzia per l'Italia Digitale}), the technical agency of the Presidency of the Council of Ministers, tasked with coordinating public administrations on Italy's Three-Year Plan for information technology. SPID defines four \textbf{assurance levels}: \textbf{Level 0} (little or no confidence in the asserted identity's validity), \textbf{Level 1} (some confidence), \textbf{Level 2} (high confidence), \textbf{Level 3} (very high confidence).
+\textbf{SPID} is based directly on \textbf{SAML 2.0} and, specifically, the \textbf{Web Browser SSO Profile} (Section~\ref{subsec:saml-websso-06}). It is regulated by \textbf{AgID} (\textit{Agenzia per l'Italia Digitale}), the technical agency of the Presidency of the Council of Ministers, tasked with coordinating public administrations on Italy's Three-Year Plan for information technology. SPID defines three \textbf{assurance levels}: \textbf{Level 1} (some confidence in the asserted identity's validity), \textbf{Level 2} (high confidence), \textbf{Level 3} (very high confidence), mapping to the eIDAS assurance levels low, substantial, and high respectively. (The generic 0--3 ladder sometimes shown in slides is not SPID's: there is no SPID Level 0.)
 
 \textcolor{red!70!black}{\textbf{Real-world friction worth knowing about:}}
 \begin{itemize}
@@ -2169,7 +2198,7 @@ An implicit assumption underlies all of this: the \textbf{Tranquility Principle}
 \subsubsection{Bell--La Padula and Its Shortcoming}
 No Read Up, No Write Down, and the Tranquility Principle together are the heart of the \textbf{Bell--La Padula} security model (1973) --- despite its age, still a cornerstone of modern computer security, widely used in military applications.
 
-\textcolor{ForestGreen!60!black}{\textbf{A well-known shortcoming, stated as a question}}: can a corporal with \emph{no} clearance overwrite the war plan (associated with the highest sensitivity level)? No Write Down does \emph{not} prevent this --- and indeed it should not, since \textbf{Bell--La Padula is concerned with confidentiality, not integrity}: writing to a highly sensitive resource by a user without adequate clearance is an \emph{integrity} problem (it is likely to make the resource's content useless), entirely outside Bell--La Padula's scope. This gap is addressed by the \textbf{Biba model} (1977), a mathematically similar model but with a different meaning attached to its labels: an \textbf{integrity label} on a resource characterizes the \emph{trustworthiness} of the information it contains, while an integrity label on a subject measures the confidence placed in that subject's ability to \emph{produce or handle} information.
+\textcolor{ForestGreen!60!black}{\textbf{A well-known shortcoming, stated as a question}}: can a corporal with \emph{no} clearance overwrite the war plan (associated with the highest sensitivity level)? No Write Down does \emph{not} prevent this --- and indeed it should not, since \textbf{Bell--La Padula is concerned with confidentiality, not integrity}: writing to a highly sensitive resource by a user without adequate clearance is an \emph{integrity} problem (it is likely to make the resource's content useless), entirely outside Bell--La Padula's scope. This gap is addressed by the \textbf{Biba model} (1977), a mathematically similar model but with a different meaning attached to its labels: an \textbf{integrity label} on a resource characterizes the \emph{trustworthiness} of the information it contains, while an integrity label on a subject measures the confidence placed in that subject's ability to \emph{produce or handle} information. Biba's rules are the dual of Bell--La Padula's, with integrity levels in place of confidentiality levels: \textbf{No Read Down} (a subject may read a resource only if the subject's integrity level is at most the resource's: reading less trustworthy data would contaminate the subject) and \textbf{No Write Up} (a subject may write a resource only if the resource's integrity level is at most the subject's: a less trusted subject must not modify more trustworthy data). Applied to the war-plan example, a corporal with low integrity clearance cannot write the high-integrity war plan.
 
 \subsection{Worked Example: a Military MLS Scenario}
 \textbf{Setup.} Security levels: $\text{Top Secret} \geq \text{Secret} \geq \text{Confidential} \geq \text{Unclassified}$. Categories: \{Nuclear, Army\}.
@@ -2210,7 +2239,7 @@ Nuclear code & (Top Secret, \{Nuclear\}) \\
     \item \textbf{No.} This needs reading ``Number of nuclear units'' (Confidential, \{Nuclear\}), but the Major's clearance is (Confidential, \{Army\}) --- same hierarchical level, but $\{\text{Army}\} \not\supseteq \{\text{Nuclear}\}$. \textbf{Fails need-to-know}, even though the security \emph{level} alone would be sufficient.
     \item \textbf{Yes.} The Colonel's clearance (Secret, \{Nuclear,Army\}) dominates (Confidential, \{Army\}) \emph{and} (Confidential, \{Nuclear\}) --- Secret $\geq$ Confidential, and the category set covers both. Allowed by No Read Up (again, reading down).
     \item \textbf{No.} Changing (writing to) the army position needs (Secret, \{Army\}) to \emph{dominate} the writer's clearance (No Write Down). The Colonel's clearance is (Secret, \{Nuclear,Army\}) --- same level (Secret $\geq$ Secret, fine), but $\{\text{Army}\} \not\supseteq \{\text{Nuclear,Army}\}$: the \emph{resource's} category set does not cover the \emph{subject's}. \textbf{Fails need-to-know, despite matching hierarchical levels.}
-    \item \textbf{No.} Writing the nuclear code needs (Top Secret, \{Nuclear\}) to dominate the writer's clearance. The Major's clearance, (Confidential, \{Army\}), fails on \emph{both} counts: Top Secret $\not\geq$ ... wait, dominance needs the resource to dominate the subject, i.e.\ Top Secret $\geq$ Confidential (true) \textbf{and} $\{\text{Nuclear}\} \supseteq \{\text{Army}\}$ (false). \textbf{Fails need-to-know} (the category mismatch), even though the hierarchical levels alone would permit it.
+    \item \textbf{No.} Writing the nuclear code needs (Top Secret, \{Nuclear\}) to dominate the writer's clearance. Dominance needs the resource to dominate the subject: Top Secret $\geq$ Confidential (true) \textbf{and} $\{\text{Nuclear}\} \supseteq \{\text{Army}\}$ (false). The write therefore \textbf{fails on need-to-know alone} (the category mismatch), even though the hierarchical levels alone would permit it.
     \item \textbf{Yes.} The nuclear code's label, (Top Secret, \{Nuclear\}), must dominate the Soldier's clearance, (Unclassified, \{Nuclear\}): Top Secret $\geq$ Unclassified, and $\{\text{Nuclear}\}\supseteq\{\text{Nuclear}\}$ --- \textbf{both} hold, so \textbf{No Write Down is satisfied}, and the write is allowed.
     \item \textbf{This is exactly Bell--La Padula's known shortcoming} (see above): a Soldier with the \emph{lowest} clearance level is permitted to overwrite the nuclear code, one of the most sensitive resources in the entire scenario. No Write Down protects \emph{confidentiality} only --- it says nothing about whether the Soldier's write is \emph{trustworthy} --- so this is an \textbf{integrity} problem, entirely outside Bell--La Padula's scope (and exactly what the Biba model exists to address).
 \end{enumerate}
@@ -2372,6 +2401,12 @@ A \textbf{Hasse diagram} is a way of drawing a finite partially ordered set via 
 \subsection{Constrained RBAC: Separation of Duty}
 \textbf{Separation of Duty (SoD)}, also known as the \textbf{four-eyes principle}, is a widely recognized constraint capturing conflict-of-interest policies that restrict the authority of any \emph{single} entity --- key to fraud prevention. Classic example: a single person should not be allowed to \emph{both} approve a check \emph{and} cash it --- whatever roles/permissions structure is built, an SoD constraint additionally forbids any one user from holding \emph{both} capabilities at once. \textcolor{gray}{\textit{Riferimento: D.F.\ Ferraiolo, R.\ Sandhu, S.\ Gavrila, D.R.\ Kuhn, R.\ Chandramouli, ``Proposed NIST Standard for Role-Based Access Control,'' ACM Transactions on Information and System Security, vol.\ 4, no.\ 3, 2001, pp.\ 224--274.}}
 
+Two forms of SoD are distinguished by \emph{when} the conflict is enforced:
+\begin{itemize}
+    \item \textbf{Static SoD (SSD)}: a user may not be \emph{assigned} to mutually exclusive roles at all (enforced on the user-assignment relation UA). Example: no user holds both the ``approve check'' and ``cash check'' roles.
+    \item \textbf{Dynamic SoD (DSD)}: a user may be assigned both roles, but may not \emph{activate} them in the same session (enforced on session role activation). This is weaker and more flexible: the same person can approve a check in one session and cash a (different) check in another, but never do both within one session.
+\end{itemize}
+
 \subsection{RBAC: Pros and Cons}
 \begin{itemize}
     \item \textbf{Pros}: easy to grasp; easy to manage \emph{in principle} --- roles decouple digital identities from permissions, so a new subject is simply assigned roles rather than having access decided resource-by-resource, and authorization is easy to revoke by removing roles; easy to tell, \emph{through} roles, which permissions a subject has and \emph{why}.
@@ -2395,5 +2430,910 @@ A \textbf{Hasse diagram} is a way of drawing a finite partially ordered set via 
 \textbf{Soluzione:} access control cannot \emph{prevent} the injection itself (that is an input-validation problem --- see the SQL-injection discussion in the domande file, and the \texttt{finger}/Morris-worm case above for the same root cause with buffer bounds) --- but the \textbf{principle of least privilege} (Section~\ref{subsec:ac-architecture-08}) directly limits the \emph{damage} a successful injection can do. If the process a command gets injected into runs with only the minimal privileges its legitimate task actually requires (exactly the ``give the sysadmin an ordinary account too, and reserve \texttt{root} only for tasks that truly need it'' example already given for OS security), then even a fully successful injection is confined to whatever that narrow privilege set allows --- it cannot read, write, or execute anything beyond it. Command injection turns into a serious, system-wide compromise specifically when the vulnerable process is over-privileged relative to what it actually needs to do.
 
 \textcolor{gray}{\textit{Domande di ripasso rimanenti dalle slide, già risposte per intero altrove in questa sezione: definizione di AC e sua architettura ($\to$ Sezione~\ref{subsec:ac-architecture-08}), ACM/ACL/Capabilities ($\to$ l'esercizio in Sezione~2 di questa lezione), DAC e MAC con No Read Up/No Write Down ($\to$ Sezioni~\ref{subsec:dac-08}--\ref{subsec:mls-08}), vantaggi/svantaggi DAC vs.\ MAC ($\to$ l'esercizio all'inizio di questa parte), RBAC e la semplificazione amministrativa ($\to$ questa sezione), principio di least privilege, confused deputy, trojan, e covert channel (tutti definiti con esempio completo nelle sezioni indicate sopra).}}
+
+\section{Access Control II: ABAC, XACML, OAuth 2.0 and OpenID Connect}
+\label{sec:ac2-09}
+
+\subsection{Why Roles Are Not Always Enough}
+\label{subsec:abac-motivation-09}
+
+RBAC (Section~\ref{subsec:rbac-08}) reduced the administration problem by inserting one level of indirection --- roles --- between users and permissions: instead of managing a user--permission relation that can grow as $O(m \times n)$ for $m$ users and $n$ permissions, the administrator manages user--role and role--permission assignments, closer to $O(m+n)$. Roles work well because organizations themselves are structured around roles. But a role alone cannot easily express authorization conditions that depend on:
+\begin{itemize}
+    \item additional \textbf{attributes of the subject}, beyond their role (e.g., department, clearance, training completed, employment type);
+    \item additional \textbf{attributes of the resource} (e.g., who created a file, its classification, its creation date);
+    \item \textbf{environment attributes}: time of day, location, network, current threat level --- in general, the context in which access is requested.
+\end{itemize}
+Real deployments therefore extended RBAC in ad hoc ways, and mixing patterns (for instance, needing MLS-style labels \emph{and} roles in the same system) has no obvious composition in pure RBAC. \textbf{Attribute-Based Access Control (ABAC)} is the systematic answer: authorization decisions are computed from \emph{attributes} of subject, object, action, and environment, combined by policy rules.
+
+\subsection{Attribute-Based Access Control (ABAC)}
+\label{subsec:abac-09}
+
+\subsubsection{Attributes and Policies}
+ABAC controls access on the basis of three families of attributes (plus the requested action):
+\begin{itemize}
+    \item \textbf{Subject (user) attributes}: characteristics of the active entity requesting access --- name, organization, job title, role, department, age, training status, \dots Attributes, in this sense, \emph{define the identity and characteristics of the subject}.
+    \item \textbf{Object (resource) attributes}: characteristics of the passive entity being accessed --- title, author/creator, date of creation, size, content category, classification, \dots
+    \item \textbf{Environment attributes}: operational, technical, or situational conditions of the access --- current date/time, network security level, location, ongoing virus or attack activity --- in general, any feature \emph{not} associated with a specific subject or resource. These attributes were largely ignored by earlier access control models.
+    \item \textbf{Action attributes}: the operation requested (read, write, download, approve, \dots), possibly with parameters.
+\end{itemize}
+An \textbf{ABAC policy} is a set of rules expressing conditions over these attributes. Crucially, a rule need not mention any specific user or any specific resource:
+\begin{itemize}
+    \item \emph{``MPEG adult movies can only be downloaded by users whose age is greater than 18.''} The rule refers neither to a named user (it applies to \emph{all} users with $\mathit{age} > 18$) nor to a named file (movies carry an attribute denoting their type: \emph{adult}).
+    \item \emph{``Only users with $\mathit{type} = \text{employee}$ and $\mathit{department} = \text{HR}$ may access the HR/Payroll system, and only during business hours in the company's time zone.''} Subject attributes, object identity, and environment conditions are combined in one rule.
+    \item \emph{Ownership}: if every resource carries a $\mathit{creator}$ attribute, a \emph{single} rule --- ``the creator of a resource may read and write it'' --- states ownership privileges for all creators of all resources at once. In ACL terms this would require one entry per (resource, creator) pair.
+\end{itemize}
+
+\subsubsection{The ABAC Decision Flow}
+The reference flow mirrors the Guard architecture of Section~\ref{subsec:ac-architecture-08}, with attribute evaluation made explicit:
+\begin{enumerate}
+    \item the \textbf{subject requests access} to an object, for a given action;
+    \item the \textbf{access control mechanism evaluates}: (a) the applicable \textbf{rules}, (b) the \textbf{subject attributes}, (c) the \textbf{object attributes}, and (d) the \textbf{environment conditions}, and computes a decision;
+    \item the subject is given access to the object \textbf{if authorized}; otherwise the request is denied (and the attempt is logged, as in the basic architecture).
+\end{enumerate}
+
+\subsubsection{Coarse-Grained RBAC, Fine-Grained ABAC}
+A useful summary: \textbf{RBAC is for coarse-grained access control, ABAC is for fine-grained access control}. RBAC: ``give all teachers access to the platform''. ABAC: ``give teachers access \emph{if} they are at school $X$ \emph{and} teach grade $Y$''. The role can itself be one attribute among many --- ABAC does not discard RBAC, it generalizes it.
+
+\subsubsection{ABAC Can Mimic the Earlier Models}
+ABAC is expressive enough to reproduce the models of the previous lesson, by introducing suitable attributes (and, where needed, auxiliary functions or predicates):
+\begin{itemize}
+    \item \textbf{ACLs}: introduce a subject-identifier attribute $\mathit{sid}$ and a resource-identifier attribute $\mathit{rid}$. For a resource $\mathit{rid}_1$ with ACL $[\mathit{sid}_1 \to \{r,w\},\ \mathit{sid}_2 \to \{w\}]$, add rules such as ``$r.\mathit{rid} = \mathit{rid}_1 \;\&\; s.\mathit{sid} = \mathit{sid}_1 \;\&\; (a.\mathit{id} = r \mid a.\mathit{id} = w)$'' and ``$r.\mathit{rid} = \mathit{rid}_1 \;\&\; s.\mathit{sid} = \mathit{sid}_2 \;\&\; a.\mathit{id} = w$'', where $\&$ is logical AND, $|$ is logical OR, and $e.a$ denotes attribute $a$ of entity $e$.
+    \item \textbf{RBAC}: introduce a $\mathit{role}$ attribute for subjects and a $\mathit{permission}$ attribute for resources, viewing a permission $p$ as a pair $(\mathit{rid}, \mathit{aid})$ with $\mathit{get\text{-}resource}(p) = \mathit{rid}$ and $\mathit{get\text{-}action}(p) = \mathit{aid}$. For each $(u,r) \in UA$ and $(r,p) \in PA$, add the rule ``$s.\mathit{sid} = u \;\&\; s.\mathit{role} = r \;\&\; r.\mathit{permission} = p \;\&\; r.\mathit{rid} = \mathit{get\text{-}resource}(p) \;\&\; a.\mathit{id} = \mathit{get\text{-}action}(p)$''.
+    \item \textbf{MLS/Bell--La Padula} can be encoded likewise, with clearance and label attributes and a dominance predicate --- which is precisely how ABAC answers the ``mixing MLS and RBAC'' problem raised above: both patterns become attribute conditions in one policy language.
+\end{itemize}
+\textcolor{blue!50!black}{\textbf{Strengths of ABAC:}} flexibility and expressive power; different authorization patterns combine naturally in one framework; environment-dependent conditions (time, location, threat level) are first-class. \textcolor{red!70!black}{\textbf{Costs:}} the attribute infrastructure must exist and stay correct (who asserts that a user really is in department HR, and how fresh is that assertion?); policies with many attributes are harder to analyze for conflicts and unintended permits than a small set of roles; and every decision may require gathering attributes from several sources, with performance and availability consequences. ABAC trades RBAC's administrative simplicity for expressiveness.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{RBAC} & \textbf{ABAC} \\
+\midrule
+Decision based on & Role(s) of the subject & Attributes of subject, object, action, environment \\
+Granularity & Coarse: same rights for all role holders & Fine: conditions can distinguish two holders of the same role \\
+Context (time, place) & Not expressible directly & Native, via environment attributes \\
+New user & Assign roles & Ensure attributes are provisioned correctly \\
+New resource type & Assign permissions to roles & Tag resources with attributes; existing rules may already cover them \\
+Policy analysis & Relatively simple; roles are enumerable & Harder; attribute combinations can interact \\
+Typical failure & Role explosion / over-broad roles & Wrong or stale attributes; conflicting rules \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{Where Attributes Come From: Provisioning and Freshness}
+ABAC moves the administrative burden from role assignment to \textbf{attribute management}, and this burden deserves the same scrutiny RBAC administration received. For every attribute used in a policy, someone must answer: who is the authoritative source (HR system, identity provider, device registry, the resource's own metadata)? How is the attribute bound to the subject or object (an authenticated assertion, a directory lookup, a certificate)? How fresh must it be (a department transfer should revoke HR-system access promptly, not at the next monthly synchronization)? And what happens when the attribute is unavailable --- the safe answer being denial, as with any indeterminate decision. Three practical consequences follow:
+\begin{itemize}
+    \item \textbf{Attribute quality is policy quality.} A perfectly written policy over wrong attributes authorizes the wrong people. Stale attributes are the ABAC analogue of RBAC's over-broad roles: both silently grant more than intended.
+    \item \textbf{Decisions become distributed.} Evaluating one request may require consulting an identity provider for subject attributes, a document store for object attributes, and a context service for environment attributes. Each consultation is a dependency whose failure must fail closed, and whose latency is paid on every request --- caching attribute values is tempting and dangerous in equal measure.
+    \item \textbf{Testing must cover combinations.} With roles, one can enumerate role--permission pairs; with attributes, the space of relevant combinations (department $\times$ sensitivity $\times$ hour $\times$ location) is far larger. Policy testing, simulation against historical access logs, and obligations to log near-miss denials become essential tooling, not luxuries.
+\end{itemize}
+A worked policy makes the mechanics concrete. Consider a university records system with the rule: \emph{permit read if the subject's role is lecturer or teaching assistant, the record's course equals a course the subject teaches, the record's sensitivity is not \texttt{exam-solutions}, and the request originates from the campus network or a managed VPN}. In attribute form:
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{4.8cm}p{5.0cm}@{}}
+\toprule
+\textbf{Entity} & \textbf{Attribute} & \textbf{Condition} \\
+\midrule
+Subject & $\mathit{role}$ & $\in \{\text{lecturer}, \text{teaching assistant}\}$ \\
+Subject & $\mathit{courses}$ & contains $r.\mathit{course}$ \\
+Object & $\mathit{sensitivity}$ & $\neq \text{exam-solutions}$ (a separate, stricter rule governs those) \\
+Environment & $\mathit{network}$ & $\in \{\text{campus}, \text{managed VPN}\}$ \\
+Action & $\mathit{id}$ & $= \text{read}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Note what RBAC would need to approximate this: a role per course (role explosion), no way to express the network condition, and a separate mechanism for the exam-solutions carve-out. Note also what ABAC needs to make it safe: authoritative $\mathit{courses}$ data from the teaching registry, sensitivity labels applied reliably at record creation, and a trustworthy network signal that a remote attacker cannot spoof. The policy is five lines; the infrastructure behind it is the real system.
+
+\subsubsection{Policy Conflicts and Analysis}
+Expressiveness has a shadow: two rules can apply to the same request with opposite effects, and attribute conditions can interact in ways no single rule reveals. Three conflict shapes recur:
+\begin{itemize}
+    \item \textbf{Direct conflicts}: one rule permits what another denies for overlapping attribute combinations (the hospital exercise below). Resolved explicitly by the combining algorithm --- which must therefore be chosen as a security decision, reviewed whenever rules change.
+    \item \textbf{Redundancy and shadowing}: a broad early rule under \texttt{first-applicable} can silently shadow a stricter later rule, so the strict rule exists in the policy text but never decides anything. Dead rules are worse than absent rules: they create false assurance during audits.
+    \item \textbf{Separation-of-duty violations}: individually harmless permits combine into a forbidden capability --- the same user who can approve a payment can also release it, because two attribute conditions (department, seniority) happen to coincide in one person. Static analysis over attribute domains, not just rule-by-rule reading, is needed to detect these.
+\end{itemize}
+The countermeasures mirror software engineering: keep policies small and modular (one policy per resource family, combined deliberately at the policy-set level); maintain a test suite of representative requests with expected decisions, run on every policy change; simulate new policies against historical access logs before enforcement, alerting on decisions that would flip; and version policies so any past decision can be reproduced exactly. Policy, model, and enforcement separation (Section~\ref{subsec:ac-policy-model-enforcement-08}) pays off precisely here: because the model is mathematical, conflicts are \emph{findable} by analysis rather than only by incident.
+
+\subsection{XACML: a Language and Architecture for ABAC}
+\label{subsec:xacml-09}
+
+\subsubsection{What XACML Is}
+\textbf{XACML} (e\textbf{X}tensible \textbf{A}ccess \textbf{C}ontrol \textbf{M}arkup \textbf{L}anguage) is an \textbf{OASIS} standard, developed for collaborative environments in which data is shared across different organizational domains. It is an extensible, XML-encoded language --- but it is \emph{more} than a policy language. XACML comprises three parts:
+\begin{enumerate}
+    \item a \textbf{policy language}, to specify access control rules and algorithms for combining policies;
+    \item a \textbf{request/response protocol}, used to query a decision engine that evaluates access requests against policies;
+    \item a \textbf{reference architecture}, for deploying the software modules that house policies and attributes and that compute and enforce decisions.
+\end{enumerate}
+Core notions: a \textbf{resource} is data or a system component needing protection; a \textbf{subject} is an actor requesting access; \textbf{attributes} are characteristics of resource, subject, action, or environment; an \textbf{action} is an operation on a resource; the \textbf{environment} collects properties belonging to none of the above but relevant to the decision; a \textbf{target} defines the conditions determining whether a policy, policy set, or rule applies to a given request.
+
+\subsubsection{Policies, Rules, and Combining Algorithms}
+The policy language is hierarchical:
+\begin{itemize}
+    \item A \textbf{Rule} has a \textbf{target} (when it applies), a \textbf{condition} (a Boolean expression over attributes), and an \textbf{effect}: \texttt{Permit} or \texttt{Deny}. A rule evaluates to \texttt{Permit}, \texttt{Deny}, \texttt{NotApplicable} (its target does not match), or \texttt{Indeterminate} (an error occurred during evaluation, e.g., a needed attribute is missing).
+    \item A \textbf{Policy} combines rules with a \textbf{rule-combining algorithm}, and itself has a target.
+    \item A \textbf{PolicySet} combines policies (or other policy sets) with a \textbf{policy-combining algorithm}, and likewise has a target.
+\end{itemize}
+Policies and rules may also carry \textbf{obligations} (actions the enforcement point \emph{must} perform together with the decision, e.g., ``log this access'' or ``notify the data owner'') and \textbf{advice} (actions it \emph{should} consider). \textcolor{blue!50!black}{\textbf{Obligations are part of the decision, not an afterthought:}} a \texttt{Permit} with an obligation that the enforcement point cannot fulfil must not be treated as a plain permit.
+
+XACML defines many combining algorithms (twelve in the versions discussed in the course); four are used most commonly:
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{9.8cm}@{}}
+\toprule
+\textbf{Algorithm} & \textbf{Meaning} \\
+\midrule
+\texttt{deny-overrides} & If any applicable rule denies, the result is \texttt{Deny} --- an AND over permits. The cautious choice: in a conflict, access is refused. \\
+\texttt{permit-overrides} & If any applicable rule permits, the result is \texttt{Permit} --- an OR over permits. The availability-friendly choice: in a conflict, access is granted. \\
+\texttt{first-applicable} & The result is that of the first rule (in document order) whose target applies. Order is part of the policy's meaning. \\
+\texttt{only-one-applicable} & If exactly one rule applies, its effect is the result; if more than one applies, the result is \texttt{Indeterminate}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Combining algorithms are how \textbf{rule and policy conflicts are resolved by design} rather than by accident. Example: rule 1 grants a set $S$ of subjects access to resource $r$, rule 2 denies the same set access to the same resource. \texttt{DenyOverrides} resolves the conflict cautiously (deny, possibly at some cost to business continuity); \texttt{PermitOverrides} resolves it in favour of continuity (permit, possibly less secure). Neither is ``correct'' in the abstract --- the combining algorithm \emph{is} a policy decision, and must be chosen deliberately.
+
+A policy in the course example grants access to subjects whose \texttt{role} attribute equals \texttt{developer}: the target contains a \texttt{SubjectMatch} comparing the subject's \texttt{role} attribute (via a \texttt{SubjectAttributeDesignator}) with the constant \texttt{developer}, using the \texttt{string-equal} function, under a \texttt{deny-overrides} rule-combining algorithm. Requests mirror this structure: a \texttt{Request} carries \texttt{Subject}, \texttt{Resource}, \texttt{Action}, and \texttt{Environment} attribute sets (e.g., subject role \texttt{developer}, resource \texttt{/some/example.xml}, action \texttt{retrieve.contents}, environment date-time), and the \texttt{Response} returns a \texttt{Result} with a \texttt{Decision} such as \texttt{Permit} for that resource.
+
+\subsubsection{The XACML Reference Architecture}
+The architecture separates \emph{deciding} from \emph{enforcing} --- the same separation as Guard vs.\ policy in Section~\ref{subsec:ac-architecture-08}, now with named components:
+\begin{itemize}
+    \item \textbf{PAP (Policy Administration Point)}: where policies are authored and stored; the PDP obtains policies from the PAP.
+    \item \textbf{PEP (Policy Enforcement Point)}: sits in front of the resource; intercepts the access request, asks for a decision, and enforces it (including obligations). The PEP is the Guard of the basic architecture.
+    \item \textbf{PDP (Policy Decision Point)}: evaluates the request against the policies and returns \texttt{Permit}/\texttt{Deny}/\texttt{NotApplicable}/\texttt{Indeterminate}.
+    \item \textbf{PIP (Policy Information Point)}: supplies attribute values the PDP needs but the request does not carry (subject attributes, resource attributes, environment attributes), by querying attribute authorities.
+    \item \textbf{Context handler}: translates between the native request format of the application and the XACML request context the PDP understands, and translates the decision back.
+\end{itemize}
+The request/response flow, step by step:
+\begin{enumerate}
+    \item the PAP makes \textbf{policies} available to the PDP;
+    \item a \textbf{requester} (subject) sends an \textbf{access request} to the PEP;
+    \item the PEP forwards the request to the \textbf{context handler}, which builds an XACML request context;
+    \item the context handler queries the \textbf{PDP};
+    \item the PDP requests any missing \textbf{attributes} from the context handler, which in turn queries the \textbf{PIP} (subject, resource, and environment attribute sources) and, if needed, the resource itself for resource content;
+    \item the PDP evaluates the applicable policies, applying targets, conditions, and combining algorithms;
+    \item the \textbf{response} (decision, plus obligations) returns via the context handler to the PEP;
+    \item the PEP \textbf{enforces} the decision: it grants or denies access and discharges the obligations (e.g., logging, notification).
+\end{enumerate}
+\textcolor{red!70!black}{\textbf{The PEP must fail closed:}} if the PDP is unreachable or returns \texttt{Indeterminate} for a request that should be decided, the safe behaviour is to deny --- the fail-safe-defaults principle, which returns in the course wrap-up.
+
+\subsubsection{Worked Walkthrough: One Request Through the Architecture}
+Take the course example: subject with role \texttt{developer} requests action \texttt{retrieve.contents} on resource \texttt{/some/example.xml} at a given date-time. The architecture processes it as follows:
+\begin{enumerate}
+    \item The application (PEP) intercepts the retrieval attempt and hands the native request to the context handler; no access has been granted yet --- complete mediation means the resource is unreachable except through this path.
+    \item The context handler builds an XACML request context: a \texttt{Subject} attribute set (\texttt{role = developer}), a \texttt{Resource} set (identifier \texttt{/some/example.xml}, plus resource content if rules may inspect it), an \texttt{Action} set (\texttt{retrieve.contents}), and an \texttt{Environment} set (the current date-time).
+    \item The PDP selects candidate policies by target matching: the policy whose target requires \texttt{role = developer} (via \texttt{SubjectMatch} with \texttt{string-equal} against a \texttt{SubjectAttributeDesignator} for \texttt{role}) applies; policies for other roles are \texttt{NotApplicable} and drop out.
+    \item Within the applicable policy, rules are evaluated: targets first, then conditions over the attributes. Suppose a rule permits retrieval during business hours and another denies retrieval of resources tagged \texttt{restricted} unless the subject also carries a \texttt{clearance} attribute the request does not include. The PDP asks the context handler for \texttt{clearance}; the PIP queries the attribute authority. If the authority returns no such attribute, the rule's condition cannot be evaluated as true --- and under \texttt{deny-overrides}, an \texttt{Indeterminate} on a deny rule is treated with particular caution, since the PDP cannot prove the deny does \emph{not} apply.
+    \item The PDP combines rule effects with the policy's combining algorithm and returns a \texttt{Response} containing a \texttt{Result} for the resource with \texttt{Decision} \texttt{Permit} or \texttt{Deny}, plus any obligations (say, ``write an audit record'').
+    \item The PEP enforces: on \texttt{Permit}, it serves the resource and discharges the obligation; on \texttt{Deny} or \texttt{Indeterminate}, it refuses and logs. The audit trail of decisions --- request, attributes used, policy version, outcome --- is what later allows the question ``why was this allowed?'' to be answered on evidence rather than recollection.
+\end{enumerate}
+\textcolor{blue!50!black}{\textbf{Two design details carry most of the security weight:}} target matching must be evaluated exactly as specified (a target that accidentally matches everything turns a narrow policy into a broad one), and missing attributes must never silently default to permissive values. Both are instances of fail-safe defaults, and both are classic sources of real-world XACML misconfigurations.
+
+\stepcounter{esercizio}
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio \theesercizio}]
+\textit{(Domanda di ripasso, dalle slide del corso)} A hospital policy set contains two policies. $P_1$ permits subjects with $\mathit{role} = \text{physician}$ to read records whose $\mathit{department}$ equals the subject's department. $P_2$ denies reading any record with $\mathit{sensitivity} = \text{high}$ outside business hours (08:00--18:00). The policy set uses \texttt{deny-overrides}. Evaluate: (a) Dr.\ A, a physician in Cardiology, reads a Cardiology record of normal sensitivity at 10:00; (b) Dr.\ A reads a Cardiology record of high sensitivity at 21:00; (c) a nurse in Cardiology reads a Cardiology record at 10:00. Then state how (b) changes under \texttt{permit-overrides}, and why the hospital should not use it here.
+\end{tcolorbox}
+
+\textbf{Soluzione:}
+\begin{itemize}
+    \item[(a)] $P_1$ applies (physician, matching department) and permits; $P_2$ does not apply (normal sensitivity, business hours). Result: \textbf{Permit}.
+    \item[(b)] $P_1$ permits, but $P_2$ also applies (high sensitivity, 21:00 is outside business hours) and denies. Under \texttt{deny-overrides}, any applicable deny wins: \textbf{Deny}. This is exactly the conflict-resolution role of combining algorithms.
+    \item[(c)] $P_1$'s target does not match (the subject is not a physician), so $P_1$ is \texttt{NotApplicable}; $P_2$ does not apply either. With no applicable permit, the PEP must deny: \textbf{Deny} by default. \textcolor{gray}{\textit{Nota: ``nessuna regola applicabile'' non significa ``permesso'': in assenza di un Permit esplicito, l'enforcement deve negare.}}
+    \item Under \texttt{permit-overrides}, case (b) would become \textbf{Permit}, because $P_1$'s permit would win over $P_2$'s deny --- silently nullifying the hospital's after-hours protection for its most sensitive records. The combining algorithm is a security decision: for high-sensitivity health data, \texttt{deny-overrides} (fail closed) is the appropriate choice, possibly with an obligation to log the denied attempt or to alert an on-call supervisor for legitimate emergencies.
+\end{itemize}
+
+\subsection{OAuth 2.0: Delegated Authorization}
+\label{subsec:oauth-09}
+
+\subsubsection{The Problem: the Valet Key}
+Many cars come with a \textbf{valet key}: a special key given to a parking attendant that, unlike the regular key, will not let the car be driven more than a mile or two, will not open the trunk, or will not expose the onboard address book. The idea is general: \emph{give someone limited access, with a special key, while keeping full access with your regular key}.
+
+The web version of the problem: a photo-printing service wants to print your photos stored at a photo-sharing site. A naive implementation asks you for your username and password \emph{at the photo site} and logs in as you. Sharing your credentials this way exposes your password to a third party and gives it \textbf{full} access --- it can do anything you can do, including changing your password and locking you out. \textbf{OAuth 2.0 solves exactly this}: it lets you grant a third-party application \emph{limited} access to your resources on another site, without sharing your password, and with the scope of access under your control.
+
+\subsubsection{Definition and Roles}
+The OAuth 2.0 authorization framework enables a third-party application to obtain \textbf{limited access} to an HTTP service, either on behalf of a resource owner (by orchestrating an approval interaction between the owner and the service) or on its own behalf. In one sentence: \textbf{OAuth 2.0 is a delegation protocol that lets users allow applications to access resources on their behalf}. It is defined for HTTP and relies on TLS to secure its messages. Four roles are involved:
+\begin{itemize}
+    \item \textbf{Resource owner}: the entity that can grant access to protected resources --- usually a person (the user). The owner can access the resources directly and can delegate access to them.
+    \item \textbf{Resource server} (protected resource / service provider): the server hosting the protected resources; it accepts and responds to requests bearing valid access tokens, sharing resources at the owner's direction.
+    \item \textbf{Client}: the application requesting access to protected resources \emph{on behalf of} the resource owner (e.g., the photo-printing app).
+    \item \textbf{Authorization server}: issues access tokens to the client after authenticating the resource owner and obtaining authorization; it authenticates resource owners and clients and manages authorizations (including consent and revocation). The authorization server and the resource server often ``live'' on the same host, but this is not required.
+\end{itemize}
+Clients are further classified as \textbf{confidential} (able to keep a client secret, e.g., a server-side web application) or \textbf{public} (unable to keep secrets, e.g., a mobile app or a browser-only app). This distinction drives the choice of flow and the need for PKCE below.
+
+\subsubsection{Access Tokens, Scopes, and JWT}
+An \textbf{access token} represents the delegated authority granted by the resource owner to the client for the protected resource. It is issued by the authorization server, used by the client, and consumed by the resource server. Key properties:
+\begin{itemize}
+    \item The token is \textbf{opaque to the client}: the client must not interpret it, only present it. (Examples in the course material are random-looking strings and UUIDs.)
+    \item The token is \emph{not} opaque to the authorization and resource servers, which must understand what it authorizes. They can do so by \textbf{database lookup}, by having the resource server \textbf{query the authorization server} (token introspection), or by \textbf{putting the information in the token itself} --- the JWT option below.
+    \item Tokens carry \textbf{scopes}: named, coarse-grained permissions delimiting what the token may do (e.g., \texttt{calendar.readonly} vs.\ full calendar access, in the Google OAuth Playground example from the course). \textcolor{blue!50!black}{\textbf{Scopes are least privilege applied to delegation:}} the client should request, the owner should consent to, and the token should carry only the scopes the task needs. Processing of scope and authorization information is ultimately up to the resource server --- OAuth itself defines no authorization processing.
+    \item Most access tokens are \textbf{bearer} tokens: whoever presents the token is treated as its legitimate holder. A leaked bearer token is therefore immediately usable by the thief until it expires or is revoked --- which is why tokens are short-lived, transported only over TLS, and never placed in URLs.
+\end{itemize}
+OAuth 2.0 imposes \textbf{no token format}, but the de facto standard is the \textbf{JSON Web Token (JWT)}: three base64url-encoded parts joined by dots --- a \textbf{header} (algorithm and type, e.g., \texttt{alg} and \texttt{typ}), a \textbf{payload} of claims (e.g., subject, issuer, expiry, scopes), and a \textbf{signature} computed over header and payload with the algorithm named in the header (e.g., RS256), used to validate that the token has not been tampered with. \textcolor{red!70!black}{\textbf{A signed JWT is tamper-evident, not secret:}} anyone holding it can decode and read the payload. JWTs must therefore never carry sensitive data in the clear, and ``we use JWTs'' is not, by itself, a security property --- validation (signature, issuer, audience, expiry) is.
+
+\subsubsection{Grant Types}
+OAuth 2.0 is a \emph{framework} of several flows (grant types), not a single protocol. The ones that matter today:
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.5cm}p{4.6cm}p{5.3cm}@{}}
+\toprule
+\textbf{Grant} & \textbf{When to use} & \textbf{Notes} \\
+\midrule
+Authorization code (+ PKCE) & User-delegated access from web, mobile, and desktop apps & The default choice. Code is exchanged on the back channel; PKCE protects public clients (below). \\
+Client credentials & Machine-to-machine calls with no user present & The client acts on its own behalf, authenticating with its own credentials. No resource owner is involved. \\
+Device authorization & Devices with limited input (TVs, consoles, IoT) & The device shows a code; the user approves on a second device with a browser. \\
+Refresh token & Obtaining new access tokens without re-asking the user & Not a standalone initial grant: issued alongside an access token in user flows (below). \\
+\midrule
+Implicit (deprecated) & Formerly browser-only apps & Returned tokens directly in the redirect URL fragment: leakage-prone, no client authentication. \textbf{Do not use}; authorization code with PKCE replaces it. \\
+Resource owner password (deprecated) & Formerly first-party apps collecting the user's password & Recreates the credential-sharing problem OAuth exists to remove. \textbf{Do not use} except in narrow legacy migrations. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{The Authorization Code Flow, Step by Step}
+\label{subsec:oauth-flow-09}
+The course's four-phase summary --- (1) authentication of the user at the authorization server (itself \emph{not} part of OAuth), (2) user consent, (3) token issuance, (4) resource access --- expands, for the authorization code flow with PKCE, into:
+\begin{enumerate}
+    \item The client redirects the user's browser to the authorization server's \textbf{authorization endpoint}, with its \texttt{client\_id}, a pre-registered \texttt{redirect\_uri}, the requested \texttt{scope}s, a random \texttt{state} value (CSRF protection for the redirect), and a PKCE \texttt{code\_challenge} derived from a secret \texttt{code\_verifier} the client generated and kept locally.
+    \item The resource owner \textbf{authenticates} at the authorization server (how is out of OAuth's scope) and \textbf{consents} to the requested scopes --- or refuses, in which case no code is issued.
+    \item The authorization server redirects the browser back to the client's \texttt{redirect\_uri} with a short-lived, single-use \textbf{authorization code} and the echoed \texttt{state}; the client verifies \texttt{state} matches what it sent.
+    \item The client sends the code to the authorization server's \textbf{token endpoint} over a direct TLS connection (the \textbf{back channel}), authenticating itself (confidential clients) and presenting the PKCE \texttt{code\_verifier}. The server checks the code, the redirect URI, the client, and that the verifier hashes to the earlier challenge.
+    \item The authorization server issues an \textbf{access token} (and typically a \textbf{refresh token}). The client now calls the resource server with the access token, e.g., in an \texttt{Authorization: Bearer} header; the resource server validates the token and its scopes before serving the request.
+\end{enumerate}
+\textcolor{blue!50!black}{\textbf{Why a code first, instead of handing the token to the browser directly?}} The authorization code travels through the browser (front channel) but is worthless on its own: it is single-use, expires within minutes, and can only be redeemed on the back channel by the legitimate client --- authenticated by its secret and/or by proving possession of the PKCE verifier. The access token itself never transits the browser redirect, where it could leak through logs, history, or a compromised redirect target. PKCE extends this protection to public clients that cannot hold a secret: an attacker who intercepts the code still cannot redeem it without the verifier. Two further rules are non-negotiable: \texttt{redirect\_uri} values must be \textbf{pre-registered and matched exactly} (open redirectors turn the flow into a token-delivery service for attackers), and \texttt{state} must be unpredictable and verified (otherwise login CSRF attaches the attacker's session to the victim's browser).
+
+\subsubsection{Access Tokens vs.\ Refresh Tokens}
+\begin{itemize}
+    \item \textbf{Access tokens} are short-lived (minutes to an hour in typical deployments; the course example shows \texttt{expires\_in} of 3600 seconds) and are presented to the resource server on every call. Short life bounds the damage of leakage.
+    \item \textbf{Refresh tokens} are long-lived credentials presented \emph{only} to the authorization server, to obtain fresh access tokens without bothering the user again. Precisely because they are long-lived and powerful, they demand stricter handling: store them securely (never in browser local storage for web apps), \textbf{rotate} them on each use (each refresh issues a new refresh token and invalidates the old), detect reuse of an invalidated token as a theft signal and revoke the whole token family, and revoke them on logout or consent withdrawal.
+\end{itemize}
+In the Google OAuth Playground walkthrough from the course, the token endpoint response contains exactly this pair --- \texttt{access\_token}, \texttt{token\_type: Bearer}, \texttt{expires\_in}, \texttt{scope}, and \texttt{refresh\_token} --- and the access token is then sent as a \texttt{Bearer} header to read the user's calendar events.
+
+\subsubsection{OAuth Tokens and Capabilities}
+The course outline flags the relationship to \textbf{capabilities} (Section~\ref{subsec:confused-deputy-08}), and it is close: an access token is a \emph{delegable, unforgeable-by-design reference} to a bounded set of rights (its scopes, audience, and expiry), much as a capability is an $\langle$object, rights$\rangle$ pair held by a subject. Presenting the token is what authorizes the operation, without the resource server re-deriving rights from the caller's identity --- which is why OAuth avoids the credential-sharing and ambient-authority problems of password delegation. The differences matter too: classic capabilities are typically held and passed by subjects inside one system, while OAuth tokens are issued across organizational boundaries by an authorization server, are usually \textbf{bearer} instruments (possession is authority, so theft is misuse), and depend on expiry and revocation infrastructure rather than on the holder's goodwill.
+
+\subsubsection{How the Resource Server Validates a Token}
+Issuing a token is half the system; the resource server's validation on every call is the other half. Two architectures are common:
+\begin{itemize}
+    \item \textbf{Local validation (JWT access tokens)}: the resource server verifies the token's signature with the authorization server's published keys, then checks expiry, issuer, audience (the token must be intended for \emph{this} resource server), and that the scopes cover the requested operation. This scales without per-request calls, but revocation is hard: a stolen JWT remains valid until expiry, which is why lifetimes are kept short.
+    \item \textbf{Token introspection}: the resource server asks the authorization server, over an authenticated back channel, whether the token is active and what it authorizes. This gives immediate revocation and works with opaque tokens, at the cost of a runtime dependency and added latency.
+\end{itemize}
+Either way, the checklist is the same and every item matters: signature or introspection result, \texttt{exp} in the future, \texttt{iss} as expected, \texttt{aud} matching this resource, scopes sufficient for the operation --- and no more. Accepting a token minted for a different audience is the OAuth analogue of accepting a SAML assertion intended for a different recipient (Section~\ref{subsec:saml-websso-06}): the cryptography verifies, and the security evaporates. Where bearer-token theft is a first-order concern, \textbf{sender-constrained} tokens (bound to a client key via mutual TLS or DPoP proof-of-possession) ensure a stolen token cannot be replayed from another machine; they cost complexity and are warranted for high-value APIs.
+
+\subsubsection{Client Registration and Consent Hygiene}
+Before any flow runs, the client is \textbf{registered} at the authorization server: client identifier, client type (confidential/public), exact redirect URIs, allowed grant types, and allowed scopes are fixed in advance. Runtime requests may only narrow this envelope, never widen it. On the user side, the consent screen is a security surface in its own right: it must name the client verifiably, list scopes in language a non-expert can evaluate (``view your calendars'', not raw scope strings alone), and offer refusal without penalty. Consent fatigue --- users approving anything to make the dialog disappear --- is the OAuth face of the psychological-acceptability problem; mitigations include remembering prior consent for unchanged scopes, highlighting scope \emph{increases} on re-authorization, and letting users review and revoke granted delegations in one place. Revocation must propagate: withdrawing consent invalidates refresh tokens immediately and access tokens at the next introspection or within their short remaining life.
+
+\subsubsection{Why OAuth 2.0 Is Not an Authentication Protocol}
+\textcolor{red!70!black}{\textbf{Using OAuth 2.0 access tokens to ``log users in'' is a well-known anti-pattern.}} The OAuth specification itself states that authenticating resource owners to clients is out of scope. The core error is assuming that \emph{possession of a valid access token proves a user is present and authenticated}: that holds, at best, for a freshly minted token obtained through an interactive flow --- but valid access tokens can also be obtained with no user present at all, for instance via a refresh token or the client-credentials grant. Authentication is about the user and their \emph{presence} with the application, here and now; an access token attests to a \emph{delegation}, possibly granted long ago. Systems that need to know \emph{who} the user is must use an authentication layer built for the purpose --- OpenID Connect, next.
+
+\subsubsection{OAuth 2.0 Security Checklist}
+The failure modes of OAuth deployments are well catalogued; a deployment review should verify each line:
+\begin{center}
+\small
+\begin{tabular}{@{}p{5.2cm}p{8.2cm}@{}}
+\toprule
+\textbf{Check} & \textbf{Failure it prevents} \\
+\midrule
+Redirect URIs pre-registered, exact match & Open-redirector token/code theft \\
+\texttt{state} unpredictable and verified & Login CSRF \\
+PKCE (S256) on authorization code flow & Code interception, especially for public clients \\
+Codes single-use, minutes-lived, client-bound & Code replay across clients or sessions \\
+TLS everywhere; tokens never in URLs & Token leakage via logs, history, referrers \\
+Scopes minimal; audience checked at resource server & Over-broad delegation; cross-service token reuse \\
+Refresh tokens rotating, reuse detected, revocable & Long-lived theft going unnoticed \\
+Client secrets / keys protected and rotatable & Client impersonation at the token endpoint \\
+Consent screens accurate; revocation self-service & Consent fatigue; zombie delegations \\
+Deprecated grants (implicit, password) disabled & Whole classes of leakage and credential sharing \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textcolor{red!70!black}{\textbf{Notice how few of these are cryptographic:}} most are configuration and lifecycle discipline around sound primitives --- the same lesson the eIDAS-Node and COVID-certificate cases taught for PKI. OAuth's security is a property of the deployment, audited line by line, not of the acronym.
+
+\subsection{OpenID Connect (OIDC)}
+\label{subsec:oidc-09}
+
+\subsubsection{An Identity Layer on OAuth 2.0}
+\textbf{OpenID Connect} is a thin identity layer on top of OAuth 2.0: it reuses the authorization code flow (and the same endpoints and TLS requirements) and adds a standardized way for a client to verify the end-user's identity and obtain basic profile information. The vocabulary maps onto OAuth's, with two renamings: the authorization server becomes the \textbf{OpenID Provider (OP)}, and the client becomes the \textbf{Relying Party (RP)}. The RP requests the special scope \texttt{openid} (plus optionally \texttt{profile}, \texttt{email}, \dots) and, in return, receives --- alongside the access token --- an \textbf{ID token}.
+
+\subsubsection{The ID Token and Its Claims}
+The ID token is a signed JWT whose claims the RP must validate before trusting it. The essential claims:
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.6cm}p{10.8cm}@{}}
+\toprule
+\textbf{Claim} & \textbf{Meaning} \\
+\midrule
+\texttt{iss} & Issuer: the OP that issued the token. Must match the expected provider. \\
+\texttt{sub} & Subject: a stable, unique identifier for the user \emph{at that issuer}. This --- not an email address --- is the correct key for the local account. \\
+\texttt{aud} & Audience: the RP(s) the token is intended for. Must contain the RP's own client identifier. \\
+\texttt{exp} / \texttt{iat} & Expiry and issued-at times. Expired tokens must be rejected. \\
+\texttt{nonce} & A value the RP sent with the request, echoed back to bind the token to this authentication attempt and prevent replay. \\
+\texttt{auth\_time} & When the user actually authenticated (relevant when the RP requires a fresh login). \\
+\texttt{acr} / \texttt{amr} & Authentication context / methods references: how strongly, and by what means, the user authenticated (e.g., password only vs.\ MFA) --- the OIDC analogue of SAML's authentication context. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Validation is a checklist, and skipping items from it is how OIDC deployments get broken: verify the \textbf{signature} with the OP's published keys (discovered via the OP's \texttt{.well-known/openid-configuration} document and its JWKS endpoint, with key rotation handled by key identifiers), check \texttt{iss}, \texttt{aud}, and \texttt{exp}, and check \texttt{nonce} when one was sent. Only then may the RP create a local session for \texttt{sub}. Additional profile claims can be fetched from the \textbf{UserInfo endpoint} by presenting the access token; UserInfo is a protected resource like any other, and its response must be checked to belong to the same \texttt{sub} as the ID token.
+
+\subsubsection{Discovery, Sessions, and Logout}
+Three operational pieces complete an OIDC deployment. \textbf{Discovery}: the RP fetches the OP's configuration from \texttt{/.well-known/openid-configuration} --- endpoints, supported scopes and claims, and the JWKS URI for signing keys --- instead of hard-coding them, so key rotation and endpoint changes propagate without redeploying every RP. Hard-coding an OP's keys, by contrast, guarantees an outage (or worse, a temptation to skip verification) at the first rotation. \textbf{Sessions}: the ID token authenticates an event, not a perpetual state; the RP creates its own local session after validation, with its own timeout and renewal policy, optionally checking with the OP (via \texttt{prompt=none} re-authentication or session-status mechanisms) whether the OP session still exists. \textbf{Logout} is genuinely hard in federation --- the SAML single-logout problem in JSON form: RP-initiated logout redirects the user to the OP's end-session endpoint (with an \texttt{id\_token\_hint} identifying the session), and back-channel logout lets the OP notify RPs directly that a session ended. A deployment that implements login carefully and logout not at all leaves shared-device sessions alive across users --- a mundane, common, and entirely avoidable failure.
+
+\subsubsection{OAuth 2.0 vs.\ OpenID Connect vs.\ SAML}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.8cm}p{3.5cm}p{3.5cm}p{3.6cm}@{}}
+\toprule
+ & \textbf{OAuth 2.0} & \textbf{OpenID Connect} & \textbf{SAML 2.0} \\
+\midrule
+Purpose & Delegated authorization (access to resources/APIs) & Authentication (who the user is) + basic profile & Federated SSO: authentication and attributes across domains \\
+Core artefact & Access token (often JWT, format unspecified) & ID token (signed JWT) + access token & XML assertions (signed, optionally encrypted) \\
+Encoding & HTTP + JSON & HTTP + JSON/JWT & XML over HTTP bindings (redirect, POST, artifact) \\
+Typical use & API access delegation, mobile/web app authorization & ``Sign in with \dots'' for consumer and enterprise apps & Enterprise and public-sector federation (e.g., SPID, eIDAS) \\
+Trust setup & Client registration at the authorization server & Client registration + discovery of OP keys & Advance metadata exchange between IdP and SP \\
+Privacy tools & Scopes, short-lived tokens & Pairwise subject identifiers, selective claims & Persistent/transient pseudonyms \\
+\bottomrule
+\end{tabular}
+\end{center}
+The three are not competitors so much as answers to different questions: OAuth delegates \emph{access}, OIDC establishes \emph{identity} for an application, SAML federates \emph{identity and attributes} between organizations --- which is why SPID and eIDAS (Section~\ref{subsec:spid-06}) are SAML-based, while consumer ``sign in with'' buttons are usually OIDC. All three, notably, rely on TLS for channel security and on the same PKI ideas (Sections~\ref{subsec:pki-05}--\ref{subsec:tls-cia-05}) for trusting keys and endpoints.
+
+\stepcounter{esercizio}
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio \theesercizio}]
+\textit{(Domanda di ripasso, dalle slide del corso)} For each scenario, choose the appropriate mechanism (OAuth grant and/or OIDC) and justify the choice: (a) a mobile banking app must let customers view their balances held at the bank's API, and must know which customer is using the app; (b) a nightly batch job synchronizes product data between two company servers, with no user present; (c) a smart TV app must access the user's streaming subscriptions; (d) a startup proposes to ``log users in with OAuth'' by checking that the access token returned by a social provider is valid. What is wrong with (d)?
+\end{tcolorbox}
+
+\textbf{Soluzione:}
+\begin{itemize}
+    \item[(a)] \textbf{Authorization code flow with PKCE, plus OpenID Connect.} The app is a public client (it cannot keep a secret), so PKCE protects the code exchange. The \texttt{openid} scope yields an ID token whose validated \texttt{sub} tells the app \emph{which} customer authenticated; the access token, scoped to read-only balance access, authorizes the API calls. Refresh tokens, if issued at all for a banking app, must be short-lived, rotating, and bound to the device, with step-up authentication for sensitive operations.
+    \item[(b)] \textbf{Client credentials grant.} No resource owner is present; the job authenticates as itself, with its own credentials, and receives an access token scoped to the synchronization API. Asking a user to consent nightly would be meaningless, and storing a user's password or refresh token in a cron job would be strictly worse.
+    \item[(c)] \textbf{Device authorization grant.} The TV has limited input capabilities, so it displays a short code and a URL; the user approves on a phone or computer, and the TV polls the token endpoint until approval completes. Typing credentials with a remote control would be both unusable and unsafe.
+    \item[(d)] \textbf{The proposal confuses delegation with authentication.} A valid access token proves only that \emph{some} delegation exists --- it may have been minted via a refresh token with no user present, it may be intended for a different audience, and it carries no standardized, validated statement of who authenticated, when, or how. The startup should use \textbf{OpenID Connect}: validate the ID token's signature, \texttt{iss}, \texttt{aud}, \texttt{exp}, and \texttt{nonce}, and key the local account on \texttt{sub}. This is the exact anti-pattern the OAuth specification warns against.
+\end{itemize}
+
+\subsection{Summary}
+\begin{itemize}
+    \item \textbf{ABAC} generalizes RBAC: decisions are computed from subject, object, action, and environment attributes, enabling fine-grained, context-aware policies --- at the cost of attribute management and harder policy analysis.
+    \item \textbf{XACML} standardizes ABAC in three parts: a policy language (rules, policies, policy sets, targets, conditions, effects, obligations, combining algorithms), a request/response protocol, and a reference architecture (PAP, PDP, PEP, PIP, context handler) separating decision from enforcement.
+    \item \textbf{OAuth 2.0} is a delegation protocol, not an authentication protocol: a resource owner grants a client scoped, short-lived access tokens via an authorization server, without sharing passwords. The authorization code flow with PKCE is the default; implicit and password grants are deprecated.
+    \item \textbf{OpenID Connect} adds the missing identity layer: a validated ID token (with \texttt{sub}, \texttt{iss}, \texttt{aud}, \texttt{exp}, \texttt{nonce}) tells the relying party who authenticated --- the OIDC counterpart of SAML's assertions for the JSON/HTTP world.
+\end{itemize}
+
+\section{Web and IoT Application Security}
+\label{sec:web-iot-10}
+
+\subsection{Web Applications: Architecture and Attack Surface}
+\label{subsec:web-arch-10}
+
+A web application is a client--server system over HTTP: the client (browser) sends requests, the server returns responses, following the request/response pattern at the application layer. HTTP itself is stateless, so state --- shopping carts, login sessions --- is reconstructed with \textbf{cookies}: small pieces of data a website asks the browser to store and present again on later requests. \textbf{Authentication cookies} are the most common mechanism by which a server knows whether a user is logged in and as whom; without them, the site could not decide whether to serve sensitive pages or demand a login. Cookie security therefore depends on the issuing site and on the browser: vulnerabilities that let an attacker read or misuse cookie data (cross-site scripting and cross-site request forgery, below) directly become account compromise. Cookies also raise \textbf{privacy} concerns --- tracking cookies, especially third-party ones, compile long-term browsing histories, and European law requires informed consent before storing non-essential cookies.
+
+Creating a web application is easy; creating a \emph{secure} one is hard, because the multi-tier architecture (browser, server, application logic, database, network) lets flaws appear at many levels. Every layer must be examined:
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{10.0cm}@{}}
+\toprule
+\textbf{Layer} & \textbf{Representative threats} \\
+\midrule
+Application & SQL injection, cross-site scripting (XSS), cross-site request forgery (CSRF), broken authentication, unvalidated input \\
+Network & Packet sniffing, man-in-the-middle attacks, DNS attacks \\
+User & Phishing, key-logging, malware on the endpoint \\
+Server & Denial of service, operating-system exploitation \\
+\bottomrule
+\end{tabular}
+\end{center}
+The security goals are the familiar ones, instantiated for the web: \textbf{authentication} (know who you are communicating with), \textbf{authorization/access control} (users reach only what they are entitled to), \textbf{confidentiality} (e.g., card numbers stay secret), \textbf{integrity} (messages are not modified in transit), and \textbf{non-repudiation} (a sender cannot later deny a message, with its legal implications).
+
+\textcolor{red!70!black}{\textbf{TLS is necessary but not sufficient.}} TLS (Section~\ref{subsec:tls-cia-05}) protects data \emph{in transit} between browser and server and authenticates the server --- but the attacks in this section mostly travel \emph{inside} perfectly valid TLS connections, as syntactically legitimate HTTP requests that the application then mishandles. Encrypting the channel does nothing against an injection payload the server itself executes, a script the server itself reflects, or a forged request the victim's own browser sends with valid cookies. Application-layer defenses are therefore unavoidable.
+
+\subsection{The OWASP Top 10}
+\label{subsec:owasp-10}
+
+The course uses the \textbf{OWASP Top 10 (2017)} as its catalogue of web application risks:
+\begin{center}
+\small
+\begin{tabular}{@{}p{1.4cm}p{4.2cm}p{7.8cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Risk} & \textbf{Essence} \\
+\midrule
+A1 & Injection & Untrusted data reaches an interpreter (SQL, NoSQL, OS, LDAP) as part of a command or query, tricking it into unintended commands or unauthorized data access. \\
+A2 & Broken authentication & Authentication/session functions implemented incorrectly, letting attackers assume other users' identities. \\
+A3 & Sensitive data exposure & Sensitive data (financial, healthcare, personal) weakly protected at rest or in transit. \\
+A4 & XML external entities (XXE) & XML processors evaluate external entity references, disclosing internal files or enabling DoS (e.g., Billion Laughs). \\
+A5 & Broken access control & Restrictions on authenticated users not properly enforced: unauthorized functionality or data access. \\
+A6 & Security misconfiguration & Insecure defaults, incomplete configurations, open storage, misconfigured headers, verbose errors; unpatched components. \\
+A7 & Cross-site scripting (XSS) & Untrusted data included in a page without validation/escaping, executing scripts in victims' browsers. \\
+A8 & Insecure deserialization & Deserializing untrusted data, often leading to remote code execution, replay, injection, or privilege escalation. \\
+A9 & Components with known vulnerabilities & Libraries/frameworks run with the application's privileges; a vulnerable component undermines all defenses. \\
+A10 & Insufficient logging and monitoring & Attacks persist undetected (breaches often take over 200 days to detect, and are found by outsiders). \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textcolor{gray}{\textit{Nota di aggiornamento: la Top 10 OWASP 2021 riordina le categorie --- Broken Access Control diventa la prima, e compare SSRF (Server-Side Request Forgery) come categoria autonoma. Le slide del corso usano l'edizione 2017; qui sotto SSRF è trattata brevemente perché è oggi un rischio standard da conoscere.}}
+
+\subsection{Injection Attacks}
+\label{subsec:injection-10}
+
+\subsubsection{SQL Injection}
+An \textbf{injection attack} occurs when untrusted data is sent to an interpreter as part of a command or query, and the attacker's hostile data tricks the interpreter into executing unintended commands or accessing data without proper authorization. The canonical case is \textbf{SQL injection}: the application builds a query by string concatenation, e.g.\ a \texttt{SELECT} on \texttt{TBL\_USER} built as \texttt{"... WHERE username = '"} plus the raw \texttt{username} input plus \texttt{"' AND password = '"} plus the raw \texttt{password} input, and the attacker supplies input that changes the query's \emph{meaning}:
+\begin{itemize}
+    \item \textbf{Authentication bypass}: entering a username such as \texttt{' OR '1'='1} turns the condition into a tautology, returning rows without knowing any password.
+    \item \textbf{Data destruction/extraction}: with a query of the form \texttt{SELECT * FROM Person WHERE Username='\$recipient'}, supplying the recipient value \texttt{'; DROP TABLE Person --} produces \texttt{SELECT * FROM Person WHERE UserId = ' '; DROP TABLE Person --}, deleting the table. Variants add users, reset passwords, or extract data row by row (including ``blind'' variants that infer data from yes/no answers when no output is shown).
+\end{itemize}
+The 2005 \textbf{CardSystems} case shows the stakes: a SQL injection against a card payment processor stole 263{,}000 credit cards from a database where cards were stored unencrypted, exposed 43 million cards, and put the company out of business --- despite its PCI-DSS compliance claim. Compliance paperwork is not a substitute for parameterized queries.
+
+\subsubsection{Defenses Against Injection}
+\begin{itemize}
+    \item \textbf{Parameterized queries / prepared statements} are the primary defense: the query structure is fixed and sent separately from the data, so user input can never become SQL syntax. This is the difference between \emph{data} and \emph{code} made mechanical.
+    \item \textbf{Server-side input validation with allowlists}: accept only values matching an expected format (type, length, character set). Validation complements parameterization; it does not replace it.
+    \item \textbf{Least-privilege database accounts}: the application's database user should hold only the rights its queries need (e.g., no \texttt{DROP}, no access to unrelated tables), so a successful injection inherits a small blast radius --- access control as damage limitation, again.
+    \item \textbf{Escaping} user input for the target interpreter is a last resort, fragile and context-dependent; prefer parameterization, and use stored procedures or ORMs only when they parameterize underneath.
+    \item The same pattern applies beyond SQL: \textbf{OS command injection} (input reaching a shell), \textbf{LDAP injection}, and \textbf{NoSQL injection} are all cured by the same discipline --- never concatenate untrusted data into an interpreter's command language.
+\end{itemize}
+
+\subsection{Cross-Site Scripting (XSS)}
+\label{subsec:xss-10}
+
+\textbf{XSS} flaws occur whenever an application includes untrusted data in a web page without proper validation or escaping, or updates a page with user-supplied data through a browser API that can create JavaScript. The attacker's script then executes \emph{in the victim's browser}, with the privileges of the vulnerable site: it can hijack sessions, deface pages, or redirect users to malicious sites. The course example: a greeting page that reflects a \texttt{name} parameter unescaped can be invoked with a \texttt{name} parameter containing a \texttt{<script>} element that opens an attacker URL of the form \texttt{collect.php?cookie=} followed by \texttt{document.cookie}, exfiltrating the victim's cookie --- which, for an authentication cookie, means impersonation.
+
+Variants:
+\begin{itemize}
+    \item \textbf{Reflected XSS}: the payload arrives in the request (typically a crafted URL) and is reflected in the immediate response. The victim must be induced to visit the crafted link.
+    \item \textbf{Stored XSS}: the payload is stored by the application (e.g., in a comment or forum post) and served to every later visitor. More dangerous: no crafted link is needed, and the site itself becomes the distribution channel.
+    \item \textbf{DOM-based XSS}: the payload is processed by client-side JavaScript that writes it into the page unsafely, without the server ever seeing it.
+\end{itemize}
+Defenses, in order of strength:
+\begin{itemize}
+    \item \textbf{Context-aware output encoding}: when untrusted data is inserted into HTML, JavaScript, CSS, or URL contexts, encode it for that context (e.g., \texttt{<} becomes \texttt{\&lt;} in HTML), so the browser treats it as data, never as markup or code. Modern frameworks do this by default; bypassing their escaping reopens the hole.
+    \item \textbf{Input validation with allowlists} on the server (never trusting client-side checks): specify what \emph{is} allowed (e.g., \texttt{[A-Za-z0-9]} where appropriate) rather than trying to blacklist everything dangerous --- positive filtering beats negative filtering, because it is easy to forget a dangerous case.
+    \item \textbf{Content-Security-Policy (CSP)}: a response header instructing the browser to load scripts and resources only from whitelisted locations and to refuse inline script execution, turning many would-be XSS payloads into inert text. CSP is defense in depth, not a substitute for encoding.
+    \item \textbf{\texttt{HttpOnly} cookies}: session cookies marked \texttt{HttpOnly} cannot be read by JavaScript at all, so even a successful XSS cannot directly steal them (it can still act within the page, which is why encoding remains primary).
+\end{itemize}
+
+\subsection{Cross-Site Request Forgery (CSRF)}
+\label{subsec:csrf-10}
+
+In a \textbf{CSRF} attack, a malicious site causes the victim's browser to issue a request to a target site where the victim is logged in; the browser helpfully attaches the victim's cookies, so the target sees an authenticated request and performs the action --- a transfer, a password change, a settings update --- that the victim never intended. The root cause is \textbf{ambient authority}: cookies authenticate \emph{every} request from the browser, including requests the user did not mean to make. Mounting the attack requires only that the victim visit the attacker's page while logged in at the target; a hidden form or even an image tag pointing at the target's action URL suffices for state-changing GET endpoints.
+
+Defenses:
+\begin{itemize}
+    \item \textbf{Anti-CSRF tokens}: the server embeds an unpredictable per-session (or per-request) token in forms and requires it on state-changing requests. The attacker's site cannot read the token (same-origin policy), so it cannot forge a valid request.
+    \item \textbf{\texttt{SameSite} cookies}: \texttt{SameSite=Lax} or \texttt{Strict} instructs the browser not to send cookies on cross-site POSTs (Lax still allows top-level GET navigations), removing the ambient authority CSRF relies on. Combined with tokens, this is defense in depth.
+    \item \textbf{Origin/Referer checks} on sensitive requests, as an additional signal.
+    \item \textbf{Never perform state changes on GET}, and require \textbf{re-authentication} (password or MFA confirmation) for highly sensitive actions such as changing the account email or password.
+\end{itemize}
+\textcolor{blue!50!black}{\textbf{XSS vs.\ CSRF, in one line:}} XSS injects \emph{code} into a trusted site's pages (the victim's browser runs the attacker's script \emph{as} the site); CSRF injects \emph{requests} from an untrusted site (the victim's browser sends the attacker's request \emph{to} the site, cookies attached). Output encoding and CSP address the first; tokens and SameSite address the second. A site with XSS is usually also CSRF-able, because injected script can read anti-CSRF tokens from the page.
+
+\subsubsection{Worked Walkthroughs: Three Attacks, Step by Step}
+\textbf{SQL injection against a login form.} (1) The attacker probes the username field with a single quote; the application returns a database error, revealing that input reaches a query unescaped. (2) The attacker submits a tautology payload in the password field, turning the \texttt{WHERE} clause true for the first row in the user table. (3) The application, seeing a matching row, creates a session --- typically as the first user, often an administrator. (4) With an authenticated session, the attacker escalates to data extraction (union-based queries enumerating tables) or destruction. Every step after (1) is prevented by parameterized queries; step (1)'s error message is itself an information leak that production error handling must suppress.
+
+\textbf{Stored XSS in a comment system.} (1) The attacker posts a comment containing a script payload; the application stores it verbatim. (2) A moderator opens the comment list; the payload executes in the moderator's browser, in the site's origin. (3) The script reads page content (including anti-CSRF tokens) and issues privileged requests with the moderator's cookies --- or, absent \texttt{HttpOnly}, exfiltrates the session cookie directly. (4) The attacker replays the session or acts through the script. Output encoding at render time breaks step (2); CSP limits step (3); \texttt{HttpOnly} blunts the cookie-theft variant; none of these substitutes for the others.
+
+\textbf{CSRF against a banking transfer.} (1) The victim logs in to their bank in one tab. (2) In another tab, the victim visits an attacker page containing an auto-submitting form targeting the bank's transfer endpoint, with the attacker's account as beneficiary. (3) The browser sends the POST with the bank's cookies attached; the bank, seeing an authenticated request, executes the transfer. (4) The victim notices only on the next statement. An anti-CSRF token breaks step (3) (the attacker cannot know the token); \texttt{SameSite=Lax/Strict} cookies break step (3) differently (the cookies are not sent cross-site); requiring re-authentication for transfers breaks step (3) a third way. Note that TLS is fully operational throughout --- the attack is against the application's trust in ambient authority, not against the channel.
+
+\subsubsection{Secure Response Headers: a Checklist}
+Several defenses above are delivered as HTTP response headers; a production checklist:
+\begin{center}
+\small
+\begin{tabular}{@{}p{5.4cm}p{8.0cm}@{}}
+\toprule
+\textbf{Header} & \textbf{Purpose} \\
+\midrule
+\texttt{Content-Security-Policy} & Restricts script/resource origins; blocks inline script execution (XSS mitigation). \\
+\texttt{Strict-Transport-Security} & Forces HTTPS for future visits, preventing downgrade to clear HTTP. \\
+\texttt{X-Content-Type-Options} (\texttt{nosniff}) & Prevents MIME-type sniffing that could turn uploads into executable content. \\
+\texttt{X-Frame-Options} / CSP \texttt{frame-ancestors} & Prevents clickjacking by forbidding framing of the page. \\
+\texttt{Referrer-Policy} & Limits referrer leakage of URLs (which may carry tokens or sensitive paths). \\
+\texttt{Cache-Control} on sensitive pages & Prevents authenticated content lingering in shared/browser caches. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Headers are cheap, mechanical, and frequently missing --- which is why security misconfiguration (A6) ranks so high in practice. They complement, and never replace, correct application logic.
+
+\subsection{Unvalidated Input, Broken Access Control, and Sessions}
+\label{subsec:web-access-10}
+
+\subsubsection{Unvalidated Input and the Hidden-Field Fallacy}
+A classic course example: an order form carries the book's price in a hidden field, trusting the client to submit it back unchanged. The client can download the page, edit the hidden value (and even the form's action), and submit an illegal price. The lesson generalizes: \textbf{never trust any input from the user, and never trust client-side validation} --- it exists for usability and performance, and is useless for security, because the attacker controls the client. All parameters must be validated \textbf{on the server side} before use, with positive (allowlist) filtering, ideally through a shared validation library rather than ad hoc checks scattered through the code. Server-side recomputation (looking the price up in the database by product identifier, never accepting it from the form) removes whole classes of tampering.
+
+\subsubsection{Broken Access Control}
+Restrictions on what authenticated users may do are often not properly enforced: an attacker changes an object identifier in a request (an invoice number, a user ID) and reaches another user's data --- the insecure direct object reference pattern --- or invokes administrative functions the interface never showed them. The defense is the access control discipline of the previous lessons, applied on \textbf{every} request: the server must check, for the authenticated subject, the requested action, and the specific object, that access is authorized --- complete mediation, with deny-by-default. Hiding a button in the interface is not access control.
+
+\subsubsection{Broken Authentication and Session Management}
+Username/password combinations are commonly used and commonly broken: credential collections circulate on the dark web, and breaches follow from insecure password-hash storage (often via SQL injection), weak hashing (LinkedIn's unsalted SHA-1 is the course example), exposed session identifiers, over-long sessions, and unlimited password-recovery attempts. Countermeasures connect directly to Lesson 3: disallow weak and breached passwords, use strong salted password hashing, transmit session identifiers only over HTTPS, never expose credentials in hidden fields, cookies, or URLs, implement account lockouts and rate limiting, and offer MFA.
+
+Session identifiers are themselves critical assets: poor management enables CSRF, session spoofing and hijacking, broken authentication, privilege escalation, and sensitive-data leakage. Sound practice:
+\begin{itemize}
+    \item generate session IDs with a good random generator over a large space, so they cannot be guessed;
+    \item \textbf{renew the session ID} whenever the authentication state changes (login, logout, privilege escalation) --- preventing session fixation;
+    \item enforce \textbf{strict timeouts} (idle and absolute);
+    \item manage the session cookie properly: \texttt{Secure} (HTTPS only), \texttt{HttpOnly} (no script access), \texttt{SameSite} (CSRF resistance), and narrow \texttt{Domain}/\texttt{Path} scoping; add protective headers such as CSP.
+\end{itemize}
+
+\subsubsection{The Remaining OWASP Risks, Briefly}
+\begin{itemize}
+    \item \textbf{Sensitive data exposure}: encrypt sensitive data in transit (TLS) and at rest, minimize what is stored at all, and never store recoverable passwords or full card numbers unnecessarily.
+    \item \textbf{XXE}: disable external-entity resolution in XML parsers; treat all XML input as untrusted (the same caution SAML requires, Section~\ref{subsec:saml-websso-06}).
+    \item \textbf{Security misconfiguration}: harden defaults, remove sample applications and verbose error messages, and patch every layer --- OS, framework, libraries, application --- promptly.
+    \item \textbf{Insecure deserialization}: never deserialize untrusted data with native object deserialization; prefer plain data formats (JSON) with explicit schema validation and integrity checks.
+    \item \textbf{Vulnerable components}: inventory dependencies, track advisories, and update; the Equifax breach (below) is the cautionary tale.
+    \item \textbf{Logging and monitoring}: log security-relevant events (authentication, authorization failures, input-validation failures), protect the logs, and actually monitor them --- detection delayed by months converts incidents into catastrophes.
+    \item \textbf{SSRF} (OWASP 2021): the server is tricked into fetching attacker-chosen internal URLs (cloud metadata endpoints, internal services). Defenses: allowlist destinations, block private address ranges, and never let user input specify internal targets.
+    \item \textbf{Phishing} (user layer): attackers imitate trusted sites to harvest credentials; defenses combine user awareness, browser protections, and phishing-resistant authentication (MFA, and ideally origin-bound public-key credentials such as FIDO).
+\end{itemize}
+
+\subsubsection{Access Control as the Mitigation for Unknown Vulnerabilities}
+The \textbf{Equifax breach} --- exploitation of an Apache Struts vulnerability in a public web application --- motivates the course's central web-security claim: since vulnerabilities in web applications and servers are so commonly exploited, the application should run with \textbf{as little privilege as possible} on the server itself. Even if commands are injected, running them with minimal privileges limits the harm. This is the risk-based stance in one sentence: \emph{a security breach is not a matter of if, but when} --- so least privilege, segmentation, and monitoring exist to bound the impact of the vulnerability you have not found yet. It is the same argument as the command-injection exercise closing the previous lesson, now at application scale.
+
+\subsubsection{Availability Attacks and the Server Layer}
+Not every web attack steals data; some simply deny service. \textbf{Denial-of-service} attacks range from volumetric floods (the Mirai botnet's hundreds of gigabits per second against OVH and Dyn, Lesson 2) to application-layer exhaustion (expensive queries, slow-loris style connection holding, algorithmic complexity attacks against parsers and regular expressions). Defenses are layered: upstream filtering and anycast capacity for volumetric floods; rate limiting and quotas per client and per endpoint; timeouts and bounded work per request (pagination, input-size limits, query cost caps); caching and graceful degradation so partial overload sheds load instead of collapsing; and monitoring that distinguishes attack from legitimate surges. The server layer compounds the risk: an unpatched OS or framework vulnerability converts a web flaw into full host compromise (the Equifax pattern), so OS hardening, least-privilege service accounts, filesystem and network segmentation between tiers, and prompt patching are web-security controls, not merely operations hygiene. Availability is a CIA property, and its engineering --- capacity, redundancy, tested recovery --- belongs in the same review as injection and XSS.
+
+\subsection{IoT Security: Publish/Subscribe and MQTT}
+\label{subsec:iot-10}
+
+\subsubsection{From Client--Server to Publish/Subscribe}
+Client--server communication is one-to-one, synchronous, and pull-based: each party must know how to address the other, and both must be available at the same time. IoT settings --- many producers, many consumers, intermittent connectivity --- fit the \textbf{publish/subscribe} pattern better:
+\begin{itemize}
+    \item \textbf{Many-to-many}: each item of information can be delivered to many consumers at once, and each consumer receives from many producers.
+    \item \textbf{Space decoupling}: parties need not know each other; addressing is by content/topic, not by identity.
+    \item \textbf{Time decoupling}: parties need not be active simultaneously; a mediator stores and forwards.
+    \item \textbf{Synchronization decoupling}: producers are not blocked waiting for consumers.
+    \item Both push and pull interactions are possible.
+\end{itemize}
+Formally: \textbf{publishers} produce events; \textbf{subscribers} declare interest via subscriptions (constraints over an event schema of named, typed fields); an \textbf{Event Notification Service (ENS)} --- a broker --- notifies each subscriber of every event matching its subscriptions. Subscriptions may be topic-based (events tagged with a topic identifier, acting as a virtual channel), hierarchy-based (topics form a tree; subscribing to a topic yields its whole subtree), content-based, or type-based. The ENS may be centralized or distributed across cooperating brokers for scalability.
+
+\subsubsection{MQTT and Its Security Issues}
+\textbf{MQTT} is the lightweight publish/subscribe protocol most associated with IoT: clients connect to a broker, publish messages on topics, and subscribe to topics of interest. Its security posture, as deployed, is the lesson:
+\begin{itemize}
+    \item MQTT can carry a username and password in its CONNECT packet, but without TLS these travel \textbf{in clear text} --- the course material shows a packet capture with credentials readable on the wire (default port 1883).
+    \item Encryption can be added with TLS, independently of MQTT itself --- but \textbf{TLS is not the lightest of protocols} and adds significant overhead in computation, memory, and bandwidth, which constrained devices may struggle to afford. Application-level encryption is possible but is deliberately \emph{not} built into the protocol, to keep it simple and lightweight.
+    \item The result, measured at Internet scale: a scan reported in the course found \textbf{79{,}236} exposed MQTT brokers, of which \textbf{24{,}361} accepted connections with return code 0 (connection accepted, i.e., effectively open), against 10{,}150 refusing as unauthorized and 5{,}530 rejecting bad credentials. Tens of thousands of brokers were thus readable --- and in many cases writable --- by anyone.
+    \item Broker-side authorization is equally critical: without per-client topic ACLs, any client that can connect can subscribe to everything (\texttt{\#}) or publish commands to actuators it does not own.
+\end{itemize}
+Beyond MQTT, IoT security is shaped by constraints the web world does not face: \textbf{default credentials} shipped on devices and never changed (the Mirai botnet of Lesson 2 harvested exactly these); \textbf{constrained hardware} (little CPU, memory, or energy for modern cryptography and patching); \textbf{long lifecycles} (devices deployed for a decade, vendors disappearing, updates never arriving); \textbf{physical exposure} (devices in streets and homes, subject to tampering and key extraction); and \textbf{privacy} (sensors observe people continuously). The corresponding defenses: unique per-device credentials (never shared defaults), TLS/DTLS with proper certificate validation where feasible, topic-level ACLs and least-privilege broker accounts, \textbf{signed over-the-air updates} with rollback protection, secure boot, network segmentation so a compromised sensor cannot reach the rest of the network, and a defined end-of-life/update policy. \textcolor{gray}{\textit{La battuta delle slide: in IoT, la ``S'' sta per ``security'' --- cioè, spesso, manca.}} The engineering task is to make that joke false.
+
+\subsubsection{MQTT Mechanics Worth Securing}
+Three MQTT features interact directly with security decisions. First, \textbf{topic wildcards}: a subscription to \texttt{home/\#} receives every subtopic, and \texttt{home/+/temperature} matches any single level --- convenient, and catastrophic if broker ACLs let arbitrary clients subscribe broadly; ACLs must be expressed per client identity, per topic pattern, separately for publish and subscribe. Second, \textbf{quality of service}: QoS 0 (at most once), QoS 1 (at least once, with redelivery), and QoS 2 (exactly once) trade reliability against overhead; redelivery semantics matter for actuator commands, where a duplicated ``open valve'' may be harmless but a duplicated ``dispense dose'' is not --- idempotent command design belongs in the application. Third, \textbf{retained messages and last-will messages}: the broker stores the last retained message per topic for future subscribers (a stale retained ``unlocked'' state is a safety bug, not just a data bug), and publishes a client's last-will message on ungraceful disconnect (useful for presence, abusable for spoofed state if any client may set arbitrary wills on shared topics). A compact threat table for an MQTT deployment:
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.4cm}p{4.4cm}p{4.6cm}@{}}
+\toprule
+\textbf{Threat} & \textbf{Vector} & \textbf{Mitigation} \\
+\midrule
+Credential theft & Clear-text CONNECT on port 1883 & TLS (port 8883), certificate validation, unique per-device credentials \\
+Unauthorized subscription & Open broker, wildcard topics & Authentication required; per-client topic ACLs; deny \texttt{\#} by default \\
+Command injection & Attacker publishes to actuator topics & Publish ACLs limited to owning services; signed commands for critical actuators \\
+Broker compromise / DoS & Exposed management interfaces, connection floods & Network segmentation, rate limiting, patched broker, monitoring \\
+Stale or spoofed state & Retained messages, forged last-will & Retained-message hygiene; restrict will topics; application-level freshness checks \\
+Device impersonation & Cloned credentials from one extracted device & Per-device keys in secure storage; revocation lists; anomaly detection \\
+\bottomrule
+\end{tabular}
+\end{center}
+The pattern to notice: every mitigation is an instance of a course mechanism --- authentication (credentials, certificates), access control (ACLs as policy at the broker, a PEP for topics), cryptography (TLS, signed commands and updates), and auditing (broker logs feeding monitoring). IoT security is not a separate discipline; it is this course, under tighter resource and lifecycle constraints.
+
+\subsection{Summary}
+\begin{itemize}
+    \item Web security is application-layer security: TLS protects the channel, but injection, XSS, CSRF, broken access control, and broken sessions all ride inside valid TLS connections and must be stopped by validation, encoding, tokens, and server-side authorization checks.
+    \item The recurring defenses are few and mechanical: parameterize queries, encode output, validate on the server with allowlists, enforce access control on every request, manage sessions and cookies strictly, patch components, and log and monitor.
+    \item Least privilege is the mitigation that still works against \emph{unknown} vulnerabilities: it bounds the damage when (not if) a component is exploited.
+    \item IoT inherits all of this under harsher constraints: publish/subscribe and MQTT decouple producers from consumers elegantly, but clear-text credentials, open brokers, default passwords, and unpatchable devices turn that elegance into exposure unless authentication, encryption, ACLs, and signed updates are designed in from the start.
+\end{itemize}
+
+\section{Privacy and GDPR}
+\label{sec:privacy-11}
+
+\subsection{Two Definitions of Privacy}
+\label{subsec:privacy-defs-11}
+
+The course works with two complementary definitions of privacy (introduced in Lesson 2):
+\begin{enumerate}
+    \item \textbf{Privacy as informational self-determination}: everyone gets to control information about themselves --- who gets to see what (access control), who gets to use what (usage control), what they can use it for (purpose control), and who they can give it to (data-transfer control).
+    \item \textbf{Privacy as unlinkability}: a high level of difficulty in correlating data and actions --- in particular those performed online --- back to an individual, so that there is some hope of remaining anonymous.
+\end{enumerate}
+The definitions overlap but are not equivalent: the first is about \emph{control and authorization} over sharing; the second is about \emph{how hard re-identification is}, regardless of whether sharing was authorized. Data can be shared with full consent yet later be trivially re-identified (first definition satisfied, second violated), and strongly aggregated data can resist re-identification even where no granular consent choice was ever offered. The GDPR, below, operationalizes mostly the first definition, while anonymization techniques address the second --- and a complete privacy engineering practice needs both.
+
+\subsection{LINDDUN: a Privacy Threat Catalogue}
+\label{subsec:linddun-11}
+
+\textbf{LINDDUN} is a privacy threat-modelling framework (the privacy analogue of STRIDE for security), naming seven threat categories --- \textbf{L}inkability, \textbf{I}dentifiability, \textbf{N}on-repudiation, \textbf{D}etectability, \textbf{D}isclosure of information, \textbf{U}nawareness, \textbf{N}on-compliance. An \emph{item of interest} (ioi) is any datum or action whose privacy is at stake.
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.2cm}p{6.4cm}p{3.8cm}@{}}
+\toprule
+\textbf{Threat} & \textbf{Meaning} & \textbf{Example / consequence} \\
+\midrule
+Linkability & Being able to distinguish whether two iois are linked, even without knowing the subject's identity. & Page visits by the same user; database entries about the same person. Combined linkable data enables identifiability and discriminatory inference. \\
+Identifiability & Being able to identify the subject within a set of subjects (the anonymity set); the link between identity and ioi cannot be hidden. & Identifying a page's reader, or the person a database entry concerns. Severe violations when the subject assumed anonymity. \\
+Non-repudiation & Not being able to deny a claim: the attacker can prove the user knows, did, or said something. & Online voting and whistleblowing: a whistleblower who cannot repudiate can be prosecuted. \\
+Detectability & Being able to distinguish whether an ioi exists, without knowing its content. & Detecting the existence of a pregnancy test reveals information by itself. \\
+Disclosure of information & Unauthorized disclosure of data --- the confidentiality violation, shared with security. & Breaches and leaks of personal data. \\
+Unawareness & Users unaware of the consequences of sharing information (social posts, loyalty cards, online services). & The more information is available, the easier it is to link and identify. \\
+Non-compliance & Not complying with legislation, regulation, or corporate policy. & Fines, loss of image and credibility. \\
+\bottomrule
+\end{tabular}
+\end{center}
+LINDDUN's value is systematic coverage: for each data flow in a system, each category prompts the question ``could an adversary achieve this, and what would mitigate it?'' --- turning privacy from a slogan into an engineering checklist, to be combined with organizational measures (policies and consent) and privacy-enhancing technologies.
+
+\subsection{Anonymization and Its Failures}
+\label{subsec:anon-11}
+
+\subsubsection{Removing Identifiers Is Not Enough}
+The naive approach to anonymization --- remove personally identifying information (PII) such as names, social security numbers, phone numbers, emails, addresses --- fails, because ``PII'' has no robust technical meaning: in a privacy breach, \emph{any} information can become personally identifying when combined with other sources. Two canonical demonstrations:
+\begin{itemize}
+    \item \textbf{The Netflix Prize dataset (2006)}: Netflix released 100 million supposedly anonymized movie ratings (subscriber ID, movie, year, rating date) for a \$1 million recommendation contest. Within 16 days, University of Texas researchers had identified some subscribers by matching Netflix ratings against public data from sites such as IMDb. A planned 2009 sequel --- adding gender, ZIP code, and age --- was cancelled after a subscriber sued as ``Jane Doe'', arguing that renting certain films is itself a personal matter. The lesson: \textbf{data can be de-anonymized by considering other sources of knowledge}.
+    \item \textbf{Sweeney's linkage attack (1997)}: Latanya Sweeney joined a Massachusetts hospital discharge dataset (anonymized, with sensitive attributes such as age, race, symptoms) with a public voter dataset (names, addresses, age, race) on their common attributes, re-identifying individuals and learning their sensitive data.
+\end{itemize}
+The mechanism is general: an attacker joins an anonymized dataset carrying \emph{sensitive attributes} with a non-sensitive dataset carrying \emph{identifiers}, using shared \textbf{quasi-identifiers} --- pieces of information that are not unique identifiers by themselves, but combine into one. Demographic attributes are everywhere in datasets about individuals, and the course cites the striking figure that (birthdate, ZIP code, gender) uniquely identifies 63\% of the US population. \textcolor{red!70!black}{\textbf{Publishing a record with a quasi-identifier is as bad as publishing it with an explicit identity}} --- yet simply deleting quasi-identifiers destroys utility (researchers legitimately want disease distribution by age and ZIP code). Anonymization is therefore an optimization problem: release data that remains useful while resisting linkage.
+
+\subsubsection{k-Anonymity}
+A released table satisfies \textbf{$k$-anonymity} if the information for each person in the release cannot be distinguished from that of at least $k-1$ other individuals in the release: every combination of quasi-identifier values present in the table appears in at least $k$ records. An attacker who knows a target's quasi-identifiers (say, birth date and gender) finds $k$ indistinguishable candidate records and cannot tell which is the target's --- linking the tables no longer reveals the sensitive attribute with certainty. Two operations achieve it:
+\begin{itemize}
+    \item \textbf{Generalization}: replace quasi-identifier values with less specific but semantically consistent ones until groups of $k$ identical values form --- e.g., ages 29, 22, 21 generalize to ``2*'' (twenties), gender generalizes to ``*''.
+    \item \textbf{Suppression}: remove values (or whole records) when generalization would cause too much information loss.
+\end{itemize}
+\begin{center}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Name (removed)} & \textbf{Birth} & \textbf{Gender} & \textbf{ZIP} & \textbf{Disease (sensitive)} \\
+\midrule
+Andre & 1964 & m & 02135 & Heart disease \\
+Beth & 1964 & f & 55410 & Hepatitis \\
+Carol & 1964 & f & 90210 & Bronchitis \\
+Dan & 1967 & m & 02174 & Broken arm \\
+Ellen & 1968 & f & 02237 & Flu \\
+\bottomrule
+\end{tabular}
+\end{center}
+In the raw table, quasi-identifiers (birth, gender, ZIP, race) are nearly unique per row, so linkage against an external source (name, birth, gender, ZIP, race) exposes each person's disease. A $k=2$ anonymization generalizes birth years and ZIP codes until every quasi-identifier combination occurs at least twice; linking the two tables then still does not reveal Andre's condition, because at least one other released record shares his generalized quasi-identifiers.
+\textcolor{blue!50!black}{\textbf{The anonymity--utility trade-off is intrinsic:}} larger $k$ means stronger protection and coarser data. And $k$-anonymity has known limits --- if all $k$ records in a group share the same sensitive value (\emph{homogeneity}), the attacker learns it anyway, and background knowledge can narrow candidates further --- which is why later models (such as $\ell$-diversity and differential privacy) strengthen it. For this course, the essential points are the linkage attack, the definition of $k$-anonymity, generalization/suppression, and the trade-off.
+
+\subsection{Pseudonymization}
+\label{subsec:pseudonym-11}
+
+\subsubsection{Pseudonym Functions}
+A \textbf{pseudonymization function} maps identifiers to pseudonyms. It must map distinct identifiers to distinct pseudonyms (otherwise recovery of the identifier would be ambiguous), while a single identifier may be associated with multiple pseudonyms, provided the pseudonymizing entity can invert the association. In all cases there exists additional information --- the \textbf{pseudonymization secret} (in the simplest case, a mapping table) --- that allows pseudonyms to be associated back to original identifiers. A pseudonym may deliberately retain some information about the original identifier (e.g., the year of birth, to allow grouping pseudonyms by birth year): every such retained feature is a utility/protection trade-off and a potential re-identification vector. Implementations:
+\begin{itemize}
+    \item \textbf{Counter}: substitute identifiers with numbers from a monotonic counter (seed incremented per identifier; values never repeat). Simple, but the sequential character leaks ordering information, and the full mapping table must be stored --- a scalability and protection burden.
+    \item \textbf{Pseudo-random number generator}: like the counter but without the sequential leak; more complex to implement without repetitions.
+    \item \textbf{Cryptographic hash function}: the digest of the identifier is the pseudonym. \textcolor{red!70!black}{\textbf{Considered inadequate}}: identifier spaces are small and structured, so hashes fall to brute-force and dictionary attacks --- anyone can hash candidate identifiers and match.
+    \item \textbf{Encryption}: encrypt the identifier with a block cipher (e.g., AES) under a secret key, which serves as both pseudonymization and recovery secret; padding handles identifiers shorter than the block size. Security reduces to key protection --- the recurring theme that cryptography translates the problem into key management.
+\end{itemize}
+
+\subsubsection{Pseudonyms in SAML}
+SAML 2.0 supports privacy against correlation of a user's actions across service providers through two kinds of pseudonyms (Section~\ref{subsec:saml-websso-06}):
+\begin{itemize}
+    \item \textbf{Persistent pseudonyms}: a stable identifier established between one identity provider and one service provider. The SP recognizes the returning user across sessions (enabling account linking and personalization), but different SPs receive different pseudonyms, so SPs cannot trivially correlate the user across services. In the airline/car-rental scenario, the IdP creates a persistent identifier (e.g., \texttt{61611}) for the car-rental SP; the assertion never contains the local IdP username.
+    \item \textbf{Transient (one-time) identifiers}: a fresh identifier per SSO operation. The SP cannot recognize the visitor as the same individual who visited before; the assertion instead carries only the attributes needed for the access decision (e.g., ``is a VIP member''), and the SP creates a session from the transient identifier plus those attributes.
+\end{itemize}
+\textcolor{blue!50!black}{\textbf{The residual observer is the identity provider:}} pseudonyms protect users against service providers, but the IdP knows how to de-anonymize them, since it performs the pseudonymization. Two mitigations: the IdP can use pseudonyms internally instead of raw identifiers (so a breach of its databases exposes less, provided the pseudonymization secret is protected by cryptography and access control), and it can periodically delete the pseudonymization secret (subject to legal retention constraints), after which even the IdP cannot reconstruct full tracking histories.
+
+\subsubsection{Anonymization vs.\ Pseudonymization}
+The distinction is legally and technically load-bearing. \textbf{Anonymous} data cannot be attributed to an identified or identifiable person by any means reasonably likely to be used, and falls outside data-protection law. \textbf{Pseudonymized} data cannot be attributed to a data subject \emph{without additional information} (the secret), kept separately under technical and organizational measures --- but because re-attribution remains possible for whoever holds that information, pseudonymized data is still \textbf{personal data} under the GDPR. Calling data ``anonymous'' when it is merely pseudonymized --- or merely stripped of names --- is one of the most common and consequential privacy errors.
+
+\subsection{The GDPR}
+\label{subsec:gdpr-11}
+
+\subsubsection{Scope and Key Definitions}
+The European Union's \textbf{General Data Protection Regulation} (Regulation (EU) 2016/679) has been enforced since \textbf{25 May 2018}. It covers the personal data of people in the EU regardless of where the processing organization is located (extraterritorial scope), and it is built on a \textbf{risk-based approach}: obligations scale with the risk to individuals' rights and freedoms, not with one-size-fits-all checklists. Its central definitions (Article 4):
+\begin{itemize}
+    \item \textbf{Personal data}: any information relating to an identified or identifiable natural person (the \textbf{data subject}); identifiability includes reference to identifiers such as a name, identification number, location data, or online identifier, or to factors specific to the person's physical, physiological, genetic, mental, economic, cultural, or social identity.
+    \item \textbf{Processing}: any operation performed on personal data --- collection, recording, organization, storage, adaptation, retrieval, consultation, use, disclosure, alignment, restriction, erasure, destruction, \dots
+    \item \textbf{Controller}: the natural or legal person, public authority, agency, or other body which, alone or jointly, determines the \textbf{purposes and means} of the processing.
+    \item \textbf{Processor}: a person or body which processes personal data \textbf{on behalf of} the controller (e.g., a cloud host or payroll provider). The controller remains accountable; processors must offer sufficient guarantees and act only on documented instructions.
+    \item \textbf{Consent}: any freely given, specific, informed, and unambiguous indication of the data subject's wishes, by a statement or clear affirmative action, signifying agreement to the processing.
+    \item \textbf{Personal data breach}: a breach of security leading to accidental or unlawful destruction, loss, alteration, unauthorized disclosure of, or access to, personal data.
+    \item \textbf{Pseudonymisation}: processing such that data can no longer be attributed to a specific data subject without additional information kept separately under technical and organizational measures (above).
+\end{itemize}
+
+\subsubsection{Principles and Lawful Bases}
+Article 5 lays down seven principles for processing personal data:
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.2cm}p{9.2cm}@{}}
+\toprule
+\textbf{Principle} & \textbf{Requirement} \\
+\midrule
+Lawfulness, fairness, transparency & Processing must have a lawful basis, be fair, and be transparent to the data subject. \\
+Purpose limitation & Data collected for specified, explicit, legitimate purposes; no incompatible further processing. \\
+Data minimization & Data must be adequate, relevant, and limited to what is necessary for the purposes. \\
+Accuracy & Data must be accurate and, where necessary, kept up to date; inaccurate data erased or rectified. \\
+Storage limitation & Data kept in identifiable form no longer than necessary for the purposes. \\
+Integrity and confidentiality & Appropriate security against unauthorized/unlawful processing and accidental loss or damage. \\
+Accountability & The controller is responsible for, and must be able to demonstrate, compliance with all the above. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Processing is lawful only under one of the Article 6 \textbf{lawful bases}: \textbf{consent} of the data subject; necessity for a \textbf{contract} with the data subject; compliance with a \textbf{legal obligation}; protection of \textbf{vital interests}; performance of a \textbf{public task}; or the controller's \textbf{legitimate interests}, balanced against the data subject's rights (not available to public authorities in their tasks). Special categories of data (health, biometric, genetic, political opinions, \dots) are prohibited unless an Article 9 exception applies, such as explicit consent or healthcare provision. Where consent is the basis (Article 7), the controller must be able to \textbf{demonstrate} it; the request must be clearly distinguishable, intelligible, and in clear plain language; and \textcolor{red!70!black}{\textbf{withdrawing consent must be as easy as giving it}}, with withdrawal not retroactively invalidating prior lawful processing. ``Consent'' obtained by pre-ticked boxes, bundled declarations, or take-it-or-leave-it imbalance is not consent under the GDPR.
+
+\subsubsection{Data Subject Rights}
+Data subjects hold enforceable rights, which controllers must honour (generally within one month): \textbf{access} to their data and information about its processing (Art.~15); \textbf{rectification} of inaccurate data (Art.~16); \textbf{erasure} (``right to be forgotten'', Art.~17); \textbf{restriction} of processing (Art.~18); \textbf{data portability} in a structured, machine-readable format (Art.~20); \textbf{objection} to processing, including direct marketing absolutely (Art.~21); and protection against purely \textbf{automated decisions} with legal or similarly significant effects (Art.~22). These rights are the operational face of informational self-determination: control, made actionable.
+
+\subsubsection{Handling Rights Requests in Practice}
+Rights are operational duties, and handling them badly is itself an infringement. A defensible workflow: authenticate the requester proportionately (enough to prevent disclosing data to an impostor, without demanding excessive new data --- the request process must itself respect minimization); locate the data across systems, which presupposes the Art.~30 records and a data map (rights handling is where missing inventories surface); assess exemptions and third-party rights (an access response must not leak other people's data); respond within one month, extendable by two for complex requests with notice; and log the handling for accountability. Two failure shapes deserve emphasis. First, \textbf{erasure is not deletion of one row}: backups, logs, derived datasets, and processors must all be addressed, with retention exceptions (legal obligations, archiving) identified per category rather than invoked wholesale. Second, \textbf{portability and access exports are attack surfaces}: an export endpoint that skips re-authentication becomes a bulk-exfiltration feature for anyone holding a stolen session --- rights tooling needs the same authentication and authorization rigor as the product itself.
+
+\subsubsection{Privacy by Design, Security, and Breach Notification}
+\begin{itemize}
+    \item \textbf{Data protection by design and by default} (Art.~25): controllers must implement appropriate technical and organizational measures --- such as pseudonymization and data minimization --- both when determining the means of processing and during processing itself, so that \emph{by default} only necessary data is processed. Privacy is an engineering requirement from the first design sketch, not a policy page added at launch.
+    \item \textbf{Security of processing} (Art.~32): taking into account the state of the art, implementation costs, and the risks of varying likelihood and severity, controllers and processors must implement measures appropriate to the risk, including pseudonymization and encryption, ongoing confidentiality/integrity/availability/resilience, restore capability, and regular testing.
+    \item \textbf{Breach notification} (Art.~33): the controller must notify the competent supervisory authority \textbf{without undue delay and, where feasible, not later than 72 hours} after becoming aware of a personal data breach, unless it is unlikely to result in a risk to individuals' rights and freedoms. The notification describes the nature of the breach, categories and approximate numbers of data subjects and records, the data protection officer's contact details, likely consequences, and measures taken. Processors must notify their controller without undue delay.
+    \item \textbf{Communication to data subjects} (Art.~34): where the breach is likely to result in a \textbf{high risk}, affected individuals must be informed without undue delay, in clear plain language --- unless the data was rendered unintelligible (e.g., encrypted), subsequent measures removed the high risk, or communication would involve disproportionate effort (in which case a public communication substitutes).
+    \item Organizations processing or monitoring data on a large scale must appoint a \textbf{Data Protection Officer (DPO)} responsible for data governance and compliance.
+\end{itemize}
+
+\subsubsection{Data Protection Impact Assessment (DPIA)}
+Where a type of processing --- in particular using new technologies --- is \textbf{likely to result in a high risk} to individuals' rights and freedoms, the controller must carry out a \textbf{Data Protection Impact Assessment} \emph{prior to} the processing (Art.~35). A DPIA is in particular required for: (a) systematic and extensive evaluation of personal aspects based on automated processing, including profiling, on which decisions with legal or similarly significant effects are based; (b) large-scale processing of special categories of data or criminal-conviction data; (c) systematic monitoring of a publicly accessible area on a large scale. The assessment must contain at least: (a) a systematic description of the envisaged processing and its purposes; (b) an assessment of necessity and proportionality; (c) an assessment of the risks to data subjects; and (d) the measures envisaged to address the risks, including safeguards and mechanisms to demonstrate compliance. \textcolor{blue!50!black}{\textbf{A DPIA is risk management pointed at the data subject:}} it asks what could go wrong \emph{for the people in the data}, before the system is built, while changing the design is still cheap.
+
+\subsubsection{Risk, Measures, and Metrics}
+The GDPR's risk-based approach rests on the same definition used throughout the course: \textbf{risk = likelihood $\times$ impact} of an adverse event, evaluated over a time period; for multiple independent causes, risks add. Likelihood itself decomposes into the probability that a weakness is exploitable times the probability it is exploited. In practice, likelihood and impact are each divided into discrete levels (e.g., five, from negligible/very unlikely to very high/frequent), forming a \textbf{risk matrix} whose cells prioritize response; logarithmic scales make risk ``additive''. Two perspectives must be distinguished: standards such as ISO 27001 evaluate risk as impact on the \emph{organization's} business goals, while \textbf{the GDPR evaluates impact with respect to the data subject} --- the same breach can be minor for a company and catastrophic for the individuals whose identities are exposed (recall the per-stakeholder impact analysis of Lesson 1).
+
+Quantifying security posture uses \textbf{measures} (concrete, objective attributes: percentage of fully patched systems, time from patch release to installation) aggregated into \textbf{metrics} (abstract, somewhat subjective attributes: how well systems are secured, how effective incident response is). Lower-level metrics serve technical staff and tactical decisions; higher-level ones serve management and strategy, with lower-level values feeding upward. The pitfalls are instructive: imprecise definitions (do ``patched systems'' include application patches? installed, or also activated by reboot?), ambiguous terminology (100 port scans: one scan of 100 hosts, or 100 scans?), and inconsistent measurement methods across systems. For vulnerability risk specifically, the industrial standard is \textbf{CVSS} (Common Vulnerability Scoring System): a vendor-independent framework whose base score combines exploitability and impact (on confidentiality, integrity, availability) sub-scores into a ranking of vulnerabilities by risk, with scores published in databases such as the National Vulnerability Database.
+
+\subsubsection{The Risk Matrix in Practice}
+For GDPR purposes, impact is assessed on the data subject's rights and freedoms --- from negligible inconvenience, through reversible distress or limited financial loss, to severe, irreversible harm such as identity theft, discrimination, or loss of livelihood --- and likelihood from remote to near-certain, considering the threat landscape and the measures already in place. Crossing the two gives the working matrix (levels after the course's five-by-five scheme):
+\begin{center}
+\small
+\begin{tabular}{@{}l|ccccc@{}}
+\toprule
+\textbf{Likelihood} $\backslash$ \textbf{Impact} & Negligible & Limited & Significant & Severe & Very severe \\
+\midrule
+Near certain & Medium & High & Very high & Very high & Very high \\
+Likely & Low & Medium & High & Very high & Very high \\
+Possible & Low & Medium & Medium & High & Very high \\
+Unlikely & Negligible & Low & Medium & Medium & High \\
+Remote & Negligible & Negligible & Low & Medium & Medium \\
+\bottomrule
+\end{tabular}
+\end{center}
+The matrix is a prioritization device, not an oracle: its cells must be justified by evidence (threat intelligence, incident history, the sensitivity and volume of data, the vulnerability of the data subjects --- children and patients sit higher on impact for the same technical event). Its outputs drive concrete duties: residual high risk after mitigation triggers prior consultation with the supervisory authority; breach risk determines the 72-hour notification; high risk to individuals triggers direct communication. \textcolor{blue!50!black}{\textbf{The discipline is in writing the reasoning down:}} an undocumented ``low risk'' is indistinguishable, after an incident, from an unexamined one.
+
+\subsubsection{Enforcement and Fines}
+Non-compliance carries administrative fines in two tiers: up to \textbf{\euro{}10 million or 2\%} of total worldwide annual turnover for certain infringements (e.g., security and breach-notification failures), and up to \textbf{\euro{}20 million or 4\%} --- whichever is higher --- for the gravest infringements (violations of the principles, lawful bases, data subject rights, or transfer rules). Fines are calibrated to be effective, proportionate, and dissuasive, and they compound the reputational and civil-liability consequences of a breach.
+
+\subsubsection{Privacy-Enhancing Technologies at a Glance}
+The techniques of this section, with the course's earlier mechanisms, form a toolbox whose members address different LINDDUN threats:
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.8cm}p{4.8cm}p{4.8cm}@{}}
+\toprule
+\textbf{Technique} & \textbf{What it does} & \textbf{Main threats addressed} \\
+\midrule
+Encryption (TLS, at-rest) & Renders data unintelligible to unauthorized parties & Disclosure; breach impact reduction (Art.~34 exemption) \\
+Access control (RBAC/ABAC) & Restricts who may process what, for which purpose & Disclosure, non-compliance; purpose limitation \\
+$k$-anonymity & Generalizes/suppresses quasi-identifiers in released datasets & Linkability, identifiability in data releases \\
+Pseudonymization & Replaces identifiers under a separately held secret & Linkability across services; breach impact \\
+Persistent/transient pseudonyms (SAML) & Per-service or per-session identifiers in federation & Cross-service correlation by SPs \\
+Data minimization & Collects and retains only what the purpose needs & All threats, by reducing the data at risk \\
+Aggregation / statistics-only release & Publishes summaries instead of records & Identifiability, detectability \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textcolor{gray}{\textit{Nota: tecniche più recenti, come la differential privacy --- che aggiunge rumore calibrato per limitare formalmente ciò che una singola registrazione può rivelare --- vanno oltre il materiale del corso, ma rispondono agli stessi attacchi di linkage qui descritti con garanzie matematiche più forti della $k$-anonimity.}} No single technique suffices: a dataset can be encrypted, access-controlled, and still unlawful to process for an unstated purpose; a lawful purpose does not make a linkable dataset safe to publish. Privacy engineering composes legal basis, minimization, technical protection, and transparency --- and documents the composition, which is what accountability demands.
+
+\subsubsection{Records, Transfers, and Joint Responsibility}
+Three further GDPR mechanisms complete the operational picture. \textbf{Records of processing} (Art.~30) require controllers (and, with exceptions, processors) to maintain documentation of purposes, categories of data subjects and data, recipients, transfers, retention periods, and security measures --- the inventory without which none of the other duties can be discharged. \textbf{International transfers} (Chapter V) permit personal data to flow outside the EEA only under an adequacy decision for the destination, appropriate safeguards (such as standard contractual clauses), or a specific derogation --- the legal form of the question ``does protection travel with the data?'' \textbf{Joint controllers} (Art.~26) who together determine purposes and means must transparently allocate their respective responsibilities by arrangement, with the essence available to data subjects; and a processor that determines purposes on its own becomes a controller for that processing, with full liability. These provisions matter technically because they decide \emph{who must implement which control} --- the organizational counterpart of the Guard, the policy, and the audit log.
+
+\subsubsection{Two Breaches, Two Lessons}
+\begin{itemize}
+    \item \textbf{Anthem (2015), the technical breach}: 78.8 million patient records --- names, social security numbers, addresses, dates of birth --- were stolen, exposing victims to lifelong identity-theft risk. The attack began with a phishing email opened inside a subsidiary, installed malware granting remote access, moved laterally, escalated privileges across at least 50 compromised accounts and 90 systems, and queried the enterprise data warehouse. Data in transit was encrypted; data at rest was not (permitted under HIPAA at the time) --- yet encrypting at rest would probably not have saved the data once administrator credentials were compromised, because the keys become accessible too. \textcolor{red!70!black}{\textbf{Cryptography is no silver bullet:}} keys are sensitive data that other mechanisms --- authentication, access control --- must protect.
+    \item \textbf{Facebook/Cambridge Analytica (2018), the non-technical breach}: data on 87 million people was harvested starting from roughly 200{,}000 users who installed a personality-quiz app, exploiting platform permissions that exposed friends' data. No vulnerability was ``hacked'' in the classic sense; the harm --- alleged targeted manipulation of a presidential election --- flowed from lawful-looking data flows, unawareness, and purpose violation. It is the LINDDUN catalogue (linkability, unawareness, non-compliance) operating at societal scale, and a reminder that data protection, as the GDPR conceives it, is broader than privacy alone: integrity and availability violations, too, can curtail fundamental rights (a corrupted benefits database denying entitled citizens their reductions; a denial-of-service attack during a school-registration window curtailing the right to education).
+\end{itemize}
+
+\stepcounter{esercizio}
+\begin{tcolorbox}[colback=lightergray!10, colframe=tocsec, title=\textbf{Esercizio \theesercizio}]
+\textit{(Domanda di ripasso, dalle slide del corso)} A university hospital plans an app that continuously collects patients' location and heart-rate data, uses automated profiling to flag patients at risk, and shares pseudonymized datasets with a research partner. (a) Identify a lawful basis for the care-related processing and explain why consent is problematic here. (b) Is a DPIA required? Justify with Article 35. (c) The research partner argues the shared dataset is ``anonymous'' because names were replaced by codes. Evaluate the claim. (d) The hospital discovers that an attacker exfiltrated the app's database, including unencrypted heart-rate histories. State the notification duties and deadlines.
+\end{tcolorbox}
+
+\textbf{Soluzione:}
+\begin{itemize}
+    \item[(a)] For care delivery, the natural bases are \textbf{contract} (the treatment relationship) and, for health data as a special category, the Article 9 healthcare exception under a legal obligation or public task, depending on the hospital's status. Consent is problematic because of the \textbf{imbalance of power}: a patient who fears worse care cannot refuse freely, so consent would not be \emph{freely given}; it is also withdrawable at any time, making it a fragile basis for core care processing. Consent remains appropriate for genuinely optional uses (e.g., unrelated research), kept separate and granular.
+    \item[(b)] \textbf{Yes.} The processing involves systematic and extensive evaluation based on automated processing, including profiling, producing decisions that significantly affect patients (Art.~35(3)(a)), and large-scale processing of health data, a special category (Art.~35(3)(b)). The DPIA must be completed \emph{before} launch, describing the processing and purposes, assessing necessity and proportionality (is continuous location really necessary, or would event-triggered collection do? --- data minimization), assessing risks to patients, and specifying safeguards (encryption, pseudonymization with separately held secrets, access control, retention limits).
+    \item[(c)] The claim is \textbf{wrong}: replacing names with codes is \textbf{pseudonymization}, not anonymization. Heart-rate time series plus location traces are rich quasi-identifiers; linkage against auxiliary data (the Netflix and Sweeney lessons) can re-identify patients, and the hospital retains the code mapping in any case. The dataset therefore remains personal data: the sharing needs its own lawful basis, a processor/controller agreement with the partner, purpose limitation, and technical safeguards --- and should be minimized and, where possible, aggregated or $k$-anonymized before release.
+    \item[(d)] The hospital (controller) must notify the supervisory authority \textbf{without undue delay and within 72 hours} of becoming aware, unless the breach is unlikely to risk individuals' rights --- implausible for unencrypted health histories, which create high risk of discrimination and distress. It must therefore also \textbf{communicate the breach to affected patients} without undue delay in clear language (Art.~34), since the data was not rendered unintelligible by encryption. The notification must describe the nature of the breach, categories and approximate numbers affected, the DPO's contact point, likely consequences, and remedial measures. Documenting the incident and the reasoning is required regardless (accountability).
+\end{itemize}
+
+\subsection{Summary}
+\begin{itemize}
+    \item Privacy has two faces --- \textbf{control} (informational self-determination) and \textbf{unlinkability} --- and LINDDUN systematizes the threats against both.
+    \item Anonymization by deleting identifiers fails against \textbf{linkage attacks} on quasi-identifiers; \textbf{$k$-anonymity} (generalization/suppression) mitigates linkage at a measurable cost in utility, and \textbf{pseudonymization} --- by counter, PRNG, or encryption, never by bare hashing --- reduces exposure while remaining personal data.
+    \item The \textbf{GDPR} turns these ideas into law: principles (minimization, purpose limitation, accountability), lawful bases, data subject rights, privacy by design and default, risk-appropriate security, 72-hour breach notification, DPIAs for high-risk processing, and fines up to \euro{}20 million or 4\% of worldwide turnover --- all driven by risk evaluated from the \textbf{data subject's} perspective.
+\end{itemize}
+
+\section{Course Wrap-Up: Threats, Mechanisms and Design Principles}
+\label{sec:wrapup-12}
+
+\subsection{The Course in One Map}
+\label{subsec:course-map-12}
+
+The second half of the course completed the arc begun in the first: from \emph{who} is acting (authentication), through \emph{what may they do} (access control), to \emph{what can go wrong in real applications} (web and IoT security) and \emph{what must be protected even when everything works as designed} (privacy and data protection). The table below maps each threat family encountered to the mechanisms that answer it --- the single most useful revision artefact of the course.
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.4cm}p{4.4cm}p{4.6cm}@{}}
+\toprule
+\textbf{Threat} & \textbf{Mechanism} & \textbf{Where} \\
+\midrule
+Password guessing, dictionary attacks, credential stuffing & Strong password hashing + salting, breached-password screening, rate limiting, MFA & Sections~\ref{subsec:hashing-salting-03}, \ref{subsec:web-access-10} \\
+Eavesdropping and tampering in transit & TLS: authenticated key establishment, record-layer confidentiality and integrity & Sections~\ref{subsec:tls-protocols-05}--\ref{subsec:tls-cia-05} \\
+Impersonation via forged keys & PKI: certificates binding identities to keys, chain validation, revocation (CRL/OCSP) & Section~\ref{subsec:pki-05} \\
+Password fatigue; credentials sprayed across services & SSO and federation: SAML assertions, SPID/CIE, eIDAS; OIDC ID tokens & Sections~\ref{subsec:saml-overview-06}, \ref{subsec:oidc-09} \\
+Unauthorized access to resources & Access control: ACM/ACLs/capabilities, DAC, MAC/Bell--La Padula, RBAC, ABAC/XACML & Sections~\ref{subsec:ac-architecture-08}, \ref{subsec:abac-09} \\
+Confused deputy; trojan leakage; covert channels & Capabilities (explicit rights); No Write Down; channel analysis and auditing & Sections~\ref{subsec:confused-deputy-08}, \ref{subsec:mls-08} \\
+Credential sharing with third-party apps & OAuth 2.0 delegated, scoped, short-lived tokens; authorization code + PKCE & Section~\ref{subsec:oauth-09} \\
+Injection, XSS, CSRF, broken access control in web apps & Parameterized queries, output encoding + CSP, anti-CSRF tokens + SameSite, per-request authorization & Sections~\ref{subsec:injection-10}--\ref{subsec:web-access-10} \\
+Exposed IoT brokers, default credentials, unpatched devices & MQTT over TLS, per-device credentials, topic ACLs, signed OTA updates, segmentation & Section~\ref{subsec:iot-10} \\
+Re-identification of released data; unlawful processing & $k$-anonymity, pseudonymization, LINDDUN analysis; GDPR principles, DPIA, breach notification & Sections~\ref{subsec:anon-11}, \ref{subsec:gdpr-11} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Two cross-cutting observations emerge. First, \textcolor{blue!50!black}{\textbf{every mechanism relocates trust rather than abolishing it}}: TLS moves trust to CAs, SAML to identity providers and metadata, OAuth to authorization servers, ABAC to attribute authorities, pseudonymization to whoever guards the secret. Security engineering is largely the discipline of choosing \emph{where} trust sits, making it explicit, and bounding what its betrayal costs. Second, \textcolor{red!70!black}{\textbf{the failures that mattered most were rarely cryptographic}}: a stolen signing key (EU COVID certificates), a name-matching bug in chain validation (eIDAS-Node), an unpatched Struts component (Equifax), a phished employee (Anthem), unchanged default credentials (Mirai). Sound primitives, carelessly composed, deployed, or operated, fail exactly as surely as broken ones --- which is why key management, patching, least privilege, and auditing recur in every lesson.
+
+\subsection{Design Principles}
+\label{subsec:principles-12}
+
+The course's mechanisms instantiate a small set of durable design principles --- the classic Saltzer--Schroeder principles, each visible repeatedly above:
+\begin{itemize}
+    \item \textbf{Least privilege}: every subject --- user, process, token, database account --- holds only the rights its task requires. Seen in: OS confinement, MLS need-to-know, per-session role activation in RBAC, OAuth scopes, the low-privilege web server account that bounds injection damage, data minimization in the GDPR.
+    \item \textbf{Fail-safe defaults}: access is denied unless explicitly permitted, and failure modes default to the safe state. Seen in: the PEP denying on \texttt{Indeterminate}, \texttt{deny-overrides} for sensitive policies, deny-by-default authorization checks on every web request.
+    \item \textbf{Complete mediation}: every access to every object is checked, every time --- no cached or assumed authorization. Seen in: the Guard architecture with its unbypassable outer isolation boundary, per-request object-level checks against broken access control.
+    \item \textbf{Open design}: security must not depend on the secrecy of the mechanism, only of the keys --- Kerckhoffs' principle (Section~\ref{subsec:kerckhoffs-04}), applied to ciphers, protocols, and published standards (SAML, OAuth, XACML) alike.
+    \item \textbf{Separation of privilege}: no single subject, key, or condition should suffice for the most sensitive operations. Seen in: separation of duty in RBAC (the four-eyes principle), MFA's independent factors, dual control over signing keys.
+    \item \textbf{Least common mechanism}: minimize shared mechanisms through which subjects can interfere or leak information. Seen in: per-pair SAML pseudonyms instead of global identifiers, per-user salts, audience-restricted tokens, topic ACLs on MQTT brokers.
+    \item \textbf{Economy of mechanism}: keep the trusted computing base small and simple enough to verify. Seen in: the Guard/PDP as a single, auditable decision point; short, single-use authorization codes; suspicion of home-grown cryptography.
+    \item \textbf{Psychological acceptability}: mechanisms users cannot or will not use correctly will be bypassed. Seen in: password-fatigue research, SSO's usability win, Let's Encrypt removing certificate friction, consent that must be as easy to withdraw as to give.
+    \item \textbf{Defense in depth} (the course's recurring corollary): layer independent controls so that one failure is not total --- TLS \emph{and} hashing for logins, encoding \emph{and} CSP \emph{and} HttpOnly against XSS, tokens \emph{and} SameSite against CSRF, encryption \emph{and} access control \emph{and} monitoring for personal data.
+\end{itemize}
+\textcolor{blue!50!black}{\textbf{When a design question has no obvious answer, these principles usually supply one:}} ask which choice grants less privilege, fails closed, mediates completely, separates duties, and remains usable --- and prefer it, documenting the trade-off where principles conflict (as psychological acceptability and separation of privilege sometimes do).
+
+\subsection{Threat Modelling: Putting the Course to Work}
+\label{subsec:threat-modelling-12}
+
+Every lesson supplied one lens; threat modelling is where the lenses combine into a method. A disciplined pass over a new system asks, in order:
+\begin{enumerate}
+    \item \textbf{Assets and properties}: what data and functions matter, and which properties --- confidentiality, integrity, availability, privacy --- must hold for each, per stakeholder (Lesson 1)?
+    \item \textbf{Adversaries}: who attacks, with what motivations and capabilities, from which positions (network, web client, insider, supply chain)? A claim of security without an attacker model is meaningless.
+    \item \textbf{Trust boundaries}: where does data cross from less to more trusted contexts --- browser to server, device to broker, organization to processor? Every crossing is a mediation point demanding authentication, authorization, and validation.
+    \item \textbf{Threat enumeration}: walk the catalogue --- STRIDE-style categories for security, LINDDUN for privacy, the OWASP Top 10 for web surfaces --- and record, for each applicable threat, a concrete attack sketch rather than a category name.
+    \item \textbf{Mechanism selection}: choose controls from the course map above, checking each against the design principles --- least privilege, fail-safe defaults, complete mediation --- and against its own assumptions (key management, attribute freshness, patch latency).
+    \item \textbf{Residual risk and evidence}: state what remains exposed, at what likelihood and impact, with what detection and recovery; write it down where auditors --- and future maintainers --- can challenge it. For personal data, this step \emph{is} the DPIA.
+\end{enumerate}
+Worked in miniature, for a hospital patient portal: assets are health records (confidentiality and integrity critical, privacy paramount); adversaries range from credential stuffers to ransomware operators to curious insiders; boundaries sit at the browser--server edge, the API--database edge, and the hospital--cloud-processor edge; threats enumerate to credential stuffing (answered by MFA and breached-password screening), IDOR against record identifiers (per-request ABAC checks with department and care-relationship attributes), injection (parameterization), session theft (strict cookie flags, short timeouts), and linkage in research extracts ($k$-anonymization, DPIA, processor contract). No step required a mechanism outside this course --- which is the course's real claim: the catalogue is finite, and mastery is composition.
+
+\subsection{Final Recap Index}
+The second-half recap questions map onto the notes as follows:
+\begin{center}
+\small
+\begin{tabular}{@{}p{6.7cm}p{6.7cm}@{}}
+\toprule
+\textbf{Recap cluster} & \textbf{Answered in} \\
+\midrule
+SSO, SAML assertions/protocols/bindings/profiles, IdP- vs.\ SP-initiated flows, trust and MITM resistance, pseudonyms, SPID, eIDAS & Sections~\ref{subsec:sso-basic-06}--\ref{subsec:eidas-06} \\
+Access control architecture, policy/model/enforcement, ACM/ACLs/capabilities, confused deputy, DAC/MAC, Bell--La Padula, trojans, covert channels, RBAC with hierarchy and separation of duty & Sections~\ref{subsec:ac-architecture-08}--\ref{subsec:rbac-08} \\
+ABAC and its motivation over RBAC; XACML language, combining algorithms, request/response, PEP/PDP/PAP/PIP architecture & Sections~\ref{subsec:abac-09}, \ref{subsec:xacml-09} \\
+OAuth 2.0 purpose and roles, tokens and JWT, authorization code flow, refresh tokens vs.\ authorization codes, why OAuth is not authentication, role of TLS & Sections~\ref{subsec:oauth-09}, \ref{subsec:oidc-09} \\
+Web threats by layer, SQL injection, XSS, CSRF, unvalidated input, broken authentication, phishing, access control against unknown vulnerabilities; publish/subscribe, MQTT security, TLS overhead on IoT devices & Sections~\ref{subsec:web-arch-10}--\ref{subsec:iot-10} \\
+Two definitions of privacy, linkage attacks, $k$-anonymity and the anonymity--utility trade-off, pseudonym functions, SAML persistent/transient identifiers, LINDDUN & Sections~\ref{subsec:privacy-defs-11}--\ref{subsec:pseudonym-11} \\
+GDPR definitions, DPIA (Art.~35), risk as likelihood $\times$ impact, risk matrix, breach case studies and impact on rights and freedoms & Section~\ref{subsec:gdpr-11} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{What You Should Now Be Able to Do}
+Measured against the course aims stated at the outset, the second half added these concrete abilities:
+\begin{itemize}
+    \item evaluate an access request under ABAC and XACML --- targets, conditions, combining algorithms, obligations --- and explain the PAP/PDP/PEP/PIP division of labour;
+    \item choose an OAuth 2.0 grant for a scenario, walk the authorization code flow with PKCE step by step, distinguish access from refresh tokens, and explain why OAuth alone cannot authenticate a user while OIDC can;
+    \item recognize and mitigate the principal web attacks --- injection, XSS, CSRF, broken access control and sessions --- with the correct mechanical defense for each, and explain why TLS does not substitute for them;
+    \item reason about IoT deployments: publish/subscribe decoupling, MQTT's clear-text and open-broker failure modes, and the constrained-device constraints on TLS, patching, and credentials;
+    \item analyze a data release for linkage risk, apply $k$-anonymity by generalization and suppression, choose a pseudonymization method and defend the choice, and run a LINDDUN pass over a design;
+    \item apply the GDPR to a scenario: identify controller and processor, select a lawful basis, decide whether a DPIA is required, state breach-notification duties and deadlines, and assess risk as likelihood times impact from the data subject's perspective;
+    \item compose the above into a threat model --- assets, adversaries, boundaries, threats, mechanisms, residual risk --- and justify design choices by the principles of least privilege, fail-safe defaults, complete mediation, open design, separation of privilege, least common mechanism, economy of mechanism, and psychological acceptability.
+\end{itemize}
+Each ability is examinable in the course's own style: a definition, a scenario, a decision to justify. The worked exercises in these notes --- RBAC and MLS evaluations, the SAML flows, the ABAC/XACML hospital policy, the OAuth grant choices, the GDPR hospital app --- are the template: state the model, apply it mechanically, and name the principle that decides the hard case.
+
+\subsection{Closing Remarks}
+A final word on method, because it transfers beyond any single protocol in these notes. Every mechanism studied here can be interrogated with the same five questions:
+\begin{enumerate}
+    \item What property does it claim --- confidentiality, integrity, availability, authentication, authorization, privacy --- and for whom?
+    \item What does it assume --- about keys, attributes, endpoints, users, and the adversary's capabilities?
+    \item Where does trust sit, and what does betrayal of that trust cost?
+    \item How does it fail --- closed or open, loudly or silently, contained or cascading?
+    \item What evidence would show it is working --- logs, tests, audits, metrics --- and who examines that evidence?
+\end{enumerate}
+A mechanism that answers all five crisply is ready to deploy; one that answers them vaguely is a vulnerability with good marketing. Applying the five questions to unfamiliar systems --- a new identity wallet, a new messaging protocol, a new regulation --- is the durable skill this course was building, underneath the SAML assertions and cipher suites.
+
+Security, as this course has presented it, is not a product but a \textbf{risk discipline}: model the adversary, state the properties to protect (confidentiality, integrity, availability --- and, increasingly, privacy), choose mechanisms whose assumptions you can actually sustain, and assume the breach will eventually happen anyway, so that detection, containment, and recovery are designed in rather than improvised. The threats will keep changing --- new protocols, new regulations, new attack surfaces --- but the questions endure: \emph{who is acting, what may they do, what could go wrong, and what happens when it does?} A system that can answer all four, on evidence, is as close to ``secure'' as engineering honestly gets.
 
 \end{document}

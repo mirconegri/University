@@ -45,7 +45,7 @@
     colorlinks=true,
     linkcolor=lightergray,
     urlcolor=cyan,
-    pdftitle={Appunti di Probabilità - Secondo Parziale},
+    pdftitle={Appunti di Programmazione 2},
     pdfauthor={Mirco Negri}
 }
 
@@ -74,7 +74,7 @@
     {\color{cyan}\rule{\textwidth}{1pt}}\vspace{0.5cm}
     {\Huge\bfseries Appunti di Programmazione 2 \par}
     \vspace{0.3cm}
-    {\Large\itshape Lezioni Lab Turor e Simulazioni d'esame \par}
+    {\Large\itshape Lezioni, Lab, Tutor e Simulazioni d'esame \par}
     \vspace{0.4cm}{\color{cyan}\rule{\textwidth}{1pt}}
     
     \vspace{2.5cm}
@@ -99,6 +99,8 @@
 \newpage
 
 
+\textbf{Nota sugli snippet:} molti blocchi di codice aggregano piu classi \texttt{public} a scopo didattico; in un progetto reale ogni classe \texttt{public} sta nel proprio file (stesso nome del file), e gli snippet vanno separati di conseguenza per compilare.
+
 \section{Lezione 01: Recap delle nozioni di Programmazione 1}
 
 \subsection{Spiegazione teorica}
@@ -115,7 +117,7 @@ Per ottenere questi risultati, ci si affida a buone tecniche di programmazione, 
 Per comprendere a fondo i meccanismi di Java (il linguaggio principale del corso), è essenziale costruire una \textbf{Notional Machine} corretta. Si tratta di un'astrazione mentale che ci aiuta a visualizzare cosa accade "dietro le quinte" (il runtime) quando il codice viene eseguito. A tal fine, ripassiamo quattro concetti fondamentali ereditati dal C/C++:
 
 \begin{enumerate}
-    \item \textbf{Variabili e Scope:} Le variabili possiedono un tipo e un valore di inizializzazione. Lo \textit{scope} ne definisce la visibilità: se dichiarata fuori dalle funzioni è \textit{globale} (visibile ovunque), se dichiarata all'interno è \textit{locale}. I linguaggi moderni e sicuri forzano l'inizializzazione per evitare bug subdoli.
+    \item \textbf{Variabili e Scope:} Le variabili possiedono un tipo e un valore di inizializzazione. Lo \textit{scope} ne definisce la visibilità: se dichiarata fuori dalle funzioni è \textit{globale} (visibile ovunque), se dichiarata all'interno è \textit{locale}. In Java le variabili locali sono soggette ad assegnazione definita: il compilatore rifiuta la lettura di una locale che potrebbe non essere stata inizializzata. In C++, invece, una variabile locale non inizializzata e lecita sintatticamente e la sua lettura e comportamento indefinito (il compilatore puo solo avvisare, ad esempio con \texttt{-Wuninitialized}).
     \item \textbf{Stack Frame (Record di attivazione):} Ogni volta che si invoca una funzione, viene allocato uno "stack frame" sulla memoria Stack. Questo blocco contiene i \textit{parametri attuali}, le \textit{variabili locali} e l'\textit{indirizzo di ritorno} (per sapere dove riprendere l'esecuzione al termine della funzione). 
     \item \textbf{Puntatori:} Un puntatore è una variabile che contiene un indirizzo di memoria. L'operatore \texttt{\&} estrae l'indirizzo di una variabile, mentre l'operatore \texttt{*} (dereferenziazione) permette di accedere al valore contenuto in quell'indirizzo.
     \item \textbf{Aree di Memoria:} Un programma in esecuzione è suddiviso in diverse zone:
@@ -138,6 +140,7 @@ A lezione sono stati presentati vari file C++ per dimostrare visivamente il comp
 \subsubsection{Test sulle Variabili (\texttt{test\_vars.cpp})}
 \begin{verbatim}
 #include <iostream>
+#include <cstdio>
 
 int x = 5; // Variabile globale
 
@@ -193,13 +196,13 @@ void test_mem_dyn() {
 Il \textbf{Tutorato 1} inizia con una transizione guidata dal C++ verso Java. Prima di tuffarsi nella programmazione ad oggetti vera e propria, vengono affrontati classici algoritmi imperativi per prendere confidenza con la sintassi Java, l'allocazione degli array e l'uso dello \texttt{Scanner} per l'input utente.
 
 \subsubsection{Esercizio base: Statistiche su Array}
-Di seguito l'implementazione per il calcolo di media e mediana su un array di interi. Un dettaglio architetturale vitale che viene introdotto qui è l'uso di \texttt{array.clone()} nel calcolo della mediana: poiché in Java gli array sono oggetti passati per riferimento, usare \texttt{Arrays.sort(array)} ordinerebbe l'array originale anche nel \texttt{main}, causando un \textit{side-effect} distruttivo non desiderato.
+Di seguito l'implementazione per il calcolo di media e mediana su un array di interi. Un dettaglio architetturale vitale che viene introdotto qui è l'uso di \texttt{array.clone()} nel calcolo della mediana: poiché in Java i parametri sono sempre passati per valore e per gli array (oggetti) il valore copiato e il riferimento, usare \texttt{Arrays.sort(array)} ordinerebbe l'array originale anche nel \texttt{main}, causando un \textit{side-effect} distruttivo non desiderato.
 
 \begin{verbatim}
 import java.util.Arrays;
 import java.util.Scanner;
 
-public class MediaMedianaModa {
+public class MediaMediana {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         System.out.print("Inserire la dimensione dell'array (n): ");
@@ -213,6 +216,7 @@ public class MediaMedianaModa {
 
         System.out.println("Media: " + calcolaMedia(values));
         System.out.println("Mediana: " + calcolaMediana(values));
+        sc.close();
     }
 
     public static double calcolaMedia(int[] array) {
@@ -234,7 +238,7 @@ public class MediaMedianaModa {
         int n = ordinato.length;
         if (n % 2 == 0) {
             // Se la lunghezza è pari, si fa la media dei due elementi centrali
-            return (ordinato[n / 2 - 1] + ordinato[n / 2]) / 2.0;
+            return ordinato[n / 2 - 1] / 2.0 + ordinato[n / 2] / 2.0; // somma in double: niente overflow int
         } else {
             // Se dispari, si prende l'elemento centrale
             return ordinato[n / 2];
@@ -309,7 +313,7 @@ public enum Direction {
     NORTH, SOUTH, EAST, WEST, UP, DOWN
 }
 \end{verbatim}
-\textbf{Commento:} Invece di usare numeri (0, 1, 2...) che potrebbero confondere, usiamo nomi chiari. Java garantisce che una variabile di tipo \texttt{Direction} possa contenere solo uno di questi sei valori.
+\textbf{Commento:} Invece di usare numeri (0, 1, 2...) che potrebbero confondere, usiamo nomi chiari. Java garantisce che una variabile di tipo \texttt{Direction} possa contenere uno di questi sei valori oppure \texttt{null}, come ogni riferimento (uno \texttt{switch} su un enum \texttt{null} solleva \texttt{NullPointerException}).
 
 \subsection{Esercizi e approfondimenti dal tutorato}
 Il \textbf{Tutorato 1} introduce la modellazione di sistemi complessi tramite classi, \texttt{enum} e l'uso corretto dei costruttori. Un esempio fondamentale è l'esercizio \textbf{Microscopio e Batterio}, che insegna a definire il dominio di un problema tramite i sostantivi presenti nel testo.
@@ -371,12 +375,12 @@ Man mano che un progetto cresce, scrivere tutto il codice in un unico file diven
     \begin{itemize}
         \item \texttt{public}: visibile ovunque.
         \item \texttt{private}: visibile solo all'interno della classe stessa.
-        \item \texttt{protected}: visibile all'interno dello stesso package e alle sottoclassi.
+        \item \texttt{protected}: visibile all'interno dello stesso package e alle sottoclassi; una sottoclasse in un altro package puo pero accedere al membro solo attraverso un riferimento di tipo uguale alla sottoclasse stessa (o a un suo sottotipo), non attraverso un riferimento della superclasse (JLS 6.6.2).
         \item \textit{Package-private} (default, nessuna keyword): visibile solo all'interno dello stesso package.
     \end{itemize}
     Per leggere o scrivere in modo controllato i campi \texttt{private}, si definiscono metodi pubblici chiamati \textbf{getter} e \textbf{setter}.
 
-    \item \textbf{Immutabilità (\texttt{final}):} Applicata a una variabile o a un campo, la keyword \texttt{final} lo rende una \textit{costante}. Una volta assegnato (o al momento della dichiarazione o nel costruttore), il valore non può più cambiare. Questo previene bug legati alla mutazione inattesa dello stato.
+    \item \textbf{Immutabilità (\texttt{final}):} Applicata a una variabile o a un campo, la keyword \texttt{final} vieta la \textit{riassegnazione}: una volta assegnata (alla dichiarazione o nel costruttore), la variabile non puo piu essere riassegnata. Non rende pero immutabile l'oggetto referenziato: una \texttt{final List} resta mutabile nei contenuti. Su una classe, \texttt{final} vieta le sottoclassi; un campo \textit{blank final} (senza inizializzatore) deve essere assegnato una sola volta nel costruttore; una variabile mai riassegnata e \textit{effectively final} e puo essere catturata da una lambda.
 
     \item \textbf{Globalità (\texttt{static}):} Un campo o metodo \texttt{static} appartiene alla \textit{Classe} e non alla singola istanza (oggetto). Di conseguenza:
     \begin{itemize}
@@ -414,7 +418,7 @@ public class Player {
     }
 
     public void damage(int amount) {
-        this.health = this.health - amount;
+        this.health = Math.max(0, this.health - amount); // clamp: la vita non scende sotto 0
         if (this.health <= 0) {
             System.out.println("Player died!");
         }
@@ -530,16 +534,16 @@ In questa lezione si approfondiscono le conseguenze dell'incapsulamento, si intr
     \item \textbf{Passaggio dei valori (Value vs Reference):}
     Quando si passa una variabile a un metodo, il comportamento dipende dal tipo di dato:
     \begin{itemize}
-        \item \textbf{Tipi Primitivi} (\texttt{int}, \texttt{double}, \texttt{boolean}...): Vengono allocati sullo \textit{Stack} e passati per \textbf{Copia} (Passaggio per valore). Le modifiche fatte dal metodo chiamato non si riflettono sulla variabile originale.
-        \item \textbf{Oggetti e Array}: Vengono allocati nella \textit{Heap}. La variabile nello Stack contiene in realtà un \textbf{Riferimento} (un puntatore) all'oggetto. Quando si passa un oggetto a un metodo, si copia il \textit{riferimento}. Di conseguenza, le modifiche fatte allo stato dell'oggetto all'interno del metodo si rifletteranno anche all'esterno, poiché entrambe le variabili puntano alla stessa area di memoria.
+        \item \textbf{Tipi Primitivi} (\texttt{int}, \texttt{double}, \texttt{boolean}...): variabili locali e parametri primitivi sono slot dello \textit{Stack} (il JIT puo ottimizzarli); i campi primitivi risiedono invece dentro l'oggetto sullo heap (ad esempio \texttt{health} dentro \texttt{Player}). Il passaggio e per \textbf{valore}: le modifiche fatte dal metodo chiamato non si riflettono sulla variabile originale.
+        \item \textbf{Oggetti e Array}: Vengono allocati nella \textit{Heap}. La variabile nello Stack contiene in realtà un \textbf{Riferimento} (un puntatore) all'oggetto. Quando si passa un oggetto a un metodo, si copia il \textit{riferimento} (Java passa sempre per valore, JLS 8.4.1: per gli oggetti il valore copiato e il riferimento). Di conseguenza, il chiamato puo mutare l'oggetto referenziato e le modifiche si rifletteranno anche all'esterno, ma non puo riassegnare la variabile del chiamante.
     \end{itemize}
 
     \item \textbf{Memory Layout e V-Table:}
-    Quando il programma viene caricato, il codice dei metodi (\texttt{static} e non) va nella \textit{Code Section}, mentre i campi \texttt{static} vanno in un'area \textit{Read-Only}.
+    La suddivisione Code/Data/Stack/Heap e il modello del C di Programmazione 1, non la struttura di una JVM: la specifica JVM non impone quel layout. In HotSpot, i campi \texttt{static} non \texttt{final} sono mutabili e vivono nell'oggetto \texttt{Class} specchio sullo heap (i metadati di classe in Metaspace): un campo \texttt{static} puo infatti essere incrementato a ogni costruzione, come il contatore della Lezione 09.
     Ma come fa un oggetto a sapere quali metodi può eseguire? Tramite la \textbf{V-Table} (Virtual Table).
     \begin{itemize}
-        \item Ogni classe possiede una V-Table, ovvero un array di puntatori che indicano l'indirizzo in memoria delle implementazioni dei suoi metodi.
-        \item Ogni oggetto istanziato nella \textit{Heap} ha una struttura precisa: la prima parola (word) di memoria è un puntatore nascosto alla V-Table della sua classe. Le parole successive contengono i valori dei suoi campi (stato).
+        \item Nel modello didattico della V-Table, ogni classe possiede una tabella di puntatori alle implementazioni dei suoi metodi. La specifica JVM non impone una v-table ne un ordine dei campi: in HotSpot l'intestazione dell'oggetto e mark word piu klass pointer e la vtable vive nei metadati di classe. Ordine, padding e dimensione dei campi non sono garantiti: il layout va inteso come notional machine didattica, non come layout reale.
+        \item Nel modello didattico, ogni oggetto istanziato nella \textit{Heap} inizia con un riferimento nascosto ai metadati della sua classe, seguito dai valori dei suoi campi (stato).
         \item Quando si invoca un metodo su un oggetto (\texttt{p.damage()}), Java segue il puntatore alla V-Table, cerca l'offset del metodo e ne esegue il codice corrispondente.
     \end{itemize}
 \end{itemize}
@@ -549,9 +553,28 @@ In questa lezione si approfondiscono le conseguenze dell'incapsulamento, si intr
 \subsection{Implementazione del codice}
 
 \subsubsection{Protezione degli Invarianti}
+La Lezione 04 usa una versione della \texttt{TNT} con innesco temporizzato, diversa da quella della Lezione 02; la si definisce qui per rendere gli snippet compilanti:
+\begin{verbatim}
+public class TNT {
+    private int fuseLength;
+    private boolean isIgnited;
+
+    public TNT(int fuseLength) {
+        this.fuseLength = fuseLength;
+        this.isIgnited = false;
+    }
+
+    public void ignite() { this.isIgnited = true; }
+
+    public void tick() {
+        if (isIgnited && fuseLength > 0) fuseLength--;
+        if (isIgnited && fuseLength == 0) System.out.println("BOOM!");
+    }
+}
+\end{verbatim}
 \begin{verbatim}
 public static void invariants() {
-    TNT standardTNT = new TNT();
+    TNT standardTNT = new TNT(80);
     
     // Se fuseLength fosse public, potremmo violare l'invariante del gioco:
     // standardTNT.fuseLength = -100; // ORA E' UN ERRORE DI COMPILAZIONE!
@@ -570,17 +593,17 @@ private static void valuePassingExample(){
     helper(x); 
     // x rimane 0. È stato passato il "valore" 0 copiandolo nel nuovo stack frame.
 
-    TNT t = new TNT();
+    TNT t = new TNT(80);
     reference(t); 
     // Se "reference()" modifica lo stato di 't', lo vedremo anche qui.
-    // Viene passato l'indirizzo di memoria dell'oggetto.
+    // Viene copiato il riferimento all'oggetto (passaggio per valore).
 
     TNT[] arrT = new TNT[5];
     // In questo momento abbiamo creato solo "lo spazio" per l'array.
     // Le celle contengono 'null' (il valore di default per i riferimenti).
 
     for (int i = 0 ; i < 5 ; i++){
-        arrT[i] = new TNT(); // Ora creiamo concretamente gli oggetti nella Heap
+        arrT[i] = new TNT(80); // Ora creiamo concretamente gli oggetti nella Heap
     }
 }
 \end{verbatim}
@@ -602,11 +625,11 @@ private static void layoutTest(){
 \textbf{Commento (Analisi del Runtime):} Quando viene eseguito questo codice:
 1. Nello \textit{Stack} del \texttt{main} vengono create due variabili, \texttt{p1} e \texttt{p2}.
 2. Nella \textit{Heap} vengono allocati due blocchi di memoria separati.
-3. Il layout di \texttt{p1} nella memoria \textit{Heap} sarà:
-   - Indirizzo: \texttt{0x00A000} (Puntatore alla V-Table di \texttt{Player})
-   - Indirizzo: \texttt{0x00A004} (\texttt{null}, valore di default di \texttt{username})
-   - Indirizzo: \texttt{0x00A008} (\texttt{20}, valore di default di \texttt{health})
-   - Indirizzo: \texttt{0x00A00C} (\texttt{true}, perché modificato da \texttt{setPoisoned})
+3. Il layout di \texttt{p1} nella memoria \textit{Heap} puo essere schematizzato (modello didattico: indirizzi, ordine e dimensioni dei campi non sono garantiti dalla specifica JVM) come:
+   - intestazione dell'oggetto (riferimento ai metadati della classe \texttt{Player})
+   - \texttt{username}: \texttt{null}, valore di default
+   - \texttt{health}: \texttt{20}, valore di default
+   - flag di avvelenamento: \texttt{true}, perche modificato da \texttt{setPoisoned}
 
 
 \subsection{Esercizi e approfondimenti dal tutorato}
@@ -667,7 +690,7 @@ L'ereditarietà è uno dei pilastri fondamentali della programmazione orientata 
     \item \textbf{Relazione "is-a":} Una sottoclasse \textit{è un} tipo specifico della superclasse (es. un \texttt{Cane} è un \texttt{Animale}). Questo permette il riutilizzo del codice e la creazione di gerarchie logiche.
     \item \textbf{Keyword \texttt{extends}:} In Java si usa per stabilire il legame di ereditarietà. Una classe può estendere \textbf{una sola} altra classe (ereditarietà singola).
     \item \textbf{Polimorfismo di Sottotipo:} È la capacità di un riferimento di tipo superclasse di puntare a un oggetto di una sottoclasse. Ad esempio, una variabile di tipo \texttt{Entity} può contenere un oggetto \texttt{Player}. Questo è fondamentale per scrivere codice generico che funzioni con intere gerarchie.
-    \item \textbf{Costruttori e \texttt{super()}:} I costruttori non vengono ereditati. La sottoclasse deve chiamare il costruttore della superclasse tramite la keyword \texttt{super(...)} come prima istruzione del proprio costruttore. Se non specificato, Java inserisce automaticamente una chiamata a \texttt{super()} senza parametri.
+    \item \textbf{Costruttori e \texttt{super()}:} I costruttori non vengono ereditati. La sottoclasse deve chiamare il costruttore della superclasse tramite la keyword \texttt{super(...)} come prima istruzione del proprio costruttore. Se il costruttore non inizia con una chiamata esplicita a \texttt{this(...)} (altro costruttore della stessa classe, concatenamento) o a \texttt{super(...)}, Java inserisce automaticamente \texttt{super()} senza parametri; se la superclasse non ha un costruttore senza parametri accessibile, l'inserimento produce un errore di compilazione e \texttt{super(...)} va chiamato esplicitamente.
     \item \textbf{La classe \texttt{Object}:} In Java, ogni classe che non specifica un genitore estende implicitamente \texttt{java.lang.Object}. Essa è la radice di ogni gerarchia e fornisce metodi universali come \texttt{toString()}, \texttt{equals()} e \texttt{hashCode()}.
     \item \textbf{Diamond Problem:} Java non permette l'ereditarietà multipla di classi (estendere due classi contemporaneamente) per evitare ambiguità: se due genitori hanno un metodo con la stessa firma ma implementazione diversa, la sottoclasse non saprebbe quale ereditare.
 \end{itemize}
@@ -680,7 +703,7 @@ A lezione è stata presentata la gerarchia delle entità, simile a quella di un 
 \subsubsection{La Superclasse (\texttt{Entity.java})}
 \begin{verbatim}
 public class Entity {
-    protected double x, y, z; // Visibile alle sottoclassi
+    protected double x, y, z; // Visibile nel package e alle sottoclassi (da altro package: solo via riferimento del sottotipo)
 
     public Entity(double x, double y, double z) {
         this.x = x;
@@ -806,7 +829,7 @@ public class TestInventario {
 
 \newpage
 
-\section{Lezione 06: Astrazione e Polimorfismo Ad-hoc}
+\section{Lezione 06: Astrazione, Overloading e Overriding}
 
 \subsection{Spiegazione teorica}
 L'astrazione è il processo di isolamento delle proprietà essenziali di un'entità, tralasciando i dettagli implementativi che non sono comuni a tutte le sue varianti.
@@ -814,10 +837,10 @@ L'astrazione è il processo di isolamento delle proprietà essenziali di un'enti
 \begin{itemize}
     \item \textbf{Classi Astratte (\texttt{abstract class}):} Una classe dichiarata come astratta non può essere istanziata direttamente (non si può fare \texttt{new}). Serve come modello parziale per le sottoclassi. Può contenere sia metodi implementati che metodi astratti.
     \item \textbf{Metodi Astratti (\texttt{abstract method}):} Sono metodi dichiarati senza un corpo (senza implementazione). Rappresentano una "promessa": ogni sottoclasse concreta \textbf{deve} fornire un'implementazione per quel metodo.
-    \item \textbf{Polimorfismo Ad-hoc:} Si riferisce alla capacità di un metodo di comportarsi in modo diverso in base ai tipi dei parametri o alla classe che lo implementa. Si divide in:
+    \item \textbf{Due forme di polimorfismo da non confondere:}
     \begin{itemize}
-        \item \textbf{Overloading (Sovraccarico):} Più metodi nella stessa classe con lo \textbf{stesso nome} ma \textbf{parametri diversi} (per tipo o numero). È risolto a tempo di compilazione (\textit{static polymorphism}).
-        \item \textbf{Overriding (Sovrascrittura):} Una sottoclasse fornisce una nuova implementazione di un metodo già definito nella superclasse (stessa firma). È risolto a runtime (\textit{dynamic polymorphism}).
+        \item \textbf{Polimorfismo ad-hoc (Overloading, Sovraccarico):} Più metodi nella stessa classe con lo \textbf{stesso nome} ma \textbf{parametri diversi} (per tipo, numero o ordine). La firma e scelta a tempo di compilazione.
+        \item \textbf{Polimorfismo di sottotipo (Overriding, Sovrascrittura):} Una sottoclasse fornisce una nuova implementazione di un metodo già definito nella superclasse (stessa firma). L'implementazione e scelta a runtime con dynamic dispatch: e il polimorfismo di sottotipo della Lezione 05, non polimorfismo ad-hoc.
     \end{itemize}
 \end{itemize}
 
@@ -964,9 +987,9 @@ public class FlatlandSimulation {
 Se le classi astratte rappresentano "cosa un oggetto è" (un'entità, un animale), le interfacce rappresentano "cosa un oggetto sa fare" (una capacità). In Java, un'interfaccia è un contratto puramente formale.
 
 \begin{itemize}
-    \item \textbf{Definizione:} Un'interfaccia può contenere solo firme di metodi (di default pubblici e astratti) e costanti (\texttt{public static final}). Non può avere campi di istanza (stato) né costruttori.
-    \item \textbf{Ereditarietà Multipla di Tipo:} A differenza delle classi, una classe può implementare \textbf{infinite interfacce} (\texttt{implements A, B, C...}). Questo permette a un oggetto di assumere molteplici "ruoli" polimorfici.
-    \item \textbf{Metodi \texttt{default} (Java 8+):} Introdotti per permettere l'evoluzione delle interfacce senza rompere il codice esistente. Consentono di scrivere un'implementazione standard all'interno dell'interfaccia stessa. Se una classe eredita due metodi \texttt{default} identici da due interfacce diverse, Java obbliga il programmatore a fare l'override per risolvere l'ambiguità.
+    \item \textbf{Definizione:} Un'interfaccia contiene firme di metodi (di default pubblici e astratti), costanti (\texttt{public static final}) e, da Java 8, metodi \texttt{default} e \texttt{static} (da Java 9 anche \texttt{private}). Non può avere campi di istanza (stato) né costruttori.
+    \item \textbf{Ereditarietà Multipla di Tipo:} A differenza delle classi, una classe può implementare \textbf{molte interfacce} (un elenco finito, soggetto ai limiti della JVM) (\texttt{implements A, B, C...}). Questo permette a un oggetto di assumere molteplici "ruoli" polimorfici.
+    \item \textbf{Metodi \texttt{default} (Java 8+):} Introdotti per permettere l'evoluzione delle interfacce senza rompere il codice esistente. Consentono di scrivere un'implementazione standard all'interno dell'interfaccia stessa. Le precedenze complete sono: (1) un metodo di classe (superclasse inclusa) vince sempre su un \texttt{default}; (2) tra interfacce vince quella piu specifica (sottotipo); (3) solo se restano due \texttt{default} incomparabili Java obbliga il programmatore a fare l'override, con selezione esplicita possibile tramite \texttt{NomeInterfaccia.super.metodo()}.
     \item \textbf{Interfacce vs Classi Astratte:} 
     \begin{itemize}
         \item \textit{Classe Astratta:} Si usa per condividere codice e stato tra classi strettamente correlate (relazione forte "is-a").
@@ -996,6 +1019,8 @@ public interface Cancellable {
 \subsubsection{Implementazione multipla}
 \begin{verbatim}
 public class ExplodingTNT extends TNT implements Cancellable, Runnable {
+    public ExplodingTNT(int x, int y, int z) { super(x, y, z); }
+
     @Override
     public void cancel() {
         this.isPrimed = false;
@@ -1311,6 +1336,9 @@ public class Weapon {
             System.out.println(this.name+"used. Durability:"+this.durability);
         } else {
             System.out.println(this.name + " is broken!");
+        }
+    }
+}
 \end{verbatim}
 \textbf{Commento e Analisi:} Questo snippet riassume l'obiettivo formativo del Lab 1. La classe \texttt{Weapon} nasconde il suo stato interno (\texttt{private}). Il nome e la rarità sono \texttt{final} perché l'identità dell'arma non cambia nel tempo. L'uso della \texttt{enum Rarity} scongiura l'uso di stringhe vulnerabili a errori di battitura. Infine, \texttt{MAX\_DURABILITY} è stato reso \texttt{static} e \texttt{final} perché è una regola globale del gioco.
 
@@ -1369,11 +1397,11 @@ In Java, il processo che determina quale blocco di codice eseguire quando viene 
 A partire da questa distinzione, Java applica due meccanismi di binding:
 \begin{enumerate}
     \item \textbf{Dynamic Binding (Late Binding / Dynamic Dispatch):} È il comportamento standard in Java. Quando si invoca un metodo su un oggetto, la Java Virtual Machine guarda il \textbf{tipo dinamico} dell'oggetto per decidere quale codice eseguire. Se la sottoclasse ha fatto l'overriding del metodo, verrà eseguita l'implementazione della sottoclasse.
-    \item \textbf{Static Binding (Early Binding / Static Dispatch):} Avviene a tempo di compilazione. Il compilatore collega la chiamata al metodo usando il \textbf{tipo statico} dell'oggetto. Questo accade obbligatoriamente (e unicamente) per i metodi dichiarati \texttt{final}, \texttt{static} e \texttt{private}, perché, per definizione, tali metodi non possono subire overriding.
+    \item \textbf{Static Binding (Early Binding / Static Dispatch):} Avviene a tempo di compilazione. Il compilatore collega la chiamata al metodo usando il \textbf{tipo statico} dell'oggetto. Questo accade per i metodi dichiarati \texttt{final}, \texttt{static} e \texttt{private} (che non possono subire overriding), ma anche per costruttori e chiamate \texttt{super.m()} (legati staticamente con \texttt{invokespecial}); inoltre l'accesso ai campi e sempre statico (hiding dei campi), in contrasto con il dispatch dei metodi.
 \end{enumerate}
 
 \textbf{Interazione tra Dispatch e Overloading (Risoluzione degli argomenti):}
-L'overloading (stesso nome del metodo, parametri diversi) viene risolto \textbf{a tempo di compilazione}. Il compilatore decide quale variante (firma) del metodo chiamare basandosi esclusivamente sul \textbf{tipo statico} degli argomenti passati. Il \textit{Dynamic Dispatch} si applica solo all'oggetto ricevente (quello alla sinistra del punto), mai ai suoi argomenti.
+L'overloading (stesso nome del metodo, parametri diversi) viene risolto \textbf{a tempo di compilazione}. Il compilatore decide quale variante (firma) del metodo chiamare basandosi esclusivamente sul \textbf{tipo statico} degli argomenti passati. Il \textit{Dynamic Dispatch} si applica all'oggetto ricevente (quello alla sinistra del punto), non alla scelta della firma sugli argomenti; resta pero vero che se dentro il metodo scelto si invoca un metodo su un argomento, quella invocazione fa dispatch sul tipo dinamico dell'argomento (e il meccanismo su cui poggia il double dispatch del Visitor, Lezione 18).
 
 \subsection{Implementazione del codice}
 
@@ -1499,8 +1527,7 @@ Questa lezione fa da ponte tra i concetti di basso livello (come la JVM gestisce
 
 \begin{itemize}
     \item \textbf{La V-Table (Virtual Table):} Abbiamo visto che il \textit{Dynamic Dispatch} sceglie il metodo a runtime in base al tipo dinamico dell'oggetto. Ma come fa fisicamente? 
-    Ogni classe possiede una V-Table, ovvero una tabella (array) di puntatori alle locazioni di memoria dove risiedono le istruzioni dei suoi metodi. 
-    Quando un oggetto viene allocato nella \textit{Heap}, la sua primissima parola di memoria è un puntatore nascosto alla V-Table della sua classe. 
+    Nel modello didattico, ogni classe possiede una V-Table, ovvero una tabella di puntatori alle implementazioni dei suoi metodi, e ogni oggetto porta un riferimento nascosto ai metadati della sua classe. La specifica JVM non impone questa struttura (in HotSpot l'intestazione e mark word piu klass pointer e la vtable vive nei metadati di classe): il modello serve a ragionare sul dispatch, non descrive un layout garantito. 
     Se invochiamo \texttt{miner.mine(p)}, Java va all'indirizzo dell'oggetto \texttt{miner}, segue il puntatore alla V-Table, salta all'offset corrispondente al metodo \texttt{mine} ed esegue il codice.
     
     \item \textbf{Casting e \texttt{instanceof}:} 
@@ -1598,6 +1625,7 @@ public class GlassBlock extends AbstractBlock {
     protected void playBreakSound() {
         System.out.println("*Tink* (Glass Sound)");
     }
+}
 \end{verbatim}
 \textbf{Commento:} Le classi figlie sono ora pulite ed estremamente focalizzate solo sulle proprie peculiarità.
 
@@ -1822,7 +1850,7 @@ I linguaggi orientati agli oggetti risolvono questo problema elevandolo a livell
         \item \texttt{Exception}: Errori recuperabili derivanti dalla logica dell'applicazione. Si dividono a loro volta in:
         \begin{itemize}
             \item \textbf{Checked Exceptions:} Il compilatore obbliga il programmatore a gestirle (tramite \texttt{try-catch} o dichiarandole nella firma del metodo).
-            \item \textbf{Unchecked Exceptions (\texttt{RuntimeException}):} Eccezioni dovute a bug del programmatore \\ (es. \texttt{NullPointerException}, \texttt{IndexOutOfBoundsException}). \\ Queste \textbf{non} vanno gestite con un \texttt{try-catch}, ma prevenute sistemando il codice logico (es. controllando che l'indice non sia fuori dai limiti prima di accedere all'array).
+            \item \textbf{Unchecked Exceptions:} Per JLS 11.1.1 sono le sottoclassi di \texttt{RuntimeException} \textbf{e} di \texttt{Error}. Le \texttt{RuntimeException} segnalano in genere bug del programmatore (es. \texttt{NullPointerException}, \texttt{IndexOutOfBoundsException}): la linea guida e prevenirle sistemando il codice logico, ma catturarle con un \texttt{try-catch} e lecito e talvolta corretto (es. \texttt{NumberFormatException} in parsing); non e un divieto.
         \end{itemize}
     \end{itemize}
     
@@ -1836,7 +1864,7 @@ I linguaggi orientati agli oggetti risolvono questo problema elevandolo a livell
 
     \item \textbf{Gestione (\texttt{try-catch}):} Se un metodo dichiara di lanciare un'eccezione checked, chi lo chiama deve racchiuderlo in un blocco \texttt{try}. Se l'eccezione si verifica, il flusso salta al blocco \texttt{catch} corrispondente. \textbf{Regola fondamentale:} i blocchi \texttt{catch} vanno ordinati dal più specifico (sottoclasse) al più generico (superclasse).
 
-    \item \textbf{Eccezioni e Subtyping (Overriding):} Se una sottoclasse fa l'override di un metodo, può dichiarare (\texttt{throws}) solo le stesse eccezioni del metodo originale, un sottoinsieme di esse, oppure sottotipi di quelle originali. \textbf{Non può dichiarare eccezioni nuove o più generiche}. Questo garantisce che il polimorfismo non si rompa a runtime.
+    \item \textbf{Eccezioni e Subtyping (Overriding):} Se una sottoclasse fa l'override di un metodo, per le eccezioni \textbf{checked} può dichiarare (\texttt{throws}) solo le stesse eccezioni del metodo originale, un sottoinsieme di esse, oppure sottotipi di quelle originali. \textbf{Non può dichiarare eccezioni checked nuove o più generiche}. Le eccezioni unchecked dichiarabili non sono invece vincolate dalla firma della superclasse. Questo garantisce che il polimorfismo non si rompa a runtime.
 
     \item \textbf{Try-with-resources:} Un costrutto speciale \\ (es. \texttt{try (FileReader f = new FileReader(...)) \{ ... \}}) introdotto per chiudere automaticamente le risorse (file, connessioni) al termine del blocco, anche in caso di errore. Funziona solo con oggetti che implementano l'interfaccia \texttt{AutoCloseable}.
 \end{itemize}
@@ -2016,28 +2044,28 @@ import java.util.List;
 
 public class Spawner {
     // Collezione di entità gestite
-    private final List<Entity> entities;
+    private final List<AbstractEntity> entities;
 
     public Spawner() {
         this.entities = new ArrayList<>();
     }
 
     // Aggiunge un'entità alla gestione
-    public void spawn(Entity e) {
+    public void spawn(AbstractEntity e) {
         this.entities.add(e);
     }
 
     // Aggiornamento globale (Tick)
     public void tick() {
         System.out.println("--- Spawner Tick ---");
-        for (Entity e : entities) {
+        for (AbstractEntity e : entities) {
             // Polimorfismo: ogni entità agisce secondo la propria logica
             e.update(); 
         }
     }
 }
 \end{verbatim}
-\textbf{Commento:} Lo \texttt{Spawner} non sa se nella lista c'è un \texttt{Piglin} o uno \texttt{Zombie}. Sa solo che sono tutte \texttt{Entity} e che possiedono un metodo \texttt{update()}. Questa è la potenza del \textbf{Dynamic Binding} applicato alle collezioni.
+\textbf{Commento:} Lo \texttt{Spawner} non sa se nella lista c'è un \texttt{Piglin} o uno \texttt{Zombie}. Sa solo che sono tutte \texttt{AbstractEntity} (la gerarchia della Lezione 06 che dichiara \texttt{update()} astratto; l'\texttt{Entity} della Lezione 05 dichiara solo \texttt{move}) e che possiedono un metodo \texttt{update()}. Questa è la potenza del \textbf{Dynamic Binding} applicato alle collezioni.
 \subsection{Esercizi e approfondimenti dal tutorato}
 Il \textbf{Tutorato 4} approfondisce la modellazione di interi sistemi gerarchici tramite l'esercizio della \textbf{Sonda}. L'obiettivo è comprendere come un oggetto gestore (un \texttt{Satellite} o un centro di controllo, analogamente allo \texttt{Spawner} visto a lezione) possa supervisionare e coordinare una collezione dinamica di sensori polimorfici.
 
@@ -2261,6 +2289,10 @@ public class Creeper extends Entity {
         this.currentState = newState;
     }
 
+    // Stub di supporto agli stati (nella simulazione completa dipendono dal mondo di gioco)
+    public boolean isPlayerNear() { return false; }
+    public void die() { System.out.println("Creeper removed."); }
+
     @Override
     public void update() {
         // Delega il comportamento allo stato corrente
@@ -2377,6 +2409,9 @@ Di seguito un classico schema di laboratorio che unisce Generics ed Eccezioni pe
 \newpage
 
 \begin{verbatim}
+import java.util.ArrayList;
+import java.util.List;
+
 // 1. Definizione dell'eccezione di dominio (Checked)
 public class CapacityExceededException extends Exception {
     public CapacityExceededException(String message) {
@@ -2498,12 +2533,14 @@ In Java, confrontare due oggetti o metterli in ordine richiede molta più attenz
     \item \textbf{Uguaglianza Logica (Metodo \texttt{equals()}):} Verifica se due oggetti, pur vivendo in due locazioni di memoria differenti, hanno "lo stesso valore" secondo la logica del nostro dominio (es. due blocchi di terra con le stesse coordinate, o due giocatori con lo stesso username). Di default, la classe base \texttt{Object} implementa \texttt{equals()} usando semplicemente \texttt{==}. Per ottenere l'uguaglianza logica, dobbiamo fare l'\textbf{override} del metodo.
     
 
+    \item \textbf{Le cinque proprieta di \texttt{equals()}:} riflessivita (\texttt{x.equals(x)}), simmetria (\texttt{x.equals(y)} se e solo se \texttt{y.equals(x)}), transitivita, consistenza (stesso esito a stato invariato) e non-nullita (\texttt{x.equals(null)} e falso). Un override che le viola rompe le collezioni basate su uguaglianza.
+
     \item \textbf{Il contratto di \texttt{hashCode()}:} 
     Se facciamo l'override di \texttt{equals()}, \textbf{dobbiamo obbligatoriamente} fare l'override anche di \texttt{hashCode()}. Questo metodo restituisce un numero intero usato per indicizzare l'oggetto in strutture dati ad alte prestazioni come \texttt{HashSet} o \texttt{HashMap}. La regola fondamentale di Java impone che: \textit{"Se due oggetti sono logiciamente uguali tramite \texttt{equals()}, allora i loro \texttt{hashCode()} devono restituire lo stesso numero"}. Se rompiamo questo patto, l'oggetto non verrà mai trovato all'interno delle collezioni.
 
     \item \textbf{Interfacce per l'Ordinamento:}
     \begin{itemize}
-        \item \textbf{\texttt{Comparable<T>}:} Si usa per definire l'\textbf{ordinamento naturale} della classe (es. ordine alfabetico per le Stringhe). La classe stessa implementa questa interfaccia e fornisce il metodo \texttt{compareTo(T o)}. Restituisce un numero negativo (se \texttt{this < o}), zero (se uguali), o positivo (se \texttt{this > o}).
+        \item \textbf{\texttt{Comparable<T>}:} Si usa per definire l'\textbf{ordinamento naturale} della classe (es. ordine alfabetico per le Stringhe). La classe stessa implementa questa interfaccia e fornisce il metodo \texttt{compareTo(T o)}. Restituisce un numero negativo (se \texttt{this < o}), zero (se uguali), o positivo (se \texttt{this > o}). E fortemente raccomandato che \texttt{compareTo == 0} coincida con \texttt{equals} (\texttt{TreeSet}/\texttt{TreeMap} decidono i duplicati con \texttt{compareTo}); la sottrazione tra valori puo traboccare e invertire il segno: si usa \texttt{Integer.compare}.
         \item \textbf{\texttt{Comparator<T>}:} È un oggetto esterno (spesso una classe anonima o lambda) che permette di definire \textbf{ordinamenti alternativi} al volo (es. ordinare i giocatori prima per punteggio, e a parità di punteggio per nome alfabeticamente), agendo in modo identico allo \textit{Strategy Pattern}.
     \end{itemize}
 \end{itemize}
@@ -2540,6 +2577,8 @@ public class Point2D {
     public int hashCode() {
         // Usiamo il metodo utility di Java per generare un hash coerente
         return Objects.hash(x, y);
+    }
+}
 \end{verbatim}
 
 \newpage
@@ -2563,7 +2602,7 @@ public class LootItem implements Comparable<LootItem> {
     @Override
     public int compareTo(LootItem other) {
         // Ordinamento naturale: decrescente per valore in oro
-        return other.goldValue - this.goldValue;
+        return Integer.compare(other.goldValue, this.goldValue); // niente sottrazione: puo traboccare e invertire il segno
     }
 
     @Override
@@ -2651,8 +2690,11 @@ public abstract class AbstractQuest implements Quest {
         if (obj == null || !(obj instanceof Quest)) return false;
         
         Quest other = (Quest) obj;
-        // L'identità logica della missione è dettata esclusivamente dal titolo
-        return this.title.equals(other.getTitolo());
+        // L'identità logica della missione è dettata esclusivamente dal titolo.
+        // Attenzione: un equals basato su instanceof di interfaccia puo violare la
+        // simmetria se un'altra implementazione di Quest usa un criterio diverso;
+        // Objects.equals evita la NullPointerException se title e null.
+        return Objects.equals(this.title, other.getTitolo());
     }
 
     @Override
@@ -3447,10 +3489,10 @@ public abstract class AbstractQuest implements Quest {
     // Il metodo lancia eccezioni custom se le regole di business sono violate
     public void completeQuest(int playerLevel) throws QuestException {
         if (isCompleted) {
-            throw new AlreadyCompletedException("Missione già completata!");
+            throw new AlreadyCompletedException();
         }
         if (!checkRequirements(playerLevel)) {
-            throw new InsufficientLevelException("Livello troppo basso.");
+            throw new InsufficientLevelException(playerLevel + 1); // livello richiesto: firma con int (Lezioni 13/16)
         }
         this.isCompleted = true;
     }
@@ -3509,6 +3551,7 @@ public class QuestController {
             view.showError("Fallimento: " + e.getMessage());
         }
     }
+}
 \end{verbatim}
 
 \subsection{Conclusione e Consigli per l'Esame}
@@ -3518,6 +3561,955 @@ public class QuestController {
     \item \textbf{Incapsulamento totale:} Tutti i campi devono essere \texttt{private}. Usate \texttt{final} ovunque sia possibile per le costanti. Fornite i \texttt{getter} solo se strettamente necessari per la View. Non fornite \texttt{setter} indiscriminatamente se l'oggetto deve mutare tramite metodi di business (es. \texttt{damage()} e non \texttt{setHealth()}).
     \item \textbf{Nessun \texttt{if} sui tipi:} Se vi trovate a scrivere \texttt{if (obj instanceof T)} oppure a fare \texttt{(T) obj}, fermatevi. State sbagliando l'architettura. Spostate quel comportamento in un metodo polimorfico o usate un \textit{Visitor Pattern}.
 \end{enumerate}
+
+\newpage
+
+% Integrazioni agli schemi di Programmazione 2.
+% Frammento di corpo: nessuna premessa, nessun ambiente document.
+% Stile coerente con schemi_p2.tex (verbatim per il codice, booktabs per le tabelle).
+% Esempi C++ verificati con g++ 13.3 (-std=c++17); esempi Java verificati manualmente
+% da specifica (javac non disponibile nell'ambiente di verifica).
+
+\section{Generics in profondita: erasure, wildcard e confronto tra linguaggi}
+
+Le Lezioni 14--16 introducono i generics come strumento di type safety
+(\texttt{List<Entity>}, \texttt{QuestLog<T extends Quest>}). Restano da fissare il
+meccanismo che li implementa e le regole di varianza, che sono oggetto diretto di
+domande d'esame.
+
+\subsection{Type erasure e le sue conseguenze}
+
+In Java i generics sono implementati per \textit{type erasure}: il compilatore controlla
+i tipi parametrici, poi li cancella dal bytecode. \texttt{List<String>} e
+\texttt{List<Integer>} condividono la stessa classe a runtime (\texttt{List}); il
+parametro \texttt{T} viene sostituito dal suo bound (\texttt{Object} se non vincolato)
+e il compilatore inserisce i cast necessari. La scelta, introdotta con Java 5 (2004),
+preservava la compatibilita con il codice e con la JVM esistenti, senza nuove istruzioni
+bytecode (materiale \texttt{other\_langs.md}, Lezione 15).
+
+Conseguenze operative, tutte da ricordare:
+
+\begin{itemize}
+    \item \textbf{Niente tipi primitivi come argomenti di tipo:} \texttt{ArrayList<int>}
+    non esiste; si usa \texttt{ArrayList<Integer>} con autoboxing/unboxing e costo di
+    memoria e tempo per oggetto. E una conseguenza diretta dell'erasure: \texttt{int}
+    non e un oggetto e non puo sostituire \texttt{T}.
+    \item \textbf{Niente \texttt{new T()}, niente \texttt{new T[]}, niente
+    \texttt{instanceof List<String>}:} a runtime il tipo parametrico non esiste; sono
+    legali solo \texttt{instanceof List} e \texttt{instanceof List<?>}.
+    \item \textbf{Niente overload distinto solo dal parametro:} \texttt{m(List<String>)}
+    e \texttt{m(List<Integer>)} hanno la stessa erasure e collidono.
+    \item \textbf{Metodi bridge:} quando una sottoclasse specializza un metodo generico,
+    il compilatore genera un metodo ponte con la firma cancellata, cosi il dispatch
+    dinamico continua a funzionare.
+    \item \textbf{Raw type e heap pollution:} usare \texttt{List} senza parametro (come
+    nel \texttt{RawSpawner} della Lezione 14) disattiva i controlli e puo inserire un
+    tipo sbagliato nella collezione; il cast implicito fallira piu tardi con
+    \texttt{ClassCastException}, lontano dalla causa. I raw type esistono solo per
+    compatibilita con codice pre-Java 5 e vanno evitati.
+\end{itemize}
+
+\begin{verbatim}
+import java.util.ArrayList;
+import java.util.List;
+
+public class ErasureDemo {
+    public static void main(String[] args) {
+        List<String> parole = new ArrayList<>();
+        parole.add("diamante");
+        // parole.add(42);  // ERRORE: int non e String
+        String s = parole.get(0);  // cast implicito del compilatore
+
+        List grezza = parole;  // raw type: controlli spenti (warning)
+        grezza.add(42);               // compila: heap pollution
+        // String t = parole.get(1);  // ClassCastException a runtime
+
+        System.out.println(parole.getClass() == grezza.getClass()); // true
+    }
+}
+\end{verbatim}
+
+\subsection{Invarianza dei generics, covarianza degli array}
+
+I tipi parametrici sono \textbf{invarianti}: se \texttt{B} estende \texttt{A},
+\texttt{List<B>} non e un sottotipo di \texttt{List<A>} e l'assegnazione
+\texttt{List<A> x = new ArrayList<B>()} e un errore di compilazione. Se fosse lecita,
+tramite \texttt{x} si potrebbe inserire un \texttt{A} non \texttt{B} in una lista di
+\texttt{B}, rompendo la type safety.
+
+Gli array si comportano al contrario: sono \textbf{covarianti} e \textbf{reificati}
+(conoscono il tipo componente a runtime). \texttt{String[]} e un \texttt{Object[]};
+l'inserimento di un tipo sbagliato compila ma fallisce a runtime.
+
+\begin{verbatim}
+public class ArrayCovariance {
+    public static void main(String[] args) {
+        String[] nomi = { "Trento", "Venezia" };
+        Object[] oggetti = nomi;   // lecito: array covarianti
+        oggetti[0] = 42;           // compila, ma a runtime:
+                                   // ArrayStoreException
+    }
+}
+\end{verbatim}
+
+La coppia da ricordare: array covarianti + controllo a runtime
+(\texttt{ArrayStoreException}); generics invarianti + controllo a compilazione e
+cancellazione a runtime.
+
+\subsection{Wildcard e regola PECS}
+
+Per recuperare flessibilita senza perdere sicurezza si usano i wildcard:
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{3.4cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+Forma & Significato & Uso tipico \\
+\midrule
+\texttt{List<? extends T>} & lista di un sottotipo ignoto di \texttt{T} & leggere \texttt{T} (producer) \\
+\texttt{List<? super T>} & lista di un supertipo ignoto di \texttt{T} & scrivere \texttt{T} (consumer) \\
+\texttt{List<?>} & lista di tipo ignoto & solo lettura come \texttt{Object}, \texttt{size()}, \texttt{clear()} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Regola \textbf{PECS} (\textit{Producer Extends, Consumer Super}): se una struttura
+produce valori da leggere si usa \texttt{? extends}; se consuma valori da scrivere si
+usa \texttt{? super}. Da una \texttt{List<? extends T>} non si puo aggiungere nulla
+(tranne \texttt{null}), perche il tipo esatto e ignoto; in una \texttt{List<? super T>}
+si puo aggiungere un \texttt{T} (o un suo sottotipo), ma la lettura restituisce solo
+\texttt{Object}.
+
+\begin{verbatim}
+import java.util.List;
+
+public class WildcardCopy {
+    // Legge da src (producer: extends), scrive in dst (consumer: super)
+    public static <T> void copy(List<? super T> dst,
+                                List<? extends T> src) {
+        for (T elem : src) {
+            dst.add(elem);
+        }
+    }
+}
+\end{verbatim}
+
+I bound possono essere multipli (\texttt{<T extends Quest \& Comparable<T>>}, prima
+al piu una classe, poi interfacce) e ricorsivi (\texttt{<T extends Comparable<T>>}:
+il tipo si confronta con se stesso, come in \texttt{Comparable<T>}).
+
+\subsection{Confronto: Java, C++, C\#}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{2.6cm}p{3.4cm}p{3.6cm}p{3.6cm}@{}}
+\toprule
+ & Java & C++ & C\# \\
+\midrule
+Meccanismo & erasure & template & generics reificati \\
+Codice generato & unico, condiviso & un'istanziazione per tipo & specializzato a runtime \\
+\texttt{new T()} / \texttt{instanceof T} & no & si (a compilazione) & si \\
+Tipi primitivi & no (boxing) & si & si \\
+Costo & boxing, cast impliciti & binario piu grande, compile-time & runtime piu complesso \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In C++ il compilatore \textit{monomorfizza}: genera una copia distinta del codice per
+ogni tipo usato, con ottimizzazioni specifiche e astrazioni a costo zero; il prezzo e
+dimensione del binario, tempi di compilazione e messaggi di errore lunghi. In C\# i
+generics sono parte del runtime: \texttt{typeof(T)}, \texttt{new T()} e reflection
+funzionano, al prezzo di un runtime piu complesso e di incompatibilita all'introduzione.
+L'esempio C++ seguente e stato compilato ed eseguito con g++ (stampa \texttt{42 3.5 2 1}):
+
+\begin{verbatim}
+#include <iostream>
+#include <vector>
+template <typename T> struct Box { T v; T get() const { return v; } };
+int main() {
+    Box<int> a{42}; Box<double> b{3.5};   // due istanziazioni distinte
+    std::vector<int> vi{1, 2}; std::vector<double> vd{1.5};
+    std::cout << a.get() << " " << b.get() << " "
+              << vi.size() << " " << vd.size() << "\n";
+    return 0;
+}
+\end{verbatim}
+
+\section{Regole complete di overloading e overriding}
+
+\subsection{Overloading: fasi di risoluzione}
+
+La scelta tra overload avviene a compilazione in tre fasi (JLS 15.12.2), e si ferma alla
+prima fase che trova metodi applicabili:
+
+\begin{enumerate}
+    \item \textbf{Senza boxing:} conversioni di identita e allargamento primitivo
+    (\texttt{int} verso \texttt{long}, \texttt{double}) e allargamento di riferimento
+    (sottotipo verso supertipo).
+    \item \textbf{Con boxing:} si ammettono boxing/unboxing (\texttt{int} verso
+    \texttt{Integer}).
+    \item \textbf{Arity variabile:} si ammettono i varargs (\texttt{int...}).
+\end{enumerate}
+
+Tra i metodi applicabili vince il \textbf{piu specifico}; se nessuno e piu specifico di
+tutti gli altri, la chiamata e ambigua ed e un errore di compilazione. Il tipo di
+ritorno non partecipa mai alla scelta.
+
+\begin{verbatim}
+public class OverloadPhases {
+    static void m(long x)    { System.out.println("long"); }
+    static void m(Integer x) { System.out.println("Integer"); }
+    static void m(int... x)  { System.out.println("varargs"); }
+
+    public static void main(String[] args) {
+        m(5);   // stampa "long": la fase 1 (allargamento) precede il boxing
+    }
+}
+\end{verbatim}
+
+Esempio di ambiguita: con \texttt{m(int, double)} e \texttt{m(double, int)}, la chiamata
+\texttt{m(1, 2)} e ambigua, perche nessuna firma e piu specifica dell'altra.
+
+\subsection{Overriding: vincoli e casi limite}
+
+Un override deve rispettare tutti i vincoli seguenti; violarne uno e un errore di
+compilazione:
+
+\begin{itemize}
+    \item stessa firma (nome e parametri); il tipo di ritorno puo essere \textbf{covariante}
+    (un sottotipo del ritorno originale), mai piu generale;
+    \item visibilita uguale o piu ampia, mai ridotta (\texttt{protected} non puo diventare
+    \texttt{private});
+    \item eccezioni checked dichiarate: solo sottotipi di quelle originali (o nessuna);
+    le unchecked sono libere;
+    \item metodi \texttt{final} e \texttt{private}: non sovrascrivibili. Un metodo
+    \texttt{private} della superclasse non e ereditato: un omonimo nella sottoclasse e un
+    metodo nuovo, non un override;
+    \item metodi \texttt{static}: non vengono sovrascritti ma \textbf{nascosti}
+    (\textit{hiding}); la scelta segue il tipo statico del riferimento.
+\end{itemize}
+
+\begin{verbatim}
+class Block {
+    public Block copy() { return new Block(); }
+}
+class DiamondBlock extends Block {
+    @Override
+    public DiamondBlock copy() { return new DiamondBlock(); }
+}
+\end{verbatim}
+
+\subsection{Hiding dei campi contro dispatch dei metodi}
+
+I campi non fanno dispatch: l'accesso a un campo segue sempre il tipo statico, anche se
+la sottoclasse dichiara un campo omonimo (che nasconde, non sostituisce, quello della
+superclasse). I metodi d'istanza seguono il tipo dinamico. Il contrasto e un classico
+tranello d'esame:
+
+\begin{verbatim}
+class A {
+    int x = 1;
+    int getX() { return x; }
+}
+class B extends A {
+    int x = 2;                       // nasconde A.x, non lo sostituisce
+    @Override int getX() { return x; }
+}
+public class HidingDemo {
+    public static void main(String[] args) {
+        A a = new B();
+        System.out.println(a.x);      // 1: campo, tipo statico A
+        System.out.println(a.getX()); // 2: metodo, tipo dinamico B
+    }
+}
+\end{verbatim}
+
+L'oggetto contiene entrambi i campi; \texttt{B.getX()} legge \texttt{B.x} perche il
+metodo e definito in \texttt{B}. La pratica corretta e non dichiarare campi omonimi
+nelle sottoclassi.
+
+\section{Costruzione degli oggetti: concatenamento e ordine di inizializzazione}
+
+\subsection{Concatenamento con \texttt{this(...)} e \texttt{super(...)}}
+
+Ogni costruttore inizia con una chiamata esplicita a \texttt{this(...)} (altro
+costruttore della stessa classe) o a \texttt{super(...)} (costruttore della
+superclasse); in assenza, il compilatore inserisce \texttt{super()}. Il concatenamento
+con \texttt{this(...)} evita duplicazioni e concentra la validazione in un solo
+costruttore (esempio \texttt{TNT} v2 in P2.md):
+
+\begin{verbatim}
+public class TNT {
+    private final int x, y, z;
+    private final int fuseLength;
+
+    public TNT(int x, int y, int z, int fuseLength) {
+        this.x = x; this.y = y; this.z = z;
+        this.fuseLength = fuseLength;
+    }
+    public TNT(int x, int y, int z) {
+        this(x, y, z, 80);   // delega al costruttore completo
+    }
+}
+\end{verbatim}
+
+Se la superclasse non offre un costruttore senza parametri accessibile, ogni
+costruttore della sottoclasse deve chiamare \texttt{super(...)} esplicitamente: e il
+motivo per cui \texttt{ExplodingTNT} senza costruttore non compila sopra la \texttt{TNT}
+a tre parametri.
+
+\subsection{Ordine di inizializzazione}
+
+Per \texttt{new B(...)} con \texttt{B extends A}, l'ordine e fisso:
+
+\begin{enumerate}
+    \item al primo uso della classe: inizializzatori \texttt{static} e blocchi
+    \texttt{static} in ordine testuale (una sola volta, superclasse prima);
+    \item allocazione dell'oggetto con tutti i campi ai valori di default
+    (\texttt{0}, \texttt{false}, \texttt{null});
+    \item costruttore della superclasse (ricorsivamente, fino a \texttt{Object});
+    \item inizializzatori d'istanza e blocchi d'istanza di \texttt{B} in ordine testuale;
+    \item corpo del costruttore di \texttt{B}.
+\end{enumerate}
+
+Conseguenza pratica: un metodo sovrascrivibile chiamato dal costruttore della
+superclasse esegue gia l'override della sottoclasse, i cui campi sono ancora ai valori
+di default. I costruttori non devono chiamare metodi sovrascrivibili.
+
+\begin{verbatim}
+class Base {
+    Base() { describe(); }                 // chiama l'override: pericoloso
+    void describe() { System.out.println("Base"); }
+}
+class Derived extends Base {
+    private final int value = 7;
+    @Override void describe() {
+        System.out.println("value=" + value); // stampa value=0, non 7
+    }
+}
+\end{verbatim}
+
+\subsection{Valori di default e assegnazione definita}
+
+I campi ricevono valori di default (\texttt{0} per i numerici, \texttt{false} per
+\texttt{boolean}, \texttt{null} per i riferimenti). Le variabili locali no: il
+compilatore impone l'\textbf{assegnazione definita} e rifiuta la lettura di una locale
+che potrebbe non essere stata assegnata su qualche percorso. E la differenza rispetto al
+C++, dove la lettura di una locale non inizializzata compila ed e comportamento
+indefinito.
+
+\subsection{\texttt{final} su classe, blank final, effectively final}
+
+\begin{itemize}
+    \item \texttt{final class}: nessuna sottoclasse (es. \texttt{String},
+    \texttt{FinalPlayer} della Lezione 03). Utile per classi valore e per chiudere
+    gerarchie.
+    \item \textbf{Blank final}: campo \texttt{final} senza inizializzatore; deve essere
+    assegnato esattamente una volta, nel costruttore (o in ogni ramo del costruttore).
+    \item \textbf{Effectively final}: variabile locale mai riassegnata dopo
+    l'inizializzazione; puo essere catturata da una lambda anche senza la keyword
+    \texttt{final}. La cattura avviene per valore: la lambda vede una copia.
+\end{itemize}
+
+\subsection{La keyword \texttt{var}}
+
+\texttt{var} (Java 10+, P2.md Lezione 10) chiede al compilatore di inferire il tipo
+statico di una variabile locale dall'inizializzatore. Il tipo resta statico e immutabile
+per la variabile: \texttt{var} non e tipizzazione dinamica.
+
+\begin{verbatim}
+var bd = new DiamondBlock();  // tipo statico: DiamondBlock
+var lista = new ArrayList<String>(); // tipo statico: ArrayList<String>
+// var x;              // ERRORE: manca l'inizializzatore
+// var n = null;       // ERRORE: tipo non inferibile da null
+// var f = (a, b) -> a + b; // ERRORE: lambda senza tipo target
+\end{verbatim}
+
+Limiti: solo variabili locali con inizializzatore; mai campi, parametri o ritorni. Con
+\texttt{var bd = new DiamondBlock()} il tipo statico e \texttt{DiamondBlock}, quindi i
+metodi specifici del diamante sono invocabili: la scelta tra \texttt{Block bd} e
+\texttt{var bd} cambia cio che il compilatore permette di chiamare, non cio che viene
+eseguito a runtime.
+
+\section{Interfacce: metodi statici, diamante dei default e typing}
+
+\subsection{Metodi statici e privati nelle interfacce}
+
+Da Java 8 un'interfaccia puo dichiarare metodi \texttt{static} (utilita legate al
+contratto, invocati come \texttt{Interfaccia.metodo()}; non sono ereditati dalle classi
+implementanti ne dalle sottointerfacce). Da Java 9 sono ammessi anche metodi
+\texttt{private} (e \texttt{private static}) come supporto interno ai metodi
+\texttt{default} e \texttt{static}, senza esporli nel contratto.
+
+\begin{verbatim}
+public interface AttackStrategy {
+    void execute();
+
+    static AttackStrategy none() {  // factory statica
+        return () -> System.out.println("Nessun attacco");
+    }
+}
+\end{verbatim}
+
+\subsection{Precedenze nel diamante dei metodi default}
+
+Quando piu implementazioni dello stesso metodo raggiungono una classe, Java applica in
+ordine:
+
+\begin{enumerate}
+    \item un metodo concreto della classe o di una superclasse vince su qualsiasi
+    \texttt{default} di interfaccia;
+    \item tra interfacce, il \texttt{default} dell'interfaccia piu specifica
+    (sottotipo) vince su quello dell'interfaccia piu generale;
+    \item se restano due \texttt{default} incomparabili, la classe deve fare override e
+    puo selezionare esplicitamente un'implementazione con
+    \texttt{NomeInterfaccia.super.metodo()}.
+\end{enumerate}
+
+\begin{verbatim}
+interface A { default String who() { return "A"; } }
+interface B { default String who() { return "B"; } }
+
+class C implements A, B {
+    @Override public String who() {   // obbligatorio: conflitto irrisolto
+        return A.super.who() + "+" + B.super.who();
+    }
+}
+class Base { public String who() { return "Base"; } }
+class D extends Base implements A { }  // nessuna ambiguita: vince Base.who()
+\end{verbatim}
+
+Il diamante delle classi resta vietato (ereditarieta singola); il diamante delle
+interfacce e ammesso perche le interfacce non portano stato, e le regole sopra rendono
+la scelta deterministica.
+
+\subsection{Typing nominale contro strutturale}
+
+Java usa \textbf{typing nominale}: un tipo e sottotipo di un altro solo se la relazione
+e dichiarata (\texttt{extends}/\texttt{implements}); due classi con gli stessi metodi
+non sono intercambiabili se nessuna dichiara di implementare l'interfaccia dell'altra.
+Nel \textbf{typing strutturale} (altri linguaggi, tema P2.md Lezioni 02 e 07) conta la
+forma: un oggetto con i metodi richiesti soddisfa il contratto senza dichiararlo. La
+conseguenza in Java e che i contratti vanno sempre dichiarati: e il motivo per cui
+\texttt{implements} non e mai ridondante, nemmeno quando i metodi coincidono gia.
+
+\section{Eccezioni: finally, multi-catch e try-with-resources}
+
+\subsection{Semantica di finally}
+
+Il blocco \texttt{finally} viene eseguito sempre: a fine \texttt{try} senza eccezioni,
+dopo un \texttt{catch}, e anche se il \texttt{try} o il \texttt{catch} eseguono
+\texttt{return}, \texttt{break} o \texttt{continue}. Un \texttt{return} dentro
+\texttt{finally} sostituisce il ritorno in corso e inghiotte un'eccezione in propagazione:
+va evitato.
+
+\begin{verbatim}
+static int trap() {
+    try {
+        return 1;
+    } finally {
+        return 2;   // sostituisce il return del try: il metodo ritorna 2
+    }
+}
+\end{verbatim}
+
+Forme lecite: \texttt{try-catch}, \texttt{try-finally}, \texttt{try-catch-finally},
+try-with-resources anche da solo. Un \texttt{catch} per un'eccezione checked mai
+lanciata dal \texttt{try} e un errore di compilazione (catch irraggiungibile); l'ordine
+dal piu specifico al piu generale resta obbligatorio.
+
+\subsection{Multi-catch e rethrow preciso}
+
+Piu eccezioni con la stessa gestione si catturano insieme con \texttt{|}; il parametro e
+implicitamente \texttt{final} e il suo tipo e il supertipo comune. Nel rilancio, Java
+applica il \textbf{rethrow preciso}: se il \texttt{catch} cattura un tipo ampio ma il
+\texttt{try} puo lanciare solo tipi piu specifici, la dichiarazione \texttt{throws} puo
+restare specifica.
+
+\begin{verbatim}
+import java.io.IOException;
+import java.sql.SQLException;
+
+public class MultiCatchDemo {
+    void load() throws IOException, SQLException { }
+
+    void run() throws IOException, SQLException {
+        try {
+            load();
+        } catch (IOException | SQLException e) {
+            System.out.println("Errore di caricamento: " + e.getMessage());
+            throw e;   // rethrow preciso: throws invariati
+        }
+    }
+}
+\end{verbatim}
+
+\subsection{Try-with-resources: chiusura e soppressione}
+
+Le risorse dichiarate tra parentesi devono implementare \texttt{AutoCloseable}; vengono
+chiuse in ordine inverso di dichiarazione, anche in caso di eccezione. Se sia il corpo
+sia una \texttt{close()} lanciano, l'eccezione del corpo vince e quella di chiusura viene
+registrata come \textbf{soppressa} (\texttt{e.getSuppressed()}), senza perdersi.
+
+\begin{verbatim}
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class ResourceDemo {
+    static String firstLine(String path) throws IOException {
+        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+            return br.readLine();
+        } // br.close() automatico, anche se readLine() lancia
+    }
+}
+\end{verbatim}
+
+\subsection{Cause chaining}
+
+Quando un livello traduce un'eccezione in un'eccezione di dominio, la causa originale
+va conservata come \texttt{cause}, cosi lo stack trace resta completo:
+\texttt{throw new QuestException("Caricamento fallito", e)} con costruttore
+\texttt{(String, Throwable)} che chiama \texttt{super(msg, cause)}. Tradurre senza
+causa distrugge l'informazione diagnostica.
+
+\section{Contratti di uguaglianza e ordinamento}
+
+\subsection{Le cinque proprieta di equals}
+
+Un override corretto di \texttt{equals} deve garantire, per riferimenti non nulli:
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{3.2cm}p{10.6cm}@{}}
+\toprule
+Proprieta & Significato \\
+\midrule
+Riflessivita & \texttt{x.equals(x)} e vero \\
+Simmetria & \texttt{x.equals(y)} se e solo se \texttt{y.equals(x)} \\
+Transitivita & \texttt{x.equals(y)} e \texttt{y.equals(z)} implicano \texttt{x.equals(z)} \\
+Consistenza & chiamate ripetute danno lo stesso esito se lo stato non cambia \\
+Non-nullita & \texttt{x.equals(null)} e falso \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Regole collegate: oggetti uguali hanno lo stesso \texttt{hashCode}; \texttt{hashCode}
+deve restare consistente finche i campi rilevanti per \texttt{equals} non cambiano;
+oggetti diversi possono condividere l'hash (collisione). Usare come chiave in
+\texttt{HashSet}/\texttt{HashMap} un oggetto i cui campi di uguaglianza mutano rende
+l'oggetto irraggiungibile nella tabella: le chiavi devono essere effettivamente
+immutabili.
+
+\subsection{getClass contro instanceof}
+
+\begin{itemize}
+    \item \texttt{getClass() != obj.getClass()}: uguaglianza solo tra oggetti della
+    stessa classe esatta. Preserva simmetria e transitivita anche con sottoclassi che
+    aggiungono stato; scelta corretta per classi valore concrete (\texttt{Point2D}).
+    \item \texttt{instanceof}: ammette sottoclassi. Se una sottoclasse aggiunge un campo
+    rilevante, simmetria o transitivita si rompono facilmente. Ammissibile solo se la
+    gerarchia condivide davvero lo stesso criterio di uguaglianza e nessuna sottoclasse
+    lo restringe.
+\end{itemize}
+
+Versione completa e corretta di \texttt{Point2D} (integra lo snippet troncato della
+Lezione 17):
+
+\begin{verbatim}
+import java.util.Objects;
+
+public class Point2D {
+    private final int x, y;
+
+    public Point2D(int x, int y) { this.x = x; this.y = y; }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || this.getClass() != obj.getClass()) return false;
+        Point2D other = (Point2D) obj;
+        return this.x == other.x && this.y == other.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
+    }
+}
+\end{verbatim}
+
+\subsection{compareTo: segno, overflow e consistenza}
+
+\texttt{compareTo} deve restituire negativo/zero/positivo con le stesse proprieta di un
+ordine totale (antisimmetria del segno, transitivita). La sottrazione
+\texttt{this.v - other.v} puo traboccare e invertire il segno per valori estremi: si
+usa \texttt{Integer.compare} (o \texttt{Long.compare}, \texttt{Double.compare}). E
+fortemente raccomandato che \texttt{compareTo == 0} coincida con \texttt{equals}:
+\texttt{TreeSet} e \texttt{TreeMap} usano \texttt{compareTo} per decidere i duplicati,
+quindi un'inconsistenza produce collezioni che scartano elementi non uguali (o ne
+ammettono di uguali) in modo sorprendente.
+
+\begin{verbatim}
+public class LootItem implements Comparable<LootItem> {
+    private final String name;
+    private final int goldValue;
+
+    public LootItem(String name, int goldValue) {
+        this.name = name;
+        this.goldValue = goldValue;
+    }
+
+    @Override
+    public int compareTo(LootItem other) {
+        // Decrescente per valore, senza rischio di overflow:
+        return Integer.compare(other.goldValue, this.goldValue);
+    }
+}
+\end{verbatim}
+
+Per ordinamenti composti si combinano i comparatori:
+
+\begin{verbatim}
+Comparator<LootItem> byValueThenName =
+        Comparator.comparingInt(LootItem::getGoldValue)
+                  .thenComparing(LootItem::getName);
+\end{verbatim}
+
+La catena ordina per valore e, a parita, per nome, senza sottrazioni manuali.
+
+\section{Collections: iteratori, fail-fast, Set e Map}
+
+\subsection{Iterator e rimozione sicura}
+
+Il for-each usa un \texttt{Iterator} nascosto. Rimuovere elementi dalla collezione
+durante un for-each solleva \texttt{ConcurrentModificationException}; la rimozione
+sicura passa da \texttt{Iterator.remove()} (o da \texttt{removeIf} con predicato).
+
+\begin{verbatim}
+import java.util.Iterator;
+import java.util.List;
+
+public class IteratorDemo {
+    static void removeBroken(List<Item> items) {
+        Iterator<Item> it = items.iterator();
+        while (it.hasNext()) {
+            if (it.next().getDurability() == 0) {
+                it.remove();   // rimozione sicura durante l'iterazione
+            }
+        }
+        // Equivalente moderno: items.removeIf(i -> i.getDurability() == 0);
+    }
+}
+\end{verbatim}
+
+Gli iteratori di \texttt{ArrayList} sono \textit{fail-fast}: rilevano modifiche
+strutturali esterne e lanciano \texttt{ConcurrentModificationException} al meglio delle
+possibilita (best effort: e un aiuto diagnostico, non una garanzia su cui basare la
+logica).
+
+\subsection{Set, Map e costi}
+
+\begin{itemize}
+    \item \texttt{Set<T>}: nessun duplicato secondo \texttt{equals}/\texttt{hashCode}
+    (\texttt{HashSet}) o secondo \texttt{compareTo} (\texttt{TreeSet}, ordinato).
+    \item \texttt{Map<K, V>}: coppie chiave-valore; \texttt{put}/\texttt{get}/
+    \texttt{containsKey}; \texttt{HashMap} usa l'hash della chiave per scegliere il
+    bucket e \texttt{equals} per distinguere le collisioni: da qui il contratto
+    \texttt{equals}/\texttt{hashCode} e il divieto pratico di chiavi mutabili.
+    \item \texttt{List<T>}: sequenza indicizzata con duplicati ammessi.
+\end{itemize}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{3.6cm}p{4.8cm}p{5.4cm}@{}}
+\toprule
+Operazione & \texttt{ArrayList} & \texttt{LinkedList} \\
+\midrule
+Accesso per indice \texttt{get(i)} & O(1) & O(n) \\
+Aggiunta in coda & O(1) ammortizzato & O(1) \\
+Inserimento/rimozione in mezzo & O(n) (spostamento) & O(1) se si ha il nodo, O(n) per raggiungerlo \\
+Memoria & array contiguo & un nodo per elemento \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Scelta di default: \texttt{ArrayList}. \texttt{LinkedList} conviene solo con
+inserimenti/rimozioni frequenti tramite iteratore gia posizionato; l'accesso indicizzato
+ripetuto la rende quasi sempre la scelta peggiore.
+
+\section{Enum e switch in forma completa}
+
+\subsection{Metodi generati e divieti pratici}
+
+Ogni enum riceve dal compilatore: \texttt{values()} (array delle costanti in ordine di
+dichiarazione), \texttt{valueOf(String)} (costante per nome, lancia
+\texttt{IllegalArgumentException} se assente), \texttt{name()} (nome esatto) e
+\texttt{ordinal()} (posizione). \texttt{ordinal()} non va usato per persistenza o
+logica: riordinare le costanti cambierebbe i valori in silenzio. Per codici stabili si
+usa un campo esplicito, come \texttt{ToolTier} e \texttt{Categoria} gia fanno.
+
+Un enum puo implementare interfacce e dichiarare metodi astratti implementati da ogni
+costante (comportamento per costante, senza \texttt{switch}):
+
+\begin{verbatim}
+public enum Operation {
+    PLUS  { @Override public int apply(int a, int b) { return a + b; } },
+    MINUS { @Override public int apply(int a, int b) { return a - b; } };
+
+    public abstract int apply(int a, int b);
+}
+\end{verbatim}
+
+Ogni costante e un'istanza singleton: gli enum con stato mutabile condividono quello
+stato tra tutti gli usi, quindi i campi di un enum devono restare \texttt{final}.
+
+\subsection{Switch statement contro switch expression}
+
+Lo switch classico (statement) esegue rami con fall-through tra \texttt{case} senza
+\texttt{break}. La switch expression (Java 14+) usa \texttt{->}, non ha fall-through,
+restituisce un valore e deve essere \textbf{esaustiva}: su un enum, tutti i casi coperti
+oppure un \texttt{default}. P2.md (Lezione 02) introduce entrambe le forme su
+\texttt{Direction}.
+
+\begin{verbatim}
+public class SwitchDemo {
+    static String describe(Direction d) {
+        return switch (d) {
+            case NORTH -> "Nord";
+            case SOUTH -> "Sud";
+            case EAST  -> "Est";
+            case WEST  -> "Ovest";
+            case UP    -> "Su";
+            case DOWN  -> "Giu";
+        }; // esaustivo: nessun default necessario
+    }
+
+    static int rank(Direction d) {
+        return switch (d) {
+            case NORTH, SOUTH -> 1;
+            case EAST, WEST   -> 2;
+            default -> {
+                System.out.println("Verticale");
+                yield 3;   // yield restituisce il valore del blocco
+            }
+        };
+    }
+}
+\end{verbatim}
+
+Uno \texttt{switch} su riferimento \texttt{null} solleva \texttt{NullPointerException}:
+con gli enum va deciso esplicitamente se \texttt{null} e un input lecito.
+
+\section{Factory statica e Factory Method}
+
+La cartella \texttt{lecture15/factory\_method} contiene \texttt{Tree},
+\texttt{TreeFactory} e \texttt{Tree\_Bad}: il contrasto e tra costruzione diretta con
+logica sparsa e una \textbf{factory statica} (metodo statico che sceglie e restituisce
+l'istanza). La Lezione 15 degli schemi presenta invece il \textbf{Factory Method} GoF,
+dove la scelta e delegata alle sottoclassi di un creatore astratto. Sono due strumenti
+diversi:
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{3.2cm}p{5.2cm}p{5.4cm}@{}}
+\toprule
+ & Factory statica & Factory Method (GoF) \\
+\midrule
+Chi sceglie il tipo & un metodo \texttt{static} & la sottoclasse del creatore \\
+Estensione & modificare la factory & nuova sottoclasse, creatore invariato \\
+Quando conviene & poche varianti stabili & famiglie di creatori, logica comune nel creatore \\
+Esempio corso & \texttt{TreeFactory} & \texttt{MobSpawner} e sottoclassi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{verbatim}
+public class TreeFactory {
+    // Factory statica: centralizza la scelta, nasconde i costruttori concreti
+    public static Tree create(String type) {
+        return switch (type) {
+            case "oak" -> new OakTree();
+            case "pine" -> new PineTree();
+            default -> throw new IllegalArgumentException(
+                    "Tipo ignoto: " + type);
+        };
+    }
+}
+\end{verbatim}
+
+La factory statica elimina gli \texttt{if} di costruzione dai chiamanti ma resta un
+punto unico da modificare a ogni nuova variante; il Factory Method sposta la variazione
+nella gerarchia, rispettando l'Open/Closed quando le varianti crescono.
+
+\section{Recap C++: riferimenti, RAII, virtual e diamante}
+
+Questa sezione completa il recap della Lezione 01. Tutti gli esempi sono stati compilati
+ed eseguiti con g++ 13.3 (\texttt{-std=c++17 -Wall -Wextra}); gli output citati sono
+quelli reali.
+
+\subsection{Riferimenti contro puntatori}
+
+Un riferimento C++ (\texttt{int\&}) e un alias obbligatorio e non riassegnabile di una
+variabile esistente: non puo essere nullo, non richiede dereferenziazione esplicita e
+non puo essere fatto puntare altrove. Un puntatore puo essere nullo, puo essere
+riassegnato e richiede \texttt{*}/\texttt{->}. Il passaggio per riferimento sostituisce
+il passaggio per indirizzo con puntatori quando l'argomento deve esistere sempre.
+
+\begin{verbatim}
+#include <iostream>
+void inc_ref(int& r) { r = r + 1; }   // riferimento: alias, mai null
+int main() {
+    int x = 1;
+    inc_ref(x);
+    std::cout << x << "\n";           // stampa 2
+    return 0;
+}
+\end{verbatim}
+
+\subsection{RAII e distruttori}
+
+In C++ la vita di un oggetto automatico (sullo stack) termina a fine scope e il suo
+\textbf{distruttore} viene chiamato in modo deterministico, anche in presenza di
+eccezioni. Il pattern \textbf{RAII} (Resource Acquisition Is Initialization) lega ogni
+risorsa (memoria, file, lock) alla vita di un oggetto: la risorsa si acquisisce nel
+costruttore e si rilascia nel distruttore, eliminando i \texttt{delete} manuali sparsi
+e i leak su percorsi di errore. E l'analogo deterministico di cio che in Java il garbage
+collector fa in modo non deterministico, e del try-with-resources per le risorse non di
+memoria.
+
+\begin{verbatim}
+#include <iostream>
+struct Guard {
+    Guard()  { std::cout << "ctor\n"; }
+    ~Guard() { std::cout << "dtor (RAII: fine scope)\n"; }
+};
+int main() {
+    { Guard g; std::cout << "dentro scope\n"; }
+    std::cout << "fuori scope\n";
+    return 0;
+}
+// Output: ctor / dentro scope / dtor (RAII: fine scope) / fuori scope
+\end{verbatim}
+
+Regole collegate: \texttt{new} si accoppia a \texttt{delete}, \texttt{new[]} a
+\texttt{delete[]}; l'uso dopo \texttt{delete} (dangling pointer) e il doppio
+\texttt{delete} sono comportamento indefinito. Gli smart pointer
+(\texttt{std::unique\_ptr}, \texttt{std::shared\_ptr}) applicano RAII alla memoria
+dinamica e sono la scelta di default nel C++ moderno.
+
+\subsection{Virtual, dispatch e slicing}
+
+In C++ il dispatch dinamico avviene solo per metodi dichiarati \texttt{virtual} e solo
+attraverso puntatore o riferimento. Un metodo non virtuale segue il tipo statico (come
+un metodo \texttt{static}/\texttt{final} in Java). Copiare un oggetto derivato in una
+variabile della classe base produce \textbf{slicing}: resta solo la parte base e il
+dispatch torna alla base. In Java lo slicing non esiste, perche le variabili contengono
+riferimenti e la copia copia il riferimento.
+
+\begin{verbatim}
+#include <iostream>
+struct Base {
+    virtual void f() { std::cout << "Base::f\n"; }
+    void g() { std::cout << "Base::g (non virtuale)\n"; }
+    virtual ~Base() = default;
+};
+struct Derived : Base {
+    void f() override { std::cout << "Derived::f\n"; }
+    void g() { std::cout << "Derived::g (nasconde Base::g)\n"; }
+};
+int main() {
+    Derived d; Base* p = &d; Base& r = d;
+    p->f(); r.f();     // Derived::f, Derived::f (dispatch dinamico)
+    p->g();            // Base::g (legame statico)
+    Base sliced = d;   // slicing: copia solo la parte Base
+    sliced.f();        // Base::f
+    return 0;
+}
+\end{verbatim}
+
+Il distruttore di una base polimorfica deve essere \texttt{virtual}: senza, distruggere
+un derivato tramite puntatore alla base salta il distruttore del derivato (comportamento
+indefinito).
+
+\subsection{Il diamante in C++}
+
+Il C++ ammette ereditarieta multipla; il diamante produce due copie della base comune e
+chiamate ambigue. g++ rifiuta la chiamata ambigua:
+
+\begin{verbatim}
+struct A { void f() {} };
+struct B : A {};
+struct C : A {};
+struct D : B, C {};
+int main() { D d; d.f(); return 0; }
+// g++: error: request for member 'f' is ambiguous
+\end{verbatim}
+
+Con ereditarieta \texttt{virtual} la base comune e unica; se B e C sovrascrivono lo
+stesso metodo virtuale, la classe finale deve fornire l'override risolutivo:
+
+\begin{verbatim}
+#include <iostream>
+struct A {
+    virtual void f() { std::cout << "A::f\n"; }
+    virtual ~A() = default;
+};
+struct B : virtual A { void f() override { std::cout << "B::f\n"; } };
+struct C : virtual A { void f() override { std::cout << "C::f\n"; } };
+struct D : B, C {
+    void f() override { std::cout << "D::f (override finale)\n"; }
+};
+int main() {
+    D d; d.f();          // D::f (override finale)
+    A* p = &d; p->f();   // D::f (override finale)
+    return 0;
+}
+\end{verbatim}
+
+Confronto con Java: Java vieta il diamante delle classi e risolve quello delle
+interfacce con le precedenze della sezione sulle interfacce; il C++ lo ammette e lo
+risolve con ereditarieta virtuale e override finale obbligatorio.
+
+\section{Stream: pipeline essenziali}
+
+L'esercizio della Lezione 20 usa \texttt{stream().filter().collect()} senza la teoria
+delle pipeline. Uno stream e una sequenza di operazioni su una sorgente (collezione,
+array) che non modifica la sorgente e puo essere consumata una sola volta.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{2.4cm}p{5.4cm}p{6.0cm}@{}}
+\toprule
+Tipo & Esempi & Proprieta \\
+\midrule
+Intermedie & \texttt{filter}, \texttt{map}, \texttt{sorted}, \texttt{distinct} & pigre: nessun lavoro finche manca il terminale \\
+Terminali & \texttt{collect}, \texttt{forEach}, \texttt{count}, \texttt{reduce}, \texttt{anyMatch} & eseguono la pipeline e chiudono lo stream \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{verbatim}
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class StreamDemo {
+    static List<String> nomiArmi(List<Item> items) {
+        return items.stream()
+                .filter(i -> i.getDurability() > 0)   // Predicate: intermedio
+                .map(Item::getName)                    // Function: intermedio
+                .sorted()                              // intermedio
+                .collect(Collectors.toList());         // terminale
+    }
+}
+\end{verbatim}
+
+Proprieta da ricordare: le operazioni intermedie sono \textbf{pigre} (la pipeline parte
+solo all'operazione terminale e gli elementi scorrono uno alla volta attraverso tutti gli
+stadi); uno stream consumato non si riutilizza; le lambda passate agli stream non devono
+mutare la sorgente durante l'elaborazione. Per trasformazioni semplici su liste piccole
+il ciclo esplicito resta altrettanto corretto: lo stream conviene quando la pipeline
+(filter/map/collect) rende l'intenzione piu leggibile dell'accumulo manuale.
 
 \newpage
 
@@ -3597,7 +4589,7 @@ Di seguito sono riportate alcune domande classiche da esame, con relativa soluzi
     \item \stepcounter{domanda}\textbf{Domanda \thedomanda} \\
     \textbf{Testo:} In una classe possono coesistere più metodi con lo stesso nome ma firme (numero e tipo dei parametri) diverse. \\
     \textbf{Risposta esatta:} \textbf{Vero} \\
-    \textbf{Spiegazione:} Questa è l'esatta definizione del polimorfismo ad-hoc noto come \textit{Overloading} (sovraccarico). Il compilatore riesce a distinguere quale metodo invocare a runtime analizzando il tipo statico e il numero degli argomenti passati.
+    \textbf{Spiegazione:} Questa è l'esatta definizione del polimorfismo ad-hoc noto come \textit{Overloading} (sovraccarico). La scelta della firma in overloading avviene a tempo di compilazione (JLS 15.12.2), analizzando il tipo statico e il numero degli argomenti passati; a runtime avviene solo il dispatch sull'implementazione della firma gia scelta.
     \vspace{0.3cm}
 
     \item \stepcounter{domanda}\textbf{Domanda \thedomanda} \\
@@ -3609,7 +4601,7 @@ Di seguito sono riportate alcune domande classiche da esame, con relativa soluzi
     \item \stepcounter{domanda}\textbf{Domanda \thedomanda} \\
     \textbf{Testo:} Si consideri un attributo \texttt{x} dichiarato come \texttt{protected} nella classe \texttt{C} del package \texttt{P1}; \texttt{x} non è visibile da una classe \texttt{D} appartenente a un package \texttt{P2}, a meno che \texttt{D} non erediti da \texttt{C}. \\
     \textbf{Risposta esatta:} \textbf{Vero} \\
-    \textbf{Spiegazione:} Il modificatore \texttt{protected} rende l'attributo visibile a tutte le classi all'interno dello \textit{stesso package} (\texttt{P1}) e a tutte le \textit{sottoclassi}, indipendentemente dal package in cui si trovano. Poiché \texttt{D} si trova in un package diverso (\texttt{P2}), l'unico modo per accedere a \texttt{x} è che \texttt{D} sia una sottoclasse (figlia) di \texttt{C}.
+    \textbf{Spiegazione:} Il modificatore \texttt{protected} rende l'attributo visibile a tutte le classi all'interno dello \textit{stesso package} (\texttt{P1}) e alle \textit{sottoclassi}; da un altro package, pero, una sottoclasse puo accedervi solo attraverso un riferimento di tipo uguale alla sottoclasse stessa (o a un suo sottotipo), non attraverso un riferimento di \texttt{C} (JLS 6.6.2). Poiché \texttt{D} si trova in un package diverso (\texttt{P2}), l'unico modo per accedere a \texttt{x} è che \texttt{D} sia una sottoclasse (figlia) di \texttt{C} e vi acceda tramite un riferimento di tipo \texttt{D}.
     \vspace{0.3cm}
 
     \item \stepcounter{domanda}\textbf{Domanda \thedomanda} \\
@@ -3701,7 +4693,7 @@ class A {
 \end{verbatim}
     \textbf{Spazi vuoti:} [ \hspace{2cm} ] \\
     \textbf{Risposta esatta:} \texttt{true false} \\
-    \textbf{Spiegazione:} Il metodo \texttt{equals()} di default della classe \texttt{Object} verifica l'identità (indirizzi di memoria uguali), ma qui è stato fatto un override per fornire un'uguaglianza logica basata sul campo \texttt{x}. Quindi \texttt{a1} (x=5) è logicamente uguale ad \texttt{a3} (x=5), ma non ad \texttt{a2} (x=3). L'operatore di negazione \texttt{!} inverte i risultati, stampando \texttt{true} (per \texttt{!a1.equals(a2)}) e poi \texttt{false} (per \texttt{!a1.equals(a3)}).
+    \textbf{Spiegazione:} Il metodo \texttt{equals()} di default della classe \texttt{Object} verifica l'identità (indirizzi di memoria uguali), ma qui è stato fatto un override per fornire un'uguaglianza logica basata sul campo \texttt{x}. Quindi \texttt{a1} (x=5) è logicamente uguale ad \texttt{a3} (x=5), ma non ad \texttt{a2} (x=3). L'operatore di negazione \texttt{!} inverte i risultati, stampando \texttt{true} (per \texttt{!a1.equals(a2)}) e poi \texttt{false} (per \texttt{!a1.equals(a3)}). Nota: questo \texttt{equals} d'esame non ha protezioni (con argomento \texttt{null} o di altro tipo solleverebbe \texttt{NullPointerException}/\texttt{ClassCastException}); il pattern sicuro e quello della Lezione 17.
     \vspace{0.5cm}
 
     \item \stepcounter{domanda}\textbf{Domanda \thedomanda} \\
@@ -4080,7 +5072,7 @@ class C {
 }
 \end{verbatim}
     \textbf{Spazi vuoti:} Tipo errore [ menu a tendina ] - Linea [ \hspace{1cm} ] - Motivazione [ \hspace{1cm} ] \\
-    \textbf{Risposta esatta:} Errore a compilazione | Linea 10 | Accesso a variabile d'istanza da contesto statico \\
+    \textbf{Risposta esatta:} Errore a compilazione | Linea 11 | Accesso a variabile d'istanza da contesto statico \\
     \textbf{Spiegazione:} Il metodo \texttt{m1()} è dichiarato \texttt{static}. In Java, un metodo statico appartiene alla classe e non può accedere direttamente a variabili d'istanza (non statiche) come \texttt{y}, poiché tali variabili esistono solo quando viene istanziato un oggetto specifico. L'accesso a \texttt{y} dentro \texttt{m1()} causa un errore di compilazione.
     \vspace{0.5cm}
 

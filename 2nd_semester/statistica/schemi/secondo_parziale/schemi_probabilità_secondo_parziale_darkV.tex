@@ -1,6 +1,6 @@
 \documentclass[12pt, a4paper]{article}
 
-%\def\islight{true} 
+\def\islight{true}
 
 \usepackage[utf8]{inputenc}
 \usepackage[italian]{babel}
@@ -236,7 +236,7 @@ La risposta è: 0.0114228
 3. Le prime $m=27$ simulazioni si sono susseguite senza sbagli, qual è la probabilità che un errore si presenti per la prima volta dopo ulteriori $l=5$ simulazioni?
 
 \textbf{Soluzione:}
-Domanda sulla proprietà di assenza di memoria della variabile geometrica. Si veda l’Esempio 13 pag.88 note B.
+Domanda sulla proprietà di assenza di memoria della variabile geometrica. Si veda l’Esempio 13 pag.88 note B. La formulazione ``dopo ulteriori $l=5$ simulazioni'' è letta come ``il primo errore si presenta alla quinta prova aggiuntiva'' (evento $X = m+l$ dato $X > m$); se si intendesse ``entro le prossime 5 prove'' l'evento sarebbe $X \le m+l$ e la probabilità varrebbe $1-(1-p)^5$.
 $$ P(X=m+l \mid X>m) = P(X=l) = p(1-p)^{l-1} $$
 L'informazione passata (il fatto di aver eseguito 27 prove senza errori) non modifica la probabilità degli eventi futuri. Valutiamo quindi la probabilità al quinto tentativo aggiuntivo:
 $$ P(X=5) = 0.059 \cdot (0.941)^{5-1} = 0.059 \cdot (0.941)^4 \approx 0.0462605 $$
@@ -259,7 +259,7 @@ Rispondere TRUE o FALSE.
 \begin{itemize}
     \item prove ripetute: successione di domande;
     \item ogni prova ha solo due esiti possibili (che in genere indichiamo con successo e fallimento): ad ogni domanda Jane può dare una risposta giusta o sbagliata;
-    \item la probabilità di successo $p$ è la stessa per ogni prova: ci viene detto che tutte le domande hanno la stessa difficoltà e la probabilità che Jane ha di dare la risposta giusta è 0.567 (dato del problema);
+    \item la probabilità di successo $p$ è la stessa per ogni prova: ci viene detto che tutte le domande hanno la stessa difficoltà e la probabilità che Jane ha di dare la risposta giusta è 0.582 (dato del problema: tasso di risposte esatte del 58.2\%);
     \item le prove sono indipendenti: le domande lo sono;
     \item l’esperimento continua finché non si osservano $r$ successi, con $r$ fissato: ``Appena Jane totalizza 16 risposte esatte, l’esame è superato.''
 \end{itemize}
@@ -270,10 +270,10 @@ La risposta è: TRUE
 La risposta deve avere la forma c(, ) (nell’ordine ordine richiesto). Se si è risposto FALSE alla domanda precedente inserire c(NA, NA).
 
 \textbf{Soluzione:}
-La risposta è: c(16, 0.567)
+La risposta è: c(16, 0.582)
 
 \subsubsection*{Quesito 3}
-3. Indipendentemente dalle risposte date, si consideri la variabile aleatoria $X \sim BiNe(r,p)$ con $r=16$ e $p=0.567$, che rappresenta il numero di domande a cui Jane deve rispondere affinché l’esame termini.
+3. Indipendentemente dalle risposte date, si consideri la variabile aleatoria $X \sim BiNe(r,p)$ con $r=16$ e $p=0.582$, che rappresenta il numero di domande a cui Jane deve rispondere affinché l’esame termini.
 Qual è la probabilità che Jane superi l’esame dopo 16 domande? Usare la distribuzione di $X$.
 
 \textbf{Soluzione:}
@@ -286,24 +286,24 @@ $$ Pr(X=x) = \begin{cases} \binom{x-1}{r-1} p^r (1-p)^{x-r} & x=r, r+1, r+2, \do
     \item in R, controllate la documentazione della funzione dnbinom, poiché il risultato giusto si ottiene così: \texttt{dnbinom(x = (r - r), size = r, prob = p)}
 \end{itemize}
 Sostituendo direttamente $x=16$ per calcolare la probabilità di assenza di fallimenti:
-$$ Pr(X=16) = \binom{15}{15} (0.567)^{16} (1-0.567)^0 = 1 \cdot (0.567)^{16} \cdot 1 \approx 1.1411138 \times 10^{-4} $$
-La risposta è: $1.1411138 \times 10^{-4}$
+$$ Pr(X=16) = \binom{15}{15} (0.582)^{16} (1-0.582)^0 = 1 \cdot (0.582)^{16} \cdot 1 \approx 1.7329 \times 10^{-4} $$
+La risposta è: $1.7329 \times 10^{-4}$
 
 \subsubsection*{Quesito 4}
 4. Qual è la probabilità che Jane superi l’esame dopo 28 domande? Usare la distribuzione di $X$.
 
 \textbf{Soluzione:}
 Applichiamo la formula generale della Binomiale Negativa calcolando la probabilità che siano necessari esattamente $x=28$ tentativi totali per raccogliere l'ultimo dei 16 successi previsti:
-$$ Pr(X=28) = \binom{28-1}{16-1} (0.567)^{16} (1-0.567)^{28-16} = \binom{27}{15} (0.567)^{16} (0.433)^{12} \approx 0.0861648 $$
-La risposta è: 0.0861648
+$$ Pr(X=28) = \binom{28-1}{16-1} (0.582)^{16} (1-0.582)^{28-16} = \binom{27}{15} (0.582)^{16} (0.418)^{12} \approx 0.0857096 $$
+La risposta è: 0.0857096
 
 \subsubsection*{Quesito 5}
 5. Calcolare $P(X \leq 20.28)$?
 
 \textbf{Soluzione:}
 Trattandosi di una variabile aleatoria discreta definita sui numeri naturali (conta il numero di domande), la richiesta $P(X \leq 20.28)$ è matematicamente equivalente a calcolare la funzione di ripartizione $P(X \leq 20)$. Raccogliamo quindi la probabilità che Jane superi l'esame con 16, 17, 18, 19 o 20 domande totali:
-$$ P(X \leq 20) = \sum_{x=16}^{20} \binom{x-1}{15} (0.567)^{16} (0.433)^{x-16} \approx 0.0269213 $$
-La risposta è: 0.0269213
+$$ P(X \leq 20) = \sum_{x=16}^{20} \binom{x-1}{15} (0.582)^{16} (0.418)^{x-16} \approx 0.0362821 $$
+La risposta è: 0.0362821
 
 
 % ==========================================
@@ -431,8 +431,8 @@ La risposta è: 0.0198413
 
 \textbf{Soluzione:}
 Ciò equivale a valutare la funzione di ripartizione $F(x)$ nel punto $x=0.24$:
-$$ P(X \leq 0.24) = F(0.24) = \int_0^{0.24} f(x) dx = \left[ x^5 \right]_0^{0.24} = (0.24)^5 $$
-La risposta è: 0.0039813
+$$ P(X \leq 0.24) = F(0.24) = \int_0^{0.24} f(x) dx = \left[ x^5 \right]_0^{0.24} = (0.24)^5 \approx 0.0007963 $$
+La risposta è: 0.0007963
 
 
 % ==========================================
@@ -648,7 +648,7 @@ Incolonniamo i passaggi sfruttando le proprietà dei momenti della normale stand
 $$ \begin{aligned} Var(Y) &= \mathbb{E}(Y^2) - \mathbb{E}(Y)^2 \\ &= \mathbb{E}(Z^4) - 1^2 \\ &= \int_{-\infty}^{+\infty} z^4 f_Z(z) dz - 1 = \dots = 3 - 1 = 2 \end{aligned} $$
 ove $f_Z(z)$ è la densità gaussiana standard e $\mathbb{E}(Z^4) = 3$ è un risultato notevole noto.
 
-Si osservi che con questo esercizio abbiamo verificato (empiricamente) la seguente proprietà delle v.a. normali standard:
+Si osservi che con questo esercizio abbiamo verificato (analiticamente) la seguente proprietà delle v.a. normali standard:
 Siano $X_1,\dots,X_n$ i.i.d. da $N(0,1)$, allora $Q := \sum_{i=1}^n X_i^2 \sim \chi^2_n$, ossia $Q$ è distribuita come una chi-quadro con $n$ gradi di libertà.
 Inoltre $\mathbb{E}(Q) = n$ e $Var(Q) = 2n$. Nel nostro caso $n=1$.
 
@@ -1087,13 +1087,13 @@ La risposta è: 0.9681719
 \textbf{Soluzione:}
 Suggerimento: l’unità di misura di tempo è una settimana; che variabile casuale descrive il tempo trascorso tra eventi successivi?
 Abbiamo che le distribuzioni di Poisson, che descrive il numero di eventi un intervallo di tempo, ed Esponenziale sono così legate:
-se $X$ è la v.a. che conta il numero di eventi che accadono in una settimana, allora $Y=k \cdot X$ conta il numero di eventi che accadono in $k$ settimane e 
-$$ P(Y=y) = \frac{(\lambda k)^y}{y!} e^{-\lambda k} \quad \text{per } \lambda>0; k \geq 0; y=0,1,2,\dots $$
-$P(Y=0) = e^{-\lambda k}$ è la probabilità di non osservare alcun evento in un intervallo di $k$ settimane. Pensiamo all’evento come ad un guasto di un elettrodomestico, allora la stessa probabilità può anche essere interpretata come l’elettrodomestico funziona bene almeno per un tempo $k$ (dove l’unità di misura nel nostro caso è la settimana).
+se $X$ è la v.a. che conta il numero di eventi che accadono in una settimana, allora il conteggio in $k$ settimane è una nuova variabile $X_k \sim Pois(\lambda k)$ (non $k \cdot X$: il tasso scala con la durata dell'intervallo) e 
+$$ P(X_k=y) = \frac{(\lambda k)^y}{y!} e^{-\lambda k} \quad \text{per } \lambda>0; k \geq 0; y=0,1,2,\dots $$
+$P(X_k=0) = e^{-\lambda k}$ è la probabilità di non osservare alcun evento in un intervallo di $k$ settimane. Pensiamo all’evento come ad un guasto di un elettrodomestico, allora la stessa probabilità può anche essere interpretata come l’elettrodomestico funziona bene almeno per un tempo $k$ (dove l’unità di misura nel nostro caso è la settimana).
 Chiamiamo $T$ il tempo di buon funzionamento dell’elettrodomestico, $e^{-\lambda k} = P(T \geq k) = 1 - P(T \leq k)$ da cui $P(T \leq k) = 1 - e^{-\lambda k}$ in cui riconosciamo la funzione di ripartizione di una variabile casuale esponenziale, con parametro $\lambda$.
 La probabilità richiesta è $P(T \geq 7)$:
-$$ P(T \geq 7) = e^{-5 \cdot 7} = e^{-35} \approx 6.6613381 \times 10^{-16} $$
-La risposta è: $6.6613381^{-16}$
+$$ P(T \geq 7) = e^{-5 \cdot 7} = e^{-35} \approx 6.3051168 \times 10^{-16} $$
+La risposta è: $6.3051168 \times 10^{-16}$
 
 
 % ==========================================
@@ -1404,7 +1404,7 @@ $$ P(X \in [26.1, 27)) = P(X \in (26.1, 27]) $$
 e questa probabilità si trova come da definizione:
 $$ P(X \in (26.1, 27]) = \int_{26.1}^{27} f(x) dx $$
 Alternativamente possiamo prima trovare la funzione di ripartizione calcolando l'integrale indefinito:
-$$ F(x) = \int_9^x f(t) dt = 1 - \frac{9}{9-1} \cdot x^{-(9-1)} = 1 - \left(\frac{9}{x}\right)^8 \quad \text{per } x>9 $$
+$$ F(x) = \int_9^x f(t) dt = 1 - 9^8 x^{-8} = 1 - \left(\frac{9}{x}\right)^8 \quad \text{per } x>9 $$
 e nulla altrove, e poi calcolare $P(X \in (26.1, 27]) = F(27) - F(26.1)$.
 Lo stesso vale per l’ultima probabilità richiesta, osservando che $F(-0.92)=0$ e quindi $P(X \in (-0.92, 26.1)) = F(26.1) - F(-0.92) = F(26.1)$.
 
@@ -1503,7 +1503,7 @@ Ora, sia $Y$ una v.a. di Gauss di parametri $\mu, \sigma^2$ rispettivamente la m
 
 \textbf{Soluzione:}
 La media e la varianza di un processo di Poisson $X \sim Pois(\lambda)$ coincidono entrambe con $\lambda$, per cui l'approssimazione è $Y \sim N(\lambda,\lambda) = N(5, 5)$.
-Qui ci interessa la probabilità che $Y$ cada nell’intervallo $[8,13]$. Ricordando che $Y$, essendo Gaussiana, ha una densità definita su tutto $\mathbb{R}$, vale l'uguaglianza dei bordi $P(Y \in [8,13]) = P(X \in (8,13])$.
+Qui ci interessa la probabilità che $Y$ cada nell’intervallo $[8,13]$. Ricordando che $Y$, essendo Gaussiana, ha una densità definita su tutto $\mathbb{R}$, vale l'uguaglianza dei bordi $P(Y \in [8,13]) = P(Y \in (8,13])$.
 Per trovare questa probabilità possiamo calcolare l’integrale della densità Gaussiana, con i parametri dati, fra i due estremi oppure usare la funzione di ripartizione \texttt{pnorm} in 13 e 8 e farne la differenza.
 \textit{Attenzione ai parametri della funzione: \texttt{pnorm(q, mean, sd)}, per cui ricordiamoci la radice, i.e. \texttt{sd = sqrt(lambda)}!}
 $$ P(8 \leq Y \leq 13) = \Phi\left(\frac{13-5}{\sqrt{5}}\right) - \Phi\left(\frac{8-5}{\sqrt{5}}\right) \approx 0.0896829 $$
@@ -1605,11 +1605,11 @@ Risposta: 0.088508
 Qual è la probabilità che servano meno di $n=30$ listelli per creare una striscia lunga 494.0387469 cm?
 
 \textbf{Soluzione:}
-Servono meno di 30 listelli per una striscia lunga 494.0387469 cm se i primi 30 listelli da soli eccedono già la lunghezza richiesta, ovvero se $S_{30} > 494.0387469$. Dobbiamo calcolare quindi la $P(S_{30} > 494.0387469)$.
-Basta quindi calcolarsi l'evento complementare \texttt{1-pnorm(x)}, sfruttando il fatto che la Gaussiana è una distribuzione continua.
-$$ P(S_{30} > 494.0387469) = 1 - P(S_{30} \leq 494.0387469) \approx 1 - 0.088508 = 0.911492 $$
+``Servono meno di 30 listelli'' significa che 29 listelli bastano già a coprire la striscia, ovvero che $S_{29} \ge 494.0387469$, dove $S_{29} \sim N(29 \cdot 16.5,\ 29 \cdot 0.13^2) = N(478.5,\ 0.4901)$. Standardizzando:
+$$ P(S_{29} \ge 494.0387469) = P\left(Z \ge \frac{494.0387469 - 478.5}{0.13\sqrt{29}}\right) = P(Z \ge 22.2) \approx 0 $$
+(la coda vale circa $10^{-109}$: con listelli da $16.5$ cm in media, 29 listelli arrivano a circa $478.5$ cm e non possono coprire una striscia di $494$ cm). Si noti che $P(S_{30} > 494.0387469) \approx 0.911492$ è un evento diverso (``30 listelli eccedono la lunghezza''), non la risposta a questo quesito.
 
-Risposta: 0.911492
+Risposta: $\approx 0$
 
 \subsubsection*{Quesito 3}
 Quanto dovrebbe essere lunga la striscia affinché 30 listelli siano sufficienti per ricoprirla con una probabilità maggiore o uguale al 64.519\%?
@@ -2301,7 +2301,8 @@ Abbiamo visto in esercizi precedenti che la distribuzione di $X$ data la somma $
 Il valore atteso in questo caso condizionato è $\mathbb{E}(X \mid X+Y=n) = Np = n \frac{\lambda_1}{\lambda_1+\lambda_2} = 23 \frac{11}{14}$.
 Applicando Markov alla distribuzione condizionata:
 $$ P(X \geq k \mid X+Y=23) \leq \frac{\mathbb{E}(X \mid X+Y=n)}{k} = \frac{23 \cdot \frac{11}{14}}{8} \approx 2.2589286 $$
-La risposta è: 2.2589286
+Il bound di Markov supera $1$ e quindi non è informativo: il limite utile è $\min(1,\, 2.2589286) = 1$. Il valore esatto, con $X \mid X+Y=23 \sim Bin(23, 11/14)$, è $P(X \ge 8 \mid X+Y=23) \approx 0.9999990$.
+La risposta è: 1 (bound di Markov troncato; valore esatto $\approx 0.9999990$)
 
 \subsubsection*{Quesito 3}
 3. Sia ora $X$ una v.a. normale standard e sia $Y=aX$ dove $a=1.2$. Usare la disuguaglianza di Chebychev per ottenere un limite inferiore alla probabilità $P(|Y|<z)$ per $z=2.4$.
@@ -2643,7 +2644,7 @@ La risposta è: 0, 0
 Calcolare la varianza degli stimatori $T_1, T_2$.
 
 \textbf{Soluzione:}
-La varianza di uno stimatore $T$ è, per definizione, $Var(T) = \mathbb{E}(T - (\mathbb{E}(T))^2)$.
+La varianza di uno stimatore $T$ è, per definizione, $Var(T) = \mathbb{E}[(T - \mathbb{E}(T))^2] = \mathbb{E}[T^2] - (\mathbb{E}[T])^2$.
 Ricordiamo inoltre che la varianza per trasformazioni lineari di variabili casuali soddisfa:
 $$ Var(aX + bY + c) = a^2 Var(X) + b^2 Var(Y) + 2ab \cdot Cov(X,Y) $$
 Per il primo stimatore, la varianza della media campionaria si riduce per l'indipendenza:
@@ -2689,7 +2690,7 @@ Calcolare una stima puntuale della deviazione standard, utilizzando il seguente 
 $$ S^2(X_1,\dots,X_6) = \frac{1}{n} \sum_{i=1}^6 (X_i - \bar{X})^2 $$
 
 \textbf{Soluzione:}
-La deviazione standard è la radice quadrata della varianza campionaria fornita nella formula.
+La deviazione standard è la radice quadrata della varianza campionaria fornita nella formula. Si noti che questo esercizio definisce $S^2$ con denominatore $1/n$ (stimatore distorto, come chiarisce il Quesito 3), mentre la Lezione 22 usa la convenzione $S^2$ con denominatore $1/(n-1)$: la notazione va letta nel contesto di ciascun enunciato.
 Svolgendo i calcoli degli scarti quadratici della singola misurazione dalla media $\bar{X}$ trovata e mediandoli per $n=6$, otteniamo la varianza. Per cui usiamo infine $\sqrt{S^2(X_1,\dots,X_6)}$ per ricondurci all'unità di misura originale.
 
 La risposta è: 4.2892955
@@ -2892,9 +2893,9 @@ Prendiamo la log-verosimiglianza:
 $$ \ell(x_1, \dots, x_n; \theta) = n\log\theta - \theta\sum_{i=1}^n x_i $$
 Infine deriviamo e poniamo la derivata uguale a zero per massimizzare la funzione:
 $$ \frac{\partial \ell}{\partial \theta} = \frac{n}{\theta} - \sum_{i=1}^n x_i = 0 \implies \hat{\theta}_{ML} = \frac{n}{\sum_{i=1}^n x_i} $$
-Ossia, lo stimatore di massima verosimiglianza per il parametro dell’esponenziale è dato dal reciproco della media campionaria $\hat{\theta}_{ML} = (\bar{X}_n)^{-1}$.
+Ossia, lo stimatore di massima verosimiglianza per il parametro dell’esponenziale è dato dal reciproco della media campionaria $\hat{\theta}_{ML} = (\bar{X}_n)^{-1}$. Per il campione estratto, $\bar{x} = 9.62/12 \approx 0.8016667$, quindi $\hat{\theta} = 1/0.8016667 \approx 1.2474012$.
 
-La risposta corretta è: sol1 (n.d.r. testo originale)
+La risposta corretta è: 1.2474012
 
 \subsubsection*{Quesito 2}
 Stimare la media (valore atteso) della popolazione, utilizzando il campione estratto e lo stimatore del quesito 1.
@@ -2930,8 +2931,9 @@ La risposta è: (0.636899173965222, 1.85790332083727)
 \subsection{Media delle Variabili Aleatorie Discrete e Continue}
 Abbiamo visto che una v.a. può essere definita attraverso la funzione di probabilità/densità o attraverso la funzione di ripartizione. Sintetizzare una v.a. significa utilizzare caratteristiche sintetiche come moda, quantili e momenti (centrati e non centrati).
 
-\textbf{Definizione (Valore Atteso Discreto):} Sia $X$ una v.a. discreta con supporto $R_X=\{x_1, \dots, x_n\}$ e funzione di probabilità $p_X(x_i) = p_i$. Il suo valore atteso è definito come il "baricentro" della distribuzione:
-$$ \mathbb{E}(X) = \sum_{i=1}^n x_i p_X(x_i) $$
+\textbf{Definizione (Valore Atteso Discreto):} Sia $X$ una v.a. discreta con supporto $R_X$ (finito o infinito numerabile) e funzione di probabilità $p_X(x) = P(X=x)$. Il suo valore atteso è definito come il "baricentro" della distribuzione:
+$$ \mathbb{E}(X) = \sum_{x \in R_X} x\, p_X(x) $$
+Nel caso di supporto infinito la serie deve convergere assolutamente, $\sum_{x \in R_X} |x|\, p_X(x) < +\infty$, perché $\mathbb{E}(X)$ esista finito.
 
 \textbf{Definizione (Valore Atteso Continuo):} Sia $X$ una v.a. con densità $f_X(x)$ definita su tutto $\mathbb{R}$. Il suo valore atteso si calcola tramite integrazione:
 $$ \mathbb{E}(X) = \int_{-\infty}^{+\infty} x f_X(x) dx $$
@@ -2956,7 +2958,10 @@ L'integrale si divide in due componenti:
 Quindi, si dimostra formalmente che per una v.a. Gaussiana $\mathbb{E}(X) = \mu$.
 
 \paragraph{Distribuzione Esponenziale $Exp(\lambda)$}
-L'integrazione per parti di $\int_0^{+\infty} x \lambda e^{-\lambda x} dx$ dimostra che per una V.A. esponenziale $\mathbb{E}(X) = \frac{1}{\lambda}$.
+L'integrazione per parti di $\int_0^{+\infty} x \lambda e^{-\lambda x} dx$ dimostra che per una V.A. esponenziale $\mathbb{E}(X) = \frac{1}{\lambda}$; analogamente $Var(X) = 1/\lambda^2$, mentre per la Normale $Var(X) = \sigma^2$.
+
+\paragraph{Media, varianza e funzione generatrice delle distribuzioni notevoli}
+Le tabelle complete di $\mathbb{E}[X]$, $Var(X)$ e funzione generatrice dei momenti $M_X(t) = \mathbb{E}[e^{tX}]$ (con $M_X'(0) = \mathbb{E}[X]$ e $M_X''(0) = \mathbb{E}[X^2]$) per le distribuzioni discrete e continue notevoli — Uniforme$(a,b)$ generale, Gamma, Beta, chi-quadro e $t$ di Student incluse — sono raccolte nella sezione ``Distribuzioni notevoli: momenti e funzioni generatrici'' dell'estensione in chiusura di questi schemi, insieme alla standardizzazione inversa per ricavare $\mu$ e $\sigma$ dai quantili.
 
 
 \section{Lezione 13: Momenti e Varianza}
@@ -3047,8 +3052,13 @@ $$ Cov(X,Y) = \mathbb{E}[(X - \mathbb{E}(X))(Y - \mathbb{E}(Y))] = \mathbb{E}(XY
 1. È simmetrica: $Cov(X,Y) = Cov(Y,X)$.
 2. La covarianza di una variabile con sé stessa coincide con la varianza: $Cov(X,X) = \mathbb{E}(X^2) - \mathbb{E}(X)^2 = Var(X)$.
 3. È un operatore bilineare. Ad esempio per traslazioni e scale: $Cov(aX+b, cY+d) = ac \cdot Cov(X,Y)$.
-4. Se due variabili sono \textbf{Stocasticamente Indipendenti}, la loro covarianza è esattamente zero ($Cov=0$, per l'annullamento dei momenti).
+4. Se due variabili sono \textbf{Stocasticamente Indipendenti} e hanno momenti secondi finiti ($\mathbb{E}[X^2], \mathbb{E}[Y^2] < +\infty$, ipotesi necessaria perché covarianza e varianze esistano), la loro covarianza è esattamente zero ($Cov=0$, per l'annullamento dei momenti).
 5. \textit{Attenzione:} Se $Cov(X,Y)=0$, diciamo che le variabili sono \textbf{Incorrelate}, ma questo \textit{non implica necessariamente} che esse siano stocasticamente indipendenti (potrebbero avere legami di tipo non lineare simmetrico, come distribuzioni a croce).
+
+\textbf{Varianza di somme e differenze.} Per variabili con varianza finita vale, con il segno corretto sulla covarianza,
+$$ Var(X \pm Y) = Var(X) + Var(Y) \pm 2\,Cov(X,Y) $$
+e più in generale $Var(\sum_i a_i X_i) = \sum_i a_i^2 Var(X_i) + 2\sum_{i<j} a_i a_j Cov(X_i,X_j)$. Se $X$ e $Y$ sono indipendenti (o solo incorrelate) il termine di covarianza si annulla e $Var(X \pm Y) = Var(X) + Var(Y)$.
+\textbf{Controesempio (incorrelazione $\ne$ indipendenza):} sia $X$ uniforme su $\{-1, 0, 1\}$ e $Y = X^2$. Allora $\mathbb{E}[X] = 0$, $\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$, quindi $Cov(X,Y) = 0$; ma $X$ e $Y$ sono dipendenti (conoscere $Y=0$ determina $X=0$).
 
 \subsection{Correlazione (Indice di Pearson \texorpdfstring{$\rho$}{rho})}
 La covarianza dipende dall'unità di misura delle due grandezze (es. Kg e Metri restituiscono un ibrido Kg$\cdot$Metri, difficile da valutare in modulo assoluto). Si normalizza dividendo per la deviazione standard del sistema per ottenere un indice dimensionato:
@@ -3073,7 +3083,7 @@ La disuguaglianza si applica a \textbf{Variabili Aleatorie Non Negative} ($P(Y <
 \textbf{Teorema (Markov):} Per una V.A. non negativa $Y$ e un parametro $a > 0$:
 $$ P(Y \ge a) \le \frac{\mathbb{E}(Y)}{a} $$
 
-\textit{Dimostrazione rapida:}
+\textit{Dimostrazione rapida} (caso con densità; il teorema vale in generale per ogni v.a. non negativa, anche discreta o mista, con la stessa idea: $\mathbb{E}[Y] \ge \mathbb{E}[Y\,\mathbf{1}_{\{Y \ge a\}}] \ge a\,P(Y \ge a)$):
 $$ \mathbb{E}(Y) = \int_0^{+\infty} y f_Y(y) dy \ge \int_a^{+\infty} y f_Y(y) dy \ge \int_a^{+\infty} a f_Y(y) dy = a P(Y \ge a) $$
 
 La potenza del teorema è che stabilisce un "tetto". Per esempio, se conosciamo che un macchinario dura in media 50 ore, la probabilità che possa durare per almeno 100 ore non potrà MAI eccedere $\frac{50}{100} = 50\%$.
@@ -3111,12 +3121,12 @@ Ovvero, \textbf{la media campionaria converge in probabilità verso la media ver
 \subsection{Il Teorema Centrale del Limite (TLC o CLT)}
 La Legge debole dice "dove" va a convergere il campione, ma non dice nulla sulla "forma" della distribuzione degli errori e delle medie durante il tragitto.
 
-\textbf{Teorema (TLC):} Data la medesima sequenza infinita di V.A. $X_i$ identicamente e indipendentemente distribuite, di cui non ci interessa e non conosciamo affatto la distribuzione originale. Quale che sia la loro distribuzione di partenza (esponenziale, bernoulliana, storta a dx, a due picchi, a vasca da bagno, lognormale), se eseguiamo la media del blocco estrattivo $\bar{X}_n$, questa media tenderà asintoticamente ad assumere una forma a campana, una \textbf{Gaussiana}.
+\textbf{Teorema (TLC):} Data la medesima sequenza infinita di V.A. $X_i$ identicamente e indipendentemente distribuite, con media $\mu$ e \textbf{varianza finita} $0 < \sigma^2 < +\infty$, di cui non ci interessa e non conosciamo affatto la distribuzione originale. Quale che sia la loro distribuzione di partenza (esponenziale, bernoulliana, storta a dx, a due picchi, a vasca da bagno, lognormale), se eseguiamo la media del blocco estrattivo $\bar{X}_n$, questa media tenderà asintoticamente ad assumere una forma a campana, una \textbf{Gaussiana}. L'ipotesi di varianza finita è essenziale: per variabili di Cauchy (media e varianza inesistenti) la media campionaria resta Cauchy per ogni $n$ e il TLC non vale.
 Standardizzando la media campionaria per avere momento zero e varianza 1:
 $$ Z_n = \frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \xrightarrow{d} N(0,1) $$
 in simboli, la v.a. empirica \textbf{converge in distribuzione} ($\xrightarrow{d}$) verso una Normale Standard. 
-Approssimativamente, la media campionaria è distribuita come:
-$$ \bar{X}_n \sim N\left(\mu, \frac{\sigma^2}{n}\right) $$
+Approssimativamente (in senso asintotico, non come uguaglianza esatta per $n$ finito), la media campionaria è distribuita come:
+$$ \bar{X}_n \approx N\left(\mu, \frac{\sigma^2}{n}\right) $$
 Questo rende la Distribuzione Normale Gaussiana la "Regina" della natura per gestire e misurare l'incertezza legata alla sovrapposizione di innumerevoli eventi scorrelati.
 
 
@@ -3140,7 +3150,7 @@ Il valore di centratura medio di questi infiniti lanci $\mathbb{E}(T)$ coincider
 La discrepanza sistemica tra il valore calcolato in media e la realtà è chiamata \textbf{Distorsione o Bias}.
 $$ Bias(T, \theta) = \mathbb{E}(T) - \theta $$
 Se $Bias(T, \theta) = 0$, diremo che $T$ è uno \textbf{Stimatore Corretto o Non Distorto} per $\theta$.
-(Esempio noto: la Varianza campionaria cruda divisa per $n$ sconta un Bias negativo tendendo a misurare la variabilità dei gruppi campionati in maniera troppo "compatta e ottimistica", necessitando perciò di una correzione moltiplicativa con fattore asintotico di Bessel $n/(n-1)$).
+(Esempio noto: la Varianza campionaria cruda divisa per $n$ sconta un Bias negativo tendendo a misurare la variabilità dei gruppi campionati in maniera troppo "compatta e ottimistica", necessitando perciò di una correzione moltiplicativa con il fattore esatto di Bessel $n/(n-1)$, valido per ogni $n$).
 
 \subsection{Errore Quadratico Medio (MSE) e Varianza}
 Il Bias misura l'eventuale errore sistematico (in stile dardo "centrato" al bersaglio).
@@ -3171,6 +3181,8 @@ Successivamente si pone il differenziale (la derivata nota in accademia come \te
 $$ S(\theta) = \frac{\partial}{\partial\theta} \ell(\theta) = 0 $$
 Isolando e risolvendo rispetto al parametro fittizio derivativo $\theta$ si dedurrà finalmente l'assetto matematico ottimale per $\hat{\theta}_{ML}$.
 
+\textit{Avvertenza:} l'equazione di score $S(\theta) = 0$ individua solo i massimi \textbf{interni} allo spazio dei parametri. Se il massimo cade al bordo, lo score non si annulla: è il caso dell'Uniforme$(0,\theta)$, la cui MLE è $\hat{\theta} = \max_i X_i$ (vedi la sezione ``MLE: casi limite e distorsioni'' dell'estensione).
+
 
 \newpage
 
@@ -3189,7 +3201,7 @@ Nel caso tipico al $95\%$, $\alpha=0.05 \implies z \approx \pm 1.96$:
 $$ P\left(-z_{1-\alpha/2} \le \frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \le z_{1-\alpha/2}\right) = 1-\alpha $$
 Dissezionando le limitazioni dell'inequazione a vantaggio di un confinamento algebrico del termine fisso e reale $\mu$, si estrae il bound per gli intervalli simmetrici:
 $$ P\left(\bar{X}_n - z_{1-\alpha/2} \frac{\sigma}{\sqrt{n}} \le \mu \le \bar{X}_n + z_{1-\alpha/2} \frac{\sigma}{\sqrt{n}}\right) = 1-\alpha $$
-Che riassunto nel tipico gergo operativo porta la costruzione dell'intervallo asintotico di Wald per stima fidata: $\left[ \hat{\mu} \pm z \cdot \text{Er.Standard}(\hat{\mu}) \right]$.
+Che riassunto nel tipico gergo operativo porta la costruzione dell'intervallo in forma di Wald per stima fidata: $\left[ \hat{\mu} \pm z \cdot \text{Er.Standard}(\hat{\mu}) \right]$. Sotto normalità con varianza nota questo intervallo è \textbf{esatto} per ogni $n$ (il pivot $\frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}}$ è esattamente $N(0,1)$); diventa asintotico solo quando lo si usa con varianza stimata o fuori dal modello normale, via TLC.
 
 
 \section{Lezione 22: Distribuzioni t-Student, Chi-Quadro e Varianza Ignota}
@@ -3203,7 +3215,7 @@ Sorgono in inferenza altre due celebri distribuzioni d'appoggio per gestire il l
 \subsection{La Distribuzione Chi-quadro (\texorpdfstring{$\chi^2$}{chi2})}
 Se eseguiamo stime al quadrato da campioni Normali Standard i.i.d ($Z_1, \dots, Z_n \sim N(0,1)$), definiamo il cumulato degli errori $W = \sum_{i=1}^n Z_i^2$. 
 $W$ assume distribuzioni probabilistiche asimmetriche a Coda Destra, le V.A. Chi-quadro di base (spesso notate come $\chi^2_n$).
-Tali distribuzioni (con un picco prima e una decrescita poi) avranno valore atteso dipendente inesorabilmente dai "Gradi di Libertà" estrattivi $\mathbb{E}(W) = n$ e Varianza strutturata dipendente $Var(W) = 2n$.
+Tali distribuzioni sono asimmetriche a destra (per $n \ge 3$ hanno un picco interno e poi decrescono; per $n = 1, 2$ la densità è invece decrescente dal bordo, con moda in $0$) e avranno valore atteso dipendente inesorabilmente dai "Gradi di Libertà" estrattivi $\mathbb{E}(W) = n$ e Varianza strutturata dipendente $Var(W) = 2n$.
 Questa distribuzione governa matematicamente la Stima Intervallare per il parametro "Varianza" ($\sigma^2$), fornendo bound asimmetrici.
 
 \subsection{La V.A. $t$ di Student e l'Intervallo a Varianza Ignota}
@@ -3213,8 +3225,307 @@ Il rapporto assume forma $t = \frac{Z}{\sqrt{W/(n-1)}}$.
 Questa V.A. $t$ si diparte leggermente dalla stretta campana perfetta Normale esibendo \textbf{code appiattite e appesantite} (i c.d. *heavy tails*): il famosissimo modello Inferenziale $\boldsymbol{t}$ di Student. 
 All'aumentare dei gradi di libertà $n$, grazie alle disuguaglianze in Convergenza Analitica e al \textit{TLC}, la curva di "Student" si compatta e svetta sempre più identicamente appaiando e raggiungendo visivamente l'Asintoto della Normale perfetta Standardizzata $\sim N(0,1)$.
 
-Sostituendo operativamente per un campionamento modesto ($n < 30$), l'intervallo fiduciario per la Media a limitata Varianza Ignota utilizzerà i quantili dilatati $t$ e l'Errore Standard basato sullo stimatore campionario:
+Sostituendo operativamente, l'intervallo fiduciario per la Media a Varianza Ignota utilizzerà i quantili dilatati $t$ e l'Errore Standard basato sullo stimatore campionario. Sotto normalità questo intervallo $t$ è \textbf{esatto per ogni $n$}, non solo per campioni modesti ($n < 30$ è solo la soglia pratica oltre la quale $t$ e normale quasi coincidono):
 $$ \left[ \bar{X}_n - t_{n-1, 1-\alpha/2} \frac{S}{\sqrt{n}} \quad , \quad \bar{X}_n + t_{n-1, 1-\alpha/2} \frac{S}{\sqrt{n}} \right] $$
 
+\newpage
+
+% Macro locali (il preambolo degli schemi non le definisce):
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\Var}{\mathrm{Var}}
+\providecommand{\Cov}{\mathrm{Cov}}
+% Estensione Statistica: argomenti richiesti dagli esami e assenti o incompleti negli schemi.
+% Ogni formula ed esempio numerico è verificato in verify_stat.py (sezioni A--L).
+\section{Distribuzioni notevoli: momenti e funzioni generatrici}
+Gli schemi del primo parziale elencano le pmf discrete senza media e varianza; quelli del secondo
+danno solo \(\E[X]\) per Normale ed Esponenziale. Le tabelle seguenti completano il quadro.
+La funzione generatrice dei momenti è \(M_X(t)=\E[e^{tX}]\); vale \(M_X'(0)=\E[X]\) e
+\(M_X''(0)=\E[X^2]\), da cui \(\Var(X)=M_X''(0)-[M_X'(0)]^2\).
+
+\subsection{Discrete}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Distribuzione & pmf & \(\E[X]\) & \(\Var(X)\) \\
+\midrule
+Bernoulli\((p)\) & \(p^x(1-p)^{1-x},\ x\in\{0,1\}\) & \(p\) & \(p(1-p)\) \\
+Binomiale\((n,p)\) & \(\binom{n}{x}p^x(1-p)^{n-x}\) & \(np\) & \(np(1-p)\) \\
+Poisson\((\lambda)\) & \(e^{-\lambda}\lambda^x/x!\) & \(\lambda\) & \(\lambda\) \\
+Geometrica\((p)\), prove & \(p(1-p)^{x-1},\ x\ge 1\) & \(1/p\) & \((1-p)/p^2\) \\
+Geometrica\((q)\), fallimenti & \((1-q)q^x,\ x\ge 0\) & \(q/(1-q)\) & \(q/(1-q)^2\) \\
+Neg.\ bin.\ \((r,p)\), prove & \(\binom{x-1}{r-1}p^r(1-p)^{x-r}\) & \(r/p\) & \(r(1-p)/p^2\) \\
+Neg.\ bin.\ \((r,p)\), fallim. & \(\binom{k+r-1}{r-1}p^r(1-p)^k\) & \(r(1-p)/p\) & \(r(1-p)/p^2\) \\
+Ipergeometrica & \(\binom{K}{x}\binom{N-K}{n-x}/\binom{N}{n}\) & \(nK/N\) & \(n\frac{K}{N}\bigl(1-\frac{K}{N}\bigr)\frac{N-n}{N-1}\) \\
+Uniforme discreta \(\{1,\dots,n\}\) & \(1/n\) & \((n+1)/2\) & \((n^2-1)/12\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Funzioni generatrici: Bernoulli \(1-p+pe^t\); Binomiale \((1-p+pe^t)^n\); Poisson
+\(\exp(\lambda(e^t-1))\); Geometrica (prove) \(pe^t/(1-(1-p)e^t)\).
+Attenzione al supporto della geometrica: con \(X\) numero di prove fino al primo successo vale
+\(\Pr(X>k)=(1-p)^k\) e la proprietà di assenza di memoria
+\(\Pr(X>m+\ell\mid X>m)=\Pr(X>\ell)\); con \(X\) numero di fallimenti il supporto parte da \(0\)
+e media e varianza cambiano come in tabella. Gli esami usano entrambe le convenzioni.
+
+\subsection{Continue}
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Distribuzione & pdf & \(\E[X]\) & \(\Var(X)\) \\
+\midrule
+Uniforme\((a,b)\) & \(1/(b-a)\) su \([a,b]\) & \((a+b)/2\) & \((b-a)^2/12\) \\
+Esponenziale\((\lambda)\) & \(\lambda e^{-\lambda x},\ x\ge0\) & \(1/\lambda\) & \(1/\lambda^2\) \\
+Normale\((\mu,\sigma^2)\) & \(\frac{1}{\sqrt{2\pi}\sigma}e^{-(x-\mu)^2/(2\sigma^2)}\) & \(\mu\) & \(\sigma^2\) \\
+Gamma\((\alpha,\lambda)\) & \(\frac{\lambda^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\lambda x},\ x>0\) & \(\alpha/\lambda\) & \(\alpha/\lambda^2\) \\
+Chi-quadro\((\nu)\) & Gamma\((\nu/2,1/2)\) & \(\nu\) & \(2\nu\) \\
+\(t\) di Student\((\nu)\) & \(\propto (1+x^2/\nu)^{-(\nu+1)/2}\) & \(0\ (\nu>1)\) & \(\nu/(\nu-2)\ (\nu>2)\) \\
+Beta\((\alpha,\beta)\) & \(\propto x^{\alpha-1}(1-x)^{\beta-1}\) su \([0,1]\) & \(\frac{\alpha}{\alpha+\beta}\) & \(\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Funzioni generatrici: Esponenziale \(\lambda/(\lambda-t)\) per \(t<\lambda\); Normale
+\(\exp(\mu t+\sigma^2 t^2/2)\); Gamma \((\lambda/(\lambda-t))^\alpha\); chi-quadro
+\((1-2t)^{-\nu/2}\). La \(t\) di Student è il rapporto \(Z/\sqrt{V/\nu}\) con \(Z\sim\mathcal N(0,1)\)
+e \(V\sim\chi^2_\nu\) indipendenti; per \(\nu=1\) coincide con la Cauchy, la cui media non esiste.
+La chi-quadro con \(\nu\) gradi di libertà è la somma di \(\nu\) quadrati di normali standard
+indipendenti: \(\sum_{i=1}^{\nu} Z_i^2 \sim \chi^2_\nu\).
+
+Standardizzazione e quantili normali: se \(X\sim\mathcal N(\mu,\sigma^2)\) allora
+\(Z=(X-\mu)/\sigma\sim\mathcal N(0,1)\) e \(\Pr(X\le x)=\Phi((x-\mu)/\sigma)\); il quantile
+\(\alpha\) è \(x_\alpha=\mu+\sigma z_\alpha\) con \(z_\alpha=\Phi^{-1}(\alpha)\). Vale anche la
+procedura inversa, richiesta dagli esami: da \(\Pr(X\le x_1)=\alpha_1\) e
+\(\Pr(X\le x_2)=\alpha_2\) si ricavano \(\sigma=(x_2-x_1)/(z_{\alpha_2}-z_{\alpha_1})\) e
+\(\mu=x_1-\sigma z_{\alpha_1}\).
+
+\paragraph{Esempio (esame 2025-09-04).}
+Barre d'acciaio \(X\sim\mathcal N(\mu,\sigma^2)\) con \(\Pr(X\le 10{,}96)=0{,}09\) e
+\(\Pr(X\le 13{,}92)=0{,}94\). Con \(z_{0{,}09}=-1{,}3408\) e \(z_{0{,}94}=1{,}5548\):
+\(\sigma=(13{,}92-10{,}96)/2{,}8956\approx 1{,}022\) e \(\mu\approx 12{,}33\). Perché
+\(\Pr(X>13{,}92)\le 0{,}10\) occorre \(\sigma\le (13{,}92-\mu)/z_{0{,}90}\approx 1{,}240\); infine
+\(\Pr(\sqrt{X}<3{,}69)=\Pr(X<13{,}6161)\approx 0{,}8957\).
+
+\section{Somme, minimi e riproducibilità}
+Per variabili indipendenti con varianza finita valgono, con il segno corretto sulla covarianza,
+\[
+\Var(X\pm Y)=\Var(X)+\Var(Y)\pm 2\Cov(X,Y),
+\]
+e più in generale \(\Var(\sum_i a_iX_i)=\sum_i a_i^2\Var(X_i)+2\sum_{i<j}a_ia_j\Cov(X_i,X_j)\).
+Incorrelazione non implica indipendenza: con \(X\) uniforme su \(\{-1,0,1\}\) e \(Y=X^2\) si ha
+\(\Cov(X,Y)=0\) ma \(X\) e \(Y\) sono dipendenti.
+
+Riproducibilità (somme di indipendenti): Binomiali con lo stesso \(p\):
+\(\mathrm{Bin}(n_1,p)+\mathrm{Bin}(n_2,p)\sim\mathrm{Bin}(n_1+n_2,p)\); Poisson:
+\(\mathrm{Pois}(\lambda_1)+\mathrm{Pois}(\lambda_2)\sim\mathrm{Pois}(\lambda_1+\lambda_2)\);
+Normali: \(\mathcal N(\mu_1,\sigma_1^2)+\mathcal N(\mu_2,\sigma_2^2)\sim
+\mathcal N(\mu_1+\mu_2,\sigma_1^2+\sigma_2^2)\); Gamma con lo stesso rate:
+\(\mathrm{Gamma}(\alpha_1,\lambda)+\mathrm{Gamma}(\alpha_2,\lambda)\sim
+\mathrm{Gamma}(\alpha_1+\alpha_2,\lambda)\); in particolare la somma di \(n\) esponenziali
+\(\mathrm{Exp}(\lambda)\) indipendenti è \(\mathrm{Gamma}(n,\lambda)\).
+
+Minimi e massimi di esponenziali indipendenti: se \(T_i\sim\mathrm{Exp}(\lambda_i)\) allora
+\(\min_i T_i \sim \mathrm{Exp}(\sum_i\lambda_i)\) e
+\(\Pr(T_1<T_2)=\lambda_1/(\lambda_1+\lambda_2)\). Il minimo è anche il primo arrivo di un processo
+di Poisson: con tasso \(\lambda\), il numero di eventi in un intervallo di lunghezza \(t\) è
+\(\mathrm{Pois}(\lambda t)\) e i tempi di attesa sono esponenziali. Condizionando una Poisson sul
+totale si ottiene una binomiale: se \(X\sim\mathrm{Pois}(\lambda_1)\) e
+\(Y\sim\mathrm{Pois}(\lambda_2)\) indipendenti, allora
+\(X\mid X+Y=n \sim \mathrm{Bin}(n,\lambda_1/(\lambda_1+\lambda_2))\).
+
+\paragraph{Esempio (lampadine).}
+\(T_1\sim\mathrm{Exp}(0{,}14)\), \(T_2\sim\mathrm{Exp}(0{,}33)\) indipendenti.
+\(\Pr(T_1<T_2)=0{,}14/0{,}47\approx 0{,}2979\); il primo guasto è
+\(\mathrm{Exp}(0{,}47)\) con media \(2{,}1277\) ore;
+\(\Var(T_1+T_2)=1/0{,}14^2+1/0{,}33^2\approx 60{,}2031\).
+
+\section{Metodo dei momenti}
+Il metodo dei momenti, assente negli schemi ma richiesto in quasi ogni esame, uguaglia i momenti
+campionari ai momenti teorici. Con \(m_k=\frac1n\sum_i X_i^k\) e \(\mu_k(\theta)=\E_\theta[X^k]\),
+lo stimatore dei momenti risolve \(m_k=\mu_k(\theta)\) per \(k=1,\dots\) fino a ottenere tanti
+momenti quanti sono i parametri. Esempi standard, tutti verificati:
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Modello & Equazione & Stimatore \\
+\midrule
+Bernoulli\((p)\) & \(m_1=p\) & \(\hat p=\bar X\) \\
+Poisson\((\lambda)\) & \(m_1=\lambda\) & \(\hat\lambda=\bar X\) \\
+Normale\((\mu,\sigma^2)\) & \(m_1=\mu,\ m_2=\sigma^2+\mu^2\) & \(\hat\mu=\bar X,\ \hat\sigma^2=\frac1n\sum_i(X_i-\bar X)^2\) \\
+Uniforme\((0,\theta)\) & \(m_1=\theta/2\) & \(\hat\theta=2\bar X\) \\
+Esponenziale, media \(\theta\) & \(m_1=\theta\) & \(\hat\theta=\bar X\) (quindi \(\hat\lambda=1/\bar X\)) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Per la Normale lo stimatore dei momenti di \(\sigma^2\) usa il denominatore \(n\), come la MLE, ed è
+distorto: \(\E[\hat\sigma^2]=\frac{n-1}{n}\sigma^2\); lo stimatore corretto è \(S^2\) con
+denominatore \(n-1\). Per l'Uniforme\((0,\theta)\) lo stimatore dei momenti \(2\bar X\) è corretto
+ma inefficiente rispetto alla MLE \(X_{(n)}=\max_i X_i\).
+
+\section{Consistenza, efficienza e Cramér--Rao}
+Uno stimatore \(T_n\) è \emph{consistente} per \(\theta\) se \(T_n\xrightarrow{p}\theta\), cioè
+\(\Pr(|T_n-\theta|>\varepsilon)\to 0\) per ogni \(\varepsilon>0\). Una condizione sufficiente è
+\(\E[T_n]\to\theta\) e \(\Var(T_n)\to 0\) (via Chebyshev). \(\bar X\) è consistente per \(\mu\) e
+\(S^2\) per \(\sigma^2\).
+
+L'informazione di Fisher di una osservazione è
+\[
+I(\theta)=\E_\theta\bigl[(\partial_\theta\log f(X;\theta))^2\bigr]
+=-\E_\theta\bigl[\partial^2_\theta\log f(X;\theta)\bigr];
+\]
+per \(n\) osservazioni iid è \(nI(\theta)\).
+Il bound di Cramér--Rao afferma che ogni stimatore corretto \(T\) soddisfa
+\(\Var(T)\ge 1/(nI(\theta))\); uno stimatore che raggiunge il bound è \emph{efficiente}.
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Modello & \(I(\theta)\) & Bound & Stimatore efficiente \\
+\midrule
+Bernoulli\((p)\) & \(1/(p(1-p))\) & \(p(1-p)/n\) & \(\hat p=\bar X\) \\
+Poisson\((\lambda)\) & \(1/\lambda\) & \(\lambda/n\) & \(\hat\lambda=\bar X\) \\
+Normale, \(\mu\) (\(\sigma^2\) nota) & \(1/\sigma^2\) & \(\sigma^2/n\) & \(\bar X\) \\
+Esponenziale\((\lambda)\) & \(1/\lambda^2\) & \(\lambda^2/n\) & nessuno corretto (MLE distorta) \\
+Binomiale\((n,p)\), una osservazione & \(n/(p(1-p))\) & \(p(1-p)/n\) & \(X/n\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{MLE: casi limite e distorsioni}
+La MLE si ottiene massimizzando la log-verosimiglianza; l'equazione di score
+\(\partial_\theta\ell(\theta)=0\) vale solo per massimi interni. Per
+\(X_i\sim\mathrm{Uniforme}(0,\theta)\) la verosimiglianza è \(\theta^{-n}\) per
+\(\theta\ge X_{(n)}\) e \(0\) altrove: è decrescente in \(\theta\), quindi
+\(\hat\theta=X_{(n)}\), al bordo del supporto, e lo score non si annulla. La MLE è distorta verso
+il basso, \(\E[X_{(n)}]=\frac{n}{n+1}\theta\); lo stimatore corretto è \(\frac{n+1}{n}X_{(n)}\).
+
+Altre distorsioni da ricordare: per l'Esponenziale\((\lambda)\),
+\(\hat\lambda=1/\bar X\) con \(\E[\hat\lambda]=\frac{n}{n-1}\lambda\) (distorsione
+\(\lambda/(n-1)\), nulla solo asintoticamente); per la Normale,
+\(\hat\sigma^2_{\mathrm{MLE}}=\frac1n\sum_i(X_i-\bar X)^2\) con
+\(\E[\hat\sigma^2_{\mathrm{MLE}}]=\frac{n-1}{n}\sigma^2\). La MLE è invariante per
+trasformazioni biunivoche: la MLE di \(g(\theta)\) è \(g(\hat\theta)\); in particolare, se
+\([\hat\theta]\) ha intervallo \([a,b]\) per \(\theta>0\), l'intervallo per \(1/\theta\) è
+\([1/b,\,1/a]\).
+
+\paragraph{Esempio (accessi web, esame 2023-06-12).}
+Conteggio giornaliero \(\mathrm{Pois}(\lambda)\), sei giorni con totale \(172\):
+\(\hat\lambda=\bar X=28{,}667\) (momenti e MLE coincidono). Intervallo di Wald al 95\%:
+\(28{,}667\pm1{,}96\sqrt{28{,}667/6}=[24{,}38;\ 32{,}95]\). Con Chebyshev,
+\(\Pr(|\hat\lambda-\lambda|<3{,}02)\ge 1-\frac{\lambda/6}{3{,}02^2}\approx 0{,}476\).
+
+\section{Intervalli di confidenza: formule complete}
+Gli schemi danno solo i casi \(z\) (varianza nota) e \(t\). Le formule seguenti completano il quadro;
+\(z_{\alpha/2}\) e \(t_{\alpha/2,\nu}\), \(\chi^2_{\alpha,\nu}\) indicano i quantili corrispondenti.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Parametro & Intervallo di livello \(1-\alpha\) \\
+\midrule
+\(\mu\), \(\sigma\) nota & \(\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n\) \\
+\(\mu\), \(\sigma\) ignota & \(\bar X \pm t_{\alpha/2,n-1}\,S/\sqrt n\) \\
+\(\sigma^2\) (Normale) & \(\left[\frac{(n-1)S^2}{\chi^2_{1-\alpha/2,n-1}},\ \frac{(n-1)S^2}{\chi^2_{\alpha/2,n-1}}\right]\) \\
+\(p\) (Wald) & \(\hat p \pm z_{\alpha/2}\sqrt{\hat p(1-\hat p)/n}\) \\
+\(\lambda\) Poisson (Wald) & \(\bar X \pm z_{\alpha/2}\sqrt{\bar X/n}\) \\
+\(\theta\) Esponenziale (media) & \(\left[\frac{2n\bar X}{\chi^2_{1-\alpha/2,2n}},\ \frac{2n\bar X}{\chi^2_{\alpha/2,2n}}\right]\) \\
+\(\mu_1-\mu_2\), varianze uguali & \((\bar X_1-\bar X_2)\pm t_{\alpha/2,n_1+n_2-2}\,S_p\sqrt{1/n_1+1/n_2}\) \\
+\(\mu_1-\mu_2\), Welch & \((\bar X_1-\bar X_2)\pm t_{\alpha/2,\nu}\sqrt{S_1^2/n_1+S_2^2/n_2}\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Qui \(S_p^2=\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{n_1+n_2-2}\) e i gradi di libertà di Welch sono
+\[
+\nu=\frac{(S_1^2/n_1+S_2^2/n_2)^2}{(S_1^2/n_1)^2/(n_1-1)+(S_2^2/n_2)^2/(n_2-1)},
+\]
+compresi tra
+\(\min(n_1,n_2)-1\) e \(n_1+n_2-2\). L'intervallo \(t\) è esatto sotto normalità per ogni \(n\),
+non solo per \(n<30\); l'intervallo \(z\) con \(\sigma\) nota è esatto sotto normalità. L'ampiezza
+dell'intervallo \(z\) è \(2z_{\alpha/2}\sigma/\sqrt n\): cresce con il livello di confidenza e
+decresce come \(1/\sqrt n\); per ampiezza al più \(2d\) serve
+\(n\ge (z_{\alpha/2}\sigma/d)^2\). Interpretazione corretta: il livello \(1-\alpha\) è la frequenza
+con cui la procedura cattura il parametro in ripetizioni; il parametro non è aleatorio.
+Per stimatori generici vale la forma di Wald \(\hat\theta\pm z_{\alpha/2}\sqrt{\widehat{\Var}(\hat\theta)}\)
+con varianza stimata per sostituzione (plug-in); con Chebyshev,
+\(\Pr(|\hat\theta-\theta|<k\,\mathrm{se})\ge 1-1/k^2\).
+
+\paragraph{Esempio (diametro toracico).}
+Sei misure con \(\bar x=79{,}317\) e \(S^2=22{,}078\) (\(S=4{,}699\)). Intervallo \(t\) al 95\% per
+\(\mu\): \(79{,}317\pm 2{,}571\cdot 4{,}699/\sqrt 6=[74{,}39;\ 84{,}25]\). Intervallo chi-quadro al
+95\% per \(\sigma^2\): \([5\cdot 22{,}078/12{,}833;\ 5\cdot 22{,}078/0{,}831]=[8{,}60;\ 132{,}80]\).
+
+\paragraph{Esempio (due campioni).}
+Gruppi \(n_1=6\), \(\bar x_1=12{,}067\), \(S_1^2=0{,}0467\) e \(n_2=5\), \(\bar x_2=11{,}540\),
+\(S_2^2=0{,}0730\); differenza \(0{,}5267\). Pooled (\(S_p^2=0{,}0584\), \(\nu=9\)):
+\([0{,}196;\ 0{,}858]\). Welch (\(\nu=7{,}658\)): \([0{,}179;\ 0{,}874]\).
+
+\paragraph{Esempio (Bayes, esame 2025-09-04).}
+Pesci di tre specie \(A,B,C\) con esche \(E_1,E_2\): \(\Pr(E_1)=0{,}167\), \(\Pr(E_1\mid A)=0{,}280\),
+\(\Pr(E_1\mid B)=0{,}033\), \(\Pr(E_1\mid C)=0{,}033\) e \(\Pr(A\mid E_1)=0{,}5425\). Dalla formula
+di Bayes, \(\Pr(A\mid E_1)=\Pr(E_1\mid A)\Pr(A)/\Pr(E_1)\) dà
+\(\Pr(A)=0{,}5425\cdot 0{,}167/0{,}280\approx 0{,}3236\), coerente con
+\(0{,}167=0{,}280\Pr(A)+0{,}033(1-\Pr(A))\). La specie più probabile tra i pesci catturati con
+\(E_1\) è \(A\) (probabilità \(0{,}5425\)).
+
+\section{Verifica di ipotesi e test chi-quadro}
+\emph{Nota di copertura.} La Lezione 1 annuncia verifica delle ipotesi e modello lineare tra gli
+argomenti di inferenza, ma gli schemi si fermano agli intervalli e gli esami campionati non li
+richiedono. Questa sezione li riassume in forma compatta a integrazione del programma annunciato.
+
+Si confrontano \(H_0\) (ipotesi nulla) e \(H_1\) (alternativa). L'errore di I tipo è rifiutare
+\(H_0\) vera, con probabilità \(\alpha\) (livello del test); l'errore di II tipo è non rifiutare
+\(H_0\) falsa, con probabilità \(\beta\); la potenza è \(1-\beta\). Il \(p\)-value è la
+probabilità, sotto \(H_0\), di un valore della statistica almeno altrettanto estremo di quello
+osservato: si rifiuta \(H_0\) se \(p<\alpha\). Vale la dualità con gli intervalli: \(H_0:\theta=\theta_0\)
+è rifiutata al livello \(\alpha\) (test bilaterale) se e solo se \(\theta_0\) è fuori
+dall'intervallo di confidenza di livello \(1-\alpha\).
+
+Statistiche test standard: \(z=(\bar X-\mu_0)/(\sigma/\sqrt n)\) con \(\sigma\) nota;
+\(t=(\bar X-\mu_0)/(S/\sqrt n)\sim t_{n-1}\) sotto \(H_0\) con \(\sigma\) ignota;
+\(z=(\hat p-p_0)/\sqrt{p_0(1-p_0)/n}\) per una proporzione (varianza sotto \(H_0\));
+\(t=(\bar X_1-\bar X_2)/\sqrt{S_p^2(1/n_1+1/n_2)}\) pooled oppure la versione di Welch con
+\(\nu\) di Satterthwaite.
+
+Test chi-quadro: per la bontà di adattamento con \(k\) classi e \(m\) parametri stimati,
+\(\chi^2=\sum_j (O_j-E_j)^2/E_j \sim \chi^2_{k-1-m}\) sotto \(H_0\); per l'indipendenza in una
+tabella \(r\times c\), \(E_{ij}=R_iC_j/N\) e i gradi di libertà sono \((r-1)(c-1)\). Frequenze
+attese troppo piccole (regola pratica \(E_{ij}\ge 5\)) rendono l'approssimazione inaffidabile.
+
+\paragraph{Esempio (test \(z\)).}
+Barre con \(\sigma=1{,}022\) nota, \(n=25\), \(\bar x=12{,}45\), \(H_0:\mu=12\):
+\(z=(12{,}45-12)/(1{,}022/5)=2{,}2016\), \(p\)-value bilaterale \(0{,}0277\): rifiuto al 5\%.
+Potenza a \(\mu=12{,}4\): circa \(0{,}499\); a \(\mu=12{,}8\): circa \(0{,}975\).
+
+\paragraph{Esempio (test \(t\)).}
+Diametro toracico, \(H_0:\mu=80\): \(t=(79{,}317-80)/(4{,}699/\sqrt 6)=-0{,}356\) con \(5\) gradi
+di libertà, \(p\)-value \(0{,}736\): non si rifiuta \(H_0\), in accordo con l'intervallo
+\([74{,}39;\ 84{,}25]\) che contiene \(80\).
+
+\paragraph{Esempio (chi-quadro di indipendenza).}
+Tabella \(2\times 3\) con righe \((30,20,10)\) e \((15,25,20)\): attesi
+\((22{,}5,22{,}5,15)\) per riga, \(\chi^2=8{,}889\) con \((2-1)(3-1)=2\) gradi di libertà,
+\(p\)-value \(0{,}0117\): rifiuto dell'indipendenza al 5\%.
+
+\section{Regressione lineare semplice}
+Modello \(Y_i=\beta_0+\beta_1 x_i+\varepsilon_i\) con \(\varepsilon_i\) iid di media \(0\) e varianza
+\(\sigma^2\). Gli stimatori dei minimi quadrati (OLS) sono
+\[
+\hat\beta_1=\frac{\sum_i (x_i-\bar x)(Y_i-\bar Y)}{\sum_i (x_i-\bar x)^2}=\frac{S_{xy}}{S_{xx}},
+\qquad \hat\beta_0=\bar Y-\hat\beta_1\bar x,
+\]
+corretti, con \(\Var(\hat\beta_1)=\sigma^2/S_{xx}\) e
+\(\Var(\hat\beta_0)=\sigma^2(1/n+\bar x^2/S_{xx})\). Con residui \(e_i=Y_i-\hat Y_i\) valgono le
+equazioni normali \(\sum_i e_i=0\) e \(\sum_i x_i e_i=0\); la scomposizione
+\(\mathrm{SST}=\mathrm{SSR}+\mathrm{SSE}\) dà \(R^2=\mathrm{SSR}/\mathrm{SST}=1-\mathrm{SSE}/\mathrm{SST}\),
+e \(s^2=\mathrm{SSE}/(n-2)\) stima \(\sigma^2\) correttamente. Sotto normalità degli errori,
+\((\hat\beta_1-\beta_1)/(s/\sqrt{S_{xx}})\sim t_{n-2}\), da cui intervalli e test su \(\beta_1\).
+
+\paragraph{Esempio.}
+\(x=(1,2,3,4,5,6)\), \(y=(2{,}1;\ 3{,}9;\ 6{,}2;\ 7{,}8;\ 10{,}1;\ 11{,}9)\):
+\(\hat\beta_1=1{,}9771\), \(\hat\beta_0=0{,}0800\), \(R^2=0{,}9984\), \(s^2=0{,}02771\),
+\(\mathrm{SE}(\hat\beta_1)=0{,}03980\). Intervallo al 95\% per \(\beta_1\):
+\(1{,}9771\pm 2{,}776\cdot 0{,}03980=[1{,}867;\ 2{,}088]\); test \(H_0:\beta_1=0\):
+\(t=49{,}68\), \(p<10^{-6}\).
 
 \end{document}
