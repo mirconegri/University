@@ -6,9 +6,9 @@ Basi di dati: modello relazionale, algebra relazionale, SQL, progettazione conce
 
 | Cartella | Contenuto |
 | :--- | :--- |
-| [lezioni](lezioni/) | Slide delle lezioni (21 file) |
-| [esami](esami/) | Prove d'esame (99 file) |
-| [esercizi](esercizi/) | Esercizi con soluzioni (96 file) |
+| [lezioni](lezioni/) | Slide delle lezioni (16 file) |
+| [esami](esami/) | Prove d'esame per appello (49 file) |
+| [esercizi](esercizi/) | Esercizi con soluzioni (74 file) |
 | [schemi](schemi/) | Appunti completi del corso |
 | [cheatsheet](cheatsheet/) | Riassunti d'esame per primo e secondo parziale |
 
