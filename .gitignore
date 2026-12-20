@@ -1,2 +1,11 @@
 .omc/
 *.tmp
+
+# LaTeX build artifacts (compiled PDFs are tracked on purpose)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
