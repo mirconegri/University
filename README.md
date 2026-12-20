@@ -8,7 +8,7 @@
 
 A structured archive of notes, LaTeX cheat sheets, and study materials for Computer Science coursework at the Università degli Studi di Trento — organized by semester and course.
 
-Built because university materials tend to accumulate across download folders, cloud drives, and notebook apps with no consistent structure. Keeping everything version-controlled in one place makes it searchable, linkable, and reproducible — any cheat sheet can be recompiled from source, and page-anchored links in each course index let you jump directly to a topic without scrolling.
+Built because university materials tend to accumulate across download folders, cloud drives, and notebook apps with no consistent structure. Keeping everything version-controlled in one place makes it searchable, linkable, and reproducible — the schemi and cheat sheets ship with their LaTeX sources, so they can be recompiled locally (the title pages reference two UniTrento logo files that are tracked in only two folders — [Usage](#usage) shows the copy step that makes a fresh clone compile), and page-anchored links in each course index let you jump directly to a topic without scrolling.
 
 ## Table of Contents
 
@@ -34,11 +34,11 @@ First page of the Calcolatori schemi, in the light and dark (`_darkV`) versions.
 
 - Materials organized by semester and course — consistent folder structure across all subjects
 - LaTeX course notes (schemi) compiled to PDF for every course, with worked exercises and final formularies
-- Exam cheat sheets (cheatsheet) for every course — per-partial where the course has partial exams — each with LaTeX source, light PDF, and dark PDF
-- Per-course README indexes with page-anchored links in every course, schemi, and cheatsheet folder — jump directly to a specific topic in a PDF (e.g. `schemi_calcolatori_primo_parziale.pdf#page=20`)
-- Dual light and dark PDF variants for cheat sheets, toggled via a LaTeX conditional macro (`\islight`) — one source file, two outputs
+- Exam cheat sheets (cheatsheet) for every course — per-partial where the course has partial exams — each with LaTeX source, light PDF, and dark PDF, with one exception: the Elaborazione dei Segnali first-partial formulario is PDF-only, with no source or dark variant
+- Per-course README indexes with page-anchored links in every course folder and every `schemi/`/`cheatsheet/` folder, including per-partial subfolders — jump directly to a specific topic in a PDF (e.g. `schemi_calcolatori_primo_parziale.pdf#page=20`)
+- Dual light and dark PDF variants for schemi and cheat sheets, toggled via a LaTeX conditional macro (`\islight`) — one source file, two outputs
 - Lecture slides, past exams, exercises, and lab material alongside the cheat sheets
-- Covers coursework from the 1st through the 5th semester, including:
+- Covers coursework from the 1st, 2nd, 3rd, and 5th semesters, including:
   - **1st Semester (1st Year):**
     - **Analisi 1** — lecture notes, cheat sheets, and past exams
     - **Programmazione 1** — C++ code, exercises, tutoring material, and past exams
@@ -70,14 +70,14 @@ First page of the Calcolatori schemi, in the light and dark (`_darkV`) versions.
 | 1st | Geometria e Algebra Lineare | `1st_semester/GAL` | lezioni, esami, esercizi, schemi, cheatsheet |
 | 2nd | Programmazione 2 | `2nd_semester/P2` | dispense, lezioni, schemi, cheatsheet, tutor |
 | 2nd | Calcolatori | `2nd_semester/calcolatori` | dispense, esami, schemi, cheatsheet, tutor |
-| 2nd | Fondamenti Matematici | `2nd_semester/fondamenti` | esami, schemi, cheatsheet |
+| 2nd | Fondamenti Matematici | `2nd_semester/fondamenti` | esami, schemi, cheatsheet, plus `Diario.pdf` and `Dispensa Luminati.pdf` in the course root |
 | 2nd | Programmazione Funzionale | `2nd_semester/funzionale` | esami, esercizi, lezioni, schemi, cheatsheet |
 | 2nd | Probabilità e Statistica | `2nd_semester/statistica` | esami, schemi, cheatsheet |
 | 3rd | Algoritmi e Strutture Dati | `3rd_semester/algoritmi` | esami, lab, lezioni, progetti, schemi, cheatsheet |
 | 3rd | Basi di Dati | `3rd_semester/basi_di_dati` | esami, esercizi, lezioni, schemi, cheatsheet |
 | 3rd | Ingegneria del Software | `3rd_semester/ingegneria_del_software` | deliverable (D1–D4, pitch), lezioni, schemi, cheatsheet |
 | 3rd | Introduction to Computer Network Security | `3rd_semester/network_security` | esami, lezioni, schemi, cheatsheet |
-| 3rd | Reti | `3rd_semester/reti` | esami, esercizi, lab, lezioni, schemi, dispensa, cheatsheet |
+| 3rd | Reti | `3rd_semester/reti` | esami, esercizi, lab, lezioni, schemi, dispensa_esame_reti, cheatsheet |
 | 3rd | Reti Logiche | `3rd_semester/reti_logiche` | esami, esercitazioni, lab, lezioni, schemi, cheatsheet |
 | 5th | Fondamenti di Elaborazione dei Segnali | `5th_semester/elab_segnali` | esami, esercitazioni, esercizi, lezioni, schemi, cheatsheet |
 
@@ -114,7 +114,7 @@ Jump straight to the LaTeX notes and compiled PDFs for each course. All 15 cours
 
 ## Direct Links to Cheatsheets
 
-Compact exam cheat sheets for every course, each with LaTeX source and light/dark PDFs. Courses with partial exams have one cheatsheet per partial.
+Compact exam cheat sheets for every course, each with LaTeX source and light/dark PDFs — except the Elaborazione dei Segnali first-partial formulario, which is PDF-only. Courses with partial exams have one cheatsheet per partial.
 
 **1st Semester**
 
@@ -145,11 +145,11 @@ Compact exam cheat sheets for every course, each with LaTeX source and light/dar
 
 ## Tech Stack
 
-- **Languages covered in coursework:** Java, C, C++, PolyML (Standard ML)
+- **Languages in tracked code:** C++ (`.cc`/`.cpp`), Java, PolyML (Standard ML), VHDL, SQL
 - **Documentation format:** LaTeX — compiled to PDF using `pdflatex`
 - **Index format:** Markdown README files with page-anchored PDF links in every course, `schemi/`, and `cheatsheet/` folder
-- **LaTeX packages used:** `geometry`, `hyperref`, `booktabs`, `tocloft`, `xcolor`, `microtype`
-- **Content:** 69 LaTeX sources (schemi, cheatsheets, dispensa chapters) and over 1,700 PDFs (lecture slides, past exams, exercises, and compiled notes)
+- **LaTeX packages used:** across the schemi and cheatsheet sources: `amsmath`, `amssymb`, `array`, `babel`, `booktabs`, `datetime`, `enumitem`, `eurosym`, `float`, `fontenc`, `geometry`, `graphicx`, `hyperref`, `inputenc`, `listings`, `lmodern`, `longtable`, `microtype`, `pgfplots`, `tabularx`, `tcolorbox`, `tikz`, `tocloft`, `xcolor`, plus smaller packages in a few documents (for example `caption`, `multicol`, `siunitx`)
+- **Content:** 69 LaTeX sources (19 schemi, 21 cheatsheets, the 11 files of the Reti dispensa, and 18 exam/tutoring sources) and 1,699 PDFs (lecture slides, past exams, exercises, and compiled notes)
 
 ## Project Structure
 
@@ -174,6 +174,7 @@ Compact exam cheat sheets for every course, each with LaTeX source and light/dar
 5th_semester/
   └── elab_segnali/
 images/                 # README preview image
+.gitignore
 LICENSE
 README.md
 CONTRIBUTING.md
@@ -185,7 +186,7 @@ CONTRIBUTING.md
 
 - Git
 - A PDF reader for viewing compiled output
-- *(Optional — only if recompiling LaTeX sources)* A LaTeX distribution such as TeX Live or MiKTeX with standard packages
+- *(Optional — only if recompiling LaTeX sources)* A full LaTeX distribution (TeX Live full scheme or MiKTeX complete): the sources use the packages listed under [Tech Stack](#tech-stack), and minimal installs miss several of them
 
 ### Installation
 
@@ -198,18 +199,20 @@ No build step is required to read the existing PDFs.
 
 ## Usage
 
-Browse by semester and course using the table in [Courses](#courses), or open a cheat sheet directly from [Direct Links to Schemi](#direct-links-to-schemi).
+Browse by semester and course using the table in [Courses](#courses), or open the notes or a cheat sheet directly from [Direct Links to Schemi](#direct-links-to-schemi) or [Direct Links to Cheatsheets](#direct-links-to-cheatsheets).
 
 Each course folder contains a `schemi/` subfolder with complete notes and a `cheatsheet/` subfolder with exam cheat sheets, each with a README index and compiled PDFs. Follow the page-anchored links in each index to jump directly to a topic, or open the PDFs directly.
 
-To recompile a LaTeX source after editing:
+To recompile a LaTeX source after editing, first copy the two UniTrento logo files beside the `.tex` file. Every schemi and cheatsheet title page includes `logo_unitn_chiaro.png` (light) or `logo_unitn_scuro.png` (dark) by bare filename, and the PNGs are tracked only in `3rd_semester/reti/schemi/` and `3rd_semester/reti_logiche/schemi/` (the Reti dispensa keeps its own copy under `assets/`), so a fresh clone does not compile until the logos sit next to the source. The two `reti` schemi folders compile as-is; the Algoritmi schemi also include figures from their tracked `schemi/img/` folder.
 
 ```bash
 cd 2nd_semester/P2/schemi
+cp ../../../3rd_semester/reti/schemi/logo_unitn_chiaro.png .
+cp ../../../3rd_semester/reti/schemi/logo_unitn_scuro.png .
 pdflatex schemi_p2.tex
 ```
 
-To generate the light-mode variant, ensure `\def\islight{true}` is defined at the top of the `.tex` file before compiling. Comment it out or remove it to produce the dark-mode variant instead.
+To generate the light-mode variant, ensure `\def\islight{true}` is defined at the top of the `.tex` file before compiling. Comment it out or remove it to produce the dark-mode variant instead, then rename the output to the matching `*_darkV.pdf` name so both variants stay side by side.
 
 ## Configuration and Environment
 
